@@ -68,6 +68,15 @@ The 3D experiments used prepared volumetric samples, whereas the 2D pipeline use
 
 The volumetric and slice-wise model families required different image representations and preprocessing operations. Preparation included MRI--mask pairing, handling of invalid intensities, model-specific spatial normalization, partitioning of related observations, and construction of binary quality targets. The procedures below distinguish the preliminary 3D pipeline, the nnU-Net configuration, and the later 2D framework.
 
+The overall progression of the research is summarized in Figure~\ref{fig:research_workflow}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.70\textwidth,height=0.65\textheight,keepaspectratio]{images/research_workflow.pdf}
+    \caption{Overview of the research workflow, from dataset preparation and preprocessing through preliminary 3D experiments, development of the 3D and 2D artifact-detection pipelines, and experimental evaluation.}
+    \label{fig:research_workflow}
+\end{figure}
+
 \subsection{MRI Volume Loading and Preprocessing}
 
 Available NIfTI MRI volumes were associated with reference brain masks using case and dynamic identifiers. Spatial correspondence was checked at the image--mask pair level, and the reference masks were represented as binary labels distinguishing background from fetal-brain voxels. For 3D segmentation, each dynamic remained a complete volume with a single MRI input channel and a correspondingly shaped segmentation target.
@@ -262,6 +271,15 @@ I_d \xrightarrow{f_{\mathrm{seg}}} M_d
 where $I_d$ is the input MRI dynamic, $f_{\mathrm{seg}}$ is the trained segmentation model, $M_d$ is its predicted brain mask, $g_{\mathrm{ROI}}$ represents brain-region extraction and preprocessing, $C_d$ is the resulting crop, $f_{\mathrm{cls}}$ is the volumetric classifier, and $\hat{Y}_d$ is the predicted quality class.
 
 The segmentation stage was intended to restrict classification to the anatomical region of interest rather than the entire fetal and maternal imaging field. Because the classifier depended on the predicted mask, however, errors in brain localization could propagate into cropping and classification. Each successfully prepared dynamic produced one quality prediction; aggregation of independent slice-level outputs was not required in this volumetric architecture.
+
+Figure~\ref{fig:pipeline_3d} summarizes the developed volumetric pipeline.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.65\textwidth,height=0.65\textheight,keepaspectratio]{images/pipeline_3d.pdf}
+    \caption{Developed 3D artifact-detection pipeline. nnU-Net v2 predicts the fetal brain mask, which guides extraction of a brain-centered MRI region of interest. A 3D ResNet classifies the resulting intensity crop to obtain a dynamic-level quality prediction.}
+    \label{fig:pipeline_3d}
+\end{figure}
 
 \subsection{nnU-Net v2 Fetal Brain Segmentation}
 \label{subsec:3d_nnunet_architecture}
@@ -463,6 +481,15 @@ I_{d,s}\xrightarrow{f_{\mathrm{seg}}}\hat M_{d,s}
 \end{equation}
 where $\hat M_{d,s}$ is the predicted brain mask, $C_{d,s}$ the cropped original image intensities, and $p_{d,s}$ the artifact-class score. Segmentation masks determined crop location and were not additional classifier image channels. Each model accepted 2D inputs, with independent slice predictions retained for dynamic-level decisions.
 
+Figure~\ref{fig:pipeline_2d} illustrates the processing path for slices with successful brain localization. Unsuccessful localization is handled separately in Section~\ref{sec:dynamic_sequential_assessment}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.65\textwidth,height=0.65\textheight,keepaspectratio]{images/pipeline_2d.pdf}
+    \caption{Developed 2D segmentation--classification pipeline for successful brain localization. MobileNetV3-Large U-Net predicts a binary brain mask, which guides extraction of a brain-centered intensity crop. The crop is resized to $224\times224$ pixels and classified using EfficientNet-B0 to estimate the artifact probability.}
+    \label{fig:pipeline_2d}
+\end{figure}
+
 \subsection{Slice Extraction and Preprocessing}
 \label{subsec:2d_slice_preprocessing}
 
@@ -564,6 +591,15 @@ Two ROI-generation conditions were used to investigate the effect of brain local
 The term \emph{oracle} denotes reference-mask-assisted localization, not perfectly accurate ground truth. The reference masks originated from automated segmentation followed by manual correction. For the predicted condition, errors in the estimated mask could change the crop center, extent, and surrounding image content even when some brain foreground was detected. Empty predicted masks were treated as crop-generation failures; a nonempty but inaccurate mask could still produce a crop.
 
 Subject, dynamic, and slice identities were retained to enable matched evaluation of the two cropping conditions. Crop availability, the matched comparison population, and the classification-evaluation protocol are detailed in Section~\ref{subsec:cropping-comparison}.
+
+Figure~\ref{fig:oracle_vs_predicted} illustrates the two mask-based cropping conditions and their downstream classification experiments.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.95\textwidth,height=0.65\textheight,keepaspectratio]{images/oracle_vs_predicted.pdf}
+    \caption{Oracle-mask and predicted-mask crop methodologies. The reference brain mask or the MobileNetV3-Large U-Net prediction guides extraction of a brain-centered intensity crop from the same MRI slice. Separate EfficientNet-B0 classifier variants enable comparison of the two localization conditions. Empty predicted masks do not yield a valid crop.}
+    \label{fig:oracle_vs_predicted}
+\end{figure}
 
 \subsection{EfficientNet-B0 Classification Architecture}
 \label{subsec:2d_efficientnet_architecture}

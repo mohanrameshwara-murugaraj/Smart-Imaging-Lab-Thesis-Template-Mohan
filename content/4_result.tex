@@ -147,6 +147,16 @@ Reported mean & 0.6449 & 0.4986 \\
 
 The archived evaluation retrieved reference masks using incomplete subject-specific linkage; dynamic numbers alone were insufficient to establish correct prediction--reference correspondence. These scores were therefore retained as historical observations, not accepted as valid held-out segmentation results. Their exact relationship to the separate five-volume inference inspection was not conclusively established.
 
+A subsequent recovery of the original MRI, reference masks, predicted masks and saved crops verified correspondence for three historical examples by matching the volume geometry and reproducing the stored crops. Figure~\ref{fig:results_preliminary_3d_verified} shows the highest- and lowest-Dice examples among these three recovered cases. Their corrected volume Dice values were 0.9909 and 0.9760, respectively, with IoU values of 0.9820 and 0.9531. Both demonstrate substantial overlap; neither is an example of segmentation failure. These selected observations do not replace the missing independent test evaluation or validate the earlier aggregate overlap values.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{images/preliminary_3d_segmentation_verified.pdf}
+\caption{Selected historical custom 3D U-Net outputs with verified MRI--mask and saved-crop correspondence. Each row shows the original MRI, reference contour (green), predicted contour (orange), and extracted brain ROI. The displayed Dice and IoU values refer to complete volumes, not the illustrated slices. The examples represent the extrema among three recovered cases and do not establish independent test performance.}
+\label{fig:results_preliminary_3d_verified}
+\end{figure}
+\FloatBarrier
+
 \subsection{Handcrafted Feature and Random Forest Experiments}
 \label{subsec:historical_rf_results}
 
@@ -201,7 +211,17 @@ The developed volumetric framework combined nnU-Net v2 brain segmentation, segme
 
 The nnU-Net v2 segmentation dataset contained 770 volumetric entries, allocated as 600 training and 170 test entries from 35 subjects. Some subject identities occurred in both partitions. The recorded model used a 3D full-resolution configuration with target voxel spacing of $3\times3\times3$\,mm$^3$, patch size $40\times160\times160$, and inference from fold 0.
 
-Predicted brain masks were used for subsequent volumetric cropping. The downstream classifier export provided 600 eligible input records, but their availability does not measure nnU-Net segmentation overlap or demonstrate that every candidate dynamic was processed successfully. Complete matched prediction, reference-mask, and test-metric records were not recovered. Thus, nnU-Net test Dice, IoU, sensitivity, specificity, and their per-volume distributions cannot be reported. The observed subject overlap in the dataset partition also prevents claims of independent-subject test performance.
+Predicted brain masks were used for subsequent volumetric cropping. The downstream classifier export provided 600 eligible input records, but their availability does not measure nnU-Net segmentation overlap or demonstrate that every candidate dynamic was processed successfully. Complete cohort-wide matched prediction, reference-mask, and test-metric records were not recovered. Thus, nnU-Net test Dice, IoU, sensitivity, specificity, and their per-volume distributions cannot be reported. The observed subject overlap in the dataset partition also prevents claims of independent-subject test performance.
+
+Figure~\ref{fig:results_nnunet_roi} illustrates a recovered example from the prepared training allocation, showing the original volume, reference and predicted brain contours, and saved ROI in two orthogonal voxel-array planes. The saved crop was reproduced from a recovered predicted mask; this illustration is not an independent test result.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{images/nnunet_segmentation_roi.pdf}
+\caption{Qualitative example of the developed nnU-Net v2 volumetric segmentation and ROI extraction. Two orthogonal voxel-array views show the MRI, reference contour (green), predicted contour (yellow), projected crop bounding box (dashed cyan), and extracted ROI. The crop is enlarged for display. This selected example originates from the training allocation and does not establish cohort-wide segmentation accuracy or physical-space crop registration.}
+\label{fig:results_nnunet_roi}
+\end{figure}
+\FloatBarrier
 
 \subsection{3D ResNet Training and Classification Results}
 \label{subsec:results_3d_model_selection}
@@ -316,11 +336,26 @@ During the first epoch, training Dice was 0.6612 and validation Dice was 0.0244.
 
 The highest recorded validation Dice of 0.8749 was achieved at epoch 39, with a corresponding validation IoU of 0.8471 and validation loss of 0.0918. At this epoch, training Dice was 0.9288. By the final recorded epoch, training Dice had increased slightly to 0.9303, whereas validation Dice was 0.8710. The epoch selected by validation Dice therefore differed from the final training epoch.
 
-% FIGURE PENDING: H01_segmentation_dice_history.pdf
-% Insert a real figure environment once the source PDF is committed.
-The original training and validation history figure was not available in the active repository at the time of writing. Only the verified epoch summary values reported above are interpreted here; no unverified training trajectory is reconstructed.
+Figure~\ref{fig:results_mobilenet_learning} presents the recovered training and validation histories across the 51 recorded epochs.
 
 The training and validation loss curves provide complementary evidence of optimization behavior. Although training loss declined substantially during the experiment, the validation loss fluctuated rather than decreasing uniformly. The selected validation Dice maximum provides the principal reference point for interpreting the recorded model-selection outcome.
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[t]{0.48\textwidth}
+\centering
+\includegraphics[width=\linewidth]{images/mobilenetv3_dice_history.pdf}
+\caption{Dice history}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.48\textwidth}
+\centering
+\includegraphics[width=\linewidth]{images/mobilenetv3_loss_history.pdf}
+\caption{Loss history}
+\end{subfigure}
+\caption{Recorded MobileNetV3-U-Net training and validation histories across 51 epochs. The dotted marker in (a) indicates epoch 39, at which the highest recorded validation Dice of 0.8749 was achieved. The loss curves in (b) illustrate the corresponding optimization trajectory.}
+\label{fig:results_mobilenet_learning}
+\end{figure}
+\FloatBarrier
 
 \subsection{Segmentation Performance on the Test Set}
 \label{subsec:results_2d_segmentation_test}
@@ -380,8 +415,15 @@ The lower mean Dice in the artifact-positive group demonstrates greater variabil
 
 The difference was also evident in predicted-mask availability. Among good-labelled slices, two of 1,258 (0.16\%) failed to produce a usable predicted crop, compared with 28 of 271 (10.33\%) artifact-labelled slices. These outcomes were associated with empty or unusable predicted masks.
 
-% FIGURE PENDING: R01_segmentation_dice_distribution.pdf
-The originally referenced per-slice Dice distribution figure was unavailable in the active repository. The subgroup summary statistics in Table~\ref{tab:2d_segmentation_label_subgroups} are retained without implying the availability of the full plotted distribution.
+Figure~\ref{fig:results_segmentation_dice_distribution} shows the recovered distribution of per-slice Dice scores for this restricted classifier test population. Because the two annotation groups have different sample counts, the histogram displays absolute frequencies rather than normalized proportions.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.76\textwidth]{images/segmentation_dice_distribution.pdf}
+\caption{Per-slice segmentation Dice by inherited parent-dynamic annotation in the restricted 1,529-slice classifier test population (1,258 Good-labelled and 271 Artifact-labelled slices), not the full 3,168-slice segmentation test set. Histogram heights are absolute slice counts. Dynamic-level annotations do not independently confirm visible artifacts in individual slices.}
+\label{fig:results_segmentation_dice_distribution}
+\end{figure}
+\FloatBarrier
 
 These subgroup results are based on inherited dynamic-level quality labels. They therefore indicate an association between the parent dynamic's quality category and segmentation reliability, rather than proving that every individual slice in the artifact-positive group visibly contains an artifact.
 
@@ -399,10 +441,24 @@ The differences between the epochs achieving the highest validation F1-score and
 
 The divergence between decreasing training loss and increasing validation loss indicates deteriorating validation loss despite continued optimization of the training objective. This pattern is consistent with limited generalization and possible overfitting, although the training histories alone do not establish its precise cause.
 
-% FIGURE PENDING: oracle- and predicted-classifier training/validation loss curves
-% Original exported figures were misnamed H02_segmentation_loss_history.pdf
-% under each respective classifier folder; correct their filenames and titles
-% before inserting them as a side-by-side LaTeX figure.
+The recovered learning curves in Figure~\ref{fig:results_efficientnet_learning} illustrate this divergence for both classifier variants.
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[t]{0.48\textwidth}
+\centering
+\includegraphics[width=\linewidth]{images/efficientnet_oracle_loss_history.pdf}
+\caption{Oracle-crop classifier}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.48\textwidth}
+\centering
+\includegraphics[width=\linewidth]{images/efficientnet_predicted_loss_history.pdf}
+\caption{Predicted-crop classifier}
+\end{subfigure}
+\caption{Recorded EfficientNet-B0 training and validation loss for the separately trained oracle-crop (12 epochs) and predicted-crop (17 epochs) classifiers. In both experiments, training loss decreased while validation loss increased, consistent with overfitting. The panels have different axis ranges and do not establish the checkpoints used for subsequent test prediction exports.}
+\label{fig:results_efficientnet_learning}
+\end{figure}
+\FloatBarrier
 
 \subsection{Slice-Level Artifact Classification Performance}
 
@@ -606,15 +662,17 @@ Importantly, both classifiers were evaluated against weak labels derived from dy
 \subsection{Qualitative Analysis of Incorrect Crops}
 \label{subsec:results_crop_qualitative}
 
-The selected MRI examples provide visual evidence of the distinction between successful segmentation, inaccurate localization, and complete crop failure. The revised qualitative panel contains original MRI slices, reference and predicted segmentation masks, and corresponding crop representations, with identifiers linking each example to its evaluation metadata.
+The selected MRI examples in Figure~\ref{fig:results_qualitative_crops} provide visual evidence of the distinction between successful segmentation, inaccurate localization, and complete crop failure. The anonymized examples retain links to their original evaluation metadata in the private research records.
 
-Two examples from the good-labelled subject \texttt{fetus9\_nz} illustrate relatively successful localization. Dynamic 13, slice 19, achieved a Dice coefficient of 0.9913, indicating close agreement between the reference and predicted masks. Dynamic 20, slice 11, achieved a Dice coefficient of 0.8996 and retained a usable predicted crop despite lower segmentation overlap.
+Examples (a) and (b), from Good-labelled dynamics, achieved Dice coefficients of 0.9913 and 0.8996, respectively, and both yielded predicted crops. Example (c), from an Artifact-labelled dynamic, had a Dice coefficient close to zero yet generated a predicted crop, demonstrating how a nonempty but anatomically inaccurate mask can pass the technical crop-generation condition. Example (d), also from an Artifact-labelled dynamic, had near-zero Dice and no usable predicted crop. The labels describe the parent dynamics, not independently confirmed slice-level artifacts.
 
-The artifact-positive example from \texttt{mibirth014701\_nz}, dynamic 20, slice 15, illustrates a different outcome. Its predicted segmentation had a Dice coefficient close to zero, yet a predicted crop was generated. This demonstrates how a non-empty but anatomically inaccurate segmentation mask can pass the technical crop-generation condition.
-
-In contrast, \texttt{mibirth013901\_nz}, dynamic 15, slice 20, had a near-zero Dice coefficient and no usable predicted crop. This example represents an explicit interruption of the automatic ROI-generation stage caused by a missing predicted brain region.
-
-% FIGURE PENDING: R09_revised_identified.pdf (actual, correctly identified MRI/mask/crop example panel).
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{images/qualitative_segmentation_crops.pdf}
+\caption{Four selected test-slice examples showing original MRI, reference contour (green), predicted contour (orange), oracle crop and predicted crop. Rows illustrate high overlap, successful localization with lower overlap, incorrect localization despite crop generation, and unavailable predicted crop. Dice values near zero are rounded to four decimal places. Each displayed image is independently normalized using its 1st and 99th intensity percentiles; absolute signal intensities cannot be compared across panels. Parent-dynamic annotations are inherited labels, not verified slice-level artifact annotations.}
+\label{fig:results_qualitative_crops}
+\end{figure}
+\FloatBarrier
 
 These cases establish two separate outcomes: missing crops after empty-mask predictions, and crops generated from masks with poor anatomical agreement. The recovered data do not quantify the causal effect of individual segmentation errors on classification predictions; moreover, the oracle- and predicted-crop classifiers were trained separately, so their performance differences cannot be attributed solely to predicted-mask accuracy.
 
@@ -640,8 +698,15 @@ The recovered scores yielded a ROC-AUC of 0.6944 and an average precision of 0.3
 
 An additional validation-based threshold search examined mean, median, maximum, and top-$k$ aggregation strategies. The recorded search included top-two, top-three, and top-five probability averages, combined with different binary thresholds and optional segmentation-failure criteria. These experiments demonstrated that the final classification outcomes depended on both the aggregation operator and its selected operating threshold.
 
-% FIGURE PENDING: R07 original 88-dynamic confusion matrix and/or R06 score distribution.
-% Source figures require insertion and scientific captions.
+Figure~\ref{fig:results_dynamic_scores} illustrates the overlap between the recovered aggregation scores of the two annotation groups, providing context for the limited discrimination and the sensitivity--specificity trade-off.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.88\textwidth]{images/dynamic_artifact_scores.pdf}
+\caption{Recovered baseline dynamic-level artifact aggregation scores for 88 test dynamics (70 Good and 18 Artifact). Scores are sorted independently within each annotation group; horizontal position denotes within-group rank, not acquisition order or matched dynamic identity. Overlapping score ranges illustrate the difficulty of separating the two groups with a single threshold.}
+\label{fig:results_dynamic_scores}
+\end{figure}
+\FloatBarrier
 
 \subsection{Classification Threshold Evaluation}
 \label{subsec:results_dynamic_thresholds}

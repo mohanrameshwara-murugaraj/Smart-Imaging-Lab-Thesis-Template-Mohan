@@ -7,6 +7,27 @@ Despite these advantages, obtaining reliable fetal diffusion MRI data remains ch
 
 Identifying artifact-corrupted acquisitions is therefore an important aspect of fetal dMRI quality control. Conventional retrospective assessment allows corrupted images to be identified after acquisition, while automated quality-control approaches offer opportunities for evaluating data with less manual intervention. The High-Efficiency Real-Time Motion Quantification and Re-Acquisition (HERON) framework was developed to support automated fetal diffusion MRI acquisition through motion assessment, image-quality evaluation, and reacquisition of affected diffusion volumes. Its development demonstrates the potential of incorporating quality assessment directly into fetal MRI acquisition workflows \autocite{avilesverdera2025heron}.
 
+Figure~\ref{fig:mri_quality_comparison} illustrates
+variations in signal intensity and anatomical visibility
+across Good- and Artifact-labelled fetal diffusion MRI
+dynamics.
+
+\captionsetup[figure]{
+    font=small,
+    labelfont=bf
+}
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{images/mri_quality_comparison}
+    \caption[Examples of fetal dMRI image quality]{
+        Representative fetal diffusion MRI slices from the
+        same subject at slice index 18. Panel (a) originates
+        from a Good-labelled dynamic, while panels (b) and
+        (c) originate from Artifact-labelled dynamics.
+    }
+    \label{fig:mri_quality_comparison}
+\end{figure}
+
 Existing methods for automated fetal MRI quality assessment employ different strategies, including image-derived quality measures, motion-related criteria, and machine learning. For example, FetMRQC combines image-quality metrics with a Random Forest model to predict expert quality ratings in fetal brain MRI. Although developed for anatomical T2-weighted images, this approach demonstrates how learned relationships between image characteristics and quality annotations can support automated assessment \autocite{sanchez2024fetmrqc}. These developments motivate further investigation of learning-based methods that can recognize artifact-related image characteristics directly from fetal diffusion MRI data.
 
 Within this context, the present thesis investigates two deep learning-based approaches for automated artifact detection in low-field fetal dMRI. The first approach uses three-dimensional (3D) image information to assess complete diffusion dynamics, while the second examines individual two-dimensional (2D) slices to investigate artifact detection at a finer processing level. Both approaches combine automatic fetal-brain localization with image-quality classification, enabling the evaluation of artifact-detection performance using different spatial representations.

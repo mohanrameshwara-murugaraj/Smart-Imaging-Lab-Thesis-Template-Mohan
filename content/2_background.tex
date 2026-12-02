@@ -152,6 +152,28 @@ In the present thesis, diffusion MRI is not used to estimate developmental bioma
 \subsection{Fetal Motion and Acquisition-Related Artifacts}
 
 Artifact mechanisms in diffusion MRI can be distinguished by whether they perturb the diffusion-encoded signal, the spatial correspondence of anatomy, or the image reconstruction. The following distinctions describe their physical and visual signatures rather than the published correction methods reviewed in Chapter 2 \autocite{malamateniou2013motion,snoussi2025haitch}.
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[
+        width=0.85\textwidth,
+        height=0.70\textheight,
+        keepaspectratio
+    ]{images/fetal_dmri_signal_loss.png}
+
+    \caption{Representative examples of signal-loss 
+    appearance in fetal diffusion MRI acquired at 
+    0.55~T. The left column (a, c, e) shows slices 
+    from dynamics labelled as good, while the right 
+    column (b, d, f) shows corresponding slice 
+    positions from dynamics labelled as artifact-affected.
+    Each image pair is displayed using a shared 
+    grayscale intensity range. Artifact labels were 
+    assigned at the dynamic level; individual slices 
+    have not been independently verified for specific 
+    artifact subtypes.}
+
+    \label{fig:fetal_dmri_signal_loss}
+\end{figure}
 
 \paragraph{Motion-Induced Signal Dropout}
 Macroscopic displacement during diffusion sensitization can produce spatially varying phase changes across spins contributing to the measured signal. Incomplete signal coherence may cause localized attenuation or severe loss of intensity within an acquired diffusion-weighted slice \autocite{snoussi2025haitch}. Such dropout may obscure parts of the fetal brain even when other slices remain interpretable. It must be distinguished from the expected signal attenuation caused by diffusion weighting itself, described in Section 3.2.1.

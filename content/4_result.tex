@@ -100,7 +100,17 @@ Epoch & Training loss & Training Dice \\
 \end{tabular}
 \end{table}
 
-Training Dice increased from 0.7825 to 0.9656 while loss decreased from 0.6177 to 0.0361. Improvement was strongest in the initial epochs and then progressed more gradually. No complete executed validation history or independently selected best-validation checkpoint was established. Thus, the final training Dice cannot be interpreted as held-out segmentation performance. The historical training objective also included Dice calculated after hard thresholding, meaning that the BCE component provided the effective differentiable optimization signal, as explained in Section~\ref{subsec:initial_3d_unet}.
+Training Dice increased from 0.7825 to 0.9656 while loss decreased from 0.6177 to 0.0361. Figure~\ref{fig:results_historical_3d_training_curves} shows the recovered epoch-wise histories.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.48\textwidth]{images/F05_historical_3D_training_loss.png}
+\hfill
+\includegraphics[width=0.48\textwidth]{images/F04_historical_3D_training_dice.png}
+\caption{Recovered training loss (left) and training Dice (right) across 25 epochs of the preliminary custom 3D U-Net. Both curves describe the training partition only; neither establishes validation convergence or held-out segmentation quality.}
+\label{fig:results_historical_3d_training_curves}
+\end{figure}
+ Improvement was strongest in the initial epochs and then progressed more gradually. No complete executed validation history or independently selected best-validation checkpoint was established. Thus, the final training Dice cannot be interpreted as held-out segmentation performance. The historical training objective also included Dice calculated after hard thresholding, meaning that the BCE component provided the effective differentiable optimization signal, as explained in Section~\ref{subsec:initial_3d_unet}.
 
 \paragraph{Limited inference inspection.}
 A five-volume inspection produced nonempty predicted masks and brain crops for three volumes; the remaining two yielded no brain foreground. Table~\ref{tab:historical_unet_crop_inspection} lists the recorded cases.
@@ -211,7 +221,15 @@ The developed volumetric framework combined nnU-Net v2 brain segmentation, segme
 
 The nnU-Net v2 segmentation dataset contained 770 volumetric entries, allocated as 600 training and 170 test entries from 35 subjects. Some subject identities occurred in both partitions. The recorded model used a 3D full-resolution configuration with target voxel spacing of $3\times3\times3$\,mm$^3$, patch size $40\times160\times160$, and inference from fold 0.
 
-Predicted brain masks were used for subsequent volumetric cropping. The downstream classifier export provided 600 eligible input records, but their availability does not measure nnU-Net segmentation overlap or demonstrate that every candidate dynamic was processed successfully. Complete cohort-wide matched prediction, reference-mask, and test-metric records were not recovered. Thus, nnU-Net test Dice, IoU, sensitivity, specificity, and their per-volume distributions cannot be reported. The observed subject overlap in the dataset partition also prevents claims of independent-subject test performance.
+Predicted brain masks were used for subsequent volumetric cropping. The downstream classifier export provided 600 eligible input records, but their availability does not measure nnU-Net segmentation overlap or demonstrate that every candidate dynamic was processed successfully. Complete cohort-wide matched prediction, reference-mask, and test-metric records were not recovered. A separate recovered fold-0 training log from November 29, 2025 documents five completed epochs on 480 training and 120 validation volume entries, with a reported mean validation Dice of 0.9404 from a subsequent validation procedure. The 600/170 allocation mentioned above and this 480/120 training/validation partition refer to different recorded partitions and should not be combined into a single independent test design. Neither split establishes independence at the fetus level. Figure~\ref{fig:results_nnunet_3d_training_progress} presents the logged training progress; the reported validation Dice does not replace an independent test evaluation.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{images/nnUNet_3D_training_progress.png}
+\caption{Recorded nnU-Net v2 \texttt{3d\_fullres} fold-0 training progress over epochs 0--4 in the November 29, 2025 session, showing training and validation loss, internal pseudo Dice, epoch duration, and learning-rate evolution. The logged fold contained 480 training and 120 validation volume entries, with subject overlap; pseudo Dice is not an independent-subject test score.}
+\label{fig:results_nnunet_3d_training_progress}
+\end{figure}
+ Thus, nnU-Net test Dice, IoU, sensitivity, specificity, and their per-volume distributions cannot be reported. The observed subject overlap in the dataset partition also prevents claims of independent-subject test performance.
 
 Figure~\ref{fig:results_nnunet_roi} illustrates a recovered example from the prepared training allocation, showing the original volume, reference and predicted brain contours, and saved ROI in two orthogonal voxel-array planes. The saved crop was reproduced from a recovered predicted mask; this illustration is not an independent test result.
 
@@ -230,6 +248,16 @@ Figure~\ref{fig:results_nnunet_roi} illustrates a recovered example from the pre
 The recovered classifier population comprised 600 brain-centered volumetric records from 35 subjects, with 508 Good and 92 Artifact annotations (15.3\% Artifact). The recorded training implementation specified 40 epochs, class-weighted sampling, focal loss, and checkpoint selection by Artifact-class F1-score. The stratified dynamic-level partition did not explicitly group subjects, allowing dynamics from one fetus to occur in different partitions.
 
 The complete executed training history, selected checkpoint epoch, and correspondence of the exported predictions with the data used to train and select that checkpoint were not established. A reliable training-convergence plot or independent validation score therefore could not be reconstructed. Earlier presentations described approximately 94\% volumetric classification accuracy, but shared checkpoint identity and evaluation population with the available export were not verified.
+
+The archived 600-prediction export was additionally partitioned retrospectively using the stratified 80/20 split specified in the recovered training script (seed 42). This assigns 480 dynamics to the reconstructed training partition and 120 to the reconstructed validation partition. Accuracy against the recorded labels was 93.33\% (448/480) and 94.17\% (113/120), respectively. Figure~\ref{fig:results_3d_reconstructed_partition_metrics} displays the associated classification metrics. These are \emph{post hoc} summaries of the saved predictions, not independently documented epoch-specific training/validation results or an unseen-subject evaluation. Matching the reconstructed split does not prove that the historical checkpoint was selected using precisely that frozen partition.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.86\textwidth]{images/02_partition_metrics.png}
+\caption{Accuracy, Artifact precision, recall and F1-score computed retrospectively from the 600 recorded ResNet predictions divided according to the training script's reconstructed 480/120 dynamic-level partition. Subject-level independence and exact checkpoint exposure are not verified; these are not independently held-out test results.}
+\label{fig:results_3d_reconstructed_partition_metrics}
+\end{figure}
+
 
 \subsection{Dynamic-Level Classification Performance}
 \label{subsec:results_3d_classification_metrics}
@@ -272,12 +300,39 @@ Artifact F1-score & 82.5\% \\
 \end{tabular}
 \end{table}
 
-The 100\% Artifact sensitivity applies only to the stored prediction population. Because the export does not establish each observation's training exposure or an independent test partition, these metrics cannot be interpreted as generalization to unseen fetuses. A separate 71-dynamic matched 3D--2D comparison is reported in Section~\ref{sec:results_3d_vs_2d}.
+The 100\% Artifact sensitivity applies only to the stored prediction population. The corresponding visualization is shown in Figure~\ref{fig:results_3d_resnet_export_confusion_plot}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.70\textwidth]{images/01_confusion_matrix.png}
+\caption{Confusion matrix for all 600 dynamics in the recovered 3D ResNet prediction export (469 true Good, 39 false Artifact, no missed Artifact, and 92 correctly predicted Artifact dynamics). The export includes records matching the reconstructed training and validation partitions; these are not independent test predictions.}
+\label{fig:results_3d_resnet_export_confusion_plot}
+\end{figure}
+ Because the export does not establish each observation's training exposure or an independent test partition, these metrics cannot be interpreted as generalization to unseen fetuses. A separate 71-dynamic matched 3D--2D comparison is reported in Section~\ref{sec:results_3d_vs_2d}.
+Figure~\ref{fig:results_3d_resnet_export_roc_pr} supplements the thresholded confusion matrix by showing the probability-score ranking behaviour in the same recorded population.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.48\textwidth]{images/03_roc_curve.png}
+\hfill
+\includegraphics[width=0.48\textwidth]{images/04_precision_recall_curve.png}
+\caption{Reconstructed ROC (left) and precision--recall (right) curves from artifact-probability scores for all 600 dynamics in the historical 3D ResNet export. These are descriptive ranking analyses of a population containing reconstructed model-development records, not independent-subject test curves.}
+\label{fig:results_3d_resnet_export_roc_pr}
+\end{figure}
+
 
 \subsection{Classification Errors and Failure Cases}
 \label{subsec:results_3d_classification_errors}
 
-The export contained 39 classification errors, all false-positive Artifact decisions for Good-labelled dynamics. No false-negative Artifact decision was present. The false-positive probabilities included both borderline and higher-confidence outputs, and affected multiple subjects and dynamics rather than a single recorded case.
+The export contained 39 classification errors, all false-positive Artifact decisions for Good-labelled dynamics. No false-negative Artifact decision was present. The false-positive probabilities included both borderline and higher-confidence outputs, and affected multiple subjects and dynamics rather than a single recorded case. Figure~\ref{fig:results_3d_resnet_probability_distribution} visualizes the score distributions by recorded class.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.84\textwidth]{images/05_probability_distribution.png}
+\caption{Distribution of exported 3D ResNet Artifact probabilities by recorded dynamic-level quality label, with the classification threshold at 0.5. The 600 recorded dynamics include reconstructed training and validation records, and the score distributions should not be interpreted as calibration or generalization on unseen fetuses.}
+\label{fig:results_3d_resnet_probability_distribution}
+\end{figure}
+
 
 The export did not provide a verified case-by-case linkage between errors and the corresponding original MRI, final nnU-Net mask, and brain crop. These predictions therefore cannot be assigned conclusively to image motion, signal intensity, segmentation inaccuracies, or other particular causes.
 

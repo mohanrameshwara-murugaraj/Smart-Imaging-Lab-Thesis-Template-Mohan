@@ -221,12 +221,12 @@ The developed volumetric framework combined nnU-Net v2 brain segmentation, segme
 
 The nnU-Net v2 segmentation dataset contained 770 volumetric entries, allocated as 600 training and 170 test entries from 35 subjects. Some subject identities occurred in both partitions. The recorded model used a 3D full-resolution configuration with target voxel spacing of $3\times3\times3$\,mm$^3$, patch size $40\times160\times160$, and inference from fold 0.
 
-Predicted brain masks were used for subsequent volumetric cropping. The downstream classifier export provided 600 eligible input records, but their availability does not measure nnU-Net segmentation overlap or demonstrate that every candidate dynamic was processed successfully. Complete cohort-wide matched prediction, reference-mask, and test-metric records were not recovered. A separate recovered fold-0 training log from November 29, 2025 documents five completed epochs on 480 training and 120 validation volume entries, with a reported mean validation Dice of 0.9404 from a subsequent validation procedure. The 600/170 allocation mentioned above and this 480/120 training/validation partition refer to different recorded partitions and should not be combined into a single independent test design. Neither split establishes independence at the fetus level. Figure~\ref{fig:results_nnunet_3d_training_progress} presents the logged training progress; the reported validation Dice does not replace an independent test evaluation.
+Predicted brain masks were used for subsequent volumetric cropping. The downstream classifier export provided 600 eligible input records, but their availability does not measure nnU-Net segmentation overlap or demonstrate that every candidate dynamic was processed successfully. Complete cohort-wide matched prediction, reference-mask, and test-metric records were not recovered. A separate recovered fold-0 training log documents five completed epochs on 480 training and 120 validation volume entries, with a reported mean validation Dice of 0.9404 from a subsequent validation procedure. The 600/170 allocation mentioned above and this 480/120 training/validation partition refer to different recorded partitions and should not be combined into a single independent test design. Neither split establishes independence at the fetus level. Figure~\ref{fig:results_nnunet_3d_training_progress} presents the logged training progress; the reported validation Dice does not replace an independent test evaluation.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.92\textwidth]{images/nnUNet_3D_training_progress.png}
-\caption{Recorded nnU-Net v2 \texttt{3d\_fullres} fold-0 training progress over epochs 0--4 in the November 29, 2025 session, showing training and validation loss, internal pseudo Dice, epoch duration, and learning-rate evolution. The logged fold contained 480 training and 120 validation volume entries, with subject overlap; pseudo Dice is not an independent-subject test score.}
+\caption{Recorded nnU-Net v2 \texttt{3d\_fullres} fold-0 training progress over epochs 0--4 in the recovered training run, showing training and validation loss, internal pseudo Dice, epoch duration, and learning-rate evolution. The logged fold contained 480 training and 120 validation volume entries, with subject overlap; pseudo Dice is not an independent-subject test score.}
 \label{fig:results_nnunet_3d_training_progress}
 \end{figure}
  Thus, nnU-Net test Dice, IoU, sensitivity, specificity, and their per-volume distributions cannot be reported. The observed subject overlap in the dataset partition also prevents claims of independent-subject test performance.
@@ -355,14 +355,14 @@ An offline acquisition-workflow simulation investigated automated analysis of ne
 \subsection{Offline Workflow Implementation}
 \label{subsec:results_3d_offline_simulation}
 
-The June 2026 demonstration used a folder-monitoring process to detect newly saved NIfTI files and trigger loading, segmentation, brain-centered cropping, 3D classification, and prediction logging. Historical descriptions identified file arrival, processing start and end, and resulting quality category as intended log fields. A Streamlit upload-and-predict interface provided a separate interactive demonstration.
+The offline workflow demonstration used a folder-monitoring process to detect newly saved NIfTI files and trigger loading, segmentation, brain-centered cropping, 3D classification, and prediction logging. Historical descriptions identified file arrival, processing start and end, and resulting quality category as intended log fields. A Streamlit upload-and-predict interface provided a separate interactive demonstration.
 
 Both interfaces accepted complete files already available for processing. Neither received data directly from the scanner during ongoing acquisition. Moreover, a complete execution-linked log covering every incoming file and every model-stage outcome was not recovered. The 600-record classifier prediction export described eligible downstream classifier records, not 600 independently verified folder-triggered workflow events.
 
 \subsection{Processing-Time Evaluation}
 \label{subsec:results_3d_workflow_timing}
 
-Historical development reports identified volumetric segmentation as a major contributor to processing time. The June 2026 supervisor update described approximately 15--25 seconds per scan for an earlier offline volumetric workflow; a September 2026 presentation separately described approximately 17--20 seconds per volume. A different September benchmark reported 5.901 milliseconds per volume for prepared-crop 3D ResNet classification, excluding nnU-Net segmentation and original brain cropping. Table~\ref{tab:results_3d_timing} preserves their different measurement scopes.
+Historical development reports identified volumetric segmentation as a major contributor to processing time. One historical report described approximately 15--25 seconds per scan for an offline volumetric workflow; a separate full-volume report described approximately 17--20 seconds per volume. A prepared-crop classifier benchmark reported 5.901 milliseconds per volume for prepared-crop 3D ResNet classification, excluding nnU-Net segmentation and original brain cropping. Table~\ref{tab:results_3d_timing} preserves their different measurement scopes.
 
 The time difference illustrates why prepared-crop classifier inference cannot represent complete volumetric processing latency. Nevertheless, the historical reports did not establish identical hardware, model versions, input dimensions, or timing boundaries. Their values were not pooled into a final end-to-end estimate. A full event-level distribution would require consistent measurement from file availability through loading, segmentation, crop extraction, classification, and output logging, which was not recovered. Further computational analysis is presented in Section~\ref{sec:results_computational_performance}.
 
@@ -916,7 +916,7 @@ Total & 59 & 12 & 71 \\
 \end{tabular}
 \end{table}
 
-The recovered comparison data contained 3D binary decisions and 2D aggregated scores, classifier triggers, segmentation-failure indicators, and final quality decisions. The reconstructed confusion matrices agreed with the September 2026 comparison presentation, and the 3D predictions matched the corresponding entries in the broader 600-dynamic ResNet export. These checks establish consistency of the recovered decisions, but not the original execution provenance or exclusion of the matched observations from ResNet training. This cohort is also distinct from the separate 88-dynamic dynamic-level test population in Section~\ref{sec:results_dynamic_decisions}.
+The recovered comparison data contained 3D binary decisions and 2D aggregated scores, classifier triggers, segmentation-failure indicators, and final quality decisions. The reconstructed confusion matrices agreed with the recorded matched-comparison presentation, and the 3D predictions matched the corresponding entries in the broader 600-dynamic ResNet export. These checks establish consistency of the recovered decisions, but not the original execution provenance or exclusion of the matched observations from ResNet training. This cohort is also distinct from the separate 88-dynamic dynamic-level test population in Section~\ref{sec:results_dynamic_decisions}.
 
 \subsection{Dynamic-Level Classification Comparison}
 \label{subsec:results_matched_pipeline_metrics}
@@ -1042,7 +1042,7 @@ Thus, segmentation failure contributed to five of the six true-positive 2D dynam
 
 The evaluation comprised only 71 dynamics from four subjects, including 12 Artifact-positive acquisitions. Each additional correctly identified positive would change sensitivity by approximately 8.3 percentage points, while observations from one fetus are not independent biological samples. No subject-clustered confidence interval or formal paired significance analysis was established.
 
-More importantly, the 71 recovered 3D predictions belonged to the wider 600-record ResNet export, without a complete executed training split or checkpoint-specific evaluation history. Training--evaluation overlap therefore cannot be excluded. Agreement with the September presentation and larger prediction export supports internal consistency, not independent-subject validation. The source matched CSV was also recovered as a candidate reconstruction without fully verified original execution provenance.
+More importantly, the 71 recovered 3D predictions belonged to the wider 600-record ResNet export, without a complete executed training split or checkpoint-specific evaluation history. Training--evaluation overlap therefore cannot be excluded. Agreement with the recorded comparison presentation and larger prediction export supports internal consistency, not independent-subject validation. The source matched CSV was also recovered as a candidate reconstruction without fully verified original execution provenance.
 
 The exact operating-rule selection and threshold provenance for the 2D matched decisions were not independently verified as frozen without inspection of this evaluation population. The comparison additionally involved different architectures and failure treatment: the 3D results were conditional on eligible prepared volume crops, whereas the 2D decision incorporated missing-crop flags.
 
@@ -1058,9 +1058,9 @@ Computational measurements investigated the practical cost of volumetric and sli
 
 The recorded 3D timing evidence covered two distinct scopes: historical processing of complete diffusion MRI volumes and classification of already prepared brain-centered volumetric crops.
 
-The June 2026 supervisor update described approximately 15--25 seconds per scan for an earlier offline volume-processing workflow, identifying nnU-Net segmentation as a principal computational bottleneck. A separate September 2026 report referred to approximately 17--20 seconds per volume for historical complete-volume processing. The exact hardware, model versions, image dimensions, and measurement boundaries were not conclusively verified as identical across these reports.
+An earlier offline-workflow report described approximately 15--25 seconds per scan for an earlier offline volume-processing workflow, identifying nnU-Net segmentation as a principal computational bottleneck. A separate full-volume processing report referred to approximately 17--20 seconds per volume for historical complete-volume processing. The exact hardware, model versions, image dimensions, and measurement boundaries were not conclusively verified as identical across these reports.
 
-A different September 2026 benchmark measured a mean time of 5.901\,ms per volume for the prepared-crop 3D ResNet classification path. This number excluded nnU-Net segmentation and extraction of the original brain-centered crop. It must therefore not be interpreted as complete segmentation-to-classification latency.
+A separate prepared-crop classifier benchmark measured a mean time of 5.901\,ms per volume for the prepared-crop 3D ResNet classification path. This number excluded nnU-Net segmentation and extraction of the original brain-centered crop. It must therefore not be interpreted as complete segmentation-to-classification latency.
 
 \begin{table}[htbp]
 \centering
@@ -1070,9 +1070,9 @@ A different September 2026 benchmark measured a mean time of 5.901\,ms per volum
 \hline
 Experiment & Reported time & Processing boundary \\
 \hline
-June 2026 offline workflow & Approx.\ 15--25\,s/scan & Historical complete-volume processing \\
-September 2026 historical workflow & Approx.\ 17--20\,s/volume & Historical full-pipeline report \\
-September 2026 3D ResNet benchmark & 5.901\,ms/volume & Prepared-crop classification; nnU-Net excluded \\
+Offline volumetric workflow report & Approx.\ 15--25\,s/scan & Historical complete-volume processing \\
+Separate full-volume workflow report & Approx.\ 17--20\,s/volume & Historical full-pipeline report \\
+Prepared-crop 3D ResNet benchmark & 5.901\,ms/volume & Prepared-crop classification; nnU-Net excluded \\
 \hline
 \end{tabular}
 \end{table}
@@ -1099,11 +1099,11 @@ Median & 2.758\,ms & 2.747\,ms \\
 \end{tabular}
 \end{table}
 
-The September 2026 stage-specific benchmark separately reported mean times of 0.472\,ms for segmentation preprocessing, 2.302\,ms for segmentation inference, 0.312\,ms for crop preprocessing, and 2.148\,ms for EfficientNet-B0 inference. The reported successful-slice processing time was 5.239\,ms, with a further 0.048\,ms for dynamic aggregation (Table~\ref{tab:results_2d_stage_latency}).
+The stage-specific 2D benchmark separately reported mean times of 0.472\,ms for segmentation preprocessing, 2.302\,ms for segmentation inference, 0.312\,ms for crop preprocessing, and 2.148\,ms for EfficientNet-B0 inference. The reported successful-slice processing time was 5.239\,ms, with a further 0.048\,ms for dynamic aggregation (Table~\ref{tab:results_2d_stage_latency}).
 
 \begin{table}[htbp]
 \centering
-\caption{Reported September 2026 2D processing timings. The complete measured per-slice outputs were unavailable for independent reconstruction of the displayed total.}
+\caption{Reported 2D processing timings. The complete measured per-slice outputs were unavailable for independent reconstruction of the displayed total.}
 \label{tab:results_2d_stage_latency}
 \begin{tabular}{lr}
 \hline
@@ -1119,7 +1119,7 @@ Dynamic aggregation & 0.048\,ms \\
 \end{tabular}
 \end{table}
 
-The four component means sum to 5.234\,ms, slightly different from the displayed 5.239\,ms successful-slice result. The presentation also reported a separate total of 5.257\,ms, which was not independently reconcilable with the recovered component measurements. These figures are retained as recorded rather than silently corrected. The September segmentation-inference component of 2.302\,ms also differs from the approximately 2.75\,ms dedicated benchmark; identical experimental conditions were not established.
+The four component means sum to 5.234\,ms, slightly different from the displayed 5.239\,ms successful-slice result. The presentation also reported a separate total of 5.257\,ms, which was not independently reconcilable with the recovered component measurements. These figures are retained as recorded rather than silently corrected. The stage-specific segmentation-inference component of 2.302\,ms also differs from the approximately 2.75\,ms dedicated benchmark; identical experimental conditions were not established.
 
 An earlier batch-size-32 throughput benchmark yielded 0.541\,ms per slice as an average throughput-derived cost. This is not equivalent to the latency of processing an isolated arriving slice and was therefore not used as the principal sequential inference estimate. All successful-slice measurements were conditional on obtaining the necessary classifier crop; their timing summaries did not establish complete behavior for unsuccessful segmentation or cropping cases.
 
@@ -1139,8 +1139,8 @@ Experiment & Reported time & Measurement scope \\
 2D batch-size-one segmentation & 2.748--2.759\,ms/slice & Segmentation inference only \\
 2D successful-slice pipeline & 5.239\,ms/slice & Preprocessing, segmentation, crop and classification \\
 3D prepared-crop classifier & 5.901\,ms/volume & ResNet classification; nnU-Net excluded \\
-3D historical full workflow, June & Approx.\ 15--25\,s/scan & Historical complete-volume processing \\
-3D historical full workflow, September & Approx.\ 17--20\,s/volume & Historical full-volume report \\
+3D offline workflow report & Approx.\ 15--25\,s/scan & Historical complete-volume processing \\
+3D separate full-volume report & Approx.\ 17--20\,s/volume & Historical full-volume report \\
 \hline
 \end{tabular}
 \end{table}
@@ -1149,7 +1149,7 @@ Comparing 5.239\,ms for successful 2D slice processing with 5.901\,ms for 3D pre
 
 The 3D approach required a completed dynamic before segmentation and quality classification. The 2D approach could process individual slices, but a full dynamic decision would require the selected number of slice evaluations, handling of crop failures, aggregation or a defined stopping rule, and any data-loading or acquisition overhead. A complete scanner-to-decision timing benchmark under matched conditions was not recovered.
 
-The September presentation included arithmetic illustrations based on the reported 5.239\,ms average successful-slice time: 18 slices correspond to approximately 94.3\,ms and 32 slices to approximately 167.6\,ms. These products assume the average time applies to every slice and omit additional system overhead. They are not measured early-stopping latencies or acquisition-time savings. Accordingly, the evidence suggests computationally inexpensive offline 2D inference, but does not establish a reproducible complete-pipeline 3D-to-2D speedup factor.
+The stage-specific timing report included arithmetic illustrations based on the reported 5.239\,ms average successful-slice time: 18 slices correspond to approximately 94.3\,ms and 32 slices to approximately 167.6\,ms. These products assume the average time applies to every slice and omit additional system overhead. They are not measured early-stopping latencies or acquisition-time savings. Accordingly, the evidence suggests computationally inexpensive offline 2D inference, but does not establish a reproducible complete-pipeline 3D-to-2D speedup factor.
 
 \subsection{Implications for Acquisition-Time Quality Assessment}
 \label{subsec:results_acquisition_time_implications}

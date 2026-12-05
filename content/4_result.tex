@@ -225,11 +225,12 @@ Predicted brain masks were used for subsequent volumetric cropping. The downstre
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.92\textwidth]{images/nnUNet_3D_training_progress.png}
+\includegraphics[width=0.90\textwidth,height=0.64\textheight,keepaspectratio]{images/nnUNet_3D_training_progress.png}
 \caption{Recorded nnU-Net v2 \texttt{3d\_fullres} fold-0 training progress over epochs 0--4 in the recovered training run, showing training and validation loss, internal pseudo Dice, epoch duration, and learning-rate evolution. The logged fold contained 480 training and 120 validation volume entries, with subject overlap; pseudo Dice is not an independent-subject test score.}
 \label{fig:results_nnunet_3d_training_progress}
 \end{figure}
- Thus, nnU-Net test Dice, IoU, sensitivity, specificity, and their per-volume distributions cannot be reported. The observed subject overlap in the dataset partition also prevents claims of independent-subject test performance.
+
+Thus, nnU-Net test Dice, IoU, sensitivity, specificity, and their per-volume distributions cannot be reported. The observed subject overlap in the dataset partition also prevents claims of independent-subject test performance.
 
 Figure~\ref{fig:results_nnunet_roi} illustrates a recovered example from the prepared training allocation, showing the original volume, reference and predicted brain contours, and saved ROI in two orthogonal voxel-array planes. The saved crop was reproduced from a recovered predicted mask; this illustration is not an independent test result.
 

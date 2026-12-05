@@ -92,5 +92,16 @@ The involvement of multiple experienced annotators, supported by standardized as
 A combined annotation framework covering individual-slice quality and complete-dynamic usability would provide a stronger basis for training and evaluating both processing approaches. It would also enable a more reliable investigation of how localized image degradation influences acquisition-level quality decisions.
 
 \subsection{Segmentation and Classification Improvements}
+
+Future improvements to the segmentation framework should prioritize reliable anatomical localization under challenging image-quality conditions rather than exclusively maximizing aggregate segmentation overlap. Targeted training strategies, including the increased representation of degraded images and artifact-relevant data augmentation, could improve robustness against signal loss and other acquisition-related degradation. The effectiveness of these strategies should be assessed through both segmentation metrics and the anatomical reliability of the resulting brain crops.
+
+Additional localization-quality checks could be incorporated to identify empty masks, anatomically implausible predictions, and unreliable regions of interest. Such checks could utilize predicted-mask characteristics, model uncertainty, or consistency with previously processed slices, without requiring reference masks during inference.
+
+Regarding artifact classification, future investigations should examine regularization, alternative training objectives, and class-imbalance strategies to address the observed limitations in generalization and sensitivity. Applying a single trained classifier to matched reference-mask and predicted-mask crops would also enable a more controlled investigation of the influence of localization errors on classification performance.
+
+The incorporation of spatial information from adjacent slices represents another potential improvement. Approaches based on neighbouring-slice inputs, lightweight 2.5D architectures, or sequential feature aggregation could provide additional anatomical context while retaining some computational advantages of slice-wise processing. For acquisition-oriented applications, such methods should use only information available at the time of the quality decision.
+
+Future model development should additionally investigate probability calibration and uncertainty-aware decision mechanisms. These improvements could support a distinction between acceptable image quality, suspected corruption, and insufficient evidence caused by unreliable processing. Their effectiveness should ultimately be assessed at the complete pipeline level, considering classification reliability, localization failures, computational requirements, and dynamic-level decision performance.
+
 \subsection{Further Independent Validation}
 \subsection{Prospective Real-Time Scanner Integration}

@@ -78,7 +78,19 @@ The principal contribution of this thesis is the development and experimental in
 Collectively, these contributions establish an experimental and methodological foundation for further research into automated fetal dMRI quality assessment. In particular, they emphasize the importance of evaluating the complete processing and decision-making workflow rather than considering segmentation or classification performance in isolation.
 
 \section{Future Work}
+
+The experimental findings and methodological limitations identified in this thesis provide several directions for future research. Further development should focus on improving the correspondence between image-quality annotations and model inputs, strengthening anatomical localization and artifact-classification reliability, and establishing independent evaluation protocols. In addition, prospective investigation of acquisition-oriented quality assessment is required to determine whether the developed approaches can support reliable and timely decisions during fetal diffusion MRI acquisition. The following subsections outline the principal research directions necessary to address these requirements.
+
 \subsection{Improved Artifact Annotations}
+
+A primary direction for future research is the development of more comprehensive image-quality annotations at both the dynamic and individual-slice levels. While dynamic-level annotations remain appropriate for evaluating complete diffusion acquisitions, expert-reviewed slice-level annotations would provide more reliable supervision for models operating on individual images.
+
+Future annotation protocols should distinguish visibly corrupted slices from unaffected slices within artifact-labelled dynamics. Where the available image information is insufficient to establish a reliable quality assessment, an explicit uncertain category should be retained rather than assigning a definitive binary label. Furthermore, annotations could distinguish different artifact mechanisms, including motion-related signal loss, geometric distortion, and other acquisition-related degradation. Such differentiation would enable the investigation of artifact-specific classification performance and help determine which forms of corruption require additional spatial context.
+
+The involvement of multiple experienced annotators, supported by standardized assessment criteria and inter-observer agreement analysis, would further strengthen the reliability of the reference labels. Where practical, independently reviewed anatomical masks could also improve the assessment of segmentation performance.
+
+A combined annotation framework covering individual-slice quality and complete-dynamic usability would provide a stronger basis for training and evaluating both processing approaches. It would also enable a more reliable investigation of how localized image degradation influences acquisition-level quality decisions.
+
 \subsection{Segmentation and Classification Improvements}
 \subsection{Further Independent Validation}
 \subsection{Prospective Real-Time Scanner Integration}

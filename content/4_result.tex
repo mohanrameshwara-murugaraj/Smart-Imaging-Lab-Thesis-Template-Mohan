@@ -610,34 +610,10 @@ Crop failure was concentrated among slices from artifact-positive dynamics. The 
 % Reconstructed directly from 2/1258 and 28/271 unavailable predicted crops in Table~\ref{tab:2d_segmentation_label_subgroups}; not an original experiment-exported plot.
 \begin{figure}[htbp]
 \centering
-\begin{tikzpicture}
-\begin{axis}[
-    ybar,
-    width=0.78\textwidth,
-    height=6cm,
-    ymin=0, ymax=12,
-    ylabel={Unavailable predicted crops (\%)},
-    symbolic x coords={Good,Artifact},
-    xtick=data,
-    xlabel={Inherited parent-dynamic quality label},
-    bar width=18pt,
-    nodes near coords,
-    nodes near coords align={vertical},
-    point meta=explicit symbolic,
-    enlarge x limits=0.35,
-    ymajorgrids=true,
-    grid style={dotted},
-]
-\addplot[fill=black!65,draw=black] coordinates {
-    (Good,0.16) [0.16\%]
-    (Artifact,10.33) [10.33\%]
-};
-\end{axis}
-\end{tikzpicture}
+\includegraphics[width=0.82\textwidth,height=0.34\textheight,keepaspectratio]{images/figure20_crop_failure_by_label.pdf}
 \caption{Unavailable predicted brain crops among selected test slices, stratified by inherited dynamic-quality annotation. Values are reconstructed from the recorded counts: 2 of 1,258 Good-labelled slices and 28 of 271 Artifact-labelled slices. The plot is descriptive and does not establish that each failed slice contains a visible artifact.}
 \label{fig:results_crop_failure_rates_reconstructed}
 \end{figure}
-% Insert only after committing the original, verified image PDF.
 
 The 30 failed test slices originated from two subjects: 22 from \texttt{mibirth013901\_nz} and eight from \texttt{mibirth014701\_nz}. These failures occurred across 12 distinct subject--dynamic combinations. Consequently, the failures were clustered within a limited number of subjects and dynamics, rather than representing 30 independent fetal observations.
 
@@ -826,31 +802,7 @@ F1-score & 24.0\% & 70.6\% & 60.0\% \\
 % Reconstructed directly from the 88-dynamic confusion matrices in Table~\ref{tab:results_failure_aware_policies}; not an original experiment-exported plot.
 \begin{figure}[htbp]
 \centering
-\begin{tikzpicture}
-\begin{axis}[
-    ybar,
-    width=0.89\textwidth,
-    height=7cm,
-    ymin=0,ymax=105,
-    ylabel={Classification rate (\%)},
-    symbolic x coords={Original,Balanced,Recall-oriented},
-    xtick=data,
-    xlabel={Dynamic-level decision policy},
-    bar width=13pt,
-    enlarge x limits=0.22,
-    legend style={at={(0.5,-0.23)},anchor=north,legend columns=2},
-    ymajorgrids=true,
-    grid style={dotted},
-]
-\addplot[fill=black!70,draw=black] coordinates {
-    (Original,16.7) (Balanced,66.7) (Recall-oriented,66.7)
-};
-\addplot[fill=black!20,draw=black] coordinates {
-    (Original,94.3) (Balanced,94.3) (Recall-oriented,85.7)
-};
-\legend{Artifact sensitivity,Specificity}
-\end{axis}
-\end{tikzpicture}
+\includegraphics[width=0.90\textwidth,height=0.38\textheight,keepaspectratio]{images/figure23_dynamic_policy_comparison.pdf}
 \caption{Artifact sensitivity and specificity of the three retrospective quality-decision policies on the same 88-dynamic test set (70 Good, 18 Artifact). Rates are reconstructed from the recorded confusion matrices. The balanced policy used median-score threshold 0.93 and one failed-crop trigger; the recall-oriented policy used a recorded top-five-mean threshold 0.98 and the same trigger. The original decision rule is reproduced as recorded.}
 \label{fig:results_dynamic_policies_reconstructed}
 \end{figure}

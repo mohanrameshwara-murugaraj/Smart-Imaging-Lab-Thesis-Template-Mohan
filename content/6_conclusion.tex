@@ -104,4 +104,15 @@ The incorporation of spatial information from adjacent slices represents another
 Future model development should additionally investigate probability calibration and uncertainty-aware decision mechanisms. These improvements could support a distinction between acceptable image quality, suspected corruption, and insufficient evidence caused by unreliable processing. Their effectiveness should ultimately be assessed at the complete pipeline level, considering classification reliability, localization failures, computational requirements, and dynamic-level decision performance.
 
 \subsection{Further Independent Validation}
+
+Further independent validation is necessary to establish the generalizability and reliability of the developed artifact-detection frameworks. Future investigations should employ larger and more diverse fetal diffusion MRI datasets, with strict subject-level separation between training, validation, and test populations for both segmentation and classification. Model selection and decision thresholds should be finalized using validation data before evaluation on an independent test population.
+
+A controlled comparison of volumetric and slice-wise approaches should be conducted using common evaluation subjects, consistent quality annotations, and clearly defined processing eligibility criteria. Evaluation should account for unsuccessful segmentation and classification inputs to provide a more comprehensive assessment of complete pipeline reliability. Statistical uncertainty estimates should additionally account for correlations between observations originating from the same fetal subject.
+
+External validation across different imaging centres, scanner systems, magnetic field strengths, and acquisition protocols would enable a broader assessment of model robustness. Where sufficient data are available, subgroup analyses should investigate the influence of gestational age, fetal pathology, acquisition parameters, and artifact characteristics on model performance.
+
+Future experiments should also retain comprehensive records of dataset partitions, preprocessing configurations, model checkpoints, training histories, and prediction outputs. Such documentation would strengthen experimental reproducibility and enable independently verifiable comparisons.
+
+Together, these measures would provide a stronger basis for determining whether the observed experimental findings generalize beyond the dataset and evaluation conditions considered in this thesis.
+
 \subsection{Prospective Real-Time Scanner Integration}

@@ -120,10 +120,14 @@
 \clearpairofpagestyles                  % clear default settings
 % \addtokomafont{pagehead}{\normalfont}   % use normal font for page header
 \addtokomafont{pagefoot}{\normalfont}
-\ofoot*{\thepage}                       % page number
+\ohead*{\thepage}                       % page number at top right on all numbered pages
 \automark{chapter}                     % update running header at every numbered chapter
 \renewcommand*{\chaptermarkformat}{}    % suppress chapter numbers in running headers only
-\ohead*{\headmark}                     % chapter title without chapter number
+\ihead*{\headmark}                     % retain chapter running title on the left
+\newpairofpagestyles{numberonly}{%
+    \clearpairofpagestyles
+    \ohead*{\thepage}%
+}
 
 
 % ##################################################

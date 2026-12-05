@@ -195,15 +195,15 @@
 % ##################################################
 % TABLE OF CONTENTS
 % ##################################################
-\KOMAoptions{toc=chapterentrydotfill}       % dotted lines for chapters
+\KOMAoptions{toc=chapterentrydotfill=false} % no dotted leaders for chapter entries
 \addtokomafont{chapterentry}{\normalfont\bfseries} % bold main chapter entries in Contents
-\setuptoc{toc}{totoc}                       % add ToC to ToC
+\unsettoc{toc}{totoc}                      % omit Contents self-entry
 
 % spacing
-\DeclareTOCStyleEntry[beforeskip=0cm]{chapter}{chapter}
-\DeclareTOCStyleEntry[beforeskip=0cm]{section}{section}
-\DeclareTOCStyleEntry[beforeskip=0cm]{default}{subsection}
-\DeclareTOCStyleEntry[beforeskip=0cm]{default}{subsubsection}
+\DeclareTOCStyleEntry[beforeskip=1em plus 1pt,indent=0pt,numwidth=1.5em]{chapter}{chapter}
+\DeclareTOCStyleEntry[beforeskip=0pt,indent=1.5em,numwidth=2.3em]{section}{section}
+\DeclareTOCStyleEntry[beforeskip=0pt,indent=3.8em,numwidth=3.2em]{default}{subsection}
+\DeclareTOCStyleEntry[beforeskip=0pt,indent=7em,numwidth=4.2em]{default}{subsubsection}
 % colons after entry names
 \BeforeStartingTOC[lof]{\def\autodot{:}}
 \BeforeStartingTOC[lot]{\def\autodot{:}}

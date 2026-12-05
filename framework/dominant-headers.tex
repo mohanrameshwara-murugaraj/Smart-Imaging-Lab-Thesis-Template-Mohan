@@ -103,7 +103,7 @@
     \tl_if_empty:NTF \l_thesis_best_tl {\MakeUppercase{\headmark}}{
       % Fall back to an ancestor if the chosen title cannot fit at 11 pt.
       \bool_while_do:nn {!\tl_if_empty_p:N\l_thesis_best_tl}{
-        \hbox_set:Nn \l_thesis_header_box {\MakeUppercase{\prop_item:NV\g_thesis_title_prop\l_thesis_best_tl}\quad\thepage}
+        \hbox_set:Nn \l_thesis_header_box {\MakeUppercase{\prop_item:NV\g_thesis_title_prop\l_thesis_best_tl}}
         \dim_compare:nNnTF {\box_wd:N\l_thesis_header_box}>{\textwidth}{
           \prop_get:NVNTF \g_thesis_parent_prop \l_thesis_best_tl \l_thesis_parent_tl {\tl_set_eq:NN\l_thesis_best_tl\l_thesis_parent_tl}{\tl_clear:N\l_thesis_best_tl}
         }{\prg_break:}
@@ -113,7 +113,6 @@
   \else
     \MakeUppercase{\headmark}
   \fi
-  \quad\thepage
   \group_end:
 }
 \ExplSyntaxOff

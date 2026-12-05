@@ -123,9 +123,10 @@
 \automark{chapter}                     % chapter running titles
 \renewcommand*{\chaptermarkformat}{\chaptername~\thechapter.\enskip}
 \ohead*{\ThesisDominantHeader} % dominant section or chapter, top right
+\ofoot*{\ThesisHeaderFont\thepage} % upright page number, bottom right
 \newpairofpagestyles{numberonly}{%
     \clearpairofpagestyles
-    \ohead*{\ThesisHeaderFont\thepage}%
+    \ofoot*{\ThesisHeaderFont\thepage}%
 }
 
 

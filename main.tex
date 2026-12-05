@@ -27,7 +27,8 @@
 % Keep Roman numbering throughout the front matter.
 \newpairofpagestyles{contentspages}{%
     \clearpairofpagestyles
-    \ohead*{\ThesisHeaderFont\itshape\MakeUppercase{\contentsname}\quad\thepage}%
+    \ohead*{\ThesisHeaderFont\itshape\MakeUppercase{\contentsname}}%
+    \ofoot*{\ThesisHeaderFont\thepage}%
 }
 \begingroup
 \pagestyle{contentspages}

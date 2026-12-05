@@ -74,6 +74,41 @@
       }}
   }
 }
+% Index previous-pass heading positions once, rather than scan all
+% headings for every page. The coverage and parent-fallback rules are unchanged.
+\prop_new:N \g_thesis_page_events_prop
+\prop_new:N \g_thesis_page_start_prop
+\prop_new:N \g_thesis_page_last_prop
+\bool_new:N \g_thesis_index_ready_bool
+\int_new:N \g_thesis_last_page_int
+\tl_new:N \g_thesis_last_topic_tl
+\cs_generate_variant:Nn \prop_get:NnNTF {Nx}
+\cs_generate_variant:Nn \prop_gput:Nnn {Nxx}
+\cs_new_protected:Npn \thesis_index_event:nn #1#2 {
+  \int_set:Nn \l_thesis_eventpage_int {\zref@extractdefault{#1}{page}{0}}
+  \int_compare:nNnT {\l_thesis_eventpage_int}>{0}{
+    \int_gset:Nn \g_thesis_last_page_int {\int_max:nn{\g_thesis_last_page_int}{\l_thesis_eventpage_int}}
+    \prop_get:NxNTF \g_thesis_page_events_prop {\int_use:N\l_thesis_eventpage_int}\l_tmpa_tl {}{\tl_clear:N\l_tmpa_tl}
+    \prop_gput:Nxx \g_thesis_page_events_prop {\int_use:N\l_thesis_eventpage_int}{\exp_not:V\l_tmpa_tl\exp_not:N\thesis_event:nn{\exp_not:n{#1}}{\exp_not:n{#2}}}
+    \prop_gput:Nxx \g_thesis_page_last_prop {\int_use:N\l_thesis_eventpage_int}{\exp_not:n{#2}}
+  }
+}
+\cs_new_protected:Npn \thesis_build_index: {
+  \bool_if:NF \g_thesis_index_ready_bool {
+    \seq_map_inline:Nn \g_thesis_events_seq {\thesis_index_event:nn ##1}
+    \tl_gclear:N \g_thesis_last_topic_tl
+    \int_step_inline:nn {\g_thesis_last_page_int}{
+      \prop_gput:Nxx \g_thesis_page_start_prop {##1}{\exp_not:V\g_thesis_last_topic_tl}
+      \prop_get:NnNTF \g_thesis_page_last_prop {##1}\l_tmpa_tl {\tl_gset_eq:NN\g_thesis_last_topic_tl\l_tmpa_tl}{}
+    }
+    \bool_gset_true:N \g_thesis_index_ready_bool
+  }
+}
+\cs_new_protected:Npn \thesis_indexed_events: {
+  \thesis_build_index:
+  \prop_get:NxNTF \g_thesis_page_start_prop {\int_use:N\l_thesis_page_int}\l_thesis_active_tl {}{\tl_set_eq:NN\l_thesis_active_tl\g_thesis_last_topic_tl}
+  \prop_get:NxNTF \g_thesis_page_events_prop {\int_use:N\l_thesis_page_int}\l_tmpa_tl {\tl_use:N\l_tmpa_tl}{}
+}
 \cs_new_protected:Npn \thesis_choose: {
   \prop_clear:N \l_thesis_coverage_prop
   \tl_clear:N \l_thesis_active_tl
@@ -83,7 +118,7 @@
   \int_set:Nn \l_thesis_top_int {\dim_to_decimal_in_sp:n{\paperheight-1in-\voffset-\topmargin-\headheight-\headsep}}
   \int_set:Nn \l_thesis_bottom_int {\l_thesis_top_int-\dim_to_decimal_in_sp:n{\textheight}}
   \int_set_eq:NN \l_thesis_cursor_int \l_thesis_top_int
-  \seq_map_inline:Nn \g_thesis_events_seq {\thesis_event:nn ##1}
+  \thesis_indexed_events:
   \thesis_add_span:n {\l_thesis_cursor_int-\l_thesis_bottom_int}
   \int_zero:N \l_thesis_bestdepth_int
   % Near ties (within 5 percentage points of equal coverage) choose parent.

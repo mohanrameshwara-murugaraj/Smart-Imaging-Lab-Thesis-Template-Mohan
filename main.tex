@@ -24,8 +24,12 @@
 \include{content/0_abstract}            % German and English abstracts
 
 % Keep Roman numbering throughout the front matter.
+\newpairofpagestyles{contentspages}{%
+    \clearpairofpagestyles
+    \ohead*{\contentsname\quad\thepage}%
+}
 \begingroup
-\pagestyle{numberonly}
+\pagestyle{contentspages}
 \renewcommand*{\chapterpagestyle}{numberonly}
 \tableofcontents                        % Contents
 \clearpage
@@ -43,15 +47,15 @@
 \include{content/5_discussion}
 \include{content/6_conclusion}
 
-% Bibliography
-\printbibliography
-
 % Reference lists at the end of the thesis, with continuous Arabic numbering.
 \clearpage
 \listoffigures                          % List of Figures
 \listoftables                           % List of Tables
 \listofalgorithms\markboth{List of Algorithms}{}
 \include{framework/abbreviations}       % Abbreviations
+
+% Bibliography: final section of the thesis.
+\printbibliography
 
 
 

@@ -50,6 +50,33 @@ The reported mean successful-slice processing time of approximately 5.2 ms suppo
 Nevertheless, differences in processing units, timing boundaries, and experimental conditions prevent a controlled end-to-end computational comparison with the volumetric approach. The offline demonstrations did not establish prospective decision accuracy, actual acquisition-time savings, or direct integration with MRI scanner control systems. The results therefore support the computational potential of slice-wise quality assessment, while its operational effectiveness during image acquisition remains subject to prospective validation.
 
 \section{Main Scientific and Technical Contributions}
+
+The principal contribution of this thesis is the development and experimental investigation of an integrated approach to fetal diffusion MRI quality assessment, in which anatomical localization, artifact classification, and acquisition-level decision-making are considered interconnected components. The main scientific and technical contributions can be summarized as follows:
+
+\begin{enumerate}
+    \item \textbf{Development of complementary artifact-detection frameworks.}
+
+    Two segmentation-guided processing frameworks were implemented for volumetric and slice-wise quality assessment. Their development established alternative technical approaches for investigating artifact detection at different levels of spatial information and data availability.
+
+    \item \textbf{Systematic investigation of anatomical localization reliability.}
+
+    The comparison of reference-mask-assisted and predicted-mask-based classification, together with the analysis of empty masks and anatomically inaccurate crops, provided an experimental basis for examining the relationship between brain localization and artifact assessment. This analysis distinguished successful crop generation from reliable anatomical localization.
+
+    \item \textbf{Investigation of annotation granularity and classification reliability.}
+
+    The research identified the methodological implications of transferring dynamic-level quality annotations to individual MRI slices. The experimental findings emphasized the importance of aligning classification targets with the spatial information available to the model and the intended level of quality assessment.
+
+    \item \textbf{Development of segmentation-failure-aware quality assessment.}
+
+    The integration of unsuccessful brain localization into dynamic-level decision strategies extended quality assessment beyond conventional classifier probabilities. This approach demonstrated how observable processing failures could contribute additional information to retrospective acquisition-level decisions.
+
+    \item \textbf{Establishment of an offline acquisition-oriented evaluation framework.}
+
+    The implementation of volumetric and sequential slice-wise processing demonstrations, supported by computational measurements and comparative experiments, provided a technical foundation for investigating acquisition-oriented quality control without requiring direct scanner integration.
+\end{enumerate}
+
+Collectively, these contributions establish an experimental and methodological foundation for further research into automated fetal dMRI quality assessment. In particular, they emphasize the importance of evaluating the complete processing and decision-making workflow rather than considering segmentation or classification performance in isolation.
+
 \section{Future Work}
 \subsection{Improved Artifact Annotations}
 \subsection{Segmentation and Classification Improvements}

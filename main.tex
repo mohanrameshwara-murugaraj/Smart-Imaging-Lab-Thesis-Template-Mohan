@@ -25,7 +25,12 @@
 
 % Arabic numbering starts after the English abstract.
 \mainmatter
+\begingroup
+\pagestyle{numberonly}
+\renewcommand*{\chapterpagestyle}{numberonly}
 \tableofcontents                        % Contents
+\clearpage
+\endgroup
 \listoffigures                          % List of Figures
 \listoftables                           % List of Tables
 \listofalgorithms\markboth{List of Algorithms}{}
@@ -33,7 +38,10 @@
 
 % Main content
 \include{content/1_introduction}
+% Hide only Chapter 2 section entries in the printed table of contents.
+\addtocontents{toc}{\protect\setcounter{tocdepth}{0}}
 \include{content/2_state_of_art}
+\addtocontents{toc}{\protect\setcounter{tocdepth}{3}}
 \include{content/2_background}
 \include{content/3_method}
 \include{content/4_result}

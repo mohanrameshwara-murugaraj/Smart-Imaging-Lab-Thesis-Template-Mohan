@@ -14,6 +14,41 @@ Computational measurements and offline acquisition-workflow simulations addition
 Overall, the research established complementary volumetric and slice-wise frameworks for fetal dMRI quality assessment. The findings highlighted the trade-offs between volumetric spatial information, computational requirements, anatomical localization reliability, and annotation granularity. Rather than establishing the universal superiority of either approach, this work provides an experimental foundation for developing acquisition-oriented fetal dMRI quality-control systems and identifies the methodological and technical requirements necessary for their further validation.
 
 \section{Answers to the Research Questions}
+
+The five research questions introduced in Chapter 1 are addressed below on the basis of the experimental findings and their associated methodological limitations.
+
+\noindent\textbf{RQ1: How effectively can a 3D deep learning pipeline identify artifact-corrupted fetal diffusion MRI dynamics using volumetric image information?}
+
+The developed volumetric framework provided a functional approach to dynamic-level artifact assessment, preserving spatial relationships across slices and aligning the classification input with the granularity of the original quality annotations.
+
+The recovered 3D ResNet prediction export achieved an accuracy of 93.5\% and an artifact sensitivity of 100\% across 600 dynamics, indicating promising agreement with the available annotations. However, unresolved training exposure, the absence of independently verified nnU-Net test metrics, and incomplete end-to-end processing coverage prevent these results from establishing the generalization performance or overall reliability of the complete pipeline. The volumetric approach therefore demonstrates potential for dynamic-level artifact assessment, although its effectiveness on independently evaluated fetal subjects remains unconfirmed.
+
+\noindent\textbf{RQ2: How effectively can a 2D deep learning pipeline perform fetal-brain localization and artifact classification using individual diffusion MRI slices?}
+
+MobileNetV3-U-Net achieved a reported test Dice score of 0.8620 across 3,168 slices from four held-out subjects, supporting its suitability as a fetal-brain localization component. Predicted brain crops were available for 98.2\% of the 9,113 selected classification samples, although crop availability did not necessarily indicate anatomically accurate localization.
+
+EfficientNet-B0 achieved sensitivities against inherited artifact labels of 26.2\% and 23.5\% using reference-mask and predicted-mask crops, respectively, in their corresponding test populations. On the common subset of 1,499 slices, these sensitivities were 19.3\% and 23.5\%, respectively, with predicted-crop classification producing more false-positive decisions. Since the classifiers were trained separately, their performance differences cannot be attributed solely to segmentation accuracy.
+
+The limited sensitivity of both classifiers indicates that reference-mask-assisted localization alone was insufficient to resolve the classification problem. Reduced spatial context and uncertainty associated with inherited quality annotations represent plausible contributing factors. Consequently, the 2D framework demonstrated effective fetal-brain localization, but reliable recognition of visibly corrupted individual slices remains unestablished.
+
+\noindent\textbf{RQ3: What differences can be observed between volumetric and slice-wise artifact detection in terms of classification performance and the information available for quality assessment?}
+
+The matched evaluation of 71 diffusion dynamics revealed distinct classification error profiles. The recorded accuracies of the 3D and 2D approaches were 87.3\% and 85.9\%, respectively, corresponding to a difference of only one correctly classified dynamic. The volumetric approach exhibited higher recorded artifact sensitivity (100\% compared with 50.0\%), whereas the slice-wise approach achieved higher specificity (93.2\% compared with 84.7\%).
+
+These observations illustrate the trade-off between access to complete volumetric information and the possibility of evaluating individual slices as they become available. However, unresolved 3D training exposure, the limited number of subjects, and differences in decision mechanisms prevent the observed performance differences from being attributed solely to input dimensionality. The comparison therefore identifies complementary characteristics rather than establishing the superiority of either approach.
+
+\noindent\textbf{RQ4: How do slice-level prediction aggregation and segmentation-failure handling influence artifact detection at the dynamic level?}
+
+The balanced failure-aware strategy, selected using validation data, increased artifact sensitivity from 16.7\% to 66.7\% while maintaining specificity at 94.3\% across 88 test dynamics. The recall-oriented strategy achieved the same sensitivity but reduced specificity to 85.7\%, indicating that more permissive decision criteria did not necessarily provide additional artifact detections.
+
+Ten of the twelve true-positive decisions under the balanced strategy originated from segmentation-failure triggers. This finding indicates that unsuccessful anatomical localization provided additional information relevant to retrospective dynamic-level quality assessment. The improvement, however, does not represent increased standalone classifier sensitivity, and localization failure cannot independently confirm visible image corruption. Explicit failure handling is therefore supported within the evaluated setting, while the reliability of its operating thresholds requires further independent validation.
+
+\noindent\textbf{RQ5: What can offline scanner-simulation experiments and computational measurements establish about the potential use of the developed approaches in acquisition-oriented quality control?}
+
+The reported mean successful-slice processing time of approximately 5.2 ms supports the computational feasibility of the evaluated preprocessing, segmentation, crop preparation, and classification operations under offline conditions. Sequential processing and first-trigger stopping logic were also implemented using reconstructed MRI data.
+
+Nevertheless, differences in processing units, timing boundaries, and experimental conditions prevent a controlled end-to-end computational comparison with the volumetric approach. The offline demonstrations did not establish prospective decision accuracy, actual acquisition-time savings, or direct integration with MRI scanner control systems. The results therefore support the computational potential of slice-wise quality assessment, while its operational effectiveness during image acquisition remains subject to prospective validation.
+
 \section{Main Scientific and Technical Contributions}
 \section{Future Work}
 \subsection{Improved Artifact Annotations}

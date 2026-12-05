@@ -18,9 +18,13 @@
 
 % Roman numbering
 \frontmatter
-\pagenumbering{Roman}
+\pagenumbering{roman}
 
-\include{content/0_abstract}            % Abstract
+\include{framework/declaration_of_authorship} % Declaration before abstracts
+\include{content/0_abstract}            % German and English abstracts
+
+% Arabic numbering starts after the English abstract.
+\mainmatter
 \tableofcontents                        % Contents
 \listoffigures                          % List of Figures
 \listoftables                           % List of Tables
@@ -28,7 +32,6 @@
 \include{framework/abbreviations}       % Abbreviations
 
 % Main content
-\mainmatter
 \include{content/1_introduction}
 \include{content/2_state_of_art}
 \include{content/2_background}
@@ -40,8 +43,6 @@
 % Bibliography
 \printbibliography
 
-% Declaration of Authorship
-\include{framework/declaration_of_authorship}   
 
 
 \end{document}

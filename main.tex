@@ -37,10 +37,24 @@
 % Main content: Arabic numbering starts at page 1.
 \mainmatter
 \include{content/1_introduction}
-% Hide only Chapter 2 section entries in the printed table of contents.
-\addtocontents{toc}{\protect\setcounter{tocdepth}{0}}
+% Suppress only Chapter 2's non-chapter TOC entries at the point of writing.
+% Preserve numbered headings, cross-references, and figure/table list entries.
+\let\ThesisSavedAddContentsLine\addcontentsline
+\renewcommand*{\addcontentsline}[3]{%
+    \def\ThesisContentsFile{#1}%
+    \def\ThesisContentsLevel{#2}%
+    \def\ThesisTocFile{toc}%
+    \def\ThesisChapterLevel{chapter}%
+    \ifx\ThesisContentsFile\ThesisTocFile
+        \ifx\ThesisContentsLevel\ThesisChapterLevel
+            \ThesisSavedAddContentsLine{#1}{#2}{#3}%
+        \fi
+    \else
+        \ThesisSavedAddContentsLine{#1}{#2}{#3}%
+    \fi
+}
 \include{content/2_state_of_art}
-\addtocontents{toc}{\protect\setcounter{tocdepth}{3}}
+\let\addcontentsline\ThesisSavedAddContentsLine
 \include{content/2_background}
 \include{content/3_method}
 \include{content/4_result}

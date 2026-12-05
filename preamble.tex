@@ -120,10 +120,9 @@
 \clearpairofpagestyles                  % clear default settings
 % \addtokomafont{pagehead}{\normalfont}   % use normal font for page header
 \addtokomafont{pagefoot}{\normalfont}
-\ohead*{\thepage}                       % page number at top right on all numbered pages
-\automark{chapter}                     % update running header at every numbered chapter
-\renewcommand*{\chaptermarkformat}{}    % suppress chapter numbers in running headers only
-\ihead*{\headmark}                     % retain chapter running title on the left
+\automark{chapter}                     % chapter running titles
+\renewcommand*{\chaptermarkformat}{\chaptername~\thechapter.\enskip}
+\ohead*{\normalfont\itshape\MakeUppercase{\headmark}\quad\thepage} % uppercase chapter title and page number, top right
 \newpairofpagestyles{numberonly}{%
     \clearpairofpagestyles
     \ohead*{\thepage}%
@@ -197,7 +196,7 @@
 % TABLE OF CONTENTS
 % ##################################################
 \KOMAoptions{toc=chapterentrydotfill}       % dotted lines for chapters
-\addtokomafont{chapterentry}{\normalfont}   % use normal font for chapter entries
+\addtokomafont{chapterentry}{\normalfont\bfseries} % bold main chapter entries in Contents
 \setuptoc{toc}{totoc}                       % add ToC to ToC
 
 % spacing

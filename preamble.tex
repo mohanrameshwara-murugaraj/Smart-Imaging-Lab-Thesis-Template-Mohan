@@ -5,7 +5,8 @@
 \usepackage[T1]{fontenc}        % 8-bit font encoding
 \usepackage[utf8]{inputenc}     % UTF-8 input encoding
 
-\usepackage[draft]{todonotes}   % notes showed
+\setlength{\marginparwidth}{2cm} % adequate margin width for todonotes
+\usepackage[draft]{todonotes}   % draft notes
 
 % ##################################################
 % DOCUMENT VARIABLES
@@ -236,7 +237,7 @@
 % ##################################################
 % ABBREVIATIONS
 % ##################################################
-\usepackage{acronym} % List curated abbreviations even when prose uses literal forms.
+\usepackage[nohyperlinks]{acronym} % Curated list; avoid unresolved links for literal acronym usage.
 
 
 % ##################################################

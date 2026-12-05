@@ -122,10 +122,10 @@
 \addtokomafont{pagefoot}{\normalfont}
 \automark{chapter}                     % chapter running titles
 \renewcommand*{\chaptermarkformat}{\chaptername~\thechapter.\enskip}
-\ohead*{\normalfont\itshape\MakeUppercase{\headmark}\quad\thepage} % uppercase chapter title and page number, top right
+\ohead*{\ThesisDominantHeader} % dominant section or chapter, top right
 \newpairofpagestyles{numberonly}{%
     \clearpairofpagestyles
-    \ohead*{\thepage}%
+    \ohead*{\ThesisHeaderFont\thepage}%
 }
 
 
@@ -271,3 +271,6 @@
 % ##################################################
 % better referencing of images, tables, etc.
 \usepackage[nameinlink, noabbrev]{cleveref} 
+
+% Dynamic running headers and shared 11 pt header font.
+\input{framework/dominant-headers}

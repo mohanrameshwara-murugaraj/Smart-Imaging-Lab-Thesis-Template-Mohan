@@ -1,0 +1,127 @@
+% Running headers based on previous-pass vertical heading positions.
+\usepackage{zref-savepos}
+\makeatletter
+\newif\ifThesisTrackTopics
+\newcommand*\ThesisHeaderFont{\normalfont\fontsize{11pt}{13pt}\selectfont}
+\newcounter{thesisheadingevent}
+\ExplSyntaxOn
+\seq_new:N \g_thesis_events_seq
+\prop_new:N \g_thesis_title_prop
+\prop_new:N \g_thesis_parent_prop
+\prop_new:N \l_thesis_coverage_prop
+\tl_new:N \l_thesis_active_tl
+\tl_new:N \l_thesis_chapter_tl
+\tl_new:N \l_thesis_walk_tl
+\tl_new:N \l_thesis_parent_tl
+\tl_new:N \l_thesis_best_tl
+\int_new:N \l_thesis_cursor_int
+\int_new:N \l_thesis_top_int
+\int_new:N \l_thesis_bottom_int
+\int_new:N \l_thesis_y_int
+\int_new:N \l_thesis_page_int
+\int_new:N \l_thesis_eventpage_int
+\int_new:N \l_thesis_span_int
+\int_new:N \l_thesis_bestdepth_int
+\int_new:N \l_thesis_depth_int
+\box_new:N \l_thesis_header_box
+\cs_generate_variant:Nn \prop_get:NnNTF {NV}
+\cs_generate_variant:Nn \prop_put:Nnn {NVx}
+\cs_generate_variant:Nn \prop_item:Nn {NV}
+\cs_new_protected:Npn \ThesisHeadingRecord #1#2#3#4 {
+  \seq_gput_right:Nn \g_thesis_events_seq {{#1}{#2}}
+  \prop_gput:Nnn \g_thesis_title_prop {#2}{#4}
+  \prop_gput:Nnn \g_thesis_parent_prop {#2}{#3}
+}
+\cs_new_protected:Npn \thesis_record:nnnn #1#2#3#4 {
+  \stepcounter{thesisheadingevent}
+  \edef\thesis@event{thesis-heading-\arabic{thesisheadingevent}}
+  \zref@savepos
+  \zref@labelbyprops{\thesis@event}{page,posy}
+  \protected@write\@auxout{}{\string\ThesisHeadingRecord{\thesis@event}{#1}{#2}{#3\space\unexpanded{#4}}}
+}
+\cs_new_protected:Npn \ThesisRecordTopic #1#2 {
+  \ifThesisTrackTopics
+    \str_case:nn {#1}{
+      {chapter}{\thesis_record:nnnn{\thechapter}{}{\chaptername\space\thechapter.}{#2}}
+      {section}{\thesis_record:nnnn{\thesection}{\thechapter}{\thesection.}{#2}}
+      {subsection}{\thesis_record:nnnn{\thesubsection}{\thesection}{\thesubsection.}{#2}}
+      {subsubsection}{\thesis_record:nnnn{\thesubsubsection}{\thesubsection}{\thesubsubsection.}{#2}}
+    }
+  \fi
+}
+\cs_new_protected:Npn \thesis_add_span:n #1 {
+  \int_set:Nn \l_thesis_span_int {\int_max:nn{0}{#1}}
+  \tl_set_eq:NN \l_thesis_walk_tl \l_thesis_active_tl
+  \bool_while_do:nn {!\tl_if_empty_p:N \l_thesis_walk_tl}{
+    \prop_get:NVNTF \l_thesis_coverage_prop \l_thesis_walk_tl \l_tmpa_tl
+      {\prop_put:NVx \l_thesis_coverage_prop \l_thesis_walk_tl {\int_eval:n{\l_tmpa_tl+\l_thesis_span_int}}}
+      {\prop_put:NVx \l_thesis_coverage_prop \l_thesis_walk_tl {\int_use:N\l_thesis_span_int}}
+    \prop_get:NVNTF \g_thesis_parent_prop \l_thesis_walk_tl \l_thesis_parent_tl
+      {\tl_set_eq:NN \l_thesis_walk_tl \l_thesis_parent_tl}{\tl_clear:N \l_thesis_walk_tl}
+  }
+}
+\cs_new_protected:Npn \thesis_event:nn #1#2 {
+  \int_set:Nn \l_thesis_eventpage_int {\zref@extractdefault{#1}{page}{0}}
+  \int_compare:nNnT {\l_thesis_eventpage_int}>{0}{
+    \int_compare:nNnTF {\l_thesis_eventpage_int}<{\l_thesis_page_int}
+      {\tl_set:Nn \l_thesis_active_tl {#2}}
+      {\int_compare:nNnT {\l_thesis_eventpage_int}={\l_thesis_page_int}{
+        \int_set:Nn \l_thesis_y_int {\int_max:nn{\l_thesis_bottom_int}{\int_min:nn{\l_thesis_cursor_int}{\zref@extractdefault{#1}{posy}{0}}}}
+        \thesis_add_span:n {\l_thesis_cursor_int-\l_thesis_y_int}
+        \int_set_eq:NN \l_thesis_cursor_int \l_thesis_y_int
+        \tl_set:Nn \l_thesis_active_tl {#2}
+        \prop_get:NnNT \g_thesis_parent_prop {#2}\l_tmpa_tl {\tl_if_empty:NT \l_tmpa_tl {\tl_set:Nn\l_thesis_chapter_tl{#2}}}
+      }}
+  }
+}
+\cs_new_protected:Npn \thesis_choose: {
+  \prop_clear:N \l_thesis_coverage_prop
+  \tl_clear:N \l_thesis_active_tl
+  \tl_clear:N \l_thesis_chapter_tl
+  \tl_clear:N \l_thesis_best_tl
+  \int_set:Nn \l_thesis_page_int {\value{page}}
+  \int_set:Nn \l_thesis_top_int {\dim_to_decimal_in_sp:n{\paperheight-1in-\voffset-\topmargin-\headheight-\headsep}}
+  \int_set:Nn \l_thesis_bottom_int {\l_thesis_top_int-\dim_to_decimal_in_sp:n{\textheight}}
+  \int_set_eq:NN \l_thesis_cursor_int \l_thesis_top_int
+  \seq_map_inline:Nn \g_thesis_events_seq {\thesis_event:nn ##1}
+  \thesis_add_span:n {\l_thesis_cursor_int-\l_thesis_bottom_int}
+  \int_zero:N \l_thesis_bestdepth_int
+  % Near ties (within 5 percentage points of equal coverage) choose parent.
+  \prop_map_inline:Nn \l_thesis_coverage_prop {
+    \int_compare:nNnT {##2}>{\fp_to_int:n{0.525*(\l_thesis_top_int-\l_thesis_bottom_int)}}{
+      \int_set:Nn \l_thesis_depth_int {\tl_count:n{##1}}
+      \int_compare:nNnT {\l_thesis_depth_int}>{\l_thesis_bestdepth_int}{\int_set_eq:NN\l_thesis_bestdepth_int\l_thesis_depth_int\tl_set:Nn\l_thesis_best_tl{##1}}
+    }
+  }
+  \tl_if_empty:NF \l_thesis_chapter_tl {\tl_set_eq:NN\l_thesis_best_tl\l_thesis_chapter_tl}
+}
+\cs_new_protected:Npn \ThesisDominantHeader {
+  \group_begin:
+  \ThesisHeaderFont\itshape
+  \ifThesisTrackTopics
+    \thesis_choose:
+    \tl_if_empty:NTF \l_thesis_best_tl {\MakeUppercase{\headmark}}{
+      % Fall back to an ancestor if the chosen title cannot fit at 11 pt.
+      \bool_while_do:nn {!\tl_if_empty_p:N\l_thesis_best_tl}{
+        \hbox_set:Nn \l_thesis_header_box {\MakeUppercase{\prop_item:NV\g_thesis_title_prop\l_thesis_best_tl}\quad\thepage}
+        \dim_compare:nNnTF {\box_wd:N\l_thesis_header_box}>{\textwidth}{
+          \prop_get:NVNTF \g_thesis_parent_prop \l_thesis_best_tl \l_thesis_parent_tl {\tl_set_eq:NN\l_thesis_best_tl\l_thesis_parent_tl}{\tl_clear:N\l_thesis_best_tl}
+        }{\prg_break:}
+      }\prg_break_point:
+      \tl_if_empty:NTF \l_thesis_best_tl {\MakeUppercase{\headmark}}{\MakeUppercase{\prop_item:NV\g_thesis_title_prop\l_thesis_best_tl}}
+    }
+  \else
+    \MakeUppercase{\headmark}
+  \fi
+  \quad\thepage
+  \group_end:
+}
+\ExplSyntaxOff
+\let\ThesisOriginalSectionLinesFormat\sectionlinesformat
+\renewcommand*\sectionlinesformat[4]{\ThesisOriginalSectionLinesFormat{#1}{#2}{#3}{\IfUseNumber{\ThesisRecordTopic{#1}{#4}}{}#4}}
+\newcommand*\ThesisRecordChapter[1]{\ThesisRecordTopic{chapter}{#1}}
+\let\ThesisOriginalChapterLinesFormat\chapterlinesformat
+\renewcommand*\chapterlinesformat[3]{\ThesisOriginalChapterLinesFormat{#1}{#2}{\IfUseNumber{\expandafter\ThesisRecordChapter\expandafter{\@currentheadentry}}{}#3}}
+\let\ThesisOriginalChapterPrefixFormat\chapterlineswithprefixformat
+\renewcommand*\chapterlineswithprefixformat[3]{\ThesisOriginalChapterPrefixFormat{#1}{#2}{\IfUseNumber{\expandafter\ThesisRecordChapter\expandafter{\@currentheadentry}}{}#3}}
+\makeatother

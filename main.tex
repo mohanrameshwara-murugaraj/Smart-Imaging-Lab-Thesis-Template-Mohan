@@ -27,7 +27,7 @@
 % Keep Roman numbering throughout the front matter.
 \newpairofpagestyles{contentspages}{%
     \clearpairofpagestyles
-    \ohead*{\normalfont\itshape\MakeUppercase{\contentsname}\quad\thepage}%
+    \ohead*{\ThesisHeaderFont\itshape\MakeUppercase{\contentsname}\quad\thepage}%
 }
 \begingroup
 \pagestyle{contentspages}
@@ -38,6 +38,7 @@
 \endgroup
 % Main content: Arabic numbering starts at page 1.
 \mainmatter
+\ThesisTrackTopicstrue
 \include{content/1_introduction}
 % Suppress only Chapter 2's non-chapter TOC entries at the point of writing.
 % Preserve numbered headings, cross-references, and figure/table list entries.
@@ -65,6 +66,7 @@
 
 % Reference lists at the end of the thesis, with continuous Arabic numbering.
 \clearpage
+\ThesisTrackTopicsfalse
 \listoffigures                          % List of Figures
 \listoftables                           % List of Tables
 \listofalgorithms\markboth{List of Algorithms}{}

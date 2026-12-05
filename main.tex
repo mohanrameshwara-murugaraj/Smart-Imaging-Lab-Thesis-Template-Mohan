@@ -26,10 +26,11 @@
 % Keep Roman numbering throughout the front matter.
 \newpairofpagestyles{contentspages}{%
     \clearpairofpagestyles
-    \ohead*{\contentsname\quad\thepage}%
+    \ohead*{\normalfont\itshape\MakeUppercase{\contentsname}\quad\thepage}%
 }
 \begingroup
 \pagestyle{contentspages}
+\renewcommand*{\contentsname}{CONTENTS}
 \renewcommand*{\chapterpagestyle}{numberonly}
 \tableofcontents                        % Contents
 \clearpage

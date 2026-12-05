@@ -120,9 +120,11 @@
 \clearpairofpagestyles                  % clear default settings
 % \addtokomafont{pagehead}{\normalfont}   % use normal font for page header
 \addtokomafont{pagefoot}{\normalfont}
-\automark{chapter}                     % chapter running titles
+\automark[section]{chapter}            % standard section-based running titles
 \renewcommand*{\chaptermarkformat}{\chaptername~\thechapter.\enskip}
-\ohead*{\ThesisDominantHeader} % dominant section or chapter, top right
+\newcommand*{\ThesisHeaderFont}{\normalfont\fontsize{11pt}{13pt}\selectfont}
+\renewcommand*{\sectionmarkformat}{\thesection.\enskip}
+\ohead*{\ThesisHeaderFont\itshape\MakeUppercase{\rightmark}} % standard section title, top right
 \ofoot*{\ThesisHeaderFont\thepage} % upright page number, bottom right
 \newpairofpagestyles{numberonly}{%
     \clearpairofpagestyles
@@ -273,5 +275,4 @@
 % better referencing of images, tables, etc.
 \usepackage[nameinlink, noabbrev]{cleveref} 
 
-% Dynamic running headers and shared 11 pt header font.
-\input{framework/dominant-headers}
+

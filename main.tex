@@ -1,5 +1,6 @@
 \documentclass[
-    oneside, 
+    oneside,
+    chapterprefix=true,     % separate Chapter N line above chapter title 
     fontsize=12pt,          % default font size 12pt
     paper=a4,               % DIN A4 page format
     numbers=noenddot,       % remove dots behind chapter numbers (e.g. 1.5 not 1.5.)
@@ -30,7 +31,7 @@
 }
 \begingroup
 \pagestyle{contentspages}
-\renewcommand*{\contentsname}{CONTENTS}
+\renewcommand*{\contentsname}{Contents}
 \renewcommand*{\chapterpagestyle}{numberonly}
 \tableofcontents                        % Contents
 \clearpage

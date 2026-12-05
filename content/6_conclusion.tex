@@ -116,3 +116,13 @@ Future experiments should also retain comprehensive records of dataset partition
 Together, these measures would provide a stronger basis for determining whether the observed experimental findings generalize beyond the dataset and evaluation conditions considered in this thesis.
 
 \subsection{Prospective Real-Time Scanner Integration}
+
+An important direction for future research is the transition from offline acquisition-workflow simulations to prospective integration with MRI scanner systems. This would require an appropriate interface for receiving reconstructed images or intermediate imaging data during ongoing acquisition, enabling quality assessment as the required image information becomes available.
+
+Future investigations should establish complete scanner-to-decision latency, accounting for image reconstruction, data transfer, preprocessing, model inference, and communication of quality-control decisions. Sequential evaluation should additionally examine the first reliable detection point, artifact sensitivity before dynamic completion, and potential acquisition-time savings relative to conventional acquisition workflows.
+
+Initial prospective studies should operate in an observation-only or advisory mode, allowing automated quality assessments to be compared with expert evaluations without interrupting ongoing acquisitions. Following sufficient technical and clinical validation, the feasibility of acquisition interruption or targeted reacquisition could be investigated in collaboration with MRI physicists, scanner manufacturers, and clinical specialists.
+
+The practical evaluation should consider not only artifact-detection performance but also unnecessary reacquisitions, retained image quality, computational reliability, and the overall efficiency of the imaging workflow.
+
+Ultimately, these developments could support an automated quality-control framework capable of providing timely and reliable feedback during fetal diffusion MRI acquisition. The present thesis provides an experimental foundation for this objective, while its successful realization remains dependent on further methodological refinement, independent validation, and prospective scanner-based evaluation.

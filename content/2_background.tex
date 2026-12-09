@@ -1157,10 +1157,222 @@ The selection of an appropriate decision criterion therefore requires considerat
 
 The present thesis investigates computational quality-assessment strategies through retrospective evaluation and offline sequential processing. Prospective scanner-controlled reacquisition and actual acquisition-time savings were not experimentally demonstrated.
 
-\section{Deep Learning for Medical Image Analysis}
+\section{Machine Learning and Deep Learning for Medical Image Analysis}
+\label{sec:machine-learning-theory}
+
+\subsection{Fundamentals of Machine Learning}
+\label{subsec:machine-learning-fundamentals}
+
+Artificial intelligence (AI) encompasses computational approaches designed to perform tasks that typically require aspects of human intelligence, such as pattern recognition and decision-making.
+
+Machine learning is a branch of artificial intelligence in which computational models learn relationships from available data rather than relying exclusively on explicitly programmed decision rules.
+
+Deep learning is a subset of machine learning that uses neural networks with multiple processing layers to learn increasingly complex representations of input data \autocite{james2021statistical,lecun2015deeplearning}.
+
+In medical image analysis, machine learning can support tasks such as anatomical segmentation, image classification, structure detection, and automated image-quality assessment \autocite{litjens2017survey}.
+
+\paragraph*{Supervised and unsupervised learning.}
+
+Supervised learning uses examples containing both input observations and corresponding reference targets. The objective is to learn a relationship between the input data and the desired output.
+
+Unsupervised learning, in contrast, investigates patterns or underlying structures within data without requiring an explicit reference target for every observation. Clustering and dimensionality reduction are common examples.
+
+The present research primarily employs supervised learning. Reference brain segmentation masks provide spatially resolved anatomical targets, while dynamic-level quality annotations provide targets for artifact classification.
+
+The inheritance of dynamic-level labels by individual slices introduces weak supervision, as described in Section~\ref{subsec:label-uncertainty-theory}.
+
+\paragraph*{Input features and reference targets.}
+
+A supervised learning dataset containing $N$ observations can be represented as
+
+\begin{equation}
+\mathcal{D} =
+\{(\mathbf{x}_i,y_i)\}_{i=1}^{N},
+\end{equation}
+
+where $\mathbf{x}_i$ represents the input observation and $y_i$ denotes its corresponding reference target.
+
+Depending on the application, the input may consist of numerical descriptors, a two-dimensional image, or a three-dimensional image volume.
+
+A machine learning model learns a mapping from the input representation to an estimated output:
+
+\begin{equation}
+\hat{y}_i=f_{\theta}(\mathbf{x}_i),
+\end{equation}
+
+where $f_{\theta}$ denotes the model with learned parameters $\theta$, and $\hat{y}_i$ represents its prediction.
+
+The objective is to learn relationships that remain useful for previously unseen observations rather than simply reproducing the available training examples \autocite{james2021statistical}.
+
+\paragraph*{Classification, regression and segmentation.}
+
+Classification assigns observations to predefined categories. In binary classification, the prediction concerns two possible classes.
+
+Regression estimates continuous numerical quantities rather than discrete categories.
+
+Medical image segmentation assigns anatomical or semantic categories to individual pixels or voxels, producing a spatial representation of the region of interest.
+
+In this thesis, two principal supervised learning tasks are investigated:
+
+\begin{itemize}
+    \item \textbf{Brain segmentation:} identification of image elements belonging to the fetal brain.
+    \item \textbf{Artifact classification:} estimation of whether an MRI observation corresponds to a Good or Artifact quality target.
+\end{itemize}
+
+Although both tasks involve learning from reference annotations, they differ in their prediction units, output representations, and evaluation requirements.
+
+The model architectures and training procedures used for these tasks are described in Chapter~4.
+
+\paragraph*{Handcrafted and learned feature representations.}
+
+A feature is a numerical representation of a property that may be useful for distinguishing observations or estimating a target variable.
+
+In conventional feature-based machine learning, relevant descriptors are often explicitly designed and calculated before being provided to a classifier.
+
+For medical images, such descriptors may include intensity statistics, anatomical measurements, shape characteristics, or texture-related quantities.
+
+The classifier subsequently learns relationships between these predefined features and the available reference targets.
+
+Deep learning approaches can instead learn feature representations directly from image inputs through successive neural network layers. These representations may capture spatial patterns, anatomical boundaries, and more complex relationships between neighboring image regions \autocite{lecun2015deeplearning,litjens2017survey}.
+
+The distinction is relevant to the development of the present research.
+
+The preliminary volumetric classification approach represented brain-centered MRI crops using five predefined statistical descriptors. Subsequent convolutional classifiers learned spatial feature representations from the prepared MRI crops.
+
+Handcrafted features may provide compact and interpretable representations, whereas learned features can represent more complex image patterns.
+
+Neither approach guarantees superior predictive performance. Their suitability depends on the available data, feature representation, model configuration, and experimental evaluation.
+
+The implemented handcrafted feature extraction procedure is described in Section~\ref{subsec:preliminary_3d_features}.
+
+\subsection{Decision Trees and Random Forests}
+\label{subsec:random-forest-theory}
+
+\paragraph*{Decision trees.}
+
+A decision tree is a supervised machine learning model that generates predictions through a sequence of decisions based on input features.
+
+The initial node, referred to as the root node, represents the observations provided to the tree. Internal nodes divide observations into smaller groups according to feature-based decision rules, while terminal nodes, referred to as leaf nodes, provide the resulting predictions.
+
+For example, a decision tree may divide MRI observations according to whether their mean intensity exceeds a learned threshold. Subsequent decisions may consider additional features, such as intensity variation or crop dimensions.
+
+These thresholds are determined during model training rather than manually assigned as fixed artifact-detection rules.
+
+For classification, a tree commonly selects splits that increase the homogeneity of the resulting groups with respect to their reference classes \autocite{james2021statistical}.
+
+\paragraph*{Gini impurity.}
+
+One commonly used criterion for evaluating a classification-tree split is Gini impurity.
+
+For a node containing observations from $K$ possible classes, Gini impurity is defined as
+
+\begin{equation}
+G = 1-\sum_{k=1}^{K}p_k^2,
+\end{equation}
+
+where $p_k$ denotes the proportion of observations belonging to class $k$ within the node (or the weighted proportion when sample or class weights are applied).
+
+For binary classification, a node containing only one class has a Gini impurity of zero.
+
+A node containing equal proportions of both classes has a Gini impurity of 0.5, representing the maximum impurity for binary classification.
+
+During training, candidate splits can be evaluated according to the reduction in weighted impurity between the original node and the resulting child nodes.
+
+The tree recursively applies such decisions until a stopping condition is reached.
+
+Although decision trees provide interpretable feature-based decision rules, individual trees may be sensitive to variations in the training data and may overfit when allowed to develop excessively complex structures \autocite{james2021statistical}.
+
+\paragraph*{Random Forest architecture.}
+
+Random Forest, introduced by Breiman \autocite{breiman2001random}, is an ensemble learning method that combines predictions from multiple decision trees.
+
+Rather than relying on a single decision tree, the method introduces randomness into the construction of individual trees to obtain a collection of diverse predictors.
+
+In a conventional Random Forest, each tree is trained using a bootstrap sample of the available training observations. Bootstrap sampling selects observations with replacement, meaning that an observation may occur multiple times within a sample.
+
+During tree construction, a randomly selected subset of input features is considered at each candidate split.
+
+These mechanisms reduce similarity between individual trees and can improve prediction stability compared with a single decision tree.
+
+Combining multiple predictions can reduce prediction variance, although it does not guarantee accurate generalization.
+
+\paragraph*{Classification prediction.}
+
+For a Random Forest containing $T$ classification trees, predictions can be combined through majority voting or by averaging tree-level class-probability estimates, depending on the implementation.
+
+The scikit-learn Random Forest classifier combines the class-probability estimates generated by individual trees \autocite{sklearn_randomforest}.
+
+The estimated probability for class $k$ can be represented as
+
+\begin{equation}
+\hat{p}_k(\mathbf{x}) =
+\frac{1}{T}
+\sum_{t=1}^{T}
+\hat{p}_{t,k}(\mathbf{x}),
+\end{equation}
+
+where $\hat{p}_{t,k}(\mathbf{x})$ represents the probability estimate produced by tree $t$ for input $\mathbf{x}$.
+
+The predicted class is then obtained as
+
+\begin{equation}
+\hat{y} =
+\underset{k}{\operatorname{argmax}}\,
+\hat{p}_k(\mathbf{x}).
+\end{equation}
+
+These probability estimates represent model outputs and should not automatically be interpreted as calibrated probabilities of actual image corruption.
+
+\paragraph*{Random Forest configuration.}
+
+Several parameters influence the behavior of a Random Forest classifier.
+
+The number of trees determines how many individual predictors contribute to the ensemble.
+
+The maximum tree depth limits the number of successive decision levels within each tree and can help restrict model complexity.
+
+Class weighting modifies the relative contribution of observations from different classes during training. This can be useful when the available dataset contains unequal numbers of Good and Artifact observations.
+
+A random seed controls the reproducibility of randomized operations under otherwise consistent implementation conditions.
+
+Increasing the number of trees or introducing class weighting does not compensate for incorrect reference annotations, insufficient training observations, or unsuitable input features.
+
+\paragraph*{Application to the preliminary artifact-detection pipeline.}
+
+The preliminary classification approach investigated whether fetal diffusion MRI quality could be assessed using a compact numerical representation of a brain-centered image volume.
+
+Each cropped volume was represented using five handcrafted descriptors:
+
+\begin{itemize}
+    \item Mean intensity of positive-valued voxels.
+    \item Standard deviation of positive-valued voxels.
+    \item Rectangular crop volume, expressed as the number of array elements.
+    \item Number of positive-intensity voxels.
+    \item A stabilized mean-to-standard-deviation ratio, referred to as uniformity in the implementation.
+\end{itemize}
+
+These descriptors were provided to a Random Forest classifier to investigate binary Good-versus-Artifact prediction.
+
+This representation reduced a three-dimensional MRI volume to a small collection of numerical features. However, the global descriptors did not explicitly preserve the spatial arrangement of intensities within the brain.
+
+For example, two volumes may have similar intensity means and standard deviations despite containing different spatial patterns of signal degradation.
+
+A classifier receiving only these descriptors may therefore lack information necessary to distinguish certain localized image artifacts.
+
+These representational considerations motivated the subsequent investigation of convolutional neural networks capable of learning spatial features directly from prepared MRI images.
+
+However, the preliminary Random Forest experiment contained only four feature records and suffered from unreliable correspondence between image inputs and quality annotations.
+
+Consequently, the transition to convolutional classification represents a methodological development decision rather than experimentally validated superiority over Random Forest.
+
+The implemented feature extraction and classification procedures are described in Sections~\ref{subsec:preliminary_3d_features} and~\ref{subsec:preliminary_random_forest}.
 
 \subsection{Convolutional Neural Networks}
 \label{subsec:cnn-theory}
+
+Unlike the handcrafted feature-based classification approach described in Section~\ref{subsec:random-forest-theory}, convolutional neural networks can learn feature representations directly from spatially organized image inputs.
+
+This property is particularly relevant to medical image segmentation and artifact detection, where the spatial arrangement of image intensities may contain important anatomical and image-quality information.
 
 Convolutional neural networks (CNNs) are deep learning models designed to process spatially organized data, including two-dimensional images and three-dimensional medical imaging volumes. Instead of connecting every input element to every output unit, convolutional layers apply spatially localized filters with shared learnable parameters. This enables hierarchical image feature extraction with fewer parameters than a comparable dense transformation \autocite{lecun2015deeplearning,litjens2017survey}.
 

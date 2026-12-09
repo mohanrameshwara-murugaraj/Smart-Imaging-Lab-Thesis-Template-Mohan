@@ -242,7 +242,7 @@ Although the relationship between field strength and SNR depends on coil charact
 
 The reduced SNR introduces a trade-off between spatial resolution, acquisition duration, and image quality.
 
-An MRI volume represents anatomy using three-dimensional image elements known as voxels. Increasing voxel dimensions can improve the amount of signal collected from each image element but reduces the ability to resolve small anatomical structures.
+An MRI volume represents anatomy using three-dimensional image elements known as voxels. Further details of voxel geometry and image representation are provided in Section~\ref{subsec:mri-data-hierarchy}. Increasing voxel dimensions can improve the amount of signal collected from each image element but reduces the ability to resolve small anatomical structures.
 
 Alternatively, repeated measurements can be combined through signal averaging. Under appropriate conditions, averaging reduces the relative contribution of random noise but requires additional acquisition time.
 
@@ -333,7 +333,224 @@ Unlike conventional adult brain imaging, fetal MRI acquisition is influenced by 
 
 In addition to structural imaging, diffusion MRI provides complementary information about fetal-brain microstructure. The principles of diffusion-weighted acquisition and their application to fetal-brain imaging are discussed in Section~\ref{sec:diffusion-mri-theory}.
 
-These fetal-specific anatomical and acquisition characteristics provide context for the diffusion measurements considered next.
+These fetal-specific anatomical and acquisition characteristics provide the context for understanding the numerical representation and organizational hierarchy of MRI data, described in Section~\ref{subsec:mri-data-hierarchy}, before considering diffusion-weighted measurements.
+
+\subsection{MRI Data Representation and Hierarchy}
+\label{subsec:mri-data-hierarchy}
+
+Following image reconstruction, MRI measurements are represented as numerical image arrays. Understanding the organization of these arrays is important for medical image analysis because different processing methods may operate on individual image elements, two-dimensional slices, complete three-dimensional volumes, or collections of volumes.
+
+In fetal diffusion MRI, several related image observations may originate from the same fetal subject. Consequently, the organization of the imaging data also influences the assignment of reference annotations, the construction of experimental datasets, and the interpretation of model performance.
+
+\paragraph*{Pixels, voxels and spatial resolution.}
+
+A digital two-dimensional image consists of a matrix of numerical elements known as pixels (picture elements). Each pixel is associated with a position within the image and contains a numerical value representing the reconstructed MRI signal intensity at that position.
+
+Although an MRI slice is displayed as a two-dimensional image, its signal originates from tissue occupying a finite three-dimensional region. A voxel (volume element) represents an elementary spatial region within a volumetric image representation.
+
+The physical dimensions associated with a voxel are commonly expressed using three spatial dimensions, denoted by $\Delta x$, $\Delta y$, and $\Delta z$. For an orthogonal image grid, the corresponding nominal voxel volume is
+
+\begin{equation}
+V_{\mathrm{voxel}} = \Delta x \, \Delta y \, \Delta z,
+\end{equation}
+
+where $V_{\mathrm{voxel}}$ is expressed in cubic millimeters when the spatial dimensions are expressed in millimeters.
+
+The field of view (FOV) describes the physical extent of the region represented by the image. For a regularly sampled Cartesian image matrix, the nominal in-plane sampling intervals can be expressed as
+
+\begin{equation}
+\Delta x = \frac{\mathrm{FOV}_x}{N_x},
+\qquad
+\Delta y = \frac{\mathrm{FOV}_y}{N_y},
+\end{equation}
+
+where $\mathrm{FOV}_x$ and $\mathrm{FOV}_y$ denote the physical field of view along the corresponding image axes, and $N_x$ and $N_y$ denote the number of reconstructed image elements along those axes.
+
+The nominal sampling intervals describe the spacing of the reconstructed image grid. They should not be interpreted as a complete measure of the effective spatial resolution, which also depends on the acquisition and reconstruction characteristics \autocite{mcrobbie2017mri,tamir2025cookbook}.
+
+When the spatial sampling intervals are equal along all three axes, the image grid is described as isotropic. An anisotropic grid has unequal sampling intervals in at least two spatial directions.
+
+For example, a regularly sampled isotropic grid with nominal dimensions of $3\times3\times3$\,mm$^3$ has a nominal voxel volume of 27\,mm$^3$.
+
+This example corresponds to the nominal resolution reported for the published low-field diffusion MRI protocol described in Chapter~4 \autocite{avilesverdera2025heron}.
+
+Resizing an image changes its numerical matrix dimensions but does not recover anatomical information that was not resolved during the original acquisition.
+
+\paragraph*{MRI slices and anatomical orientations.}
+
+An MRI slice represents a spatial section through the examined anatomy. In two-dimensional MRI acquisition, signal measurements are associated with a tissue section of finite thickness.
+
+Slice thickness describes the extent of the excited or acquired tissue section in the through-plane direction. Slice spacing describes the distance between the centers of neighboring slices.
+
+These quantities are not necessarily identical, because adjacent acquired slices may have a gap or may overlap depending on the imaging protocol. In such cases, the nominal voxel dimensions based on grid spacing do not necessarily describe the full extent of the excited tissue.
+
+The in-plane directions refer to the two spatial directions within an image slice, whereas the through-plane direction refers to the direction perpendicular to the slice plane.
+
+MRI examinations commonly employ three principal anatomical imaging orientations:
+
+\begin{itemize}
+    \item \textbf{Axial:} a plane separating superior and inferior anatomical regions.
+    \item \textbf{Coronal:} a plane separating anterior and posterior anatomical regions.
+    \item \textbf{Sagittal:} a plane separating left and right anatomical regions.
+\end{itemize}
+
+Oblique imaging planes may also be used when the required anatomical orientation does not correspond to one of these principal planes.
+
+In fetal MRI, the orientation of the fetal brain may differ considerably from the orientation of the maternal body and the scanner coordinate system. Consequently, the relationship between stored image axes and fetal anatomical directions must be established using appropriate spatial information rather than inferred solely from the numerical array dimensions \autocite{isuog2023fetalmri,malamateniou2013motion}.
+
+\paragraph*{Volumes, dynamics and acquisition sequences.}
+
+A three-dimensional MRI volume represents image information along three spatial dimensions. For multi-slice acquisitions, a set of spatially organized two-dimensional slices may be represented as a volumetric image array.
+
+The term volumetric image representation therefore does not necessarily imply that the data were acquired using a dedicated three-dimensional MRI pulse sequence.
+
+An MRI pulse sequence describes the organization and timing of radiofrequency pulses, magnetic field gradients, and signal measurements used to produce a particular type of image \autocite{plewes2012physics,mcrobbie2017mri}.
+
+A diffusion MRI acquisition can contain multiple volumes obtained using different diffusion weightings, diffusion-encoding directions, or repeated measurements.
+
+The present thesis uses the term \emph{dynamic} to denote one complete three-dimensional diffusion MRI volume associated with a particular acquisition configuration.
+
+This definition is specific to the terminology used throughout the experimental chapters. A dynamic is not an individual MRI slice.
+
+At the dataset level, multiple dynamics may belong to one recorded acquisition sequence, and multiple acquisition records may originate from one fetal subject.
+
+The organizational hierarchy considered in this thesis therefore comprises:
+
+\begin{center}
+Subject $\rightarrow$ Acquisition sequence
+$\rightarrow$ Dynamic $\rightarrow$ Slice.
+\end{center}
+
+Individual slices contain pixel-based image representations, while complete dynamics are represented using volumetric image elements.
+
+The actual dataset organization and acquisition properties are described in Section~\ref{sec:mri-dataset-ground-truth}.
+
+\paragraph*{Two-dimensional, three-dimensional and four-dimensional image representations.}
+
+A two-dimensional (2D) MRI slice can be represented as a numerical intensity array
+
+\begin{equation}
+I_{\mathrm{2D}} \in \mathbb{R}^{N_x\times N_y},
+\end{equation}
+
+where $N_x$ and $N_y$ represent the numbers of image elements along the two in-plane array axes.
+
+Each array element contains a reconstructed image intensity associated with a particular position within the slice.
+
+A three-dimensional (3D) image volume can be represented as
+
+\begin{equation}
+I_{\mathrm{3D}} \in \mathbb{R}^{N_x\times N_y\times N_z},
+\end{equation}
+
+where $N_z$ denotes the number of spatial samples along the third image axis.
+
+For a stack of slices represented on a common image grid, this third dimension can correspond to the through-plane direction.
+
+When multiple volumes are represented within a common multidimensional array, a four-dimensional (4D) representation can be expressed as
+
+\begin{equation}
+I_{\mathrm{4D}} \in \mathbb{R}^{N_x\times N_y\times N_z\times N_d},
+\end{equation}
+
+where $N_d$ denotes the number of volumes in the collection.
+
+In some MRI applications, the fourth dimension represents repeated measurements over time. In diffusion MRI, it may instead index volumes obtained using different diffusion-encoding configurations or repetitions.
+
+Although these volumes are acquired over time, their fourth array dimension should not automatically be interpreted as a uniformly sampled physiological time series.
+
+The diffusion weighting and encoding direction associated with each volume must be established using the corresponding acquisition metadata \autocite{bids_mri_specification}.
+
+For computational illustration, a hypothetical image matrix containing $N_x=128$ and $N_y=128$ has 16,384 numerical image elements per slice.
+
+If the same illustrative volume contains 36 slices, it has
+
+\[
+128 \times 128 \times 36 = 589{,}824
+\]
+
+volumetric image elements.
+
+A collection of 22 such volumes would contain
+
+\[
+128 \times 128 \times 36 \times 22 = 12{,}976{,}128
+\]
+
+intensity values.
+
+These dimensions are illustrative and do not establish the original array shape of the experimental dataset.
+
+\paragraph*{NIfTI files and spatial metadata.}
+
+The Neuroimaging Informatics Technology Initiative (NIfTI) format is widely used to store neuroimaging data for computational analysis.
+
+A NIfTI image contains numerical image data together with header information describing relevant properties of the stored representation.
+
+Single-file NIfTI images commonly use the filename extension \texttt{.nii}, while compressed files commonly use \texttt{.nii.gz}.
+
+Depending on the available information, the NIfTI header can describe properties such as the array dimensions, numerical data type, spatial sampling intervals, measurement units, and spatial coordinate transformations \autocite{nifti1documentation}.
+
+An important distinction exists between the index of an element within an image array and its physical position within a spatial coordinate system.
+
+For example, the array indices $(i,j,k)$ identify a numerical element within a three-dimensional image grid.
+
+These indices alone do not establish the corresponding physical position or anatomical orientation.
+
+An affine transformation can represent the mapping from voxel indices to physical coordinates:
+
+\begin{equation}
+\begin{bmatrix}
+x\\
+y\\
+z\\
+1
+\end{bmatrix}
+=
+\mathbf{A}
+\begin{bmatrix}
+i\\
+j\\
+k\\
+1
+\end{bmatrix},
+\end{equation}
+
+where $\mathbf{A}$ denotes a $4\times4$ affine transformation matrix, $(i,j,k)$ denotes the voxel indices, and $(x,y,z)$ denotes the corresponding spatial coordinates.
+
+NIfTI provides mechanisms known as \texttt{qform} and \texttt{sform} for representing spatial coordinate transformations. The meaning and validity of these transformations depend on the associated header codes and the available metadata \autocite{nifti1documentation}.
+
+Consequently, identical numerical array dimensions do not by themselves guarantee that two images represent the same physical positions or anatomical structures.
+
+This distinction is particularly important when associating an MRI image with its reference segmentation mask. Reliable spatial correspondence requires consideration of the image dimensions, orientation, spacing, coordinate information, and annotation provenance.
+
+Diffusion MRI additionally requires information about the acquisition configuration associated with each volume. For example, the Brain Imaging Data Structure (BIDS) specification describes the use of accompanying \texttt{.bval} and \texttt{.bvec} files to represent diffusion weighting and diffusion-gradient directions \autocite{bids_mri_specification}.
+
+The presence of these file conventions in neuroimaging standards does not establish that the experimental dataset used in this thesis follows the complete BIDS specification.
+
+\paragraph*{Relevance to automated image analysis.}
+
+The dimensional representation of an MRI image determines the spatial information available to the developed image-analysis models.
+
+A slice-wise model processes information within an individual two-dimensional image, whereas a volumetric model can also use spatial relationships across neighboring image planes.
+
+For neural network processing, additional dimensions may be introduced to represent input channels and groups of samples processed together.
+
+These computational dimensions must be distinguished from the physical spatial dimensions of the acquired MRI data.
+
+The developed volumetric approaches in this thesis process complete diffusion dynamics. In contrast, the developed slice-wise approach processes individual images and subsequently combines the available outputs into dynamic-level quality decisions.
+
+The distinction also affects reference annotations.
+
+A brain segmentation mask provides spatially resolved anatomical targets, whereas a dynamic-level quality annotation describes an entire diffusion volume.
+
+Inheriting such a quality annotation for individual slices does not establish that every slice from an Artifact-labelled dynamic independently contains visible corruption.
+
+Furthermore, different slices and dynamics originating from the same fetal subject may share anatomical and acquisition-related characteristics. The number of image observations is therefore not equivalent to the number of independent fetal subjects.
+
+These considerations are relevant to model input preparation, annotation interpretation, experimental partitioning, and performance evaluation.
+
+The corresponding implementation procedures are described in Section~\ref{sec:data-preparation}, while the implications of label granularity and related observations are considered in Section~\ref{subsec:label-uncertainty-theory}.
 
 \section{Diffusion Magnetic Resonance Imaging}
 \label{sec:diffusion-mri-theory}

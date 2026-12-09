@@ -481,12 +481,42 @@ Class imbalance and uncertainty in inherited targets are distinct issues. Weight
 \section{Preliminary Three-Dimensional Model Development}
 \label{sec:preliminary_3d}
 
-The initial research phase investigated whether artifact quality could be assessed from complete three-dimensional fetal diffusion MRI dynamics by combining brain localization, anatomical cropping, handcrafted image descriptors, and conventional machine learning. This preliminary framework provided an exploratory alternative to learning image-quality features directly from the volume. The implementation and its limitations informed the subsequent development of an nnU-Net-based segmentation stage and a 3D residual neural network classifier.
+The initial research phase investigated a two-stage approach to artifact assessment using complete three-dimensional fetal diffusion MRI dynamics.
+
+The first stage performed fetal-brain segmentation to identify the anatomical region relevant to subsequent quality assessment.
+
+The second stage extracted statistical image descriptors from the identified brain region and used these descriptors as inputs to a conventional machine learning classifier.
+
+A volumetric representation was consistent with the original dynamic-level quality annotations and retained spatial information during anatomical localization.
+
+U-Net provided an established encoder--decoder architecture for biomedical image segmentation \autocite{ronneberger2015unet,cicek2016unet}.
+
+Random Forest classification provided an exploratory approach for learning relationships between predefined numerical image descriptors and binary quality annotations \autocite{breiman2001random}.
+
+The preliminary framework therefore investigated anatomical localization and feature-based quality classification as separate but dependent processing stages.
+
+Its implementation and observed limitations informed the subsequent development of the nnU-Net v2 and 3D ResNet framework.
 
 \subsection{Initial 3D U-Net Brain Segmentation}
 \label{subsec:initial_3d_unet}
 
 The initial segmentation model was a custom three-dimensional U-Net that accepted single-channel volumetric MRI inputs and predicted binary fetal-brain masks. Its encoder comprised convolutional stages with 16, 32, and 64 feature channels, followed by a 128-channel bottleneck. Each stage used two $3\times3\times3$ convolutions with batch normalization and ReLU activations. Three $2\times2\times2$ max-pooling operations reduced spatial resolution. The decoder restored resolution using transposed convolutions and skip-connected encoder features, with decoder feature channels of 64, 32, and 16. A final $1\times1\times1$ convolution and sigmoid activation returned voxel-wise brain probabilities.
+
+The encoder progressively reduced the spatial dimensions of the input while increasing the number of learned feature channels.
+
+Within each convolutional block, padding preserved the spatial dimensions during convolution, while max-pooling reduced the dimensions between encoder stages.
+
+The bottleneck represented the input at the lowest spatial resolution and highest feature-channel count.
+
+The decoder progressively restored spatial resolution using transposed convolutions.
+
+At each decoder stage, the upsampled features were concatenated with corresponding encoder features along the channel dimension.
+
+These skip connections provided access to higher-resolution spatial information during reconstruction of the predicted brain mask.
+
+The final sigmoid activation produced one foreground probability per voxel, rather than directly predicting the quality category of the diffusion dynamic.
+
+The corresponding architectural principles are explained in Section~\ref{subsec:unet-theory}.
 
 Training used the preliminary dynamic-entry partition described in Section~\ref{sec:data-preparation}. Because that partition was not subject-disjoint, its evaluation cannot be interpreted as an independent-subject test.
 
@@ -496,16 +526,76 @@ The model used the Adam optimizer with learning rate $10^{-4}$, batch size one, 
 \end{equation}
 The implementation computed the Dice coefficient after thresholding the predicted probabilities at 0.5. Since this hard threshold did not provide a useful gradient with respect to the model outputs, the Dice term contributed to the numerical loss but not to gradient-based learning; parameter updates were effectively driven by BCE. The recorded training loop monitored average training loss and training Dice. A separate executed validation-based checkpoint-selection history was not established for this experiment.
 
+The historical Dice implementation converted the predicted probabilities into binary foreground values before calculating overlap.
+
+A smoothing constant of $10^{-5}$ was included in the numerator and denominator.
+
+The intended combined objective incorporated both voxel-wise binary cross-entropy and an anatomical overlap penalty.
+
+However, hard thresholding prevented gradient propagation through the predicted Dice component.
+
+Consequently, although both components contributed to the reported numerical loss, only binary cross-entropy provided the effective differentiable optimization signal.
+
+This differs from a differentiable soft Dice loss calculated directly using predicted foreground probabilities.
+
+The distinction between thresholded Dice evaluation and differentiable segmentation losses is described in Section~\ref{subsec:loss-functions-theory}.
+
+During each training iteration, a padded MRI volume was passed through the network to generate voxel-wise foreground probabilities.
+
+The predicted probabilities and corresponding reference mask were used to calculate the training objective.
+
+The optimizer gradients were cleared before each iteration, followed by forward propagation, loss calculation, backpropagation, and parameter updating.
+
+The training loader used a batch size of one with randomized sample ordering.
+
+The recovered training execution used CUDA acceleration and processed 616 training volumes per epoch.
+
+The reported epoch-level loss and Dice values were calculated as arithmetic means of the corresponding training-batch measurements.
+
+The model parameters were saved after completion of the 25th training epoch.
+
+Although a separate test loader was constructed, it was not used within the recorded epoch-level training loop.
+
+Consequently, the saved model represented the final training epoch rather than a checkpoint selected according to independent validation performance.
+
 During inference, sigmoid probabilities above 0.5 were converted to binary foreground masks. The masks were restored to the original image dimensions after removal of the spatial padding and passed to the brain-cropping procedure. Training curves and the limited segmentation outcomes are reported in Chapter 5 rather than used here as evidence of independent generalization.
 
 \subsection{Volumetric Brain Cropping}
 \label{subsec:preliminary_3d_cropping}
 
-Predicted 3D segmentation masks were used to identify brain-centered regions of interest in the corresponding original MRI dynamics. For each nonempty mask, foreground voxel coordinates were collected and their minimum and maximum positions along the three spatial dimensions defined a rectangular bounding box. The cropping function accepted a configurable margin; the recorded inference call used an eight-voxel margin along each dimension, clipped to the image boundaries.
+Predicted 3D segmentation masks were used to identify brain-centered regions of interest in the corresponding MRI dynamics. For each nonempty mask, foreground voxel coordinates were collected and their minimum and maximum positions along the three spatial dimensions defined a rectangular bounding box. The cropping function accepted a configurable margin; the recorded inference call used an eight-voxel margin along each dimension, clipped to the image boundaries.
 
-The cropped array retained original MRI intensities inside the bounding box rather than applying a voxel-wise binary masking operation. A crop could be generated only if the predicted mask contained foreground. The inference loop checked for empty masks and skipped crop saving when no brain region was detected.
+The inference implementation loaded the MRI volume using the maximum-based normalization procedure described in Section~\ref{sec:data-preparation}.
+
+Following segmentation inference, the predicted mask was restored to the original array dimensions by removing the previously added padding.
+
+Foreground coordinates were then used to construct a rectangular three-dimensional bounding box.
+
+Although the cropping function defined a default margin of five voxels, the recorded inference call explicitly used an eight-voxel margin.
+
+The extracted crop retained the normalized MRI intensities within the expanded bounding box, including surrounding voxels outside the predicted brain mask.
+
+The procedure therefore performed rectangular region extraction rather than voxel-wise foreground masking.
+
+This distinction is relevant because the subsequent intensity descriptors could include contributions from surrounding anatomical structures.
+
+A crop could be generated only if the predicted mask contained foreground. The inference loop checked for empty masks and skipped crop saving when no brain region was detected.
 
 Successful predicted masks and brain crops were saved in compressed NIfTI format. The predicted mask was saved with the original image affine, whereas the exploratory crop-saving code used an identity affine. Consequently, the saved cropped image was used as an intensity array for feature extraction and was not treated as preserving the source image's original world-coordinate mapping.
+
+The historical inference implementation constructed output filenames from the basename of the source MRI file.
+
+For example, an input file named \texttt{dyn14\_0000.nii.gz} produced a predicted-mask file named \texttt{dyn14\_0000\_mask\_pred.nii.gz} and a corresponding crop named \texttt{dyn14\_0000\_brain\_crop.nii.gz}.
+
+These output names did not retain the originating subject directory.
+
+Consequently, files originating from different subjects but sharing the same dynamic number could produce identical output filenames.
+
+This introduced a risk of output overwriting and prevented reliable recovery of subject identity from the saved filenames alone.
+
+The available records do not establish how many files, if any, were overwritten during the original execution.
+
+This naming limitation also affected subsequent association of predicted masks and brain crops with their corresponding reference annotations.
 
 \subsection{Handcrafted Feature Extraction}
 \label{subsec:preliminary_3d_features}
@@ -530,6 +620,24 @@ The resulting five-dimensional representation,
 \end{equation}
 was associated with the available dynamic-level quality target and passed to the preliminary Random Forest classifier. These simple descriptors summarized intensity and crop size but did not explicitly represent spatially localized artifacts or relationships between neighboring image regions.
 
+The feature-extraction procedure transformed a variable-sized three-dimensional MRI crop into a fixed-length numerical representation.
+
+Mean positive intensity summarized the average signal magnitude among positive-valued crop voxels.
+
+The standard deviation characterized the dispersion of these intensity values.
+
+The crop voxel count described the size of the rectangular extracted region, whereas the positive-intensity voxel count described the number of voxels satisfying the implemented intensity criterion.
+
+Neither measurement directly represented the physical volume of segmented fetal brain tissue.
+
+The stabilized mean-to-standard-deviation ratio summarized relative intensity variation but did not constitute a standardized spatial texture measurement.
+
+Because the crop contained normalized intensities, these descriptors also depended on the preceding volume normalization procedure.
+
+The resulting feature vector did not preserve the original spatial arrangement of image intensities.
+
+Different spatial patterns of image degradation could therefore produce similar statistical feature representations.
+
 \subsection{Random Forest Artifact Classification}
 \label{subsec:preliminary_random_forest}
 
@@ -539,7 +647,47 @@ A Random Forest classifier was trained on the extracted five-feature vectors as 
 
 The historical notebook converted the wide annotation table to long format and extracted the dynamic number from each crop filename. The crop-to-annotation join, however, matched only on the dynamic number and selected the first matching row. It did not also require the true subject or case identifier. Because a given dynamic number can occur in different subjects, this procedure did not establish a reliable correspondence between each cropped MRI input and its assigned ground-truth quality label.
 
+The original annotation table was converted from its wide representation into a long-format table containing one row per dynamic annotation.
+
+The transformed table contained 836 annotation records.
+
+During crop association, the implementation extracted the dynamic index from each saved crop filename and searched for annotation records with the same index.
+
+The first matching annotation was selected without requiring correspondence with the originating MRI subject.
+
+Furthermore, the subject identifier assigned to the resulting feature record was obtained from this selected annotation row rather than independently recovered from the source MRI.
+
+The implementation also renamed the original sequence identifier as \texttt{subject\_id} during annotation table preparation.
+
+This variable naming did not independently establish that the value represented the true originating subject.
+
+A reliable association would instead require a verified correspondence between case or subject identity, acquisition sequence, and dynamic index.
+
+The historical implementation did not establish this complete correspondence.
+
 The documented experiment contained only four resulting feature records. The splitting logic assigned a single observation to testing and the other three to training using seed 42. The Random Forest was then fitted to the training records and used to predict the one withheld label.
+
+The extracted feature table contained four records and eight columns.
+
+Five columns represented numerical classification features, while the remaining columns represented the assigned quality label, subject identifier, and dynamic identifier.
+
+The identifier columns were retained as metadata and were not used as numerical classifier inputs.
+
+Following exclusion of uncertain annotations, the classifier used the five handcrafted descriptors as its input variables.
+
+The small-sample splitting branch assigned one observation to the test population without stratification and retained the remaining three observations for fitting.
+
+The Random Forest combined predictions from 200 decision trees, with tree depth restricted to ten and balanced class weighting enabled.
+
+The fitted classifier was subsequently saved for reuse.
+
+The implementation also generated predictions for the complete four-record feature table, including observations used during fitting.
+
+Consequently, the separate one-record held-out evaluation and four-record development-set evaluation represented different experimental populations.
+
+Neither provided a valid estimate of generalization because of the sample size and unreliable annotation correspondence.
+
+The recorded numerical outcomes are reported in Section~\ref{subsec:historical_rf_results}.
 
 Because of the very small sample size and the incorrect crop-to-label matching rule, this experiment was retained as evidence that the feature-extraction and tabular-classification workflow was implemented, not as a valid held-out performance benchmark. Its output was not used to rank the Random Forest against the subsequent deep learning classifiers.
 
@@ -550,7 +698,35 @@ The preliminary pipeline established an initial technical sequence from volumetr
 
 First, the custom 3D U-Net inference inspection included volumes for which no foreground brain mask was detected, preventing downstream crop generation. The recorded optimization curves described training behavior but did not establish independently verified segmentation generalization. Second, the thresholded Dice term in the loss function did not provide the intended differentiable overlap-optimization signal. Third, the five global intensity and crop-size descriptors could not directly encode complex spatial artifact patterns. Finally, the Random Forest experiment combined very few records with an incorrect subject-to-label correspondence, making its reported predictive performance unsuitable for scientific comparison.
 
-These observations motivated a more structured volumetric approach combining nnU-Net v2 fetal-brain segmentation with a 3D residual convolutional classifier that learned spatial representations directly from the brain-centered MRI volumes. The developed 3D pipeline is described in the following section.
+An additional limitation affected the exploratory segmentation overlap evaluation.
+
+The historical evaluation implementation retrieved reference masks from a fixed subject-specific directory using the dynamic number extracted from each predicted-mask filename.
+
+The procedure did not independently establish that each predicted mask and reference mask originated from the same subject.
+
+Although array dimensions were checked before calculating Dice and IoU, matching dimensions did not establish correct anatomical correspondence.
+
+The resulting overlap measurements were therefore retained as historical observations rather than accepted as validated segmentation performance.
+
+The exploratory measurements and subsequently recovered examples with verified correspondence are distinguished in Section~\ref{subsec:historical_3d_segmentation}.
+
+The limitations of the preliminary workflow motivated changes to both the anatomical localization and artifact-classification components.
+
+For anatomical localization, nnU-Net v2 provided a framework for dataset-specific configuration of segmentation preprocessing, network architecture, and training procedures \autocite{isensee2021nnunet}.
+
+Its adoption also aligned the volumetric brain-localization approach with the segmentation methodology employed in the HERON framework \autocite{avilesverdera2025heron}.
+
+For artifact classification, a 3D residual convolutional neural network was investigated as an alternative to the fixed set of handcrafted statistical descriptors \autocite{he2016resnet}.
+
+This configuration enabled learned feature extraction directly from volumetric MRI intensities while retaining access to spatial relationships between neighboring image regions.
+
+The original dynamic-level prediction objective and segmentation-guided brain-region extraction strategy were retained.
+
+However, changing the model architectures alone could not resolve incorrect annotation association, insufficient evaluation independence, or incomplete experimental provenance.
+
+The transition therefore represented a methodological development decision rather than a statistically validated demonstration that nnU-Net or 3D ResNet outperformed the preliminary models.
+
+The developed volumetric framework is described in Section~\ref{sec:developed_3d_pipeline}.
 
 \section{Developed 3D Artifact-Detection Pipeline}
 \label{sec:developed_3d_pipeline}

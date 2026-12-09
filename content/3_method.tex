@@ -215,19 +215,79 @@ The initial custom 3D U-Net used three-dimensional numerical tensors with an add
 
 For 2D processing, the NIfTI volumes were read using NiBabel. The recorded extraction procedure identified a through-plane axis by an expected length of 36 when applicable; otherwise, the smallest dimension could be selected if it was unambiguous. MRI and mask arrays were sliced along the same identified axis, using corresponding slice indices. Each image slice was retained as a 32-bit floating-point array, and masks were binarized. Subject, dynamic, and slice identifiers were preserved for subsequent data selection, segmentation, classification, and dynamic-level aggregation.
 
+Each volumetric MRI acquisition was converted into a collection of two-dimensional image and reference-mask pairs.
+
+The MRI image and its corresponding mask were extracted using the same array axis and slice index.
+
+The expected slice dimension was used as an array-axis identification heuristic rather than as independent verification of anatomical orientation.
+
+Each extracted observation retained its subject identity, dynamic index, and slice index.
+
+The prepared metadata additionally recorded brain presence, foreground pixel count, relative brain area, quality annotation, and experimental partition.
+
+These identifiers enabled subsequent selection of classification inputs and reconstruction of dynamic-level prediction groups.
+
+Consequently, extracting individual slices did not remove their relationship to the original diffusion dynamic or subject.
+
 \subsection{Intensity Normalization and Spatial Preparation}
 
 Intensity preparation differed across the three experimental stages and was not assumed to follow one identical procedure.
 
 \paragraph{Preliminary custom 3D U-Net.}
-Non-finite MRI intensities were replaced with zeros, and each volume was cast to 32-bit floating-point representation. When the maximum voxel intensity was positive, the volume was divided by that maximum:
+The preliminary custom 3D U-Net implementation loaded NIfTI arrays using NiBabel and applied the NumPy function \texttt{nan\_to\_num} with its default replacement behavior.
+
+This operation replaced NaN values with zero and infinite values with finite numerical limits.
+
+When the maximum voxel intensity was positive, the volume was divided by that maximum, as expressed below:
 \begin{equation}
 I_{\mathrm{norm}}(x,y,z)=\frac{I(x,y,z)}{I_{\max}},\qquad I_{\max}>0.
 \end{equation}
+The resulting array was converted to 32-bit floating-point representation.
+
+Maximum-based normalization reduces differences in overall numerical intensity scale between volumes.
+
+It does not constitute a physical correction of diffusion-related signal variations or image artifacts.
+
+Furthermore, the implemented operation does not explicitly clip negative intensities to zero.
+
+The original loading function was applied to both MRI images and reference masks. For binary masks containing foreground and background values of 1 and 0, this operation preserves the binary representation.
+
 The MRI volume and corresponding reference mask were then padded with zeros at the upper end of each spatial dimension to obtain dimensions divisible by eight. Identical spatial padding preserved the alignment of input and segmentation target. This preparation accommodated three successive downsampling operations without resizing the original volumetric anatomy.
+
+The requirement for dimensions divisible by eight follows from the three successive factor-of-two downsampling operations in the custom 3D U-Net.
+
+For the example image--mask pair described in Section~\ref{sec:data-preparation}, the original array dimensions were
+
+\[
+134\times134\times36.
+\]
+
+Applying the documented padding procedure produces dimensions of
+
+\[
+136\times136\times40.
+\]
+
+Two zero-valued positions are appended along each of the first two array axes, and four positions along the third axis.
+
+The same padding is applied to the MRI volume and its reference mask.
+
+Unlike spatial resizing, padding does not resample the original image voxels.
+
+The preliminary inference implementation subsequently removed the added padding from the predicted segmentation mask to recover the original array dimensions before brain-region extraction.
 
 \paragraph{nnU-Net v2.}
 The nnU-Net experiments used the framework's dataset-specific automated planning and preprocessing rather than the custom U-Net's manual intensity scaling and padding. The resulting full-resolution model configuration, including target voxel spacing and patch size, is specified in Section~\ref{subsec:3d_nnunet_architecture}.
+
+The transition to nnU-Net v2 also changed the preprocessing strategy.
+
+Instead of manually specifying the complete spatial preparation procedure, the framework used dataset properties to configure its preprocessing and training pipeline.
+
+Each image--mask pair represented an individual volumetric segmentation case with one MRI input channel and binary anatomical segmentation targets.
+
+The resulting voxel spacing, patch size, and network configuration were determined by the recorded nnU-Net planning procedure.
+
+Consequently, the maximum-intensity normalization and explicit padding used in the preliminary custom U-Net must not be assumed to describe the nnU-Net preprocessing implementation.
 
 \paragraph{2D brain segmentation.}
 Intensity normalization was performed independently for each extracted MRI slice. The 1st and 99th intensity percentiles were computed from finite, non-zero pixels when at least 32 such values were available; otherwise, all finite values were considered. Intensities were clipped to these bounds and scaled to $[0,1]$:
@@ -238,23 +298,87 @@ I_{\mathrm{norm}}=
 \end{equation}
 The recorded implementation handled non-finite intensities and represented slices containing no finite intensities as zero arrays. For degenerate percentile bounds, the implementation-specific fallback must be verified rather than inferred from the equation.
 
+Percentile-based normalization was used to reduce the influence of extreme intensity values on numerical scaling.
+
+The lower and upper percentiles defined the intensity interval retained during normalization.
+
+Values below the lower bound were clipped to that bound, while values above the upper bound were clipped to the upper bound.
+
+For valid percentile bounds, the resulting intensities were mapped to the interval $[0,1]$.
+
+Using non-zero pixels when sufficient observations were available reduced the influence of zero-valued background on the estimated intensity bounds.
+
+Unlike the preliminary volumetric normalization, this procedure operated independently on individual slices.
+
+It therefore changes the representation of absolute intensity differences between slices and does not constitute a physical correction of diffusion signal loss.
+
 The normalized MRI slices were resized to $160\times160$ pixels using bilinear interpolation. Reference masks were resized to matching dimensions with nearest-neighbor interpolation to preserve binary labels. Image and mask arrays were then represented as single-channel tensors for segmentation.
+
+Spatial resizing provided a consistent input size for the segmentation network.
+
+Bilinear interpolation was applied to MRI intensities because these values represent continuous numerical image measurements.
+
+Nearest-neighbor interpolation was applied to the reference masks because their values represent discrete anatomical categories.
+
+Using continuous interpolation for binary masks could introduce intermediate values that do not correspond to the original foreground and background labels.
+
+The segmentation input size of $160\times160$ pixels was distinct from the $224\times224$ brain-centered input representation used for artifact classification.
+
+The latter representation was generated through a separate crop-preparation procedure described in the developed 2D pipeline section.
 
 \paragraph{2D artifact classification.}
 For classification, the pipeline generated brain-centered image crops from reference or predicted masks, using crop-specific normalization and resizing. The resulting $224\times224$ input representation and the different crop-generation variants are detailed in the developed 2D pipeline section.
 
 \subsection{Subject-Level and Dynamic-Level Data Splits}
 
-Distinct partitioning procedures were used during the earlier volumetric experiments and later 2D development. This matters because multiple dynamics belong to a subject and multiple correlated slices belong to a dynamic.
+Experimental partitioning was performed at different levels during the development of the volumetric and slice-wise frameworks.
+
+A volume-level partition assigns individual diffusion dynamics to experimental subsets.
+
+A subject-level partition assigns all associated dynamics and slices from a subject to the same subset.
+
+This distinction is important because observations originating from the same fetus share anatomical characteristics and may contain correlated image information.
+
+Distributing these related observations across training and evaluation subsets can produce overly optimistic estimates of performance on previously unseen subjects.
+
+The theoretical implications of data leakage and experimental independence are described in Section~\ref{subsec:dataset-partition-theory}.
 
 \paragraph{Preliminary custom 3D U-Net.}
 A randomized 80:20 split of 770 image--mask entries, using seed 42, allocated 616 entries to training and 154 to testing. The split operated on volumetric entries, not independent subjects. Multiple dynamics from the same fetus could therefore appear in both partitions.
 
+The original notebook implemented the 80:20 partition using the \texttt{train\_test\_split} function with a fixed random seed of 42.
+
+The resulting 616 training entries and 154 test entries were confirmed in the recovered notebook output.
+
+However, this procedure did not use subject identities as grouping variables.
+
+The resulting test allocation therefore cannot be interpreted as an independently held-out subject population.
+
 \paragraph{nnU-Net volumetric segmentation.}
 The subsequent prepared dataset allocated 600 image--mask entries to training and 170 to testing, using a recorded random seed of 42. The corresponding manifest represented 35 subject identifiers, with subjects occurring in both partitions. Thus, these volume-entry evaluations must not be described as completely subject-independent. The later 3D classifier data contained 600 records, but their training, checkpoint-selection, and prediction-export relationship could not be established conclusively.
 
+The prepared nnU-Net training and test allocations represented a separate volume-entry partition.
+
+The occurrence of common subject identifiers across these allocations indicates that separation of individual volume entries did not ensure separation of the originating subjects.
+
+The nominal test allocation should therefore be distinguished from an independent-subject evaluation.
+
 \paragraph{2D subject-level partitioning.}
 The 2D framework used subject-based splitting to prevent slices and dynamics from the same fetus appearing across different partitions. A recorded two-stage stratified splitting procedure targeted approximately 70\% training, 15\% validation, and 15\% testing, using seed 42 and stratification by whether a subject included artifact-labelled observations. The documented realized allocation was 16 training subjects, four validation subjects, and four test subjects, corresponding to 24 subject groups. The available classification metadata confirmed disjoint subject identifiers across the three partitions, although the original split-generation procedure and complete mapping were not independently verified in all recovered records.
+
+For the developed 2D framework, the subject identity was used as the grouping unit.
+
+All available dynamics and extracted slices associated with a subject retained the same experimental partition according to the recorded grouping procedure.
+
+Stratification considered whether a subject contained Artifact-labelled observations.
+
+This strategy sought to distribute subjects containing positive quality annotations across the experimental partitions.
+
+However, subject-level stratification does not guarantee identical proportions of Artifact-labelled slices in each partition.
+
+The realized subject allocation comprised 16 training subjects, four validation subjects, and four test subjects, corresponding to approximately 66.7\%, 16.7\%, and 16.7\%, respectively.
+
+These realized proportions differ slightly from the targeted allocation because subjects constitute discrete grouping units.
 
 The prepared 2D segmentation inventories included both brain-present and background-only slices:
 \begin{table}[htbp]
@@ -273,9 +397,31 @@ Total & 15,600 & 12,029 & 3,571 \\
 \hline
 \end{tabular}
 \end{table}
-A subset of background-only slices was included in segmentation training, whereas the validation and test sets retained background-only images for evaluation.
+The prepared segmentation inventory included both brain-present and background-only slices.
 
-The 2D artifact-classification population was further limited using reference-mask brain presence and the slice-index range 8--25. The recorded implementation considered foreground area relative to the maximum area within each dynamic and excluded slices with insufficient brain content. The resulting dataset was:
+During segmentation training, all brain-present training slices were retained, together with a sampled 25\% of the available background-only training slices.
+
+This sampling strategy sought to provide examples without fetal-brain foreground while limiting their representation during training.
+
+The validation and test populations retained their prepared background-only observations.
+
+The prepared training inventory reported in Table~\ref{tab:method_2d_segmentation_inventory} therefore describes the available training population before background subsampling.
+
+The 2D artifact-classification population was further limited using reference-mask brain presence and the slice-index range 8--25. The recorded implementation considered foreground area relative to the maximum area within each dynamic and excluded slices with insufficient brain content. 
+
+The classification dataset applied additional eligibility requirements.
+
+Selected observations required a known binary dynamic-level quality annotation, sufficient reference-mask brain content, and a slice index within the range 8--25, inclusive.
+
+Reference-mask foreground area relative to the maximum foreground area within the corresponding dynamic was used to assess brain content.
+
+The complete executed foreground-area threshold could not be independently verified from the available records.
+
+The selected classification population was therefore a restricted subset of the prepared segmentation material.
+
+Reference-mask-based selection established experimental eligibility, rather than demonstrating that the same anatomical information would be available during prospective deployment.
+
+The resulting dataset was:
 \begin{table}[htbp]
 \centering
 \caption{Prepared 2D artifact-classification dataset by subject-based partition and inherited dynamic-level quality target.}
@@ -304,9 +450,31 @@ The binary quality annotations referred to full dynamics. For a slice $s$ extrac
 \end{equation}
 where $Y_d$ is the observed dynamic-level quality label. This weak supervision does not prove that every slice from an artifact-labelled dynamic visibly exhibits an artifact. Evaluation against the inherited targets therefore does not amount to evaluation against independent slice-level expert annotations.
 
+For example, if a diffusion dynamic was assigned an Artifact annotation, all eligible slices extracted from that dynamic inherited the corresponding positive classification target.
+
+The assignment did not require independent confirmation of visible corruption in each selected slice.
+
+Consequently, the number of Artifact-labelled slices describes the number of inherited positive targets rather than the number of independently confirmed corrupted images.
+
 The annotation inventory and the classification datasets were imbalanced towards Good observations. In the 2D classification partitions, artifact-labelled slices accounted for approximately 17.8\% of training data, 6.7\% of validation data, and 17.7\% of test data. This variation is important when interpreting precision, recall, and precision--recall measures.
 
 An early EfficientNet-B0 oracle-crop classification baseline used class-weighted cross-entropy, with documented weights of 1.0 for Good and 4.6174 for Artifact. These weights approximately reflect the inverse relative prevalence of the training classes. They are specific to the recorded baseline: the available evidence does not establish that every subsequent oracle- and predicted-crop classifier used this identical weighting configuration. Model-specific optimization and checkpoint selection are described in Section~\ref{subsec:2d_classifier_training}.
+
+The recorded early oracle-crop baseline contained 4,996 Good-labelled and 1,082 Artifact-labelled training slices.
+
+The documented Artifact class weight corresponded approximately to the ratio
+
+\[
+\frac{4996}{1082}\approx4.6174.
+\]
+
+With the Good class weight fixed at 1.0, this increased the relative contribution of Artifact-labelled observations to the training loss.
+
+Class weighting modified the optimization objective without increasing the number of available Artifact-labelled images.
+
+It also did not resolve uncertainty introduced by inherited slice-level annotations.
+
+The theoretical distinction between class imbalance and label uncertainty is described in Section~\ref{subsec:label-uncertainty-theory}.
 
 Class imbalance and uncertainty in inherited targets are distinct issues. Weighting or sampling may modify the optimization contribution of minority-class examples but does not confirm that an inherited positive label corresponds to an artifact visible in an individual slice. For this reason, the subsequent evaluation reports class-sensitive metrics, identifies its observation unit, and distinguishes successful classifier predictions from missing inputs caused by segmentation or crop failure.
 

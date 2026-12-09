@@ -59,61 +59,264 @@ The following sections introduce the physical principles of magnetic resonance i
 
 Magnetic resonance imaging (MRI) is a non-invasive imaging technique that uses magnetic fields and radiofrequency (RF) pulses to generate images of internal anatomical structures. Unlike imaging techniques based on ionizing radiation, MRI relies on the magnetic properties of atomic nuclei, particularly hydrogen nuclei, which are abundant in biological tissues due to the presence of water and fat. Differences in tissue properties and magnetic resonance signal behavior enable MRI to produce detailed images with high soft-tissue contrast \autocite{plewes2012physics}.
 
-The physical principle underlying MRI is nuclear magnetic resonance (NMR). Hydrogen nuclei possess an intrinsic angular momentum, known as nuclear spin, which is associated with a magnetic moment. When placed in a strong external magnetic field, denoted by $B_0$, these magnetic moments exhibit a slight population imbalance between different energy states, resulting in a net magnetization aligned with the main magnetic field. The magnetization also undergoes precessional motion around the field direction at the Larmor frequency \autocite{bloch1946nuclear,plewes2012physics}.
+\paragraph*{Basic principle of MRI image formation.}
+
+An MRI scanner does not directly photograph the internal anatomy of the body. Instead, it measures electromagnetic signals originating from biological tissues and reconstructs these measurements into a spatial representation of the underlying anatomy.
+
+Hydrogen is particularly suitable for conventional clinical MRI because water and fat contain large numbers of hydrogen nuclei. The nucleus of the most abundant hydrogen isotope consists of a single proton, which possesses magnetic properties that allow it to interact with externally applied magnetic fields.
+
+The process of MRI image formation can be summarized into five principal operations:
+
+\begin{enumerate}
+    \item A main magnetic field establishes a net magnetization within the examined tissue.
+    \item Radiofrequency excitation changes the orientation of the magnetization.
+    \item Receiver coils detect signals induced by the precessing transverse magnetization.
+    \item Magnetic field gradients encode spatial information into the measured signals.
+    \item Computational reconstruction converts the encoded measurements into an image.
+\end{enumerate}
+
+These operations provide the physical basis for MRI acquisition. Their implementation and timing determine the characteristics and contrast of the resulting images \autocite{plewes2012physics,tamir2025cookbook}.
+
+\paragraph*{Nuclear spin and net magnetization.}
+
+The physical principle underlying MRI is nuclear magnetic resonance (NMR). Hydrogen nuclei possess an intrinsic quantum-mechanical property known as nuclear spin, which is associated with a magnetic moment.
+
+For introductory purposes, the magnetic moment can be represented conceptually as a small magnetic vector with a direction and magnitude. However, nuclear spin should not be interpreted literally as the mechanical rotation of a spherical particle.
+
+In the absence of an externally applied magnetic field, the nuclear magnetic moments have no preferred macroscopic orientation, resulting in approximately zero net magnetization.
+
+When placed in a strong external magnetic field, denoted by $B_0$, the nuclear magnetic moments exhibit a slight population imbalance between different energy states. The contribution from this imbalance produces a net magnetization aligned with the main magnetic field.
+
+The resulting net magnetization represents the collective magnetic behavior of a large population of nuclei rather than the magnetic behavior of an individual proton \autocite{bloch1946nuclear,plewes2012physics}.
+
+\paragraph*{Precession and Larmor frequency.}
+
+In addition to the formation of net magnetization, nuclear magnetic moments precess around the direction of the externally applied magnetic field.
+
+Precession describes a rotational change in the orientation of a magnetic moment around the magnetic field direction. It may be understood conceptually through the motion of the axis of a tilted spinning top, although the physical mechanisms are different.
 
 The angular Larmor frequency is expressed as
+
 \begin{equation}
 \omega_0 = \gamma B_0,
 \end{equation}
-where $\omega_0$ represents the angular precession frequency, $\gamma$ is the gyromagnetic ratio of the nucleus, and $B_0$ is the magnetic field strength. For hydrogen, the corresponding frequency is approximately 42.58 MHz per tesla. Consequently, the resonance frequency depends directly on the strength of the applied magnetic field.
 
-To generate a measurable MRI signal, an RF magnetic field, commonly denoted by $B_1$, is applied near the Larmor frequency. This excitation changes the orientation of the net magnetization, producing a transverse magnetization component. After the RF pulse is removed, the magnetization gradually returns toward its equilibrium state through relaxation processes. The changing transverse magnetization induces an electrical signal in the receiver coils, which forms the basis of MRI signal acquisition \autocite{plewes2012physics}.
+where $\omega_0$ represents the angular precession frequency in radians per second, $\gamma$ is the gyromagnetic ratio of the nucleus, and $B_0$ is the magnetic field strength expressed in tesla.
 
-Two fundamental relaxation mechanisms determine the behavior of the magnetization following excitation. Longitudinal relaxation, characterized by the time constant $T_1$, describes the recovery of magnetization along the main magnetic field. Transverse relaxation, characterized by $T_2$, describes the loss of phase coherence among spins in the transverse plane. For an idealized relaxation process following excitation, longitudinal recovery and transverse decay can be described by
+The corresponding ordinary frequency in hertz is obtained by dividing the angular frequency by $2\pi$. For hydrogen nuclei, the ordinary frequency per unit magnetic field strength, $\gamma/(2\pi)$, is approximately 42.58 MHz per tesla.
+
+Consequently, a stronger magnetic field produces a higher resonance frequency. At the field strength of 0.55 T used in this thesis, the hydrogen resonance frequency is approximately 23.4 MHz.
+
+This relationship is important because the radiofrequency excitation applied by the scanner must be appropriately matched to the resonance frequency of the examined nuclei \autocite{bloch1946nuclear,plewes2012physics}.
+
+\paragraph*{Radiofrequency excitation and signal detection.}
+
+To generate a measurable MRI signal, an RF magnetic field, commonly denoted by $B_1$, is applied near the Larmor frequency.
+
+The excitation changes the orientation of the net magnetization, producing a component in the transverse plane, which is perpendicular to the main magnetic field direction.
+
+The degree to which the net magnetization is rotated depends on the amplitude and duration of the excitation pulse and is commonly described by the flip angle.
+
+After excitation, the precessing transverse magnetization produces a changing magnetic flux through the receiver coils. This induces an electrical signal that can be measured by the MRI system.
+
+The scanner therefore acquires electrical signal measurements from tissue rather than direct optical images \autocite{plewes2012physics}.
+
+\paragraph*{Longitudinal and transverse relaxation.}
+
+Following RF excitation, the magnetization gradually returns toward its equilibrium state through relaxation processes.
+
+Two fundamental relaxation mechanisms determine the behavior of the magnetization following excitation. Longitudinal relaxation, characterized by the time constant $T_1$, describes the recovery of magnetization along the main magnetic field.
+
+Transverse relaxation, characterized by $T_2$, describes the loss of phase coherence among spins in the transverse plane. Phase coherence refers to the extent to which the precessing magnetic moments maintain a common phase relationship.
+
+For an idealized relaxation process following excitation, longitudinal recovery and transverse decay can be described by
+
 \begin{equation}
 M_z(t) = M_0\left(1-e^{-t/T_1}\right)
 \end{equation}
+
 and
+
 \begin{equation}
 M_{xy}(t) = M_{xy}(0)e^{-t/T_2},
 \end{equation}
-where $M_0$ represents the equilibrium longitudinal magnetization, $M_z$ is the longitudinal magnetization, and $M_{xy}$ represents the transverse magnetization. These expressions describe simplified relaxation behavior, while the complete magnetization evolution depends on the applied pulse sequence and magnetic field conditions \autocite{bloch1946nuclear,plewes2012physics}.
 
-In practical MRI, transverse signal decay is also influenced by magnetic field inhomogeneities. The resulting effective relaxation time, $T_2^*$, accounts for both intrinsic transverse relaxation and additional dephasing caused by spatial variations in the magnetic field. The relationships between relaxation properties, RF excitation, and acquisition timing contribute to the contrast observed between different tissues.
+where $M_0$ represents the equilibrium longitudinal magnetization, $M_z(t)$ is the longitudinal magnetization at time $t$, $M_{xy}(t)$ is the transverse magnetization at time $t$, and $M_{xy}(0)$ is its initial value immediately after excitation.
 
-Spatial localization is achieved through the application of magnetic field gradients. These gradients introduce controlled variations in magnetic field strength across the imaging region, causing the resonance frequency and accumulated phase to depend on spatial position. By combining slice selection, phase encoding, and frequency encoding, MRI systems acquire signals containing spatial information about the underlying anatomy. The introduction of spatial encoding through magnetic field gradients was a fundamental development in the formation of magnetic resonance images \autocite{lauterbur1973image}.
+The variable $t$ represents the elapsed time, and $T_1$ and $T_2$ are the respective relaxation time constants.
 
-The acquired MRI signal is commonly represented in a spatial-frequency domain known as k-space. Gradient waveforms determine the trajectory through this domain, while the measured signals contain information about the spatial distribution of transverse magnetization. Under an idealized imaging model, the relationship between the acquired signal and the underlying image can be expressed as
+The longitudinal recovery equation assumes that the initial longitudinal magnetization is zero. Under this condition, approximately 63.2\% of the equilibrium longitudinal magnetization has recovered after a time equal to $T_1$.
+
+Similarly, after a time equal to $T_2$, approximately 36.8\% of the initial transverse magnetization remains.
+
+These expressions describe simplified relaxation behavior, while the complete magnetization evolution depends on the applied pulse sequence and magnetic field conditions \autocite{bloch1946nuclear,plewes2012physics}.
+
+In practical MRI, transverse signal decay is also influenced by magnetic field inhomogeneities, which are spatial variations in the magnetic field.
+
+The resulting effective transverse relaxation time, $T_2^*$, accounts for both intrinsic transverse relaxation and additional dephasing caused by spatial variations in the magnetic field.
+
+Differences in proton density, relaxation properties, RF excitation, and acquisition timing contribute to the contrast observed between different tissues.
+
+Consequently, the brightness of a tissue in an MRI image depends on the acquisition sequence and its physical properties. A brighter region does not universally indicate healthier tissue, nor does a darker region necessarily indicate an imaging artifact \autocite{plewes2012physics}.
+
+\paragraph*{Spatial encoding.}
+
+Although the receiver coils detect MRI signals, these measurements must also contain information about the spatial locations from which the signals originate.
+
+Spatial localization is achieved through the application of magnetic field gradients.
+
+A magnetic field gradient introduces a controlled variation in magnetic field strength across the imaging region. As the Larmor frequency depends on the local magnetic field strength, these variations cause position-dependent differences in resonance frequency and accumulated phase.
+
+By combining slice selection, phase encoding, and frequency encoding, MRI systems acquire signals containing spatial information about the underlying anatomy.
+
+Slice selection allows signal excitation from a selected anatomical region, while phase encoding and frequency encoding provide spatial information within the acquisition.
+
+The introduction of spatial encoding through magnetic field gradients was a fundamental development in the formation of magnetic resonance images \autocite{lauterbur1973image,plewes2012physics}.
+
+\paragraph*{K-space and image reconstruction.}
+
+The acquired MRI signal is commonly represented in a spatial-frequency domain known as k-space.
+
+Unlike the final anatomical image, k-space does not directly represent individual anatomical locations. Instead, it contains measurements describing spatial-frequency components of the image.
+
+Lower spatial frequencies contribute strongly to broad image-intensity variations and overall image structure, whereas higher spatial frequencies contribute to finer anatomical details and boundaries.
+
+Gradient waveforms determine the trajectory through this domain, while the measured signals contain information about the spatial distribution of transverse magnetization.
+
+Under an idealized imaging model, the relationship between the acquired signal and the underlying image can be expressed as
+
 \begin{equation}
 S(\mathbf{k}) = \int \rho(\mathbf{r}) e^{-i2\pi\mathbf{k}\cdot\mathbf{r}}\,d\mathbf{r},
 \end{equation}
-where $S(\mathbf{k})$ is the measured signal at spatial-frequency position $\mathbf{k}$, $\rho(\mathbf{r})$ represents the spatial distribution of the complex-valued image signal, and $\mathbf{r}$ denotes spatial position. Image reconstruction involves recovering the spatial representation from the acquired k-space measurements, commonly using Fourier-based methods \autocite{tamir2025cookbook}.
 
-MRI image quality is influenced by several factors, including magnetic field strength, signal-to-noise ratio, spatial resolution, acquisition timing, and movement during signal acquisition. In particular, motion can disturb the consistency of spatially encoded measurements, resulting in image degradation or reconstruction artifacts. These effects are especially relevant to fetal MRI, where the subject may move unpredictably during the examination.
+where $S(\mathbf{k})$ is the measured signal at spatial-frequency position $\mathbf{k}$, $\rho(\mathbf{r})$ represents the spatial distribution of the complex-valued image signal, $\mathbf{r}$ denotes spatial position, and $i$ denotes the imaginary unit.
+
+Image reconstruction involves recovering the spatial representation from the acquired k-space measurements, commonly using Fourier-based methods.
+
+Under the idealized Fourier imaging model, the inverse Fourier transform converts the spatial-frequency representation into an image-space representation.
+
+Practical MRI reconstruction may additionally involve corrections for sampling, receiver coil sensitivity, and other acquisition-related effects \autocite{tamir2025cookbook}.
+
+\paragraph*{MRI image quality.}
+
+MRI image quality is influenced by several factors, including magnetic field strength, signal-to-noise ratio, spatial resolution, acquisition timing, and movement during signal acquisition.
+
+Spatial resolution describes the ability of an imaging system to distinguish nearby anatomical structures. Noise refers to unwanted signal fluctuations that can reduce the visibility of relevant anatomical information.
+
+Motion during acquisition can disturb the consistency of spatially encoded measurements, resulting in image degradation or reconstruction artifacts.
+
+These effects are especially relevant to fetal MRI, where the fetus may change position and orientation unpredictably during the examination.
+
+For automated medical image analysis, degraded anatomical boundaries and inconsistent image intensities may affect the information available to segmentation and classification models.
 
 The principles described in this section provide the physical foundation for understanding MRI acquisition and image formation. The characteristics of low-field MRI and the specific challenges associated with fetal imaging are discussed in the following subsections.
 
 \subsection{Low-Field MRI}
+\label{subsec:low-field-mri}
 
-The magnetic field strength of an MRI system significantly influences image quality, tissue contrast, acquisition characteristics, and the practical requirements of an examination. Conventional clinical MRI systems commonly operate at field strengths of 1.5 T or 3 T, while low-field MRI refers broadly to systems operating at lower magnetic field strengths, often below 1 T. Recent developments in scanner hardware, acquisition techniques, and image reconstruction have renewed interest in low-field systems, including clinical scanners operating at 0.55 T \autocite{lowfieldbody2023,avilesverdera2023lowfield}.
+The main magnetic field strength of an MRI system, denoted by $B_0$, is commonly expressed in tesla (T). Tesla is the International System of Units (SI) unit of magnetic flux density.
 
-One of the principal limitations of low-field MRI is its reduced signal-to-noise ratio (SNR). As described in Section~\ref{subsec:mri-fundamentals}, the equilibrium magnetization depends on the applied magnetic field. Lower field strength generally produces reduced equilibrium magnetization and consequently a weaker measurable signal. Although the relationship between field strength and SNR depends on coil characteristics, sample noise, acquisition parameters, and other system properties, lower-field acquisitions generally provide less SNR than comparable acquisitions at higher field strengths \autocite{lowfieldbody2023}.
+Magnetic field strength influences the properties of the magnetic resonance signal, including equilibrium magnetization, resonance frequency, tissue relaxation, and sensitivity to certain sources of image degradation.
 
-The reduced SNR introduces a trade-off between spatial resolution, acquisition duration, and image quality. Increasing the voxel dimensions can improve the amount of signal collected from each image element, but reduces the ability to resolve small anatomical structures. Alternatively, signal averaging can improve SNR at the expense of longer acquisition time. Adjustments to receiver bandwidth, pulse sequences, and image reconstruction may also partially compensate for signal limitations. Consequently, the image quality obtained at low field depends not only on magnetic field strength but also on the optimization of the complete imaging protocol \autocite{lowfieldbody2023}.
+Conventional clinical MRI systems commonly operate at field strengths of 1.5 T or 3 T, while low-field MRI refers broadly to systems operating at lower magnetic field strengths, often below 1 T.
 
-Despite these limitations, low-field MRI offers several physical advantages. Magnetic susceptibility-related field perturbations generally decrease with field strength, reducing the severity of certain geometric distortions and signal-loss effects near interfaces between materials with different magnetic susceptibilities. This is particularly relevant to echo-planar imaging (EPI), which is commonly used for diffusion-weighted acquisitions and is sensitive to magnetic field inhomogeneities. Lower susceptibility-induced distortions can therefore be advantageous when imaging anatomical regions close to air--tissue interfaces \autocite{lowfieldbody2023,avilesverdera2023lowfield}.
+Recent developments in scanner hardware, acquisition techniques, and image reconstruction have renewed interest in low-field systems, including clinical scanners operating at 0.55 T \autocite{lowfieldbody2023,avilesverdera2023lowfield}.
 
-Magnetic field strength also influences tissue relaxation properties. At lower field strengths, longitudinal relaxation times ($T_1$) are generally shorter, while effective transverse relaxation times ($T_2^*$) may become longer because of reduced susceptibility-related dephasing. Longer $T_2^*$ can reduce signal decay during EPI readout, although the resulting image quality still depends on the acquisition sequence and other relaxation mechanisms. In addition, lower operating frequencies can reduce radiofrequency field inhomogeneities and the effects of dielectric interference \autocite{lowfieldbody2023}.
+The fetal diffusion MRI dataset investigated in this thesis was acquired at 0.55 T. This field strength influences the image characteristics encountered by the developed segmentation and artifact-classification models.
 
-In fetal acquisitions, susceptibility effects can arise near maternal gas-containing bowel structures. Lower field strength can mitigate susceptibility-induced distortion, but does not eliminate all sources of image degradation.
+\paragraph*{Signal-to-noise ratio.}
 
-The feasibility of fetal imaging at 0.55 T has been investigated in clinical studies. Aviles Verdera et al. \autocite{avilesverdera2023lowfield} evaluated a comprehensive low-field fetal MRI protocol incorporating anatomical imaging, quantitative $T_2^*$ measurements, and diffusion-weighted acquisitions. Their prospective study included 79 fetal MRI examinations and demonstrated that a clinically feasible 20-minute protocol could produce reliable anatomical and functional measurements. These findings support the applicability of modern low-field MRI systems to fetal imaging while emphasizing the importance of acquisition optimization.
+One of the principal limitations of low-field MRI is its reduced signal-to-noise ratio (SNR).
 
-In addition to its physical characteristics, low-field MRI can offer practical advantages through wider scanner bores, lower radiofrequency power deposition, and reduced installation requirements. These properties may improve patient comfort and accessibility, although their availability depends on the specific scanner design. In fetal imaging, a wider bore may be particularly beneficial for accommodating pregnant patients and improving examination tolerability \autocite{avilesverdera2023lowfield,lowfieldbody2023}.
+SNR describes the strength of the relevant measured signal relative to the magnitude of unwanted noise fluctuations.
 
-For image-analysis models, the lower SNR and altered contrast of low-field acquisitions may affect fetal-brain boundary visibility and thus the reliability of extracted brain regions. These consequences are distinct from the physical advantages discussed above.
+A higher SNR generally supports clearer visualization of anatomical structures, whereas a lower SNR may make anatomical boundaries and subtle image features more difficult to distinguish.
 
-The present thesis focuses on fetal diffusion MRI data acquired at 0.55 T. The physical trade-offs associated with this field strength provide important context for understanding the image characteristics encountered by the developed processing pipelines. The specific acquisition parameters and properties of the experimental dataset are described in Chapter 4.
+As described in Section~\ref{subsec:mri-fundamentals}, the equilibrium magnetization depends on the applied magnetic field.
+
+Lower field strength generally produces reduced equilibrium magnetization and consequently a weaker measurable signal.
+
+Although the relationship between field strength and SNR depends on coil characteristics, sample noise, acquisition parameters, and other system properties, lower-field acquisitions generally provide less SNR than comparable acquisitions at higher field strengths \autocite{lowfieldbody2023}.
+
+\paragraph*{Spatial resolution and acquisition time.}
+
+The reduced SNR introduces a trade-off between spatial resolution, acquisition duration, and image quality.
+
+An MRI volume represents anatomy using three-dimensional image elements known as voxels. Increasing voxel dimensions can improve the amount of signal collected from each image element but reduces the ability to resolve small anatomical structures.
+
+Alternatively, repeated measurements can be combined through signal averaging. Under appropriate conditions, averaging reduces the relative contribution of random noise but requires additional acquisition time.
+
+In fetal imaging, longer acquisition periods may also increase opportunities for fetal movement, which can compromise consistency between measurements.
+
+Adjustments to receiver bandwidth, pulse sequences, and image reconstruction may partially compensate for signal limitations.
+
+Consequently, the image quality obtained at low field depends not only on magnetic field strength but also on the optimization of the complete imaging protocol \autocite{lowfieldbody2023,malamateniou2013motion}.
+
+\paragraph*{Magnetic susceptibility and geometric distortion.}
+
+Despite these limitations, low-field MRI offers several physical advantages.
+
+Magnetic susceptibility describes how a material responds magnetically to an externally applied magnetic field.
+
+When materials with different magnetic susceptibilities are located next to one another, local variations in the magnetic field can occur. These variations may alter the resonance frequency and phase of the measured MRI signals.
+
+Consequently, anatomical structures may appear displaced, stretched, compressed, or affected by signal loss in reconstructed images.
+
+Magnetic susceptibility-related field perturbations generally decrease with field strength, reducing the severity of certain geometric distortions and signal-loss effects near interfaces between materials with different magnetic susceptibilities.
+
+This is particularly relevant to echo-planar imaging (EPI), which is commonly used for diffusion-weighted acquisitions and is sensitive to magnetic field inhomogeneities.
+
+Lower susceptibility-induced distortions can therefore be advantageous when imaging anatomical regions close to air--tissue interfaces \autocite{lowfieldbody2023,avilesverdera2023lowfield}.
+
+In fetal acquisitions, susceptibility effects can arise near maternal gas-containing bowel structures.
+
+Lower field strength can mitigate susceptibility-induced distortion but does not eliminate all sources of image degradation, particularly those associated with fetal motion.
+
+\paragraph*{Relaxation properties at low field.}
+
+Magnetic field strength also influences tissue relaxation properties.
+
+At lower field strengths, longitudinal relaxation times ($T_1$) are generally shorter, while effective transverse relaxation times ($T_2^*$) may become longer because of reduced susceptibility-related dephasing.
+
+Longer $T_2^*$ can reduce signal decay during EPI readout, although the resulting image quality still depends on the acquisition sequence and other relaxation mechanisms.
+
+In addition, lower operating frequencies can reduce certain radiofrequency field inhomogeneities and effects associated with dielectric interference \autocite{lowfieldbody2023}.
+
+\paragraph*{Clinical feasibility of low-field fetal MRI.}
+
+The feasibility of fetal imaging at 0.55 T has been investigated in clinical studies.
+
+Aviles Verdera et al. \autocite{avilesverdera2023lowfield} evaluated a comprehensive low-field fetal MRI protocol incorporating anatomical imaging, quantitative $T_2^*$ measurements, and diffusion-weighted acquisitions.
+
+Their prospective study included 79 fetal MRI examinations and demonstrated that a clinically feasible 20-minute protocol could produce reliable anatomical and functional measurements.
+
+These findings support the applicability of modern low-field MRI systems to fetal imaging while emphasizing the importance of acquisition optimization.
+
+In addition to its physical characteristics, low-field MRI can offer practical advantages through wider scanner bores, lower radiofrequency power deposition, and reduced installation requirements.
+
+These properties may improve patient comfort and accessibility, although their availability depends on the specific scanner design.
+
+In fetal imaging, a wider bore may be particularly beneficial for accommodating pregnant patients and improving examination tolerability \autocite{avilesverdera2023lowfield,lowfieldbody2023}.
+
+\paragraph*{Relevance to automated artifact detection.}
+
+The physical characteristics of low-field MRI are relevant to the image-processing methods investigated in this thesis.
+
+For segmentation models, reduced anatomical boundary visibility may affect the localization of the fetal brain and the reliability of the extracted brain regions.
+
+For artifact-classification models, variations in signal intensity and image contrast may influence the distinction between usable and corrupted measurements.
+
+However, reduced signal intensity does not necessarily indicate an imaging artifact. Image appearance also depends on the acquisition sequence, diffusion weighting, and underlying tissue properties.
+
+The objective of automated artifact detection is therefore not simply to identify darker or noisier images, but to investigate image characteristics associated with the available image-quality reference annotations.
+
+The present thesis focuses on fetal diffusion MRI data acquired at 0.55 T.
+
+The physical trade-offs associated with this field strength provide important context for understanding the image characteristics encountered by the developed processing pipelines.
+
+The experimental results do not establish whether models trained using these low-field acquisitions generalize to MRI data acquired at other magnetic field strengths.
+
+The specific acquisition parameters and properties of the experimental dataset are described in Chapter 4.
 
 \subsection{Fetal MRI Acquisition and Anatomical Considerations}
 \label{subsec:fetal-mri-acquisition}

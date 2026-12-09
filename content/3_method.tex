@@ -237,6 +237,8 @@ was associated with the available dynamic-level quality target and passed to the
 \subsection{Random Forest Artifact Classification}
 \label{subsec:preliminary_random_forest}
 
+The theoretical principles of decision trees and Random Forest classification are described in Section~\ref{subsec:random-forest-theory}. The following description specifies the configuration and experimental procedure used in the preliminary investigation.
+
 A Random Forest classifier was trained on the extracted five-feature vectors as an exploratory binary Good-versus-Artifact model. The scikit-learn implementation used 200 trees, maximum depth ten, balanced class weights, and random seed 42. Entries with uncertain ($-1$) quality labels were excluded.
 
 The historical notebook converted the wide annotation table to long format and extracted the dynamic number from each crop filename. The crop-to-annotation join, however, matched only on the dynamic number and selected the first matching row. It did not also require the true subject or case identifier. Because a given dynamic number can occur in different subjects, this procedure did not establish a reliable correspondence between each cropped MRI input and its assigned ground-truth quality label.

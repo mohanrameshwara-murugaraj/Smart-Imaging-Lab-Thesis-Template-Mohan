@@ -1008,16 +1008,16 @@ Artifact mechanisms in diffusion MRI can be distinguished by whether they pertur
         keepaspectratio
     ]{images/fetal_dmri_signal_loss.png}
 
-    \caption{Representative examples of signal-loss 
-    appearance in fetal diffusion MRI acquired at 
-    0.55~T. The left column (a, c, e) shows slices 
-    from dynamics labelled as good, while the right 
-    column (b, d, f) shows corresponding slice 
+    \caption{Representative examples of signal-loss
+    appearance in fetal diffusion MRI acquired at
+    0.55~T. The left column (a, c, e) shows slices
+    from dynamics labelled as good, while the right
+    column (b, d, f) shows corresponding slice
     positions from dynamics labelled as artifact-affected.
-    Each image pair is displayed using a shared 
-    grayscale intensity range. Artifact labels were 
-    assigned at the dynamic level; individual slices 
-    have not been independently verified for specific 
+    Each image pair is displayed using a shared
+    grayscale intensity range. Artifact labels were
+    assigned at the dynamic level; individual slices
+    have not been independently verified for specific
     artifact subtypes.}
 
     \label{fig:fetal_dmri_signal_loss}
@@ -2317,10 +2317,81 @@ Specificity measures the proportion of reference background correctly excluded:
 \end{equation}
 Sensitivity is informative about omitted brain regions; specificity describes erroneous inclusion of background. In an image containing relatively little foreground, the large number of correctly identified background pixels can make specificity high despite consequential boundary or localization errors. Both rates should therefore be interpreted together with foreground-overlap measures.
 
+\paragraph*{Illustrative interpretation of segmentation metrics.}
+
+Consider an MRI slice containing 1,000 pixels, of which 100 belong to the reference fetal-brain region.
+
+Suppose that a segmentation model correctly identifies 80 brain pixels, misses 20 brain pixels, and incorrectly includes 10 background pixels.
+
+The resulting confusion counts are
+
+\[
+TP=80,\quad FN=20,\quad FP=10,\quad TN=890.
+\]
+
+The corresponding segmentation measurements are
+
+\[
+\begin{aligned}
+\mathrm{DSC}&=\frac{160}{190}\approx0.842,\\
+\mathrm{IoU}&=\frac{80}{110}\approx0.727,\\
+\mathrm{Sensitivity}&=\frac{80}{100}=0.800,\\
+\mathrm{Specificity}&=\frac{890}{900}\approx0.989.
+\end{aligned}
+\]
+
+Despite achieving high specificity, the model fails to identify 20\% of the reference brain foreground.
+
+This example demonstrates why background detection alone is insufficient to establish reliable anatomical segmentation.
+
+The selection of complementary evaluation metrics should reflect the properties of the anatomical target and the intended downstream application \autocite{maierhein2024metrics}.
+
+The numerical values above are illustrative and do not represent an experimental observation from the present dataset.
+
 \paragraph{Aggregation and Empty Masks}
 Segmentation scores may be computed separately for each image and then averaged, or calculated from confusion counts pooled over the dataset. The two approaches assign different effective weights to observations and need not produce identical summaries. The reported aggregation method is therefore part of the evaluation definition.
 
-When both masks are empty, the conventional Dice and IoU expressions have zero denominators and require an explicit convention. An empty prediction against a nonempty reference denotes a failed foreground detection. Such failures require particular attention when segmentation is used to generate regions of interest for a downstream model. The actual empty-mask conventions and aggregation procedures used in this thesis are specified in Chapter 4; their results are reported in Chapter 5.
+For a collection of $N$ images with defined individual Dice scores, the mean per-image Dice coefficient is
+
+\begin{equation}
+\overline{\mathrm{DSC}}=\frac{1}{N}\sum_{i=1}^{N}\mathrm{DSC}_i.
+\end{equation}
+
+This formulation assigns equal importance to each included image regardless of its foreground size.
+
+Alternatively, Dice can be calculated from confusion counts pooled across the image collection:
+
+\begin{equation}
+\mathrm{DSC}_{\mathrm{pooled}}=
+\frac{2\sum_{i=1}^{N}TP_i}
+{2\sum_{i=1}^{N}TP_i+\sum_{i=1}^{N}FP_i+\sum_{i=1}^{N}FN_i}.
+\end{equation}
+
+The resulting pooled measurement gives greater effective influence to images contributing larger foreground regions or foreground errors.
+
+Consequently, mean per-image Dice and pooled Dice should not be treated as interchangeable evaluation quantities.
+
+When both masks are empty, the conventional Dice and IoU expressions have zero denominators and require an explicit convention. An empty prediction against a nonempty reference denotes a failed foreground detection. Such failures require particular attention when segmentation is used to generate regions of interest for a downstream model.
+
+Three cases are particularly relevant to fetal brain segmentation:
+
+\begin{itemize}
+    \item A nonempty reference mask and an empty predicted mask indicate missed brain foreground, producing zero overlap.
+    \item An empty reference mask and a nonempty predicted mask indicate incorrectly detected foreground, also producing zero overlap.
+    \item When both masks are empty, the conventional overlap measures are undefined unless an explicit evaluation convention is applied.
+\end{itemize}
+
+Depending on the evaluation implementation, correctly predicted empty masks may receive a perfect overlap score or may be excluded from overlap averaging.
+
+These choices can influence the reported mean when a dataset contains a substantial number of background-only slices \autocite{maierhein2024metrics}.
+
+Reporting performance separately for slices containing reference brain foreground can therefore provide complementary information about anatomical localization.
+
+The recovered evaluation procedure computed segmentation measurements per slice before aggregation.
+
+The available evidence does not conclusively establish every empty-mask handling convention across the historical evaluation implementations.
+
+The documented procedures and their limitations are described in Chapter~4, while the corresponding results are reported in Chapter~5.
 
 \subsection{Classification Evaluation Metrics}
 \label{subsec:classification-metrics-theory}
@@ -2340,7 +2411,7 @@ Accuracy is the proportion of all predictions that are correct:
 \begin{equation}
 \mathrm{Accuracy}=\frac{TP+TN}{TP+TN+FP+FN}.
 \end{equation}
-Precision, or positive predictive value, is the proportion of predictions flagged as corrupted that agree with the positive reference label:
+Precision, or positive predictive value, is the proportion of Artifact predictions that agree with the positive reference label:
 \begin{equation}
 \mathrm{Precision}=\frac{TP}{TP+FP}.
 \end{equation}
@@ -2354,6 +2425,32 @@ F_1=\frac{2\,\mathrm{Precision}\,\mathrm{Recall}}
 \end{equation}
 F1 excludes true negatives from its direct definition, so it should be considered alongside specificity. Precision additionally depends on positive-class prevalence, and high accuracy can conceal poor artifact sensitivity when the positive class is uncommon.
 
+\paragraph*{Illustrative interpretation of classification metrics.}
+
+Consider a hypothetical evaluation population containing 100 diffusion dynamics, including 80 Good-labelled and 20 Artifact-labelled observations.
+
+Suppose that an artifact classifier produces the following confusion counts:
+
+\[
+TN=75,\quad FP=5,\quad FN=10,\quad TP=10.
+\]
+
+The corresponding classification measurements are
+
+\[
+\begin{aligned}
+\mathrm{Accuracy}&=\frac{85}{100}=0.850,\\
+\mathrm{Precision}&=\frac{10}{15}\approx0.667,\\
+\mathrm{Recall}&=\frac{10}{20}=0.500,\\
+\mathrm{Specificity}&=\frac{75}{80}=0.9375,\\
+F_1&=\frac{20}{35}\approx0.571.
+\end{aligned}
+\]
+
+Although the classifier achieves 85\% accuracy, it identifies only half of the Artifact-labelled dynamics.
+
+The evaluation of an artifact-detection system must therefore consider its ability to identify positive observations rather than relying exclusively on overall classification accuracy.
+
 \paragraph{ROC-AUC and Precision--Recall Evaluation}
 Continuous classifier scores are converted to binary predictions through a threshold. The receiver operating characteristic (ROC) curve plots sensitivity against the false positive rate (FPR) over varying thresholds, where
 \begin{equation}
@@ -2363,8 +2460,60 @@ The area under the ROC curve (ROC-AUC) summarizes ranking discrimination indepen
 
 A precision--recall (PR) curve plots precision against recall across thresholds and is especially informative when positive observations are relatively uncommon. Its baseline depends on positive-class prevalence. The area obtained by trapezoidal integration of the PR curve is not generally identical to average precision, which uses a different summarization convention. The precise computational definition must therefore accompany any reported PR-AUC result.
 
+ROC-AUC can be interpreted as the probability that a randomly selected positive observation receives a higher classification score than a randomly selected negative observation, with tied scores receiving half credit.
+
+This interpretation concerns ranking discrimination rather than the correctness of individual probability estimates.
+
+Precision--recall evaluation provides a complementary perspective by emphasizing the relationship between successful positive detections and false-positive predictions.
+
+For a non-informative ranking, the conventional precision--recall baseline corresponds to the positive-class prevalence \autocite{saito2015precisionrecall}.
+
+Average precision summarizes precision--recall performance using increases in recall as weights:
+
+\begin{equation}
+\mathrm{AP}=\sum_n (R_n-R_{n-1})P_n,
+\end{equation}
+
+where $P_n$ and $R_n$ denote precision and recall at successive operating points ordered by increasing recall.
+
+Unlike trapezoidal integration, this formulation does not linearly interpolate precision between successive operating points.
+
+Since precision--recall performance depends on positive-class prevalence, comparisons between different evaluation populations require consideration of their class distributions.
+
 \paragraph{Decision Thresholds and Undefined Cases}
 Threshold selection changes the balance between missed corruption and unnecessary rejection. Choosing a threshold using the test set can bias the reported operating-point performance; it should instead be selected using separate validation data where possible. Precision is undefined when there are no positive predictions, and sensitivity is undefined when there are no reference positives. Any implementation convention for such cases should be stated.
+
+For a classifier producing an Artifact-class score $p$, a binary decision at threshold $\tau$ can be expressed as
+
+\begin{equation}
+\hat{y}_{\tau}=
+\begin{cases}
+1, & p\geq\tau,\\
+0, & p<\tau.
+\end{cases}
+\end{equation}
+
+For a fixed set of classifier scores, decreasing the threshold cannot reduce sensitivity but may increase false-positive decisions.
+
+Conversely, increasing the threshold cannot reduce specificity but may increase false-negative decisions.
+
+Threshold selection therefore represents a decision-making problem rather than an additional model-training procedure.
+
+\paragraph*{Probability calibration.}
+
+Discrimination describes the ability of a classifier to distinguish observations belonging to different reference classes.
+
+Calibration describes the correspondence between predicted probabilities and observed reference-class frequencies.
+
+For example, among observations receiving a well-calibrated positive-class probability of approximately 0.8, approximately 80\% should belong to the positive reference class under the relevant evaluation conditions.
+
+Neural network outputs obtained through softmax activation are not necessarily well calibrated \autocite{guo2017calibration}.
+
+Furthermore, calibration against inherited dynamic-level labels would not independently establish calibration against visible slice-level artifact status.
+
+Formal probability-calibration analysis was not established in the recovered experimental results.
+
+The classifier outputs are therefore interpreted as quality-related scores used for classification and aggregation rather than independently validated probabilities of physical corruption.
 
 Slice-level classification scores measure agreement with slice-level evaluation targets and cannot, without a defined aggregation and reference protocol, be interpreted as dynamic-level classification performance. The evaluation levels and decision procedures used in the present research are documented in Chapter 4.
 
@@ -2380,6 +2529,24 @@ For $N_+$ annotated positive observations and $N_-$ negative observations, the p
 \end{equation}
 When positive observations are comparatively rare, minimizing an unweighted training loss can place greater aggregate emphasis on the majority class. High overall accuracy may then coexist with limited sensitivity to corrupted acquisitions. The classification metrics defined in Section~\ref{subsec:classification-metrics-theory} make these outcomes visible without implying that a particular balancing strategy is always preferable.
 
+A majority-class baseline provides a simple reference against which classification accuracy can be interpreted.
+
+When Good is the majority class, a classifier that predicts every observation as Good achieves
+
+\begin{equation}
+\mathrm{Accuracy}_{\mathrm{majority}}=\frac{N_-}{N_++N_-},
+\end{equation}
+
+while its Artifact-class recall is zero, provided that positive observations are present.
+
+Such a classifier performs no meaningful positive class detection despite potentially achieving high overall accuracy.
+
+For the oracle-crop test population examined in this thesis, 1,258 of the 1,529 selected slices inherited Good labels.
+
+An always-Good decision would consequently achieve approximately 82.3\% accuracy on this population.
+
+This value represents a calculated reference baseline, not an additional trained model or an independently executed experiment.
+
 Possible interventions include resampling, class-weighted learning, and operating-threshold adjustment. They affect different aspects of training or decision-making and must be evaluated rather than assumed beneficial.
 
 \paragraph{Class-Weighted Learning}
@@ -2392,6 +2559,20 @@ One possible training objective is weighted binary cross-entropy:
 where $y_i\in\{0,1\}$ is a reference class, $p_i$ the model's predicted positive-class probability, and $w_+$ and $w_-$ the positive and negative weights. Changing class weights may alter the balance of false negatives and false positives and can affect calibration. The presence of this general formulation does not imply it was used in the experiments; actual loss functions are reported in Chapter 4.
 
 \paragraph{Annotation Granularity and Weak Supervision}
+
+Weakly supervised learning describes learning conditions in which the available reference annotations do not provide complete, precise, or consistently accurate supervision.
+
+Zhou distinguishes three principal forms of weak supervision \autocite{zhou2018weak}:
+
+\begin{itemize}
+    \item \textbf{Incomplete supervision:} reference labels are available for only a subset of observations.
+    \item \textbf{Inexact supervision:} available labels describe observations at a coarser level than the intended prediction target.
+    \item \textbf{Inaccurate supervision:} some available labels may not correspond to the underlying reference status.
+\end{itemize}
+
+The slice-wise artifact-classification approach investigated in this thesis primarily represents inexact supervision because quality annotations are available for complete diffusion dynamics rather than independently assessed slices.
+
+Assigning the parent-dynamic label to individual slices provides training targets at the required prediction level but does not independently establish their local artifact status.
 A quality label assigned to a complete diffusion dynamic does not necessarily verify the visual artifact status of every constituent slice. Let $Y_d$ represent the observed label for dynamic $d$, and $y_{d,s}$ the independently assessed but potentially unavailable status of slice $s$. Inheriting the dynamic label generates a weak slice-level training target
 \begin{equation}
 \widetilde{y}_{d,s}=Y_d,
@@ -2399,6 +2580,12 @@ A quality label assigned to a complete diffusion dynamic does not necessarily ve
 without establishing that $y_{d,s}=Y_d$ for every slice.
 
 Such labels are not automatically incorrect: the underlying slice-level status can be unknown, and some degradation may only be identifiable across multiple images. Metrics calculated against inherited targets quantify agreement with those targets, not necessarily with independently established slice-level artifact status. Class reweighting does not resolve this uncertainty.
+
+The extent of disagreement between inherited slice targets and independently assessed slice-level quality cannot be quantified without additional reference annotations.
+
+Consequently, reduced slice-classification performance cannot be attributed exclusively to incorrect inherited labels.
+
+Model limitations, input representation, class imbalance, localization errors, and differences in image quality may also contribute to the observed results.
 
 \paragraph{Evaluation Independence}
 As described in Section~\ref{subsec:dataset-partition-theory}, the grouping used to construct experimental partitions determines the level at which generalization can be evaluated.
@@ -2408,6 +2595,49 @@ Statistical uncertainty may additionally be understated when correlated slices o
 Evaluation results must therefore be interpreted with consideration of both partition independence and the statistical dependence of observations.
 
 The actual label inheritance, data splits, and training choices in this thesis are described in Chapter 4. Their effects on the interpretation of reported results are discussed in Chapters 5 and 6.
+
+\subsection{Evaluation of Multi-Stage Quality Assessment}
+\label{subsec:pipeline-evaluation-theory}
+
+A multi-stage image-analysis pipeline may contain several computational components whose outputs determine whether subsequent processing can be performed.
+
+In a segmentation-guided classification pipeline, a classifier prediction depends on the availability of an appropriate brain-centered input crop.
+
+Classifier performance evaluated only on successfully generated crops therefore represents conditional performance rather than complete pipeline performance.
+
+\paragraph*{Crop availability and classification coverage.}
+
+For a population containing $N_{\mathrm{eligible}}$ eligible observations, of which $N_{\mathrm{usable}}$ produce usable classifier inputs, crop availability can be expressed as
+
+\begin{equation}
+C_{\mathrm{ROI}}=\frac{N_{\mathrm{usable}}}{N_{\mathrm{eligible}}}.
+\end{equation}
+
+The corresponding unavailable-crop rate is
+
+\begin{equation}
+F_{\mathrm{ROI}}=1-C_{\mathrm{ROI}}.
+\end{equation}
+
+Crop availability does not establish anatomical localization accuracy, since an incorrectly positioned segmentation mask may still produce a technically usable crop.
+
+Furthermore, when crop failures occur at different frequencies between reference classes, excluding failed observations can alter the class distribution of the evaluated population.
+
+Classifier-only metrics should therefore be interpreted alongside crop availability, segmentation accuracy, and the original evaluation denominator.
+
+\paragraph*{Failure-aware quality assessment.}
+
+A failure-aware decision system incorporates information about unsuccessful processing stages alongside available classifier outputs.
+
+A segmentation or cropping failure may indicate that the standard processing pathway cannot reliably continue.
+
+However, such failures do not independently establish the presence of physical image corruption.
+
+When a dynamic-level policy incorporates both classifier scores and crop-failure indicators, its performance describes the combined decision system.
+
+An improvement in the combined decision system does not necessarily represent an improvement in the underlying classifier.
+
+The evaluated failure-aware policies and their operating criteria are described in Chapter~4, with corresponding results reported in Chapter~5.
 
 \subsection{Computational Performance and Inference Latency}
 
@@ -2436,7 +2666,53 @@ R=\frac{N}{T}.
 \end{equation}
 Throughput measures processing capacity, whereas latency refers to the elapsed time associated with a prediction. Batching may raise throughput without equivalently reducing single-observation latency.
 
+For a batch containing $B$ images processed over an elapsed time $T_B$, the average throughput-derived processing cost per image is
+
+\begin{equation}
+\overline{T}_{\mathrm{image}}=\frac{T_B}{B}.
+\end{equation}
+
+This quantity represents the average elapsed processing time distributed across the batch.
+
+It does not necessarily represent the time required for an individually arriving image to receive its prediction.
+
+For illustration, processing a batch of 32 images in 16 milliseconds yields an average processing cost of 0.5 milliseconds per image.
+
+However, this does not establish that an isolated image can receive a prediction within 0.5 milliseconds.
+
+Batch-size-one measurements are therefore particularly relevant when evaluating sequential MRI processing in which individual slices become available separately.
+
 Measured performance also depends on input dimensions, numerical precision, hardware, software framework, memory transfers, and execution concurrency. In asynchronous GPU execution, naive host-side timing may omit the time needed to complete queued work; appropriate synchronization or device-timing methods are necessary for valid measurements. Initialization and warm-up can also affect short benchmarks. Only the measurement practices actually documented in the experimental records should be attributed to this thesis.
+
+\paragraph*{Interpretation of latency statistics.}
+
+Repeated inference measurements may exhibit variation due to computational scheduling, memory operations, hardware utilization, and other execution conditions.
+
+Mean latency describes the arithmetic average of the recorded execution times.
+
+Median latency represents the central value of their distribution and is less influenced by unusually large measurements.
+
+The 95th percentile, commonly denoted P95, describes the latency value at or below which approximately 95\% of the recorded measurements occur.
+
+Upper-percentile measurements provide information about slower execution behavior that may not be apparent from the mean alone.
+
+For acquisition-oriented quality assessment, these statistics should be interpreted alongside the required decision deadline and the measurement boundaries.
+
+A low mean inference latency does not guarantee that every prediction satisfies a specified real-time constraint.
+
+\paragraph*{Hardware acceleration and numerical precision.}
+
+Graphics processing units (GPUs) support parallel execution of many numerical operations required by convolutional neural networks.
+
+Measured inference performance therefore depends on both the model architecture and the computational environment.
+
+Mixed-precision computation uses numerical representations of different precisions for selected operations, potentially reducing memory requirements and improving execution efficiency on compatible hardware.
+
+The resulting performance improvement depends on the supported hardware, software implementation, and numerical operations.
+
+Mixed-precision computation was used in documented experiments within the present research.
+
+However, its independent contribution to measured inference performance was not established through a controlled precision-only comparison.
 
 \paragraph{Sequential Decision Delay and Real-Time Feasibility}
 The time at which a decision becomes possible depends on the arrival of the required input data as well as computation. With consistently defined, non-overlapping timing intervals, a simplified decision-delay expression is

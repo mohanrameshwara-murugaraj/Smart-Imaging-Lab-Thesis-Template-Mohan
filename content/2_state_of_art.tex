@@ -65,19 +65,101 @@ These methods solve related but distinct tasks; their implications for the resea
 
 Automatic fetal-brain segmentation is an important component of medical image analysis, enabling the identification of relevant anatomical regions for subsequent processing and quantitative evaluation. In fetal MRI, segmentation presents additional challenges because of variations in fetal position, brain development, image contrast, and acquisition-related artifacts. These difficulties are particularly relevant when processing images affected by motion or low signal-to-noise ratio. Deep learning-based segmentation methods have been increasingly investigated to address these challenges and reduce the dependence on manual annotation \autocite{payette2023feta,payette2025feta}.
 
-Ronneberger et al. introduced U-Net as an encoder--decoder approach to biomedical image segmentation, demonstrating its effectiveness in settings with limited annotated data \autocite{ronneberger2015unet}. Its architectural principles are developed in Section~\ref{subsec:unet-theory}.
+Ronneberger et al. introduced U-Net as a convolutional encoder--decoder architecture for biomedical image segmentation \autocite{ronneberger2015unet}.
 
-U-Net and its subsequent variants have become established approaches for fetal-brain segmentation. The Fetal Tissue Annotation (FeTA) Challenge 2021, reported by Payette et al. \autocite{payette2023feta}, provided a benchmark for automatic segmentation of fetal-brain tissues from reconstructed MRI volumes. The challenge included 20 participating teams and evaluated 21 segmentation algorithms. Most submissions employed U-Net-based architectures, with differences in network configuration, preprocessing, training strategies, and post-processing. The findings demonstrated the effectiveness of convolutional encoder-decoder networks for fetal-brain segmentation while also highlighting the importance of methodological choices beyond the underlying architecture.
+The original study demonstrated the potential of combining contextual feature extraction, spatial information recovery, and data augmentation for segmentation tasks with limited annotated training data.
 
-Although these methods achieved promising results, their performance depends on the characteristics of the training and evaluation data. This limitation was investigated further in the multi-center FeTA Challenge 2022, which examined segmentation generalization across different acquisition environments \autocite{payette2025feta}. The challenge evaluated 17 algorithms submitted by 16 teams using fetal MRI data from multiple imaging centers. The evaluation included previously unseen acquisition sites, providing evidence about the challenges associated with differences in scanners, imaging parameters, and reconstruction procedures. The results highlighted that reliable fetal-brain segmentation requires consideration of dataset heterogeneity and generalization beyond the conditions represented during training.
+Subsequently, \c{C}i\c{c}ek et al. extended the U-Net architecture to three-dimensional biomedical images, enabling volumetric segmentation through three-dimensional convolutional operations \autocite{cicek2016unet}.
 
-An important development in automated medical image segmentation is nnU-Net, introduced by Isensee et al. \autocite{isensee2021nnunet}. Rather than proposing a fundamentally different segmentation network, nnU-Net provides a self-configuring framework that automatically adapts preprocessing, network architecture, training, and post-processing to the properties of a given dataset. The framework supports two-dimensional and three-dimensional U-Net configurations, enabling segmentation approaches to be selected according to image dimensions, resolution, and available computational resources. Its evaluation across 23 public biomedical segmentation datasets demonstrated the effectiveness of systematic, dataset-adaptive configuration \autocite{isensee2021nnunet}.
+These developments provide a methodological foundation for investigating both slice-wise and volumetric segmentation.
 
-Howard et al. introduced MobileNetV3 and evaluated its efficient feature-extraction designs for classification, detection, and semantic segmentation, including the Lite Reduced Atrous Spatial Pyramid Pooling (LR-ASPP) decoder \autocite{howard2019mobilenetv3}. The corresponding lightweight network mechanisms are explained in Section~\ref{subsec:lightweight-theory}.
+In fetal diffusion MRI, volumetric segmentation can incorporate anatomical information across neighboring slices, whereas slice-wise segmentation supports processing of individual image planes.
 
-The relevance of this study to fetal diffusion MRI is architectural rather than empirical: performance on natural-image benchmarks does not establish segmentation accuracy on the target diffusion data.
+However, neither architectural representation can be assumed superior without considering the acquisition characteristics, segmentation targets, and computational requirements.
+
+The architectural principles of both approaches are developed in Section~\ref{subsec:unet-theory}.
+
+The Fetal Tissue Annotation (FeTA) Challenge 2021, reported by Payette et al., established an international benchmark for automatic segmentation of fetal-brain tissues from reconstructed MRI volumes \autocite{payette2023feta}.
+
+The challenge considered seven anatomical tissue categories, including external cerebrospinal fluid, gray matter, white matter, ventricles, cerebellum, brainstem, and deep gray matter.
+
+Twenty international teams participated, submitting 21 segmentation algorithms.
+
+U-Net-based architectures were widely represented among the submitted methods, with differences in preprocessing, network design, training, and post-processing strategies.
+
+The highest-performing submission employed an asymmetrical U-Net architecture and demonstrated significantly better performance than the other evaluated submissions.
+
+These findings establish the relevance of encoder--decoder architectures for fetal-brain segmentation while emphasizing that performance depends on the complete segmentation methodology, rather than solely on the choice of network family.
+
+The multi-center FeTA Challenge 2022 extended this evaluation toward the generalization of fetal-brain tissue segmentation across different acquisition environments \autocite{payette2025feta}.
+
+Training data comprised reconstructed fetal MRI images and corresponding manual tissue annotations from two imaging centers.
+
+The test population included images from these centers and two additional centers not represented in the training data.
+
+Sixteen teams participated, and 17 segmentation algorithms were evaluated.
+
+The multi-center evaluation incorporated differences in MRI scanners, acquisition parameters, and fetal-brain super-resolution reconstruction methods.
+
+This experimental design examined whether segmentation approaches remained effective under acquisition and reconstruction conditions different from those encountered during training.
+
+The study highlights the importance of evaluating segmentation generalization beyond the development population.
+
+For the present research, subject-independent evaluation provides an important assessment of generalization within the available dataset.
+
+However, separation of subjects does not independently establish generalization across different scanners, imaging centers, or diffusion acquisition protocols.
+
+Isensee et al. introduced nnU-Net as a self-configuring framework for biomedical image segmentation \autocite{isensee2021nnunet}.
+
+Rather than introducing a fundamentally different neural network architecture, the framework systematically configures the segmentation pipeline according to dataset characteristics and available computational resources.
+
+Its evaluation across 23 public biomedical segmentation datasets demonstrated that systematically configured U-Net-based approaches could outperform many existing task-specific segmentation methods.
+
+The findings emphasize that segmentation performance depends not only on architectural complexity but also on preprocessing, network configuration, optimization, and inference procedures.
+
+The application of nnU-Net to fetal diffusion MRI is additionally supported by its use for brain localization within the HERON framework \autocite{avilesverdera2025heron}.
+
+These developments provide a methodological basis for investigating nnU-Net v2 as the volumetric segmentation component of the present research.
+
+Nevertheless, automated configuration does not independently guarantee accurate brain localization in artifact-corrupted images or computational suitability for acquisition-oriented quality assessment.
+
+The implemented volumetric configuration is described in Section~\ref{subsec:3d_nnunet_architecture}, while the theoretical principles are presented in Section~\ref{subsec:unet-theory}.
+
+Howard et al. introduced MobileNetV3 as a family of computationally efficient neural networks designed with consideration of hardware-specific execution constraints \autocite{howard2019mobilenetv3}.
+
+The original study evaluated MobileNetV3 architectures for image classification, object detection, and semantic segmentation.
+
+The authors additionally introduced the Lite Reduced Atrous Spatial Pyramid Pooling (LR-ASPP) decoder and demonstrated favorable accuracy--latency trade-offs on natural-image segmentation benchmarks.
+
+These findings motivate the investigation of MobileNetV3 as an efficient feature-extraction backbone for applications requiring spatially resolved predictions.
+
+In the present research, MobileNetV3-Large was combined with a custom U-Net-based decoder for slice-wise fetal brain segmentation.
+
+This configuration differs from the original MobileNetV3-Large LR-ASPP segmentation architecture.
+
+The published natural-image segmentation results therefore provide architectural motivation rather than direct evidence of performance on fetal diffusion MRI.
+
+Furthermore, the computational efficiency of the original backbone does not independently establish the latency of the complete adapted segmentation network.
+
+The lightweight architectural principles are described in Section~\ref{subsec:lightweight-theory}, and the implemented segmentation network is specified in Section~\ref{subsec:2d_mobilenet_architecture}.
 
 A further distinction concerns the segmentation objective. Many fetal MRI segmentation studies focus on identifying individual brain tissues from reconstructed anatomical images. In contrast, fetal-brain localization for diffusion image analysis may require only a binary mask that separates the brain from surrounding anatomy. This task differs from multi-tissue segmentation in its output representation, anatomical detail, and evaluation requirements. Furthermore, low-resolution diffusion-weighted images may contain intensity variations and motion-related degradation that complicate the identification of reliable brain boundaries.
+
+The distinction between multi-class tissue segmentation and binary brain localization affects the interpretation of published segmentation performance.
+
+Multi-class tissue segmentation requires the identification of anatomical boundaries between individual tissue categories.
+
+Binary brain localization instead focuses on identifying the overall anatomical region required for downstream processing.
+
+In the present research, the segmentation mask supports extraction of a brain-centered region of interest for artifact classification.
+
+Consequently, segmentation performance must be considered not only in terms of anatomical overlap but also in terms of the reliability of the resulting classification inputs.
+
+A predicted mask may provide sufficient foreground for crop generation while still exhibiting poor anatomical agreement with the reference mask.
+
+Conversely, an empty predicted mask may prevent downstream classification entirely.
+
+The FeTA challenge results therefore provide relevant evidence regarding fetal-brain segmentation methodology, but their reported tissue-level performance cannot be directly compared with the binary segmentation measurements obtained in this thesis.
 
 Overall, existing research establishes U-Net-based architectures as important foundations for fetal-brain segmentation, nnU-Net as a systematic framework for configuring biomedical segmentation models, and MobileNetV3 as an approach to efficient convolutional feature extraction. These developments motivate the investigation of volumetric and slice-wise segmentation strategies for fetal diffusion MRI. Their suitability for downstream artifact detection must nevertheless be evaluated using the specific imaging data and processing requirements of the intended application.
 
@@ -123,13 +205,65 @@ Consequently, model performance must be interpreted with respect to the availabl
 
 These studies also illustrate the importance of label definitions when evaluating artifact classifiers. Motion-related image degradation is not necessarily a binary phenomenon, and the distinction between acceptable and unacceptable quality depends on the intended clinical or research application. Models trained using different annotation criteria may therefore learn different classification boundaries. Furthermore, results obtained from simulated artifacts or structural MRI cannot be directly compared with those obtained from naturally occurring artifacts in fetal diffusion-weighted images.
 
-ResNet, introduced by He et al. \autocite{he2016resnet}, provides a foundational CNN family for image classification. Its residual-learning mechanism is described in Section~\ref{subsec:resnet-theory}; the original natural-image results should not be interpreted as direct evidence for fetal diffusion MRI artifact classification.
+He et al. introduced residual learning to address optimization difficulties associated with increasing neural network depth \autocite{he2016resnet}.
 
-Tan and Le introduced EfficientNet and reported favorable accuracy--efficiency trade-offs on natural-image classification benchmarks \autocite{tan2019efficientnet}. EfficientNet-B0 is relevant as a compact classification baseline, but its performance on fetal diffusion MRI requires separate evaluation. Compound scaling and the network's efficient building blocks are explained in Section~\ref{subsec:lightweight-theory}.
+The original ResNet study demonstrated that residual architectures could support the successful optimization of substantially deeper image-recognition networks.
+
+Its findings provide a methodological foundation for constructing convolutional classifiers that learn hierarchical spatial representations.
+
+In the present research, residual-learning principles were adapted to three-dimensional convolutional processing of brain-centered fetal diffusion MRI volumes.
+
+This approach enables the classifier to incorporate spatial information across neighboring image slices when estimating dynamic-level quality.
+
+Unlike the preliminary handcrafted feature representation, volumetric convolution retains access to spatial relationships within the supplied image crop.
+
+However, the original ResNet findings do not establish that a three-dimensional residual classifier necessarily outperforms feature-based or slice-wise approaches on fetal diffusion MRI.
+
+Its suitability must instead be assessed through task-specific evaluation.
+
+The theoretical principles of residual learning are described in Section~\ref{subsec:resnet-theory}, while the implemented classifier is specified in Section~\ref{subsec:3d_resnet_architecture}.
+
+Tan and Le introduced EfficientNet as a family of convolutional neural networks designed to improve the balance between classification accuracy and computational requirements \autocite{tan2019efficientnet}.
+
+Their study investigated coordinated scaling of network depth, channel width, and input resolution.
+
+EfficientNet-B0 was introduced as the baseline architecture from which larger members of the model family were developed.
+
+The published results demonstrate the potential of systematically designed convolutional architectures to achieve favorable accuracy--efficiency trade-offs on image-classification benchmarks.
+
+These findings motivate the investigation of EfficientNet-B0 as a compact classifier for individual brain-centered fetal diffusion MRI slices.
+
+However, natural-image classification differs from fetal diffusion MRI artifact assessment in image characteristics, reference targets, and available contextual information.
+
+The smaller input representation also restricts the classifier's access to information distributed across multiple image slices.
+
+The selection of EfficientNet-B0 therefore represents an architectural choice aligned with computationally efficient slice-wise processing, rather than evidence of optimal classification performance.
+
+The compound-scaling principles are described in Section~\ref{subsec:lightweight-theory}, while the implemented classification architecture is specified in Section~\ref{subsec:2d_efficientnet_architecture}.
 
 Prior classification studies employ differing image representations and annotation criteria, limiting direct comparisons between their reported outcomes. The architectural distinction between two- and three-dimensional convolutions is defined in Section~\ref{subsec:cnn-theory}.
 
 Annotation schemes also differ between published MRI studies, limiting the direct transfer of performance findings to slice classifiers trained from dynamic-level quality labels. The statistical implications of such weak targets are addressed in Section~\ref{subsec:label-uncertainty-theory}.
+
+\paragraph*{Architectural implications for fetal diffusion MRI quality assessment.}
+
+The reviewed segmentation and classification studies provide complementary foundations for the two-stage processing approach investigated in this thesis.
+
+U-Net and nnU-Net establish methodological foundations for anatomical segmentation, while residual networks provide a basis for learned volumetric classification.
+
+MobileNetV3 and EfficientNet introduce architectural strategies intended to balance feature representation and computational requirements.
+
+Combining these developments motivates two distinct processing configurations: volumetric brain localization followed by three-dimensional classification, and slice-wise brain localization followed by two-dimensional classification.
+
+The former preserves volumetric context, whereas the latter allows quality-related processing to operate on smaller input units.
+
+The literature does not establish which configuration is superior for the specific fetal diffusion MRI dataset, annotation scheme, and processing requirements considered in this research.
+
+Moreover, the comparison involves both different input representations and different network architectures.
+
+Any observed performance difference cannot therefore be attributed exclusively to the distinction between two-dimensional and three-dimensional processing.
+
+The implemented configurations and their experimental evaluation are described in Chapters~4 and~5.
 
 Overall, existing research demonstrates that CNN-based methods can support automated MRI artifact classification using both individual images and complete volumes. Nevertheless, classification performance varies according to artifact characteristics, annotation criteria, imaging modality, and evaluation methodology. The literature motivates the investigation of both volumetric and slice-wise classification architectures for fetal diffusion MRI, while emphasizing the need to evaluate their performance on the specific target data rather than transferring conclusions directly from other MRI applications.
 

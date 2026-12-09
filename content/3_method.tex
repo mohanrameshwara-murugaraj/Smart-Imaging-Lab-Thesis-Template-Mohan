@@ -17,6 +17,8 @@ The published acquisition description reported 35 slices and an acquisition dura
 
 \subsection{Dataset Organization and Diffusion Dynamics}
 
+The general concepts of MRI data representation and dimensionality were introduced in Section~\ref{subsec:mri-data-hierarchy}. The following description specifies their organization within the experimental dataset used in this research.
+
 The imaging data were provided as Neuroimaging Informatics Technology Initiative (NIfTI) files and arranged in subject-specific directories containing individual diffusion acquisitions. In this thesis, a \emph{dynamic} denotes a three-dimensional diffusion-weighted image volume acquired under a particular diffusion-weighting configuration. Each dynamic comprises a spatial sequence of MRI slices.
 
 The resulting data hierarchy comprises subjects, acquisition sequences, diffusion dynamics, and individual slices. The 3D approaches processed a whole dynamic to obtain one quality prediction. The 2D approach processed slices individually and investigated how their outputs could be combined into dynamic-level quality decisions.

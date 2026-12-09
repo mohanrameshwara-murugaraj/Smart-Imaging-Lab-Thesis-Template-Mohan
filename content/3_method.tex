@@ -736,7 +736,19 @@ Following the limitations identified in Section~\ref{subsec:preliminary_3d_limit
 \subsection{Overall 3D Pipeline Architecture}
 \label{subsec:overall_3d_pipeline}
 
-The framework connected volumetric fetal-brain localization and residual-network artifact classification through extraction of the predicted brain region. Each model's architecture and input preparation are specified in the dedicated subsections below.
+The developed volumetric framework separated anatomical localization from image-quality classification.
+
+The first component, nnU-Net v2, identified the fetal brain within a complete diffusion dynamic.
+
+The predicted segmentation mask was then used to extract a brain-centered region from the corresponding MRI volume.
+
+The second component, a three-dimensional residual convolutional neural network, analyzed the extracted intensity volume to produce a dynamic-level quality prediction.
+
+The use of nnU-Net v2 was motivated by its dataset-specific configuration capabilities and its relevance to existing fetal diffusion MRI localization workflows \autocite{isensee2021nnunet,avilesverdera2025heron}.
+
+The residual classifier replaced the preliminary fixed-length handcrafted feature representation with learned volumetric image features \autocite{he2016resnet}.
+
+This configuration retained the original dynamic-level prediction objective while allowing classification to incorporate spatial relationships within the extracted brain region.
 
 The processing sequence can be written as
 \begin{equation}
@@ -765,8 +777,36 @@ nnU-Net v2 was used for volumetric fetal-brain localization, with configuration 
 \paragraph{Dataset preparation.}
 Each diffusion dynamic was represented as a single-channel three-dimensional MRI input with a paired binary brain mask. Files were associated through unique case identifiers in the nnU-Net dataset specification. The prepared segmentation population, its training/test allocations, and the volume-entry partitioning limitation are documented in Section~\ref{sec:data-preparation}.
 
+Each prepared segmentation case represented an individual diffusion dynamic rather than an entire fetal subject.
+
+The input consisted of one MRI intensity channel, while the corresponding reference mask defined two anatomical categories: background and fetal-brain foreground.
+
+The dataset specification provided the framework with the input-channel and segmentation-label definitions required for automated planning.
+
+The prepared dataset contained 770 image--mask entries, of which 600 were allocated to the training dataset and 170 to the nominal test dataset.
+
+These allocations represented volumetric entries from 35 subject identifiers, with some subjects represented in both populations.
+
+Consequently, a unique nnU-Net case identifier did not necessarily represent an independent fetal subject.
+
 \paragraph{Network configuration.}
 The reported framework configuration was \texttt{3d\_fullres}, with target voxel spacing $3\times3\times3$\,mm$^3$ and a patch size of $40\times160\times160$ voxels. The documented six-stage encoder--decoder used feature channels of 32, 64, 128, 256, 320, and 320. Three-dimensional convolutions were combined with instance normalization and leaky rectified linear unit (LeakyReLU) activations. The encoder learned multiscale volumetric features, while the decoder restored spatial resolution, aided by skip connections carrying corresponding encoder information.
+
+The full-resolution configuration performed three-dimensional segmentation at the target spatial resolution determined by the framework's planning procedure.
+
+The target voxel spacing describes the physical sampling interval used for the prepared volumetric representation.
+
+The patch size specifies the spatial dimensions of the image region supplied to the network during patch-based processing.
+
+It should not be interpreted as the original dimensions of every acquired MRI volume.
+
+The six-stage encoder progressively constructed feature representations at different spatial resolutions.
+
+The corresponding decoder reconstructed spatially resolved anatomical predictions, using skip connections to retain information from earlier encoder stages.
+
+Unlike the preliminary custom 3D U-Net, the developed segmentation framework used dataset-specific automated planning rather than a manually specified four-resolution architecture.
+
+The general principles of volumetric encoder--decoder segmentation are described in Section~\ref{subsec:unet-theory}.
 
 \paragraph{Segmentation inference.}
 Each dynamic was processed independently with the trained nnU-Net v2 model. The documented inference used the model associated with fold 0. The segmentation stage generated the predicted brain mask,
@@ -788,6 +828,18 @@ b_k=\min(D_k,\max(\Omega_k)+m),\qquad m=2.
 \end{equation}
 The exact handling of the upper array-slicing endpoint depends on the implementation. Bounding-box cropping retained intensity information inside the rectangular crop rather than multiplying the original image by the binary foreground mask.
 
+The predicted segmentation mask determined the location and spatial extent of the brain-centered region supplied to the classifier.
+
+The two-voxel margin retained additional image information around the predicted brain boundaries.
+
+Clipping the expanded bounding box to the image boundaries prevented extraction outside the available MRI array.
+
+This differed from the eight-voxel margin used in the preliminary custom 3D U-Net inference procedure.
+
+The extracted region contained MRI intensity information rather than the binary segmentation mask itself.
+
+Consequently, the classifier could examine signal characteristics within the localized brain region, including surrounding voxels retained by rectangular cropping.
+
 \paragraph{Intensity normalization.}
 The extracted region was normalized using its 1st and 99th intensity percentiles. Values outside the percentile interval were clipped, and the remaining intensities were mapped to $[0,1]$. For valid percentile bounds, this is represented by
 \begin{equation}
@@ -796,6 +848,14 @@ C_{\mathrm{norm}}=
 {P_{99}-P_1},\qquad P_{99}>P_1,
 \end{equation}
 where $C$ is the cropped volume. The normalized crop was converted into a single-channel volumetric classifier input.
+
+The percentile bounds were calculated from the extracted volumetric region rather than from individual two-dimensional slices.
+
+This procedure reduced the influence of extreme intensity values on the numerical representation supplied to the classifier.
+
+However, percentile normalization may alter absolute intensity differences between different acquisitions.
+
+It should therefore be interpreted as model-input preparation rather than correction of diffusion-related signal degradation.
 
 \paragraph{Segmentation-failure handling.}
 A nonempty foreground mask was required to define a bounding box. If the predicted segmentation contained no foreground, the crop could not be generated in the usual manner. Archived implementations included explicit handling for such cases, although their responses were not identical across versions. Furthermore, a nonempty mask permitted crop generation without guaranteeing accurate anatomical localization. Crop availability and anatomical correctness are therefore distinct properties.
@@ -808,6 +868,12 @@ The downstream classifier was a custom three-dimensional residual convolutional 
 \paragraph{Initial convolution.}
 A single-channel input crop passed through a $3\times3\times3$ convolution producing 32 feature channels, followed by batch normalization and ReLU activation.
 
+Unlike the preliminary Random Forest, which received five predefined statistical descriptors, the residual classifier received a spatially organized three-dimensional intensity array.
+
+The initial convolution generated 32 feature maps describing local volumetric image characteristics.
+
+These learned representations were subsequently processed by the residual stages to construct increasingly abstract image features.
+
 \paragraph{Residual stages.}
 Three residual stages increased feature channels to 64, 128, and 256 while reducing spatial resolution through strided convolutions. Each residual block contained two $3\times3\times3$ convolutions with batch normalization, alongside a shortcut connection. The general residual operation can be written as
 \begin{equation}
@@ -815,8 +881,26 @@ Three residual stages increased feature channels to 64, 128, and 256 while reduc
 \end{equation}
 where $F$ denotes the convolutional transformation and $S$ the shortcut pathway. When dimensions differed, a $1\times1\times1$ convolution adjusted the shortcut to the output shape.
 
+The residual shortcut provides an alternative pathway through which information can propagate between network stages.
+
+When the spatial dimensions or feature-channel counts change, the projection shortcut ensures compatibility between the two pathways before addition.
+
+The residual stages progressively increased the number of feature channels while reducing spatial resolution.
+
+This allowed the network to construct hierarchical representations of the brain-centered MRI volume.
+
+The general principles of residual learning are described in Section~\ref{subsec:resnet-theory}.
+
 \paragraph{Pooling and classification head.}
 Adaptive average pooling reduced the output feature maps to a 256-dimensional representation. A fully connected layer projected this to 128 hidden units, followed by ReLU activation and dropout with probability 0.5. The output layer produced two logits corresponding to Good and Artifact.
+
+Adaptive average pooling transformed the final spatial feature maps into a fixed-length representation containing 256 numerical features.
+
+This operation allowed the classification head to receive a consistent number of input features despite differences in spatial feature-map dimensions.
+
+The fully connected layers transformed this representation into two class logits.
+
+Dropout was applied during training as a regularization mechanism intended to reduce excessive dependence on individual learned features.
 
 For an input crop $C_d$, let the output logits be $\mathbf{z}_d=f_{\mathrm{ResNet}}(C_d)$. Softmax converted them to class probabilities,
 \begin{equation}
@@ -830,7 +914,27 @@ where $p_{d,1}$ denotes the artifact-class score for dynamic $d$.
 The segmentation and classification stages were trained for different objectives: anatomical fetal-brain localization and binary image-quality prediction, respectively.
 
 \paragraph{nnU-Net segmentation training.}
-The nnU-Net v2 model used the paired volumes and reference masks described in Section~\ref{subsec:3d_nnunet_architecture}. The recovered materials did not include a complete execution-linked training history or independently verified aggregate held-out segmentation results. Consequently, its precise selected checkpoint epoch and generalization performance were not inferred from the preparation records.
+The nnU-Net v2 segmentation model used the paired MRI volumes and reference masks described in Section~\ref{subsec:3d_nnunet_architecture}.
+
+Within the prepared 600-entry training allocation, the recovered fold-0 configuration contained 480 training entries and 120 validation entries.
+
+This internal training and validation partition was distinct from the original 600/170 training and nominal test allocation.
+
+The fold-0 training and validation populations also contained overlapping subject identities.
+
+The recovered training log documented five completed epochs, indexed from epoch 0 to epoch 4.
+
+The available records included training loss, validation loss, internal pseudo Dice, learning-rate information, and epoch duration.
+
+The recovered log represents a documented portion of the training process rather than establishing the complete training duration.
+
+A subsequent recorded validation procedure provided an additional segmentation overlap measurement.
+
+The corresponding training history and validation result are presented in Section~\ref{subsec:nnunet_segmentation_evaluation}.
+
+The precise selected checkpoint epoch and its relationship to the complete training history were not independently established.
+
+The available evidence therefore does not establish independent-subject segmentation performance.
 
 \paragraph{3D ResNet classification data.}
 The recovered classifier dataset comprised 600 eligible dynamic-level records from 35 subjects, with 508 Good and 92 Artifact labels (15.3\% Artifact). Unlike the larger segmentation dataset, these entries were associated with prepared brain-centered classifier inputs. The relationship between the executed training split and prediction export was not completely recoverable.
@@ -842,8 +946,42 @@ The available 3D ResNet training implementation specified 40 epochs, weighted sa
 \end{equation}
 where $p_t$ is the predicted probability of the correct class, $\alpha_t$ is a weighting parameter, and $\gamma$ controls emphasis on difficult examples. This formula does not independently establish the exact hyperparameters used to produce each archived classifier checkpoint.
 
+The recovered classification dataset contained 508 Good-labelled and 92 Artifact-labelled dynamics.
+
+The unequal class distribution motivated the use of weighted sampling during classifier training.
+
+Weighted sampling modifies the probability with which training observations are selected, increasing the representation of minority-class examples according to the configured sampling weights.
+
+It does not create additional independent MRI acquisitions.
+
+Focal loss modifies the training objective by reducing the relative contribution of confidently classified observations.
+
+This allows greater optimization emphasis to be placed on observations that remain difficult for the classifier.
+
+The theoretical principles of classification losses and class imbalance are described in Sections~\ref{subsec:loss-functions-theory} and~\ref{subsec:label-uncertainty-theory}.
+
+The specification of 40 epochs describes the recovered training implementation, rather than independently confirming the number of epochs completed by the checkpoint used for the prediction export.
+
 \paragraph{Partitioning and model selection.}
-The documented classifier training implementation used stratified dynamic-record partitioning rather than subject-grouped splitting, as distinguished from the 2D partitions in Section~\ref{sec:data-preparation}. The training script specified checkpoint selection by the artifact-class F1-score. The recovered records do not conclusively link the executed training history, selected epoch, checkpoint, and later prediction export; the implications for evaluation independence are addressed with the classification results.
+The recovered classifier training script specified a stratified 80:20 partition of dynamic-level records using random seed 42.
+
+Retrospective reconstruction of this partition allocated 480 observations to training and 120 to validation.
+
+This reconstructed classifier partition was distinct from the separately documented nnU-Net fold-0 segmentation partition, despite the identical entry counts.
+
+Stratification operated on the dynamic-level quality labels rather than subject identities.
+
+Consequently, the procedure did not guarantee separation of all observations originating from the same fetus.
+
+The training implementation specified checkpoint selection according to the Artifact-class F1-score.
+
+This criterion considered both precision and sensitivity for the minority class rather than relying exclusively on overall classification accuracy.
+
+However, the exact executed training history, selected checkpoint epoch, and exposure of the exported prediction population to model development could not be conclusively established.
+
+The reconstructed partition-level metrics are therefore retrospective summaries of stored predictions rather than verified epoch-specific training and validation measurements.
+
+These results and their evidential limitations are described in Section~\ref{subsec:results_3d_model_selection}.
 
 \subsection{Dynamic-Level Artifact Prediction}
 \label{subsec:3d_dynamic_prediction}
@@ -853,6 +991,22 @@ The developed 3D classifier predicted image quality directly for each complete d
 \hat{Y}_d=\arg\max_{k\in\{0,1\}}p_{d,k},
 \end{equation}
 where class 0 denotes Good and class 1 denotes Artifact. The artifact-class probability was retained as a continuous score.
+
+The classifier produced one quality decision for each successfully prepared volumetric input.
+
+The Artifact-class softmax output provided a continuous classification score, while the maximum-score class determined the binary prediction.
+
+The softmax score was not independently validated as a calibrated probability of physical image corruption.
+
+Because the input represented a complete diffusion dynamic, the classifier could access spatial information across neighboring image slices without a separate slice-score aggregation procedure.
+
+However, the classification stage depended on successful completion of the preceding segmentation and crop-preparation stages.
+
+An empty predicted mask could prevent classification, whereas an inaccurate nonempty mask could generate an unsuitable classification input.
+
+Evaluation of successfully classified volumes must therefore be distinguished from evaluation of the complete segmentation-to-classification pipeline.
+
+The corresponding evaluation principles are described in Section~\ref{subsec:pipeline-evaluation-theory}.
 
 Unlike the later 2D approach, this dynamic-level classification did not require aggregation of independently predicted slice scores. Nonetheless, a prediction depended on the availability of the source MRI volume, a usable predicted segmentation mask, and a successfully generated brain crop.
 
@@ -866,14 +1020,55 @@ An additional development experiment investigated the integration of the volumet
 \paragraph{File-triggered workflow.}
 The historical implementation described a folder-monitoring mechanism that detected newly saved NIfTI volumes and initiated MRI loading, fetal-brain segmentation, volumetric ROI extraction, artifact classification, and output logging. The simulation approximated the processing that would follow availability of a completed diffusion dynamic.
 
+The folder-monitoring demonstration was designed to automate the processing sequence following availability of a completed MRI volume.
+
+The documented workflow comprised the following operations:
+
+\begin{enumerate}
+    \item Detection of a newly available NIfTI file.
+    \item Loading of the volumetric MRI data.
+    \item Fetal-brain segmentation using nnU-Net v2.
+    \item Brain-centered region extraction and classifier-input preparation.
+    \item Dynamic-level quality classification using the 3D ResNet.
+    \item Recording of the resulting quality decision.
+\end{enumerate}
+
+These operations describe the documented offline processing design.
+
+They do not establish that the MRI scanner transmitted images directly to the application during acquisition.
+
+The Streamlit interface represented a separate interactive demonstration in which available MRI volumes could be submitted for quality assessment.
+
 \paragraph{Logging and demonstration interface.}
 Historical reports described recording file arrival, processing initiation, processing completion, and the predicted quality category. A Streamlit-based upload-and-predict interface was also presented as an interactive demonstration of volumetric quality assessment.
 
 \paragraph{Computational motivation.}
 Historical project updates identified complete-volume segmentation as a substantial contribution to overall processing time. The timings were obtained at different stages of development without fully documented identical hardware and measurement boundaries. Numerical timing results and comparisons with the 2D system are consequently presented separately in Chapter 5.
 
+The computational requirements of the complete volumetric workflow differed from those of classification using an already prepared brain crop.
+
+Complete processing included MRI loading, segmentation, brain-region extraction, classifier preparation, inference, and output handling.
+
+The prepared-crop classifier benchmark excluded the preceding anatomical localization and crop-generation stages.
+
+Consequently, classifier inference time alone could not represent the latency of the complete acquisition-oriented processing workflow.
+
+The available timing measurements and their respective measurement boundaries are reported in Section~\ref{subsec:results_3d_workflow_timing}.
+
 \paragraph{Scope and limitation.}
 The simulation processed MRI files after they became available; it did not establish inference during active MRI acquisition or communication with the scanner acquisition controller. Neither automatic interruption of an ongoing scan nor reacquisition of a corrupted dynamic was demonstrated. The experiment therefore provides evidence of an offline file-triggered processing workflow, not prospective scanner-integrated real-time operation. Its dependence on complete-volume availability and the associated computational burden motivated the investigation of slice-wise quality assessment described in Section~\ref{sec:motivation_2d}.
+
+The volumetric framework provided a functional approach to quality assessment using complete diffusion dynamics.
+
+Nevertheless, the implemented processing configuration required the corresponding three-dimensional input before anatomical localization and classification could be performed.
+
+This restricted its ability to investigate quality decisions using partially available image sequences.
+
+Together with the reported computational cost of volumetric segmentation, this dependency motivated investigation of a complementary slice-wise framework.
+
+The transition was therefore motivated by processing granularity, computational requirements, and the opportunity to investigate earlier quality decisions.
+
+It did not establish that slice-wise classification would necessarily achieve better artifact-detection performance or clinically reliable early detection.
 
 \section{Motivation for Slice-Wise Artifact Detection}
 \label{sec:motivation_2d}

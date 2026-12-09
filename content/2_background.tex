@@ -1,7 +1,61 @@
 \chapter{Theoretical Background}
-% Approved subsection headings. Literature-backed prose remains to be drafted.
+
+\section{Antenatal Imaging}
+\label{sec:antenatal-imaging}
+
+\subsection{Clinical Purpose of Antenatal Imaging}
+\label{subsec:antenatal-purpose}
+
+Antenatal imaging, also referred to as prenatal imaging, encompasses medical imaging techniques used to examine the developing fetus during pregnancy. Its primary purpose is to monitor fetal growth, assess anatomical development, and identify potential abnormalities before birth. Information obtained through prenatal imaging can support clinical decision-making, parental counselling, and the planning of subsequent investigations or care \autocite{salomon2022ultrasound}.
+
+The fetal brain is of particular interest because it undergoes substantial anatomical and structural development throughout pregnancy. Assessing this development allows clinicians to investigate whether the brain structures visible at a given gestational age are consistent with expected developmental characteristics \autocite{malinger2020neurosonography,malamateniou2013motion}.
+
+Ultrasonography is the primary imaging modality used for routine antenatal assessment. It enables the examination of fetal anatomy, growth, and movement without the use of ionizing radiation. When additional anatomical information is required, magnetic resonance imaging (MRI) may be employed as a complementary imaging modality \autocite{salomon2022ultrasound,isuog2023fetalmri}.
+
+\subsection{Ultrasound Imaging}
+\label{subsec:ultrasound-imaging}
+
+Ultrasound imaging, also known as ultrasonography, generates images using high-frequency sound waves. A device called a transducer transmits short acoustic pulses into the body and receives echoes produced when these waves interact with biological tissues.
+
+Different tissues reflect sound to different degrees according to their acoustic properties. The time required for an echo to return provides information about the depth of the reflecting structure, while the strength of the returned signal contributes to its brightness in the reconstructed image. In conventional brightness-mode (B-mode) ultrasonography, these measurements are combined to produce a grayscale representation of internal anatomical structures \autocite{hangiandreou2003ultrasound}.
+
+During pregnancy, ultrasound enables clinicians to observe the fetus and assess its anatomical development. Routine fetal examinations include measurements of fetal size and the assessment of major anatomical structures \autocite{salomon2022ultrasound}.
+
+In fetal brain imaging, ultrasound examinations evaluate structures such as the cerebral ventricles, cerebellum, and other anatomical landmarks. When a potential abnormality is identified or a more detailed investigation is required, targeted fetal neurosonography may be performed. This represents a specialized ultrasound examination of the developing brain and spinal cord \autocite{malinger2020neurosonography}.
+
+The ability to display anatomical structures dynamically, together with its clinical availability and lack of ionizing radiation, makes ultrasound particularly suitable for routine prenatal assessment \autocite{salomon2022ultrasound}.
+
+\subsection{Limitations of Ultrasound Imaging}
+\label{subsec:ultrasound-limitations}
+
+Although ultrasound is highly valuable for fetal assessment, the quality of the resulting images depends on the conditions under which sound waves propagate through the maternal and fetal tissues.
+
+Factors such as fetal position, maternal body habitus, abdominal scarring, and reduced amniotic fluid volume may restrict the available acoustic window and reduce anatomical visibility. An acoustic window refers to a suitable propagation path through which ultrasound waves can reach the anatomical region of interest and return detectable echoes \autocite{isuog2023fetalmri,malinger2020neurosonography}.
+
+Developing fetal bones can also produce acoustic shadowing, in which strongly attenuating or reflecting structures reduce the visibility of tissues located behind them. In fetal brain examinations, this may limit access to certain anatomical regions \autocite{hangiandreou2003ultrasound,malinger2020neurosonography}.
+
+Consequently, a routine ultrasound examination may not provide sufficient information to answer every clinical question. Specialized neurosonography can improve anatomical assessment, while additional imaging using fetal MRI may be considered when clinically relevant uncertainties remain \autocite{malinger2020neurosonography,isuog2023fetalmri}.
+
+These limitations do not imply that ultrasound is generally unsuitable for fetal imaging. Instead, they establish the importance of selecting imaging techniques according to the anatomical structures and clinical questions under investigation.
+
+\subsection{Role of Fetal Magnetic Resonance Imaging}
+\label{subsec:clinical-role-fetal-mri}
+
+Fetal magnetic resonance imaging provides complementary information to prenatal ultrasound by generating images using magnetic fields and radiofrequency signals rather than acoustic waves. It therefore does not depend on the same acoustic propagation conditions as ultrasonography \autocite{plewes2012physics,isuog2023fetalmri}.
+
+The soft-tissue contrast available through MRI enables detailed visualization of developing anatomical structures, including those of the fetal brain. Fetal MRI may be particularly useful when further characterization of suspected central nervous system abnormalities is required. Such abnormalities may involve ventricular size, cerebral development, or the formation of specific brain structures \autocite{isuog2023fetalmri}.
+
+Conventional structural MRI primarily provides information about anatomical appearance. Diffusion magnetic resonance imaging extends this capability by introducing sensitivity to microscopic water displacement, thereby providing indirect information about tissue microstructure \autocite{basser1994tensor,christiaens2019inutero}.
+
+However, the additional information provided by fetal MRI depends on the quality of the acquired measurements. Spontaneous fetal movement, maternal respiration, and acquisition-related effects can degrade the images and compromise subsequent analysis. These challenges are especially relevant to diffusion MRI, where motion may interfere with the measured diffusion-sensitive signal \autocite{malamateniou2013motion,snoussi2025haitch}.
+
+The development of reliable methods for identifying corrupted fetal diffusion MRI measurements therefore represents an important component of imaging quality control and forms the central motivation of the present thesis.
+
+The following sections introduce the physical principles of magnetic resonance imaging, the characteristics of low-field MRI, and the acquisition and interpretation of fetal diffusion MRI data.
+
 \section{Magnetic Resonance Imaging}
 \subsection{Fundamentals of MRI}
+\label{subsec:mri-fundamentals}
 
 Magnetic resonance imaging (MRI) is a non-invasive imaging technique that uses magnetic fields and radiofrequency (RF) pulses to generate images of internal anatomical structures. Unlike imaging techniques based on ionizing radiation, MRI relies on the magnetic properties of atomic nuclei, particularly hydrogen nuclei, which are abundant in biological tissues due to the presence of water and fat. Differences in tissue properties and magnetic resonance signal behavior enable MRI to produce detailed images with high soft-tissue contrast \autocite{plewes2012physics}.
 
@@ -43,7 +97,7 @@ The principles described in this section provide the physical foundation for und
 
 The magnetic field strength of an MRI system significantly influences image quality, tissue contrast, acquisition characteristics, and the practical requirements of an examination. Conventional clinical MRI systems commonly operate at field strengths of 1.5 T or 3 T, while low-field MRI refers broadly to systems operating at lower magnetic field strengths, often below 1 T. Recent developments in scanner hardware, acquisition techniques, and image reconstruction have renewed interest in low-field systems, including clinical scanners operating at 0.55 T \autocite{lowfieldbody2023,avilesverdera2023lowfield}.
 
-One of the principal limitations of low-field MRI is its reduced signal-to-noise ratio (SNR). As described in Section 3.1.1, the equilibrium magnetization depends on the applied magnetic field. Lower field strength generally produces reduced equilibrium magnetization and consequently a weaker measurable signal. Although the relationship between field strength and SNR depends on coil characteristics, sample noise, acquisition parameters, and other system properties, lower-field acquisitions generally provide less SNR than comparable acquisitions at higher field strengths \autocite{lowfieldbody2023}.
+One of the principal limitations of low-field MRI is its reduced signal-to-noise ratio (SNR). As described in Section~\ref{subsec:mri-fundamentals}, the equilibrium magnetization depends on the applied magnetic field. Lower field strength generally produces reduced equilibrium magnetization and consequently a weaker measurable signal. Although the relationship between field strength and SNR depends on coil characteristics, sample noise, acquisition parameters, and other system properties, lower-field acquisitions generally provide less SNR than comparable acquisitions at higher field strengths \autocite{lowfieldbody2023}.
 
 The reduced SNR introduces a trade-off between spatial resolution, acquisition duration, and image quality. Increasing the voxel dimensions can improve the amount of signal collected from each image element, but reduces the ability to resolve small anatomical structures. Alternatively, signal averaging can improve SNR at the expense of longer acquisition time. Adjustments to receiver bandwidth, pulse sequences, and image reconstruction may also partially compensate for signal limitations. Consequently, the image quality obtained at low field depends not only on magnetic field strength but also on the optimization of the complete imaging protocol \autocite{lowfieldbody2023}.
 
@@ -61,9 +115,12 @@ For image-analysis models, the lower SNR and altered contrast of low-field acqui
 
 The present thesis focuses on fetal diffusion MRI data acquired at 0.55 T. The physical trade-offs associated with this field strength provide important context for understanding the image characteristics encountered by the developed processing pipelines. The specific acquisition parameters and properties of the experimental dataset are described in Chapter 4.
 
-\subsection{Fetal MRI}
+\subsection{Fetal MRI Acquisition and Anatomical Considerations}
+\label{subsec:fetal-mri-acquisition}
 
-Fetal magnetic resonance imaging (MRI) is a non-invasive imaging technique used to examine fetal anatomy and development during pregnancy. It is commonly employed as a complementary method to prenatal ultrasonography, particularly when additional anatomical information is required. Its high soft-tissue contrast makes it valuable for evaluating the developing fetal brain and identifying abnormalities of the central nervous system \autocite{isuog2023fetalmri,malamateniou2013motion}.
+Following the clinical context established in Section~\ref{subsec:clinical-role-fetal-mri}, the acquisition of fetal MRI data requires consideration of the developing fetal anatomy, the changing position of the fetus, and the technical characteristics of the imaging sequence.
+
+These factors influence both the quality of the acquired images and the subsequent computational analysis of fetal brain structures.
 
 The fetal brain undergoes considerable anatomical changes throughout gestation, including increasing brain volume, progressive cortical folding, and the development of cerebral structures and white matter organization. Consequently, fetal-brain size, shape, and anatomical appearance vary with gestational age. These developmental characteristics distinguish fetal-brain imaging from conventional adult brain MRI, where anatomical structures are comparatively stable \autocite{malamateniou2013motion}.
 
@@ -71,12 +128,14 @@ Conventional fetal MRI primarily uses T2-weighted imaging to visualize developin
 
 Unlike conventional adult brain imaging, fetal MRI acquisition is influenced by the changing position and orientation of the fetus within the maternal abdomen. Consequently, the anatomical relationships between consecutively acquired slices may vary during an examination. These characteristics require acquisition and processing strategies that account for fetal movement and differences in anatomical positioning \autocite{malamateniou2013motion}.
 
-In addition to structural imaging, diffusion MRI provides complementary information about fetal-brain microstructure. The principles of diffusion-weighted acquisition and their application to fetal-brain imaging are discussed in Section 3.2.
+In addition to structural imaging, diffusion MRI provides complementary information about fetal-brain microstructure. The principles of diffusion-weighted acquisition and their application to fetal-brain imaging are discussed in Section~\ref{sec:diffusion-mri-theory}.
 
 These fetal-specific anatomical and acquisition characteristics provide context for the diffusion measurements considered next.
 
 \section{Diffusion Magnetic Resonance Imaging}
+\label{sec:diffusion-mri-theory}
 \subsection{Fundamentals of Diffusion MRI}
+\label{subsec:diffusion-fundamentals}
 
 Diffusion magnetic resonance imaging (dMRI) is an MRI technique that provides information about tissue microstructure by measuring signal changes associated with the microscopic displacement of water molecules. Unlike conventional anatomical MRI, in which image contrast primarily reflects properties such as proton density and relaxation times, diffusion MRI introduces sensitivity to molecular motion. The resulting measurements provide indirect information about the microscopic environment within biological tissues \autocite{lebihan1986ivim,basser1994tensor}.
 
@@ -96,7 +155,7 @@ S(b) = S_0 e^{-b\,ADC},
 \end{equation}
 where $S(b)$ denotes the diffusion-weighted signal, $S_0$ is the reference signal acquired without diffusion weighting, $b$ describes the strength and timing of diffusion sensitization, and $ADC$ is the apparent diffusion coefficient. The ADC characterizes the observed diffusion-related signal attenuation under the assumed model rather than representing a direct measurement of unrestricted molecular diffusion \autocite{lebihan1986ivim}.
 
-As diffusion weighting increases, the signal generally decreases, with the amount of attenuation depending on tissue properties and the measurement direction. Images acquired using different diffusion weightings and gradient directions can therefore contain complementary information about tissue microstructure. The acquisition parameters that determine diffusion sensitivity, including the b-value and diffusion-gradient configuration, are described in Section 3.2.2.
+As diffusion weighting increases, the signal generally decreases, with the amount of attenuation depending on tissue properties and the measurement direction. Images acquired using different diffusion weightings and gradient directions can therefore contain complementary information about tissue microstructure. The acquisition parameters that determine diffusion sensitivity, including the b-value and diffusion-gradient configuration, are described in Section~\ref{subsec:diffusion-acquisition}.
 
 Diffusion properties may also vary with spatial direction. Diffusion tensor imaging (DTI) represents this directional dependence using a symmetric second-order tensor, allowing diffusion measurements to be characterized in three dimensions. Tensor-derived quantities such as mean diffusivity and fractional anisotropy summarize different aspects of the measured diffusion behavior \autocite{basser1994tensor}. These quantities are relevant to the study of tissue organization, although their reliable estimation depends on the quality and consistency of the acquired diffusion measurements.
 
@@ -105,8 +164,9 @@ An important distinction must be made between microscopic diffusion and macrosco
 The distinction between molecular displacement and bulk motion is especially important when interpreting diffusion signal attenuation.
 
 \subsection{Diffusion-Weighted Image Acquisition}
+\label{subsec:diffusion-acquisition}
 
-Diffusion-weighted image acquisition implements the sensitivity to molecular motion described in Section 3.2.1 through the timing, amplitude and orientation of diffusion-encoding gradients \autocite{stejskal1965diffusion,basser1994tensor}.
+Diffusion-weighted image acquisition implements the sensitivity to molecular motion described in Section~\ref{subsec:diffusion-fundamentals} through the timing, amplitude and orientation of diffusion-encoding gradients \autocite{stejskal1965diffusion,basser1994tensor}.
 
 A widely used approach to diffusion encoding is the pulsed-gradient spin-echo (PGSE) sequence introduced by Stejskal and Tanner \autocite{stejskal1965diffusion}. In its conventional implementation, two diffusion-sensitizing gradient pulses are applied on opposite sides of a 180-degree refocusing radiofrequency pulse. The first gradient introduces position-dependent phase shifts, while the second gradient compensates for these shifts when the spins remain stationary. If water molecules move between the gradient pulses, complete phase rephasing does not occur, producing attenuation of the measured signal.
 
@@ -126,13 +186,14 @@ Diffusion-weighted imaging is frequently performed using single-shot spin-echo e
 
 Several acquisition parameters influence the resulting image quality. The echo time (TE) determines the interval between excitation and signal-echo formation, while the repetition time (TR) describes the interval between successive excitation cycles. Spatial resolution depends on parameters including the field of view, acquisition matrix, and slice thickness. Changes in these parameters affect signal intensity, image contrast, coverage, and acquisition duration. In diffusion-weighted imaging, the requirements of diffusion preparation and rapid spatial encoding introduce additional trade-offs between image quality and acquisition efficiency.
 
-Motion during diffusion preparation and movement between acquired slices represent distinct sources of measurement inconsistency in fetal imaging \autocite{malamateniou2013motion,snoussi2025haitch}. Their image-quality consequences are considered in Section 3.3.
+Motion during diffusion preparation and movement between acquired slices represent distinct sources of measurement inconsistency in fetal imaging \autocite{malamateniou2013motion,snoussi2025haitch}. Their image-quality consequences are considered in Section~\ref{sec:artifact-theory}.
 
 Diffusion images can be stored as two-dimensional slices grouped by diffusion weighting and direction. The precise organization of the experimental data used here is described in Chapter 4.
 
-Section 3.2.3 considers the application of these measurements to fetal-brain development.
+Section~\ref{subsec:diffusion-fetal-brain} considers the application of these measurements to fetal-brain development.
 
 \subsection{Diffusion MRI in Fetal Brain Imaging}
+\label{subsec:diffusion-fetal-brain}
 
 Diffusion magnetic resonance imaging (dMRI) provides a non-invasive approach for investigating the microstructural organization of the developing fetal brain. In contrast to conventional anatomical imaging, diffusion measurements can characterize aspects of tissue organization associated with cellular development and the formation of neural pathways. This makes fetal dMRI a valuable research technique for examining brain maturation during gestation \autocite{christiaens2019inutero}.
 
@@ -149,7 +210,9 @@ These applications rely on the availability of diffusion measurements that prese
 In the present thesis, diffusion MRI is not used to estimate developmental biomarkers or reconstruct white matter pathways. Instead, the research investigates automatic identification of artifact-corrupted fetal diffusion MRI acquisitions. The developmental applications discussed in this subsection establish the scientific importance of obtaining reliable diffusion measurements, while the specific image-analysis methods are described in Chapter 4.
 
 \section{Image Artifacts and Quality Assessment}
+\label{sec:artifact-theory}
 \subsection{Fetal Motion and Acquisition-Related Artifacts}
+\label{subsec:motion-artifact-theory}
 
 Artifact mechanisms in diffusion MRI can be distinguished by whether they perturb the diffusion-encoded signal, the spatial correspondence of anatomy, or the image reconstruction. The following distinctions describe their physical and visual signatures rather than the published correction methods reviewed in Chapter 2 \autocite{malamateniou2013motion,snoussi2025haitch}.
 \begin{figure}[htbp]
@@ -176,7 +239,7 @@ Artifact mechanisms in diffusion MRI can be distinguished by whether they pertur
 \end{figure}
 
 \paragraph{Motion-Induced Signal Dropout}
-Macroscopic displacement during diffusion sensitization can produce spatially varying phase changes across spins contributing to the measured signal. Incomplete signal coherence may cause localized attenuation or severe loss of intensity within an acquired diffusion-weighted slice \autocite{snoussi2025haitch}. Such dropout may obscure parts of the fetal brain even when other slices remain interpretable. It must be distinguished from the expected signal attenuation caused by diffusion weighting itself, described in Section 3.2.1.
+Macroscopic displacement during diffusion sensitization can produce spatially varying phase changes across spins contributing to the measured signal. Incomplete signal coherence may cause localized attenuation or severe loss of intensity within an acquired diffusion-weighted slice \autocite{snoussi2025haitch}. Such dropout may obscure parts of the fetal brain even when other slices remain interpretable. It must be distinguished from the expected signal attenuation caused by diffusion weighting itself, described in Section~\ref{subsec:diffusion-fundamentals}.
 
 \paragraph{Inter-Slice and Inter-Volume Motion}
 Movement between individually acquired slices changes the anatomical locations represented by their nominal spatial coordinates. Neighboring slices may consequently show discontinuous brain contours or inconsistent positions. Movement between diffusion volumes similarly alters correspondence among repeated or differently encoded measurements, even when each individual image retains recognizable anatomy \autocite{malamateniou2013motion}. Unlike signal dropout, this form of degradation is principally an inconsistency of spatial alignment.
@@ -190,6 +253,7 @@ Phase or amplitude inconsistencies between readout lines can generate displaced 
 These mechanisms are not mutually exclusive. A single measurement may contain both signal loss and spatial misregistration, so the visible appearance of an artifact does not always uniquely determine its physical cause.
 
 \subsection{Effects of Artifacts on Image Quality}
+\label{subsec:artifact-effects}
 
 The practical consequence of an artifact depends on the information required for the intended analysis. A localized disturbance may leave some structures usable while preventing reliable interpretation of a different region. Therefore, severity and location matter alongside overall visual appearance \autocite{malamateniou2013motion,snoussi2025haitch}.
 
@@ -207,19 +271,20 @@ Image usability is task-dependent rather than an intrinsic binary property of th
 Beyond recognizing visible degradation, an automated system must produce decisions that remain interpretable under uncertain supervision and multi-stage processing. The main methodological challenges concern the relation between available evidence, prediction scores, and the actual decision being evaluated \autocite{roecher2024motion,sanchez2024fetmrqc}.
 
 \paragraph{Evidence and Annotation Granularity}
-A mismatch between the granularity of available labels and the visual evidence in a classifier input can limit the interpretation of supervised predictions. The formal label-inheritance assumption and its statistical implications are addressed in Section 3.5.3.
+A mismatch between the granularity of available labels and the visual evidence in a classifier input can limit the interpretation of supervised predictions. The formal label-inheritance assumption and its statistical implications are addressed in Section~\ref{subsec:label-uncertainty-theory}.
 
 \paragraph{End-to-End Reliability}
-When classification follows segmentation and region extraction, evaluation of a classifier on reference crops does not characterize the complete automated system. An end-to-end assessment must account for the distribution of generated crops, failures that prevent predictions, and downstream decision rules. The image-level consequences of inaccurate localization were described in Section 3.3.2; the additional issue here is how those events are represented in system-level performance reporting.
+When classification follows segmentation and region extraction, evaluation of a classifier on reference crops does not characterize the complete automated system. An end-to-end assessment must account for the distribution of generated crops, failures that prevent predictions, and downstream decision rules. The image-level consequences of inaccurate localization were described in Section~\ref{subsec:artifact-effects}; the additional issue here is how those events are represented in system-level performance reporting.
 
 \paragraph{Confidence, Imbalance, and Decision Criteria}
-Model scores require an explicit decision rule, and uncertainty about the score's interpretation matters when translating predictions into quality-control actions. The effects of class prevalence and threshold selection are defined in Section 3.5 rather than repeated here.
+Model scores require an explicit decision rule, and uncertainty about the score's interpretation matters when translating predictions into quality-control actions. The effects of class prevalence and threshold selection are defined in Section~\ref{sec:evaluation-theory} rather than repeated here.
 
 The distinction between image-level prediction, missing outputs, and dynamic-level quality decisions is especially important for sequential slice-wise processing. How such outputs are combined is a methodological choice to be tested in Chapters 4 and 5, not a property guaranteed by the classifier architecture.
 
 \section{Deep Learning for Medical Image Analysis}
 
 \subsection{Convolutional Neural Networks}
+\label{subsec:cnn-theory}
 
 Convolutional neural networks (CNNs) are deep learning models designed to process spatially organized data, including two-dimensional images and three-dimensional medical imaging volumes. Instead of connecting every input element to every output unit, convolutional layers apply spatially localized filters with shared learnable parameters. This enables hierarchical image feature extraction with fewer parameters than a comparable dense transformation \autocite{lecun2015deeplearning,litjens2017survey}.
 
@@ -241,6 +306,7 @@ Two-dimensional CNNs perform spatial convolution across image height and width; 
 During training, a loss function measures disagreement between predictions and target labels. Backpropagation computes gradients with respect to network parameters, which are updated through an optimization algorithm. A CNN can produce an image-level classification output or spatially resolved segmentation predictions, depending on its output architecture and objective \autocite{lecun2015deeplearning,litjens2017survey}.
 
 \subsection{U-Net and Encoder--Decoder Architectures}
+\label{subsec:unet-theory}
 
 Semantic segmentation assigns a class to each pixel or voxel, requiring an output that preserves anatomical location rather than only describing an entire image. Encoder--decoder networks address this requirement by combining extraction of contextual features with progressive recovery of spatial resolution.
 
@@ -257,6 +323,7 @@ By merging local spatial detail with deeper context, skip connections facilitate
 The encoder--decoder concept also supports alternative feature-extraction backbones and U-Net variants, including the nnU-Net family reviewed in Chapter 2 \autocite{isensee2021nnunet}.
 
 \subsection{Residual Networks}
+\label{subsec:resnet-theory}
 
 Increasing CNN depth can make network optimization difficult. He et al. identified a degradation problem in which deeper networks can exhibit higher training error despite having greater representational capacity. Residual networks (ResNets) were introduced to address this difficulty through shortcut connections and residual learning \autocite{he2016resnet}.
 
@@ -283,6 +350,7 @@ A ResNet classifier typically combines successive residual stages with a classif
 Residual connections facilitate optimization but do not alone establish task-specific classification accuracy.
 
 \subsection{Efficient and Lightweight Neural Networks}
+\label{subsec:lightweight-theory}
 
 The computational demands of a CNN depend on network depth, channel width, convolutional kernel dimensions, and input resolution. Efficient architectures seek useful representations while limiting parameter counts, memory demands, and computation. MobileNetV3 \autocite{howard2019mobilenetv3} and EfficientNet \autocite{tan2019efficientnet} use related efficient convolutional components but emphasize different architectural design strategies.
 
@@ -324,8 +392,10 @@ Parameter count and theoretical operation count do not fully determine measured 
 In this thesis, MobileNetV3-based features support two-dimensional brain segmentation, EfficientNet-B0 supports slice-wise artifact classification, and a three-dimensional ResNet supports dynamic-level classification. Chapter 4 specifies the implemented network configurations and Chapter 5 reports their experimental evaluation.
 
 \section{Model Evaluation Principles}
+\label{sec:evaluation-theory}
 
 \subsection{Segmentation Evaluation Metrics}
+\label{subsec:segmentation-metrics-theory}
 
 Medical image segmentation is evaluated by comparing a predicted mask with a corresponding reference annotation. In binary foreground--background segmentation, true positives (TP) are foreground elements correctly identified, false positives (FP) are background elements incorrectly identified as foreground, false negatives (FN) are omitted reference foreground elements, and true negatives (TN) are correctly identified background elements. Overlap measures and foreground/background detection rates provide complementary information about segmentation quality \autocite{isensee2021nnunet,payette2023feta}.
 
@@ -366,6 +436,7 @@ Segmentation scores may be computed separately for each image and then averaged,
 When both masks are empty, the conventional Dice and IoU expressions have zero denominators and require an explicit convention. An empty prediction against a nonempty reference denotes a failed foreground detection. Such failures require particular attention when segmentation is used to generate regions of interest for a downstream model. The actual empty-mask conventions and aggregation procedures used in this thesis are specified in Chapter 4; their results are reported in Chapter 5.
 
 \subsection{Classification Evaluation Metrics}
+\label{subsec:classification-metrics-theory}
 
 For binary artifact classification, the positive class denotes an artifact-corrupted observation and the negative class an acceptable observation. The evaluation unit may be an individual slice or an entire diffusion dynamic; the meaning of a metric depends on that unit. The confusion matrix is represented here with reference classes as rows and predicted classes as columns:
 \begin{equation}
@@ -386,7 +457,7 @@ Precision, or positive predictive value, is the proportion of predictions flagge
 \begin{equation}
 \mathrm{Precision}=\frac{TP}{TP+FP}.
 \end{equation}
-Recall and specificity retain the mathematical definitions in Section 3.5.1, but refer here to corrupted and acceptable observations instead of foreground and background elements. A false negative represents missed corruption; a false positive represents unnecessary rejection of an observation considered acceptable by the reference labels.
+Recall and specificity retain the mathematical definitions in Section~\ref{subsec:segmentation-metrics-theory}, but refer here to corrupted and acceptable observations instead of foreground and background elements. A false negative represents missed corruption; a false positive represents unnecessary rejection of an observation considered acceptable by the reference labels.
 
 The F1-score combines precision and recall through their harmonic mean:
 \begin{equation}
@@ -411,6 +482,7 @@ Threshold selection changes the balance between missed corruption and unnecessar
 Slice-level classification scores measure agreement with slice-level evaluation targets and cannot, without a defined aggregation and reference protocol, be interpreted as dynamic-level classification performance. The evaluation levels and decision procedures used in the present research are documented in Chapter 4.
 
 \subsection{Class Imbalance and Label Uncertainty}
+\label{subsec:label-uncertainty-theory}
 
 Classification performance depends on the relative frequencies of annotated classes and on how closely those labels describe the observations supplied to the model. These are distinct concerns: imbalance describes class distribution, whereas label uncertainty describes the relationship between an annotation and the relevant image information.
 
@@ -419,7 +491,7 @@ For $N_+$ annotated positive observations and $N_-$ negative observations, the p
 \begin{equation}
 \pi=\frac{N_+}{N_++N_-}.
 \end{equation}
-When positive observations are comparatively rare, minimizing an unweighted training loss can place greater aggregate emphasis on the majority class. High overall accuracy may then coexist with limited sensitivity to corrupted acquisitions. The classification metrics defined in Section 3.5.2 make these outcomes visible without implying that a particular balancing strategy is always preferable.
+When positive observations are comparatively rare, minimizing an unweighted training loss can place greater aggregate emphasis on the majority class. High overall accuracy may then coexist with limited sensitivity to corrupted acquisitions. The classification metrics defined in Section~\ref{subsec:classification-metrics-theory} make these outcomes visible without implying that a particular balancing strategy is always preferable.
 
 Possible interventions include resampling, class-weighted learning, and operating-threshold adjustment. They affect different aspects of training or decision-making and must be evaluated rather than assumed beneficial.
 

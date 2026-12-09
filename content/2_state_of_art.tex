@@ -498,22 +498,130 @@ The existing CNN-based classification studies provide architectural and methodol
 \section{Limitations of Existing Approaches and Research Gap}
 \label{sec:literature-research-gap}
 
-The reviewed methods solve related but non-identical tasks. The research gap is not the absence of fetal MRI quality assessment, but the limited directly comparable evidence for learned artifact classification on low-field fetal diffusion MRI using both slice-wise and volumetric representations.
+The reviewed literature establishes automated image-quality assessment, fetal-brain segmentation, motion correction, and acquisition-oriented reacquisition as important areas of fetal MRI research.
 
-FetMRQC predicts expert quality ratings for anatomical images, whereas fetal diffusion images can exhibit acquisition-specific degradation \autocite{sanchez2024fetmrqc}. Performance reported for the former task does not demonstrate performance for the latter.
+However, these approaches address different prediction objectives and operate under different experimental and clinical conditions.
 
-HAITCH addresses correction and robust reconstruction; HERON and its slice-level extension address acquisition-time quality decisions \autocite{snoussi2025haitch,avilesverdera2025heron,avilesverdera2026slicereacquisition}. These established objectives are distinct from training an image-based neural classifier to label fetal diffusion acquisitions as acceptable or artifact-corrupted.
+FetMRQC investigates expert-rating prediction in anatomical fetal MRI, whereas HAITCH incorporates unreliable-measurement handling into diffusion MRI reconstruction \autocite{sanchez2024fetmrqc,snoussi2025haitch}.
 
-CNN-based artifact classification has been demonstrated in cardiac and adult structural brain MRI, but differences in acquisition protocol, anatomy and annotation prevent transferring the reported performance to fetal diffusion MRI without task-specific evaluation \autocite{oksuz2019cardiac,vakli2023motion,roecher2024motion}.
+HERON and its subsequent targeted slice-reacquisition extension demonstrate the feasibility of acquisition-oriented fetal diffusion MRI quality assessment \autocite{avilesverdera2025heron,avilesverdera2026slicereacquisition}.
 
-A specific unresolved question is whether complete-volume context improves detection relative to slice-wise evidence under a common fetal diffusion MRI evaluation setting. Neither representation can be assumed superior without accounting for the labels, acquisition structure and assessment protocol.
+Existing convolutional artifact-classification studies additionally demonstrate the potential of learned image representations in cardiac and structural brain MRI \autocite{oksuz2019cardiac,vakli2023motion,roecher2024motion}.
 
-A second question concerns error propagation from fetal-brain segmentation to quality classification. While U-Net-based methods and nnU-Net provide established segmentation approaches, their segmentation accuracy alone does not establish the reliability of downstream artifact decisions \autocite{ronneberger2015unet,isensee2021nnunet}.
+Nevertheless, the reviewed studies do not directly establish how segmentation-guided volumetric and slice-wise learned artifact classification behave under the specific imaging conditions, annotation scheme, and computational requirements of the low-field fetal diffusion MRI data investigated in this thesis.
 
-A third question concerns annotation granularity: labels assigned to full diffusion dynamics are imperfect targets for individual slices, which may not all exhibit visible corruption. Evaluation must therefore separate the available labels from the visual evidence within a given image.
+The research gap therefore concerns the task-specific development and evaluation of learned artifact-assessment pipelines, rather than the absence of existing automated fetal MRI quality-control methods.
 
-Computational latency and decision timing add a further dimension to artifact assessment. Offline simulation can examine these properties, but cannot substitute for scanner integration or prospective clinical validation.
+\subsection{Image Representation and Classification Performance}
+\label{subsec:gap-image-representation}
 
-These gaps motivate the thesis's paired 3D and 2D experiments, including segmentation-dependency analysis, treatment of weak slice labels, dynamic-level decision rules and offline scanner simulation. The design and evaluation protocol are detailed in Chapters 4 and 5.
+Volumetric image analysis provides access to spatial relationships across neighboring slices, potentially supporting recognition of degradation distributed throughout a diffusion dynamic.
 
-The intended contribution is a dataset-specific assessment of capabilities and limitations, rather than an unsupported claim of superiority over established quality-control frameworks.
+Slice-wise analysis instead evaluates individual image planes, allowing quality assessment to operate on smaller input units while limiting access to inter-slice context.
+
+The relative suitability of these representations depends on the spatial distribution of artifact-related information, the available reference annotations, and the processing requirements.
+
+The present research investigates this question through the development and evaluation of two segmentation-guided classification pipelines.
+
+The comparison involves different network architectures, training procedures, input representations, and decision mechanisms.
+
+Consequently, observed performance differences characterize the evaluated pipeline configurations rather than isolating dimensionality as a single experimental variable.
+
+The investigation addresses the volumetric and slice-wise classification objectives defined in RQ1--RQ3.
+
+\subsection{Segmentation Dependency and Downstream Reliability}
+\label{subsec:gap-segmentation-dependency}
+
+Existing fetal-brain segmentation studies provide evidence for automated anatomical localization and tissue delineation \autocite{payette2023feta,payette2025feta,isensee2021nnunet}.
+
+However, segmentation accuracy alone does not establish the reliability of a subsequent artifact-classification stage.
+
+In a segmentation-guided classification pipeline, inaccurate brain localization may exclude relevant image information or introduce surrounding anatomical structures into the classifier input.
+
+An unsuccessful segmentation may additionally prevent classification altogether.
+
+The present research investigates this dependency through analysis of reference-mask and predicted-mask crops, anatomical overlap, crop availability, and downstream classification outcomes.
+
+Since the oracle-crop and predicted-crop classifiers were trained separately, their comparison evaluates complete processing configurations rather than isolating the causal effect of segmentation accuracy.
+
+This investigation forms an important component of RQ2 and RQ4.
+
+\subsection{Annotation Granularity and Weak Supervision}
+\label{subsec:gap-annotation-granularity}
+
+The available quality annotations in the present dataset describe complete diffusion dynamics rather than independently assessed individual slices.
+
+The development of a slice-wise classifier therefore requires the use of reference targets whose spatial granularity differs from that of the model inputs.
+
+This represents a form of inexact supervision \autocite{zhou2018weak}, as described in Section~\ref{subsec:label-uncertainty-theory}.
+
+A slice originating from an Artifact-labelled dynamic may not independently contain visible degradation.
+
+Furthermore, some quality-related information may become apparent only when multiple images are considered together.
+
+The research therefore investigates the extent to which slice-wise classification can reproduce inherited quality targets and support subsequent dynamic-level decisions.
+
+Without independent slice-level artifact annotations, the evaluation cannot establish the accuracy of detecting visually confirmed corruption in individual slices.
+
+This limitation is particularly relevant to the interpretation of RQ2 and RQ3.
+
+\subsection{Dynamic-Level Decision Strategies}
+\label{subsec:gap-dynamic-decisions}
+
+Slice-wise artifact classification produces quality-related predictions for individual image planes, whereas the available reference annotations describe complete diffusion dynamics.
+
+A decision mechanism is therefore required to combine the available slice-level evidence into a dynamic-level quality assessment.
+
+The selection of an aggregation method and operating threshold influences the balance between missed Artifact-labelled observations and incorrectly flagged Good-labelled observations.
+
+An additional challenge arises when segmentation or crop-generation failures prevent the production of individual classifier predictions.
+
+The present research investigates whether information about unsuccessful brain localization can complement available classifier scores within a combined quality-assessment policy.
+
+This investigation does not assume that segmentation failure independently establishes physical image corruption.
+
+Instead, localization failure is treated as an additional indicator of processing unreliability whose contribution to dynamic-level quality assessment requires empirical evaluation.
+
+These considerations form the principal motivation for RQ4.
+
+\subsection{Computational and Acquisition-Oriented Requirements}
+\label{subsec:gap-computational-performance}
+
+The HERON framework and its targeted slice-reacquisition extension demonstrate that automated quality assessment can be integrated into fetal diffusion MRI acquisition workflows \autocite{avilesverdera2025heron,avilesverdera2026slicereacquisition}.
+
+However, incorporating learned artifact classification into such workflows requires consideration of both predictive reliability and computational performance.
+
+Volumetric processing depends on the availability of the required three-dimensional input, whereas slice-wise processing can operate on individual image planes.
+
+The latter representation provides an opportunity to investigate quality decisions using partial image sequences.
+
+Nevertheless, earlier computation does not necessarily establish an earlier reliable dynamic-level decision.
+
+The present research examines computational latency, offline file-triggered processing, and sequential decision mechanisms as components of acquisition-oriented quality assessment.
+
+These experiments investigate computational feasibility and processing behavior rather than demonstrating prospective scanner integration.
+
+Direct scanner communication, acquisition-time intervention, and measured reductions in actual examination duration remain outside the demonstrated experimental scope.
+
+This distinction defines the evaluation boundary of RQ5.
+
+\subsection{Positioning of the Present Research}
+\label{subsec:research-positioning}
+
+The scientific contribution of the present research concerns the integration and evaluation of established deep learning architectures within the specific problem of low-field fetal diffusion MRI artifact assessment.
+
+Rather than introducing a fundamentally new neural network architecture, the thesis investigates the adaptation of existing segmentation and classification methods to this application.
+
+The research develops complementary volumetric and slice-wise processing configurations and examines their behavior with respect to anatomical localization, inherited quality annotations, classification performance, dynamic-level decisions, and computational requirements.
+
+The investigation additionally considers how unsuccessful intermediate processing stages affect downstream quality decisions.
+
+This distinguishes evaluation of the complete processing pipeline from evaluation of individual neural network components.
+
+The contribution is therefore methodological and experimental, with conclusions restricted to the available dataset, implemented configurations, and documented evaluation conditions.
+
+The study does not claim the first application of deep learning to fetal MRI quality assessment, the first use of slice-wise artifact detection, or demonstrated superiority over existing acquisition-oriented frameworks.
+
+The research questions and principal contributions are defined in Chapter~1.
+
+The implemented methodology, experimental results, and interpretation of the resulting evidence are presented in Chapters~4--6.

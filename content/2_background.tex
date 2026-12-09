@@ -1367,6 +1367,61 @@ Consequently, the transition to convolutional classification represents a method
 
 The implemented feature extraction and classification procedures are described in Sections~\ref{subsec:preliminary_3d_features} and~\ref{subsec:preliminary_random_forest}.
 
+\subsection{Fundamentals of Artificial Neural Networks}
+\label{subsec:neural-network-fundamentals}
+
+Artificial neural networks (ANNs) are computational models consisting of interconnected processing units, commonly referred to as artificial neurons.
+
+Each neuron receives numerical inputs, combines them through learnable parameters, and produces an output that may be passed to subsequent neurons.
+
+Through the organization of these processing units into multiple layers, neural networks can learn complex relationships between input observations and reference targets \autocite{goodfellow2016deep,lecun2015deeplearning}.
+
+\paragraph*{Artificial neurons, weights and biases.}
+
+An artificial neuron receives a collection of numerical inputs $x_1,x_2,\ldots,x_n$ and computes a weighted combination:
+
+\begin{equation}
+z = \sum_{i=1}^{n} w_i x_i+b,
+\end{equation}
+
+where $w_i$ denotes the weight associated with input $x_i$, and $b$ represents the bias term.
+
+The weights determine how individual inputs contribute to the computed response, while the bias provides an adjustable offset.
+
+An activation function $\phi$ transforms the weighted combination into the neuron output:
+
+\begin{equation}
+a=\phi(z).
+\end{equation}
+
+Nonlinear activation functions allow networks containing multiple layers to represent relationships that cannot generally be expressed through a single linear transformation.
+
+\paragraph*{Network layers.}
+
+A neural network typically consists of an input representation, intermediate processing layers, and an output layer.
+
+The input representation contains the observations provided to the model, such as numerical features or MRI intensity arrays.
+
+Intermediate layers, commonly referred to as hidden layers, transform these inputs into internal feature representations.
+
+The output layer produces predictions appropriate to the intended task.
+
+In image segmentation, the network generates spatially resolved predictions for individual pixels or voxels.
+
+In image classification, the network produces predictions concerning the category of the complete input observation.
+
+The organization of layers, their connections, and their computational operations collectively define the network architecture.
+
+\paragraph*{Model parameters and hyperparameters.}
+
+Model parameters are quantities learned during training, such as convolutional weights and biases.
+
+Hyperparameters are configuration choices that influence model construction or training, such as network depth, channel width, learning rate, and batch size.
+
+The distinction is important because changing the architecture or training configuration is different from updating the learned parameters of an existing model.
+
+The optimization and model-selection procedures are discussed separately in the subsequent theoretical and methodological sections.
+
 \subsection{Convolutional Neural Networks}
 \label{subsec:cnn-theory}
 
@@ -1376,11 +1431,54 @@ This property is particularly relevant to medical image segmentation and artifac
 
 Convolutional neural networks (CNNs) are deep learning models designed to process spatially organized data, including two-dimensional images and three-dimensional medical imaging volumes. Instead of connecting every input element to every output unit, convolutional layers apply spatially localized filters with shared learnable parameters. This enables hierarchical image feature extraction with fewer parameters than a comparable dense transformation \autocite{lecun2015deeplearning,litjens2017survey}.
 
+\paragraph*{Convolutional kernels and feature maps.}
+
+A convolutional kernel is a small collection of learnable numerical weights that processes local regions of an input image or feature representation.
+
+For example, a two-dimensional $3\times3$ kernel examines a neighborhood containing nine spatial positions for each input channel.
+
+The same kernel weights are applied at different spatial locations, allowing the network to respond to recurring image patterns.
+
+The resulting spatial arrangement of responses is referred to as a feature map.
+
+A convolutional layer can contain multiple kernels that produce different output feature channels. These channels may represent different learned properties of the input image.
+
+In early network layers, feature responses may reflect local intensity transitions or boundaries. Deeper layers can combine these responses into more complex spatial representations.
+
+An MRI input channel represents one numerical image representation supplied to the model. In contrast, intermediate feature channels represent learned transformations of that input.
+
+The number of feature channels should therefore not be confused with the number of acquired MRI slices or diffusion dynamics \autocite{goodfellow2016deep,lecun2015deeplearning}.
+
 A convolutional layer applies learned kernels to local neighborhoods of an input feature map. For a two-dimensional multi-channel input, the output at location $(i,j)$ in output channel $k$ can be written as
 \begin{equation}
 z_{i,j,k}=b_k+\sum_{c=1}^{C_{\mathrm{in}}}\sum_{u=0}^{K_h-1}\sum_{v=0}^{K_w-1}W_{u,v,c,k}\,x_{i+u,j+v,c},
 \end{equation}
 where $x$ is the input feature map, $W$ contains the learned kernel weights, $b_k$ is the output-channel bias, $C_{\mathrm{in}}$ is the number of input channels, and $K_h$ and $K_w$ denote kernel dimensions. As commonly implemented in deep learning frameworks, this operation is technically cross-correlation; stride and padding are omitted for clarity.
+
+\paragraph*{Kernel size, stride and padding.}
+
+Kernel size determines the spatial extent of the local neighborhood processed by a convolutional operation.
+
+Stride specifies the displacement of the kernel between successive evaluated positions.
+
+Padding introduces additional values around the input boundaries, commonly zeros, to control the resulting spatial dimensions and the treatment of boundary regions.
+
+For a conventional convolution with unit dilation, the output size along one spatial dimension is given by
+
+\begin{equation}
+N_{\mathrm{out}} =
+\left\lfloor
+\frac{N_{\mathrm{in}}+2P-K}{S}
+\right\rfloor+1,
+\end{equation}
+
+where $N_{\mathrm{in}}$ is the input size, $P$ is the symmetric padding size on each side, $K$ is the kernel size, and $S$ is the stride.
+
+For example, a convolution with an input size of 160, kernel size of three, stride of one, and padding of one preserves the corresponding spatial dimension.
+
+Increasing the stride to two under the same conditions reduces that dimension to 80.
+
+These examples illustrate how convolutional operations transform numerical image representations within neural networks.
 
 Applying identical weights across positions allows a kernel to respond to recurring spatial patterns, such as edges and intensity transitions. Stacking layers enables features to incorporate progressively more complex anatomical context \autocite{lecun2015deeplearning}. Nonlinear activations allow these stacked operations to represent relationships beyond a single linear transformation. One common activation is the rectified linear unit,
 \begin{equation}
@@ -1388,6 +1486,55 @@ Applying identical weights across positions allows a kernel to respond to recurr
 \end{equation}
 
 Pooling and strided convolutions reduce spatial resolution while increasing the effective receptive field of subsequent operations. The receptive field denotes the part of the original input capable of influencing a particular feature response. These operations support contextual representation but also reduce the spatial detail available in deeper feature maps \autocite{litjens2017survey}.
+
+\paragraph*{Pooling and spatial downsampling.}
+
+Pooling combines feature responses within local spatial neighborhoods.
+
+Max pooling retains the maximum response within a selected region, whereas average pooling computes its mean response.
+
+For example, a $2\times2$ pooling operation with a stride of two reduces the height and width of an even-sized feature map by half.
+
+Downsampling reduces the spatial dimensions of intermediate representations and allows subsequent layers to incorporate information from larger regions of the original input.
+
+However, reducing spatial resolution may also remove fine anatomical information required for accurate segmentation.
+
+\paragraph*{Batch normalization.}
+
+Batch normalization is a computational operation used to regulate the distribution of intermediate feature responses during network training.
+
+It normalizes feature activations using estimated statistics and applies learnable scaling and offset parameters.
+
+During inference, standard batch normalization uses the stored running statistics when the network operates in evaluation mode.
+
+This distinction is relevant because training and inference do not necessarily apply identical normalization behavior \autocite{ioffe2015batchnorm}.
+
+\paragraph*{Logits and output activations.}
+
+The final transformation of a neural network may produce numerical values known as logits.
+
+Logits are unnormalized prediction scores that can be converted into probability-like outputs using an appropriate activation function.
+
+For binary segmentation, a sigmoid activation can transform a single logit $z$ into a foreground probability estimate:
+
+\begin{equation}
+\sigma(z)=\frac{1}{1+e^{-z}}.
+\end{equation}
+
+For classification involving mutually exclusive categories, the softmax function converts a collection of logits into normalized class scores:
+
+\begin{equation}
+p_k =
+\frac{e^{z_k}}{\sum_{j=1}^{K}e^{z_j}},
+\end{equation}
+
+where $K$ denotes the number of output classes.
+
+The resulting scores sum to one but should not automatically be interpreted as calibrated probabilities.
+
+In the developed two-dimensional pipeline, sigmoid outputs support binary fetal-brain segmentation, whereas softmax outputs support Good-versus-Artifact classification.
+
+The corresponding inference procedures and decision thresholds are specified in Chapter~4.
 
 Two-dimensional CNNs perform spatial convolution across image height and width; three-dimensional CNNs additionally operate along a third spatial dimension. Volumetric operations can incorporate context across slices, whereas two-dimensional operations extract information within individual images. This difference defines the available spatial context, not an inherent performance advantage for either approach.
 
@@ -1408,7 +1555,39 @@ where $E_l$ is the encoder feature map at level $l$, $D_{l+1}$ denotes the deepe
 
 By merging local spatial detail with deeper context, skip connections facilitate the delineation of anatomical structures \autocite{ronneberger2015unet}. A final output layer maps decoder features to the required segmentation classes. In binary segmentation, a single output channel with a sigmoid activation may be thresholded to obtain a binary mask.
 
-The encoder--decoder concept also supports alternative feature-extraction backbones and U-Net variants, including the nnU-Net family reviewed in Chapter 2 \autocite{isensee2021nnunet}.
+\paragraph*{Two-dimensional and three-dimensional U-Net.}
+
+The original U-Net architecture processes two-dimensional images using spatial convolution, pooling, and upsampling operations.
+
+The three-dimensional extension applies corresponding volumetric operations across three spatial dimensions, allowing feature representations to incorporate information from neighboring image planes \autocite{cicek2016unet}.
+
+For fetal brain segmentation, volumetric processing can provide anatomical context across multiple slices, whereas two-dimensional processing operates on individual image planes.
+
+Three-dimensional processing may require greater computational resources because intermediate feature representations contain an additional spatial dimension.
+
+In the present research, the preliminary custom 3D U-Net processes volumetric MRI inputs, whereas the subsequently developed MobileNetV3-based U-Net performs segmentation on individual MRI slices.
+
+Their implemented configurations are described in Sections~\ref{subsec:initial_3d_unet} and~\ref{subsec:2d_mobilenet_architecture}.
+
+\paragraph*{Self-configuring segmentation with nnU-Net.}
+
+Unlike a manually configured U-Net, nnU-Net is a segmentation framework that automatically adapts important aspects of its processing pipeline to the characteristics of a given dataset \autocite{isensee2021nnunet}.
+
+The framework analyzes dataset properties such as image dimensions, voxel spacing, and intensity characteristics to construct a dataset-specific representation known as a dataset fingerprint.
+
+This information supports the configuration of preprocessing, network architecture, patch size, training procedures, and inference strategies.
+
+Depending on the dataset characteristics and available computational resources, nnU-Net can configure two-dimensional or three-dimensional segmentation pipelines.
+
+Patch-based processing divides volumetric images into smaller spatial regions that can be processed within available memory constraints.
+
+During inference, predictions from multiple image patches may be combined to reconstruct a segmentation of the complete image volume.
+
+Automatic configuration reduces the need for manual architecture and preprocessing decisions. However, it does not eliminate the requirement for reliable reference masks, appropriate dataset partitioning, or independent performance evaluation.
+
+In this thesis, nnU-Net v2 was investigated using a three-dimensional full-resolution configuration for fetal brain segmentation.
+
+The specific preprocessing plans, network configuration, and training evidence are described in Section~\ref{subsec:3d_nnunet_architecture}.
 
 \subsection{Residual Networks}
 \label{subsec:resnet-theory}
@@ -1435,6 +1614,33 @@ with $W_s$ representing the dimension-matching projection.
 
 A ResNet classifier typically combines successive residual stages with a classification head, often using global average pooling and a fully connected layer. The same residual-block principle applies when convolution is extended to volumetric data.
 
+\paragraph*{Global average pooling and classification.}
+
+Global average pooling summarizes each feature channel by averaging its responses across the available spatial positions.
+
+For a three-dimensional feature map $F$, the pooled response of channel $c$ can be expressed as
+
+\begin{equation}
+g_c =
+\frac{1}{DHW}
+\sum_{d=1}^{D}
+\sum_{h=1}^{H}
+\sum_{w=1}^{W}
+F_{d,h,w,c},
+\end{equation}
+
+where $D$, $H$, and $W$ denote the spatial dimensions of the feature representation.
+
+The resulting feature vector provides a compact representation of the learned volumetric features.
+
+A classification head subsequently transforms this representation into numerical scores corresponding to the target classes.
+
+In contrast to segmentation networks, the final classification output does not preserve a separate prediction for each voxel.
+
+The three-dimensional residual classifier developed in this thesis processes brain-centered MRI volumes and produces Good-versus-Artifact classification outputs for complete diffusion dynamics.
+
+Its residual blocks, feature-channel configuration, and classification head are described in Section~\ref{subsec:3d_resnet_architecture}.
+
 Residual connections facilitate optimization but do not alone establish task-specific classification accuracy.
 
 \subsection{Efficient and Lightweight Neural Networks}
@@ -1453,8 +1659,42 @@ P_{\mathrm{separable}}=K^2C_{\mathrm{in}}+C_{\mathrm{in}}C_{\mathrm{out}}.
 \end{equation}
 The factorization can reduce parameter counts and multiply-accumulate operations, although actual speed depends on hardware and implementation.
 
+For illustration, consider a convolution with a $3\times3$ kernel, 32 input channels, and 64 output channels.
+
+A conventional convolution contains
+
+\[
+3^2\times32\times64=18{,}432
+\]
+
+kernel parameters, excluding biases.
+
+The corresponding depthwise separable operation contains
+
+\[
+3^2\times32+32\times64=2{,}336
+\]
+
+kernel parameters.
+
+This example represents an approximately 87.3\% reduction in kernel parameters for the specified operations.
+
+However, this theoretical reduction does not imply an equivalent reduction in complete model inference time. Additional network operations, memory access, and hardware implementation also influence computational performance.
+
 \paragraph{Inverted Residual Blocks and Channel Attention}
 Mobile inverted bottleneck blocks commonly expand the feature-channel dimension, perform depthwise spatial filtering, and project the representation to a narrower output. A residual shortcut can be used when feature dimensions permit. Squeeze-and-excitation (SE) operations additionally summarize spatial responses through global pooling and compute channel-wise weights to recalibrate the feature maps. These mechanisms support compact feature processing while preserving learned channel interactions.
+
+The expansion stage provides a higher-dimensional feature representation in which spatial processing can be performed.
+
+Depthwise convolution then processes the expanded channels individually, while the projection stage maps the processed representation to the required output-channel dimension.
+
+Squeeze-and-excitation mechanisms additionally estimate channel-specific weights based on the input feature representation.
+
+Spatial responses are first summarized, and learned channel-specific weights are subsequently used to recalibrate the original feature maps.
+
+These mechanisms allow the network to emphasize or suppress feature responses according to the input representation \autocite{howard2019mobilenetv3,tan2019efficientnet}.
+
+Channel attention should not be interpreted as direct anatomical localization or as proof that the model has identified the physical cause of an imaging artifact.
 
 \paragraph{MobileNetV3}
 MobileNetV3 combines inverted residual structures, depthwise convolutions, SE mechanisms, and efficient activations. Its design was developed using hardware-aware architecture search and subsequent refinements \autocite{howard2019mobilenetv3}. One activation used in selected layers is hard-swish:
@@ -1462,6 +1702,20 @@ MobileNetV3 combines inverted residual structures, depthwise convolutions, SE me
 \operatorname{h\mbox{-}swish}(x)=x\,\frac{\operatorname{ReLU6}(x+3)}{6},
 \end{equation}
 where $\operatorname{ReLU6}(x)=\min(\max(0,x),6)$. MobileNetV3 feature-extraction stages can form the encoder of a segmentation architecture when paired with a decoder that reconstructs spatial predictions.
+
+MobileNetV3 was originally developed as an efficient neural network architecture for image recognition.
+
+The architecture can be adapted to segmentation by removing its original classification head and using intermediate feature representations as encoder outputs.
+
+In the developed fetal brain segmentation network, MobileNetV3-Large provides the encoder, while a custom U-Net-based decoder reconstructs spatially resolved brain predictions.
+
+Feature maps extracted at different encoder resolutions provide both local anatomical information and deeper contextual representations.
+
+The decoder combines these representations through upsampling, skip connections, and convolutional processing.
+
+Consequently, the resulting segmentation network is not identical to the original MobileNetV3 classification architecture. It combines a MobileNetV3-Large encoder with a task-specific segmentation decoder.
+
+The implemented architecture is described in Section~\ref{subsec:2d_mobilenet_architecture}.
 
 \paragraph{EfficientNet and Compound Scaling}
 EfficientNet coordinates changes to network depth, width, and input resolution rather than scaling these independently \autocite{tan2019efficientnet}. The compound scaling formulation is
@@ -1474,10 +1728,83 @@ subject approximately to
 \end{equation}
 where $\phi$ controls overall scaling and the constants determine the relative increases in depth, width, and resolution. EfficientNet-B0 is the baseline from which larger models in the original family are obtained. The baseline uses mobile inverted bottleneck convolutional blocks with channel attention, sharing some efficient building-block principles with the MobileNet family while differing in network-level design.
 
+Network depth refers to the number of successive processing layers or blocks.
+
+Network width describes the number of feature channels available within these representations, while input resolution describes the spatial dimensions of the supplied image.
+
+Increasing these architectural quantities can increase representational capacity, but may also increase memory requirements and computational cost.
+
+EfficientNet coordinates these scaling dimensions to construct related model architectures under different computational constraints \autocite{tan2019efficientnet}.
+
+In the present research, EfficientNet-B0 was adapted to classify single-channel brain-centered MRI crops into Good and Artifact categories.
+
+The original image-recognition classification head was adapted by replacing its final linear layer with a task-specific output layer containing two class scores.
+
+The use of the baseline EfficientNet-B0 architecture reflects the objective of computationally efficient slice-wise processing.
+
+However, this architectural choice does not independently establish superior classification accuracy or lower measured end-to-end latency relative to every alternative model.
+
+The implemented classifier is described in Section~\ref{subsec:2d_efficientnet_architecture}.
+
 \paragraph{Practical Computational Efficiency}
 Parameter count and theoretical operation count do not fully determine measured inference latency. Input shapes, memory transfers, operator implementation, and processing hardware also matter. The computational cost of an image-analysis pipeline further includes preprocessing, segmentation decoding, crop extraction, and classification rather than only the backbone network.
 
 In this thesis, MobileNetV3-based features support two-dimensional brain segmentation, EfficientNet-B0 supports slice-wise artifact classification, and a three-dimensional ResNet supports dynamic-level classification. Chapter 4 specifies the implemented network configurations and Chapter 5 reports their experimental evaluation.
+
+\subsection{Transfer Learning and Pretrained Networks}
+\label{subsec:transfer-learning-theory}
+
+Transfer learning describes the reuse of knowledge obtained during one learning task to support learning in another task.
+
+In deep learning, this commonly involves initializing a network with parameters learned from a previously trained model rather than initializing all parameters randomly.
+
+Pretrained image-recognition networks may contain feature representations that respond to general visual properties such as edges, intensity transitions, and spatial patterns.
+
+These representations can provide useful initialization for subsequent image-analysis tasks, although their transferability depends on the relationship between the original and target domains \autocite{yosinski2014transfer}.
+
+\paragraph*{Adaptation to grayscale MRI inputs.}
+
+Many pretrained image-recognition networks are designed to accept three-channel RGB images.
+
+The fetal diffusion MRI images used in this research are represented as single-channel grayscale intensity arrays.
+
+One approach to adapting a pretrained first convolutional layer is to average its existing input-channel weights.
+
+For a convolutional kernel associated with output channel $k$, the adapted single-channel weights can be represented as
+
+\begin{equation}
+W^{\mathrm{gray}}_{u,v,k}
+=
+\frac{1}{3}
+\sum_{c=1}^{3}
+W^{\mathrm{RGB}}_{u,v,c,k},
+\end{equation}
+
+where $u$ and $v$ denote the spatial kernel coordinates, and $c$ indexes the original RGB input channels.
+
+This operation provides an initialization for a single-channel convolution while retaining information from the pretrained filters.
+
+It does not guarantee identical feature responses to the original RGB network.
+
+\paragraph*{Task-specific output adaptation.}
+
+A pretrained classification network can be adapted to a different prediction task by modifying its output architecture.
+
+For segmentation, intermediate feature maps may be combined with a decoder to produce spatially resolved predictions.
+
+For binary classification, the original classification head may be adapted with an output layer corresponding to the two required classes.
+
+Subsequent training may update some or all of the pretrained parameters according to the selected training strategy.
+
+In the present research, pretrained MobileNetV3-Large weights were used to initialize the segmentation encoder.
+
+The EfficientNet-B0 implementation also supported ImageNet-pretrained initialization and adaptation to single-channel MRI crops.
+
+The precise initialization and training provenance of every historical classifier variant was not independently established.
+
+Moreover, the use of pretrained initialization does not by itself establish improved performance relative to training from scratch.
+
+Such a conclusion would require an appropriately controlled experimental comparison.
 
 \section{Model Evaluation Principles}
 \label{sec:evaluation-theory}

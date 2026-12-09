@@ -1,69 +1,329 @@
 \chapter{Theoretical Background}
-% Approved subsection headings. Literature-backed prose remains to be drafted.
+
+\section{Antenatal Imaging}
+\label{sec:antenatal-imaging}
+
+\subsection{Clinical Purpose of Antenatal Imaging}
+\label{subsec:antenatal-purpose}
+
+Antenatal imaging, also referred to as prenatal imaging, encompasses medical imaging techniques used to examine the developing fetus during pregnancy. Its primary purpose is to monitor fetal growth, assess anatomical development, and identify potential abnormalities before birth. Information obtained through prenatal imaging can support clinical decision-making, parental counselling, and the planning of subsequent investigations or care \autocite{salomon2022ultrasound}.
+
+The fetal brain is of particular interest because it undergoes substantial anatomical and structural development throughout pregnancy. Assessing this development allows clinicians to investigate whether the brain structures visible at a given gestational age are consistent with expected developmental characteristics \autocite{malinger2020neurosonography,malamateniou2013motion}.
+
+Ultrasonography is the primary imaging modality used for routine antenatal assessment. It enables the examination of fetal anatomy, growth, and movement without the use of ionizing radiation. When additional anatomical information is required, magnetic resonance imaging (MRI) may be employed as a complementary imaging modality \autocite{salomon2022ultrasound,isuog2023fetalmri}.
+
+\subsection{Ultrasound Imaging}
+\label{subsec:ultrasound-imaging}
+
+Ultrasound imaging, also known as ultrasonography, generates images using high-frequency sound waves. A device called a transducer transmits short acoustic pulses into the body and receives echoes produced when these waves interact with biological tissues.
+
+Different tissues reflect sound to different degrees according to their acoustic properties. The time required for an echo to return provides information about the depth of the reflecting structure, while the strength of the returned signal contributes to its brightness in the reconstructed image. In conventional brightness-mode (B-mode) ultrasonography, these measurements are combined to produce a grayscale representation of internal anatomical structures \autocite{hangiandreou2003ultrasound}.
+
+During pregnancy, ultrasound enables clinicians to observe the fetus and assess its anatomical development. Routine fetal examinations include measurements of fetal size and the assessment of major anatomical structures \autocite{salomon2022ultrasound}.
+
+In fetal brain imaging, ultrasound examinations evaluate structures such as the cerebral ventricles, cerebellum, and other anatomical landmarks. When a potential abnormality is identified or a more detailed investigation is required, targeted fetal neurosonography may be performed. This represents a specialized ultrasound examination of the developing brain and spinal cord \autocite{malinger2020neurosonography}.
+
+The ability to display anatomical structures dynamically, together with its clinical availability and lack of ionizing radiation, makes ultrasound particularly suitable for routine prenatal assessment \autocite{salomon2022ultrasound}.
+
+\subsection{Limitations of Ultrasound Imaging}
+\label{subsec:ultrasound-limitations}
+
+Although ultrasound is highly valuable for fetal assessment, the quality of the resulting images depends on the conditions under which sound waves propagate through the maternal and fetal tissues.
+
+Factors such as fetal position, maternal body habitus, abdominal scarring, and reduced amniotic fluid volume may restrict the available acoustic window and reduce anatomical visibility. An acoustic window refers to a suitable propagation path through which ultrasound waves can reach the anatomical region of interest and return detectable echoes \autocite{isuog2023fetalmri,malinger2020neurosonography}.
+
+Developing fetal bones can also produce acoustic shadowing, in which strongly attenuating or reflecting structures reduce the visibility of tissues located behind them. In fetal brain examinations, this may limit access to certain anatomical regions \autocite{hangiandreou2003ultrasound,malinger2020neurosonography}.
+
+Consequently, a routine ultrasound examination may not provide sufficient information to answer every clinical question. Specialized neurosonography can improve anatomical assessment, while additional imaging using fetal MRI may be considered when clinically relevant uncertainties remain \autocite{malinger2020neurosonography,isuog2023fetalmri}.
+
+These limitations do not imply that ultrasound is generally unsuitable for fetal imaging. Instead, they establish the importance of selecting imaging techniques according to the anatomical structures and clinical questions under investigation.
+
+\subsection{Role of Fetal Magnetic Resonance Imaging}
+\label{subsec:clinical-role-fetal-mri}
+
+Fetal magnetic resonance imaging provides complementary information to prenatal ultrasound by generating images using magnetic fields and radiofrequency signals rather than acoustic waves. It therefore does not depend on the same acoustic propagation conditions as ultrasonography \autocite{plewes2012physics,isuog2023fetalmri}.
+
+The soft-tissue contrast available through MRI enables detailed visualization of developing anatomical structures, including those of the fetal brain. Fetal MRI may be particularly useful when further characterization of suspected central nervous system abnormalities is required. Such abnormalities may involve ventricular size, cerebral development, or the formation of specific brain structures \autocite{isuog2023fetalmri}.
+
+Conventional structural MRI primarily provides information about anatomical appearance. Diffusion magnetic resonance imaging extends this capability by introducing sensitivity to microscopic water displacement, thereby providing indirect information about tissue microstructure \autocite{basser1994tensor,christiaens2019inutero}.
+
+However, the additional information provided by fetal MRI depends on the quality of the acquired measurements. Spontaneous fetal movement, maternal respiration, and acquisition-related effects can degrade the images and compromise subsequent analysis. These challenges are especially relevant to diffusion MRI, where motion may interfere with the measured diffusion-sensitive signal \autocite{malamateniou2013motion,snoussi2025haitch}.
+
+The development of reliable methods for identifying corrupted fetal diffusion MRI measurements therefore represents an important component of imaging quality control and forms the central motivation of the present thesis.
+
+The following sections introduce the physical principles of magnetic resonance imaging, the characteristics of low-field MRI, and the acquisition and interpretation of fetal diffusion MRI data.
+
 \section{Magnetic Resonance Imaging}
 \subsection{Fundamentals of MRI}
+\label{subsec:mri-fundamentals}
 
 Magnetic resonance imaging (MRI) is a non-invasive imaging technique that uses magnetic fields and radiofrequency (RF) pulses to generate images of internal anatomical structures. Unlike imaging techniques based on ionizing radiation, MRI relies on the magnetic properties of atomic nuclei, particularly hydrogen nuclei, which are abundant in biological tissues due to the presence of water and fat. Differences in tissue properties and magnetic resonance signal behavior enable MRI to produce detailed images with high soft-tissue contrast \autocite{plewes2012physics}.
 
-The physical principle underlying MRI is nuclear magnetic resonance (NMR). Hydrogen nuclei possess an intrinsic angular momentum, known as nuclear spin, which is associated with a magnetic moment. When placed in a strong external magnetic field, denoted by $B_0$, these magnetic moments exhibit a slight population imbalance between different energy states, resulting in a net magnetization aligned with the main magnetic field. The magnetization also undergoes precessional motion around the field direction at the Larmor frequency \autocite{bloch1946nuclear,plewes2012physics}.
+\paragraph*{Basic principle of MRI image formation.}
+
+An MRI scanner does not directly photograph the internal anatomy of the body. Instead, it measures electromagnetic signals originating from biological tissues and reconstructs these measurements into a spatial representation of the underlying anatomy.
+
+Hydrogen is particularly suitable for conventional clinical MRI because water and fat contain large numbers of hydrogen nuclei. The nucleus of the most abundant hydrogen isotope consists of a single proton, which possesses magnetic properties that allow it to interact with externally applied magnetic fields.
+
+The process of MRI image formation can be summarized into five principal operations:
+
+\begin{enumerate}
+    \item A main magnetic field establishes a net magnetization within the examined tissue.
+    \item Radiofrequency excitation changes the orientation of the magnetization.
+    \item Receiver coils detect signals induced by the precessing transverse magnetization.
+    \item Magnetic field gradients encode spatial information into the measured signals.
+    \item Computational reconstruction converts the encoded measurements into an image.
+\end{enumerate}
+
+These operations provide the physical basis for MRI acquisition. Their implementation and timing determine the characteristics and contrast of the resulting images \autocite{plewes2012physics,tamir2025cookbook}.
+
+\paragraph*{Nuclear spin and net magnetization.}
+
+The physical principle underlying MRI is nuclear magnetic resonance (NMR). Hydrogen nuclei possess an intrinsic quantum-mechanical property known as nuclear spin, which is associated with a magnetic moment.
+
+For introductory purposes, the magnetic moment can be represented conceptually as a small magnetic vector with a direction and magnitude. However, nuclear spin should not be interpreted literally as the mechanical rotation of a spherical particle.
+
+In the absence of an externally applied magnetic field, the nuclear magnetic moments have no preferred macroscopic orientation, resulting in approximately zero net magnetization.
+
+When placed in a strong external magnetic field, denoted by $B_0$, the nuclear magnetic moments exhibit a slight population imbalance between different energy states. The contribution from this imbalance produces a net magnetization aligned with the main magnetic field.
+
+The resulting net magnetization represents the collective magnetic behavior of a large population of nuclei rather than the magnetic behavior of an individual proton \autocite{bloch1946nuclear,plewes2012physics}.
+
+\paragraph*{Precession and Larmor frequency.}
+
+In addition to the formation of net magnetization, nuclear magnetic moments precess around the direction of the externally applied magnetic field.
+
+Precession describes a rotational change in the orientation of a magnetic moment around the magnetic field direction. It may be understood conceptually through the motion of the axis of a tilted spinning top, although the physical mechanisms are different.
 
 The angular Larmor frequency is expressed as
+
 \begin{equation}
 \omega_0 = \gamma B_0,
 \end{equation}
-where $\omega_0$ represents the angular precession frequency, $\gamma$ is the gyromagnetic ratio of the nucleus, and $B_0$ is the magnetic field strength. For hydrogen, the corresponding frequency is approximately 42.58 MHz per tesla. Consequently, the resonance frequency depends directly on the strength of the applied magnetic field.
 
-To generate a measurable MRI signal, an RF magnetic field, commonly denoted by $B_1$, is applied near the Larmor frequency. This excitation changes the orientation of the net magnetization, producing a transverse magnetization component. After the RF pulse is removed, the magnetization gradually returns toward its equilibrium state through relaxation processes. The changing transverse magnetization induces an electrical signal in the receiver coils, which forms the basis of MRI signal acquisition \autocite{plewes2012physics}.
+where $\omega_0$ represents the angular precession frequency in radians per second, $\gamma$ is the gyromagnetic ratio of the nucleus, and $B_0$ is the magnetic field strength expressed in tesla.
 
-Two fundamental relaxation mechanisms determine the behavior of the magnetization following excitation. Longitudinal relaxation, characterized by the time constant $T_1$, describes the recovery of magnetization along the main magnetic field. Transverse relaxation, characterized by $T_2$, describes the loss of phase coherence among spins in the transverse plane. For an idealized relaxation process following excitation, longitudinal recovery and transverse decay can be described by
+The corresponding ordinary frequency in hertz is obtained by dividing the angular frequency by $2\pi$. For hydrogen nuclei, the ordinary frequency per unit magnetic field strength, $\gamma/(2\pi)$, is approximately 42.58 MHz per tesla.
+
+Consequently, a stronger magnetic field produces a higher resonance frequency. At the field strength of 0.55 T used in this thesis, the hydrogen resonance frequency is approximately 23.4 MHz.
+
+This relationship is important because the radiofrequency excitation applied by the scanner must be appropriately matched to the resonance frequency of the examined nuclei \autocite{bloch1946nuclear,plewes2012physics}.
+
+\paragraph*{Radiofrequency excitation and signal detection.}
+
+To generate a measurable MRI signal, an RF magnetic field, commonly denoted by $B_1$, is applied near the Larmor frequency.
+
+The excitation changes the orientation of the net magnetization, producing a component in the transverse plane, which is perpendicular to the main magnetic field direction.
+
+The degree to which the net magnetization is rotated depends on the amplitude and duration of the excitation pulse and is commonly described by the flip angle.
+
+After excitation, the precessing transverse magnetization produces a changing magnetic flux through the receiver coils. This induces an electrical signal that can be measured by the MRI system.
+
+The scanner therefore acquires electrical signal measurements from tissue rather than direct optical images \autocite{plewes2012physics}.
+
+\paragraph*{Longitudinal and transverse relaxation.}
+
+Following RF excitation, the magnetization gradually returns toward its equilibrium state through relaxation processes.
+
+Two fundamental relaxation mechanisms determine the behavior of the magnetization following excitation. Longitudinal relaxation, characterized by the time constant $T_1$, describes the recovery of magnetization along the main magnetic field.
+
+Transverse relaxation, characterized by $T_2$, describes the loss of phase coherence among spins in the transverse plane. Phase coherence refers to the extent to which the precessing magnetic moments maintain a common phase relationship.
+
+For an idealized relaxation process following excitation, longitudinal recovery and transverse decay can be described by
+
 \begin{equation}
 M_z(t) = M_0\left(1-e^{-t/T_1}\right)
 \end{equation}
+
 and
+
 \begin{equation}
 M_{xy}(t) = M_{xy}(0)e^{-t/T_2},
 \end{equation}
-where $M_0$ represents the equilibrium longitudinal magnetization, $M_z$ is the longitudinal magnetization, and $M_{xy}$ represents the transverse magnetization. These expressions describe simplified relaxation behavior, while the complete magnetization evolution depends on the applied pulse sequence and magnetic field conditions \autocite{bloch1946nuclear,plewes2012physics}.
 
-In practical MRI, transverse signal decay is also influenced by magnetic field inhomogeneities. The resulting effective relaxation time, $T_2^*$, accounts for both intrinsic transverse relaxation and additional dephasing caused by spatial variations in the magnetic field. The relationships between relaxation properties, RF excitation, and acquisition timing contribute to the contrast observed between different tissues.
+where $M_0$ represents the equilibrium longitudinal magnetization, $M_z(t)$ is the longitudinal magnetization at time $t$, $M_{xy}(t)$ is the transverse magnetization at time $t$, and $M_{xy}(0)$ is its initial value immediately after excitation.
 
-Spatial localization is achieved through the application of magnetic field gradients. These gradients introduce controlled variations in magnetic field strength across the imaging region, causing the resonance frequency and accumulated phase to depend on spatial position. By combining slice selection, phase encoding, and frequency encoding, MRI systems acquire signals containing spatial information about the underlying anatomy. The introduction of spatial encoding through magnetic field gradients was a fundamental development in the formation of magnetic resonance images \autocite{lauterbur1973image}.
+The variable $t$ represents the elapsed time, and $T_1$ and $T_2$ are the respective relaxation time constants.
 
-The acquired MRI signal is commonly represented in a spatial-frequency domain known as k-space. Gradient waveforms determine the trajectory through this domain, while the measured signals contain information about the spatial distribution of transverse magnetization. Under an idealized imaging model, the relationship between the acquired signal and the underlying image can be expressed as
+The longitudinal recovery equation assumes that the initial longitudinal magnetization is zero. Under this condition, approximately 63.2\% of the equilibrium longitudinal magnetization has recovered after a time equal to $T_1$.
+
+Similarly, after a time equal to $T_2$, approximately 36.8\% of the initial transverse magnetization remains.
+
+These expressions describe simplified relaxation behavior, while the complete magnetization evolution depends on the applied pulse sequence and magnetic field conditions \autocite{bloch1946nuclear,plewes2012physics}.
+
+In practical MRI, transverse signal decay is also influenced by magnetic field inhomogeneities, which are spatial variations in the magnetic field.
+
+The resulting effective transverse relaxation time, $T_2^*$, accounts for both intrinsic transverse relaxation and additional dephasing caused by spatial variations in the magnetic field.
+
+Differences in proton density, relaxation properties, RF excitation, and acquisition timing contribute to the contrast observed between different tissues.
+
+Consequently, the brightness of a tissue in an MRI image depends on the acquisition sequence and its physical properties. A brighter region does not universally indicate healthier tissue, nor does a darker region necessarily indicate an imaging artifact \autocite{plewes2012physics}.
+
+\paragraph*{Spatial encoding.}
+
+Although the receiver coils detect MRI signals, these measurements must also contain information about the spatial locations from which the signals originate.
+
+Spatial localization is achieved through the application of magnetic field gradients.
+
+A magnetic field gradient introduces a controlled variation in magnetic field strength across the imaging region. As the Larmor frequency depends on the local magnetic field strength, these variations cause position-dependent differences in resonance frequency and accumulated phase.
+
+By combining slice selection, phase encoding, and frequency encoding, MRI systems acquire signals containing spatial information about the underlying anatomy.
+
+Slice selection allows signal excitation from a selected anatomical region, while phase encoding and frequency encoding provide spatial information within the acquisition.
+
+The introduction of spatial encoding through magnetic field gradients was a fundamental development in the formation of magnetic resonance images \autocite{lauterbur1973image,plewes2012physics}.
+
+\paragraph*{K-space and image reconstruction.}
+
+The acquired MRI signal is commonly represented in a spatial-frequency domain known as k-space.
+
+Unlike the final anatomical image, k-space does not directly represent individual anatomical locations. Instead, it contains measurements describing spatial-frequency components of the image.
+
+Lower spatial frequencies contribute strongly to broad image-intensity variations and overall image structure, whereas higher spatial frequencies contribute to finer anatomical details and boundaries.
+
+Gradient waveforms determine the trajectory through this domain, while the measured signals contain information about the spatial distribution of transverse magnetization.
+
+Under an idealized imaging model, the relationship between the acquired signal and the underlying image can be expressed as
+
 \begin{equation}
 S(\mathbf{k}) = \int \rho(\mathbf{r}) e^{-i2\pi\mathbf{k}\cdot\mathbf{r}}\,d\mathbf{r},
 \end{equation}
-where $S(\mathbf{k})$ is the measured signal at spatial-frequency position $\mathbf{k}$, $\rho(\mathbf{r})$ represents the spatial distribution of the complex-valued image signal, and $\mathbf{r}$ denotes spatial position. Image reconstruction involves recovering the spatial representation from the acquired k-space measurements, commonly using Fourier-based methods \autocite{tamir2025cookbook}.
 
-MRI image quality is influenced by several factors, including magnetic field strength, signal-to-noise ratio, spatial resolution, acquisition timing, and movement during signal acquisition. In particular, motion can disturb the consistency of spatially encoded measurements, resulting in image degradation or reconstruction artifacts. These effects are especially relevant to fetal MRI, where the subject may move unpredictably during the examination.
+where $S(\mathbf{k})$ is the measured signal at spatial-frequency position $\mathbf{k}$, $\rho(\mathbf{r})$ represents the spatial distribution of the complex-valued image signal, $\mathbf{r}$ denotes spatial position, and $i$ denotes the imaginary unit.
+
+Image reconstruction involves recovering the spatial representation from the acquired k-space measurements, commonly using Fourier-based methods.
+
+Under the idealized Fourier imaging model, the inverse Fourier transform converts the spatial-frequency representation into an image-space representation.
+
+Practical MRI reconstruction may additionally involve corrections for sampling, receiver coil sensitivity, and other acquisition-related effects \autocite{tamir2025cookbook}.
+
+\paragraph*{MRI image quality.}
+
+MRI image quality is influenced by several factors, including magnetic field strength, signal-to-noise ratio, spatial resolution, acquisition timing, and movement during signal acquisition.
+
+Spatial resolution describes the ability of an imaging system to distinguish nearby anatomical structures. Noise refers to unwanted signal fluctuations that can reduce the visibility of relevant anatomical information.
+
+Motion during acquisition can disturb the consistency of spatially encoded measurements, resulting in image degradation or reconstruction artifacts.
+
+These effects are especially relevant to fetal MRI, where the fetus may change position and orientation unpredictably during the examination.
+
+For automated medical image analysis, degraded anatomical boundaries and inconsistent image intensities may affect the information available to segmentation and classification models.
 
 The principles described in this section provide the physical foundation for understanding MRI acquisition and image formation. The characteristics of low-field MRI and the specific challenges associated with fetal imaging are discussed in the following subsections.
 
 \subsection{Low-Field MRI}
+\label{subsec:low-field-mri}
 
-The magnetic field strength of an MRI system significantly influences image quality, tissue contrast, acquisition characteristics, and the practical requirements of an examination. Conventional clinical MRI systems commonly operate at field strengths of 1.5 T or 3 T, while low-field MRI refers broadly to systems operating at lower magnetic field strengths, often below 1 T. Recent developments in scanner hardware, acquisition techniques, and image reconstruction have renewed interest in low-field systems, including clinical scanners operating at 0.55 T \autocite{lowfieldbody2023,avilesverdera2023lowfield}.
+The main magnetic field strength of an MRI system, denoted by $B_0$, is commonly expressed in tesla (T). Tesla is the International System of Units (SI) unit of magnetic flux density.
 
-One of the principal limitations of low-field MRI is its reduced signal-to-noise ratio (SNR). As described in Section 3.1.1, the equilibrium magnetization depends on the applied magnetic field. Lower field strength generally produces reduced equilibrium magnetization and consequently a weaker measurable signal. Although the relationship between field strength and SNR depends on coil characteristics, sample noise, acquisition parameters, and other system properties, lower-field acquisitions generally provide less SNR than comparable acquisitions at higher field strengths \autocite{lowfieldbody2023}.
+Magnetic field strength influences the properties of the magnetic resonance signal, including equilibrium magnetization, resonance frequency, tissue relaxation, and sensitivity to certain sources of image degradation.
 
-The reduced SNR introduces a trade-off between spatial resolution, acquisition duration, and image quality. Increasing the voxel dimensions can improve the amount of signal collected from each image element, but reduces the ability to resolve small anatomical structures. Alternatively, signal averaging can improve SNR at the expense of longer acquisition time. Adjustments to receiver bandwidth, pulse sequences, and image reconstruction may also partially compensate for signal limitations. Consequently, the image quality obtained at low field depends not only on magnetic field strength but also on the optimization of the complete imaging protocol \autocite{lowfieldbody2023}.
+Conventional clinical MRI systems commonly operate at field strengths of 1.5 T or 3 T, while low-field MRI refers broadly to systems operating at lower magnetic field strengths, often below 1 T.
 
-Despite these limitations, low-field MRI offers several physical advantages. Magnetic susceptibility-related field perturbations generally decrease with field strength, reducing the severity of certain geometric distortions and signal-loss effects near interfaces between materials with different magnetic susceptibilities. This is particularly relevant to echo-planar imaging (EPI), which is commonly used for diffusion-weighted acquisitions and is sensitive to magnetic field inhomogeneities. Lower susceptibility-induced distortions can therefore be advantageous when imaging anatomical regions close to air--tissue interfaces \autocite{lowfieldbody2023,avilesverdera2023lowfield}.
+Recent developments in scanner hardware, acquisition techniques, and image reconstruction have renewed interest in low-field systems, including clinical scanners operating at 0.55 T \autocite{lowfieldbody2023,avilesverdera2023lowfield}.
 
-Magnetic field strength also influences tissue relaxation properties. At lower field strengths, longitudinal relaxation times ($T_1$) are generally shorter, while effective transverse relaxation times ($T_2^*$) may become longer because of reduced susceptibility-related dephasing. Longer $T_2^*$ can reduce signal decay during EPI readout, although the resulting image quality still depends on the acquisition sequence and other relaxation mechanisms. In addition, lower operating frequencies can reduce radiofrequency field inhomogeneities and the effects of dielectric interference \autocite{lowfieldbody2023}.
+The fetal diffusion MRI dataset investigated in this thesis was acquired at 0.55 T. This field strength influences the image characteristics encountered by the developed segmentation and artifact-classification models.
 
-In fetal acquisitions, susceptibility effects can arise near maternal gas-containing bowel structures. Lower field strength can mitigate susceptibility-induced distortion, but does not eliminate all sources of image degradation.
+\paragraph*{Signal-to-noise ratio.}
 
-The feasibility of fetal imaging at 0.55 T has been investigated in clinical studies. Aviles Verdera et al. \autocite{avilesverdera2023lowfield} evaluated a comprehensive low-field fetal MRI protocol incorporating anatomical imaging, quantitative $T_2^*$ measurements, and diffusion-weighted acquisitions. Their prospective study included 79 fetal MRI examinations and demonstrated that a clinically feasible 20-minute protocol could produce reliable anatomical and functional measurements. These findings support the applicability of modern low-field MRI systems to fetal imaging while emphasizing the importance of acquisition optimization.
+One of the principal limitations of low-field MRI is its reduced signal-to-noise ratio (SNR).
 
-In addition to its physical characteristics, low-field MRI can offer practical advantages through wider scanner bores, lower radiofrequency power deposition, and reduced installation requirements. These properties may improve patient comfort and accessibility, although their availability depends on the specific scanner design. In fetal imaging, a wider bore may be particularly beneficial for accommodating pregnant patients and improving examination tolerability \autocite{avilesverdera2023lowfield,lowfieldbody2023}.
+SNR describes the strength of the relevant measured signal relative to the magnitude of unwanted noise fluctuations.
 
-For image-analysis models, the lower SNR and altered contrast of low-field acquisitions may affect fetal-brain boundary visibility and thus the reliability of extracted brain regions. These consequences are distinct from the physical advantages discussed above.
+A higher SNR generally supports clearer visualization of anatomical structures, whereas a lower SNR may make anatomical boundaries and subtle image features more difficult to distinguish.
 
-The present thesis focuses on fetal diffusion MRI data acquired at 0.55 T. The physical trade-offs associated with this field strength provide important context for understanding the image characteristics encountered by the developed processing pipelines. The specific acquisition parameters and properties of the experimental dataset are described in Chapter 4.
+As described in Section~\ref{subsec:mri-fundamentals}, the equilibrium magnetization depends on the applied magnetic field.
 
-\subsection{Fetal MRI}
+Lower field strength generally produces reduced equilibrium magnetization and consequently a weaker measurable signal.
 
-Fetal magnetic resonance imaging (MRI) is a non-invasive imaging technique used to examine fetal anatomy and development during pregnancy. It is commonly employed as a complementary method to prenatal ultrasonography, particularly when additional anatomical information is required. Its high soft-tissue contrast makes it valuable for evaluating the developing fetal brain and identifying abnormalities of the central nervous system \autocite{isuog2023fetalmri,malamateniou2013motion}.
+Although the relationship between field strength and SNR depends on coil characteristics, sample noise, acquisition parameters, and other system properties, lower-field acquisitions generally provide less SNR than comparable acquisitions at higher field strengths \autocite{lowfieldbody2023}.
+
+\paragraph*{Spatial resolution and acquisition time.}
+
+The reduced SNR introduces a trade-off between spatial resolution, acquisition duration, and image quality.
+
+An MRI volume represents anatomy using three-dimensional image elements known as voxels. Further details of voxel geometry and image representation are provided in Section~\ref{subsec:mri-data-hierarchy}. Increasing voxel dimensions can improve the amount of signal collected from each image element but reduces the ability to resolve small anatomical structures.
+
+Alternatively, repeated measurements can be combined through signal averaging. Under appropriate conditions, averaging reduces the relative contribution of random noise but requires additional acquisition time.
+
+In fetal imaging, longer acquisition periods may also increase opportunities for fetal movement, which can compromise consistency between measurements.
+
+Adjustments to receiver bandwidth, pulse sequences, and image reconstruction may partially compensate for signal limitations.
+
+Consequently, the image quality obtained at low field depends not only on magnetic field strength but also on the optimization of the complete imaging protocol \autocite{lowfieldbody2023,malamateniou2013motion}.
+
+\paragraph*{Magnetic susceptibility and geometric distortion.}
+
+Despite these limitations, low-field MRI offers several physical advantages.
+
+Magnetic susceptibility describes how a material responds magnetically to an externally applied magnetic field.
+
+When materials with different magnetic susceptibilities are located next to one another, local variations in the magnetic field can occur. These variations may alter the resonance frequency and phase of the measured MRI signals.
+
+Consequently, anatomical structures may appear displaced, stretched, compressed, or affected by signal loss in reconstructed images.
+
+Magnetic susceptibility-related field perturbations generally decrease with field strength, reducing the severity of certain geometric distortions and signal-loss effects near interfaces between materials with different magnetic susceptibilities.
+
+This is particularly relevant to echo-planar imaging (EPI), which is commonly used for diffusion-weighted acquisitions and is sensitive to magnetic field inhomogeneities.
+
+Lower susceptibility-induced distortions can therefore be advantageous when imaging anatomical regions close to air--tissue interfaces \autocite{lowfieldbody2023,avilesverdera2023lowfield}.
+
+In fetal acquisitions, susceptibility effects can arise near maternal gas-containing bowel structures.
+
+Lower field strength can mitigate susceptibility-induced distortion but does not eliminate all sources of image degradation, particularly those associated with fetal motion.
+
+\paragraph*{Relaxation properties at low field.}
+
+Magnetic field strength also influences tissue relaxation properties.
+
+At lower field strengths, longitudinal relaxation times ($T_1$) are generally shorter, while effective transverse relaxation times ($T_2^*$) may become longer because of reduced susceptibility-related dephasing.
+
+Longer $T_2^*$ can reduce signal decay during EPI readout, although the resulting image quality still depends on the acquisition sequence and other relaxation mechanisms.
+
+In addition, lower operating frequencies can reduce certain radiofrequency field inhomogeneities and effects associated with dielectric interference \autocite{lowfieldbody2023}.
+
+\paragraph*{Clinical feasibility of low-field fetal MRI.}
+
+The feasibility of fetal imaging at 0.55 T has been investigated in clinical studies.
+
+Aviles Verdera et al. \autocite{avilesverdera2023lowfield} evaluated a comprehensive low-field fetal MRI protocol incorporating anatomical imaging, quantitative $T_2^*$ measurements, and diffusion-weighted acquisitions.
+
+Their prospective study included 79 fetal MRI examinations and demonstrated that a clinically feasible 20-minute protocol could produce reliable anatomical and functional measurements.
+
+These findings support the applicability of modern low-field MRI systems to fetal imaging while emphasizing the importance of acquisition optimization.
+
+In addition to its physical characteristics, low-field MRI can offer practical advantages through wider scanner bores, lower radiofrequency power deposition, and reduced installation requirements.
+
+These properties may improve patient comfort and accessibility, although their availability depends on the specific scanner design.
+
+In fetal imaging, a wider bore may be particularly beneficial for accommodating pregnant patients and improving examination tolerability \autocite{avilesverdera2023lowfield,lowfieldbody2023}.
+
+\paragraph*{Relevance to automated artifact detection.}
+
+The physical characteristics of low-field MRI are relevant to the image-processing methods investigated in this thesis.
+
+For segmentation models, reduced anatomical boundary visibility may affect the localization of the fetal brain and the reliability of the extracted brain regions.
+
+For artifact-classification models, variations in signal intensity and image contrast may influence the distinction between usable and corrupted measurements.
+
+However, reduced signal intensity does not necessarily indicate an imaging artifact. Image appearance also depends on the acquisition sequence, diffusion weighting, and underlying tissue properties.
+
+The objective of automated artifact detection is therefore not simply to identify darker or noisier images, but to investigate image characteristics associated with the available image-quality reference annotations.
+
+The present thesis focuses on fetal diffusion MRI data acquired at 0.55 T.
+
+The physical trade-offs associated with this field strength provide important context for understanding the image characteristics encountered by the developed processing pipelines.
+
+The experimental results do not establish whether models trained using these low-field acquisitions generalize to MRI data acquired at other magnetic field strengths.
+
+The specific acquisition parameters and properties of the experimental dataset are described in Chapter 4.
+
+\subsection{Fetal MRI Acquisition and Anatomical Considerations}
+\label{subsec:fetal-mri-acquisition}
+
+Following the clinical context established in Section~\ref{subsec:clinical-role-fetal-mri}, the acquisition of fetal MRI data requires consideration of the developing fetal anatomy, the changing position of the fetus, and the technical characteristics of the imaging sequence.
+
+These factors influence both the quality of the acquired images and the subsequent computational analysis of fetal brain structures.
 
 The fetal brain undergoes considerable anatomical changes throughout gestation, including increasing brain volume, progressive cortical folding, and the development of cerebral structures and white matter organization. Consequently, fetal-brain size, shape, and anatomical appearance vary with gestational age. These developmental characteristics distinguish fetal-brain imaging from conventional adult brain MRI, where anatomical structures are comparatively stable \autocite{malamateniou2013motion}.
 
@@ -71,14 +331,241 @@ Conventional fetal MRI primarily uses T2-weighted imaging to visualize developin
 
 Unlike conventional adult brain imaging, fetal MRI acquisition is influenced by the changing position and orientation of the fetus within the maternal abdomen. Consequently, the anatomical relationships between consecutively acquired slices may vary during an examination. These characteristics require acquisition and processing strategies that account for fetal movement and differences in anatomical positioning \autocite{malamateniou2013motion}.
 
-In addition to structural imaging, diffusion MRI provides complementary information about fetal-brain microstructure. The principles of diffusion-weighted acquisition and their application to fetal-brain imaging are discussed in Section 3.2.
+In addition to structural imaging, diffusion MRI provides complementary information about fetal-brain microstructure. The principles of diffusion-weighted acquisition and their application to fetal-brain imaging are discussed in Section~\ref{sec:diffusion-mri-theory}.
 
-These fetal-specific anatomical and acquisition characteristics provide context for the diffusion measurements considered next.
+These fetal-specific anatomical and acquisition characteristics provide the context for understanding the numerical representation and organizational hierarchy of MRI data, described in Section~\ref{subsec:mri-data-hierarchy}, before considering diffusion-weighted measurements.
+
+\subsection{MRI Data Representation and Hierarchy}
+\label{subsec:mri-data-hierarchy}
+
+Following image reconstruction, MRI measurements are represented as numerical image arrays. Understanding the organization of these arrays is important for medical image analysis because different processing methods may operate on individual image elements, two-dimensional slices, complete three-dimensional volumes, or collections of volumes.
+
+In fetal diffusion MRI, several related image observations may originate from the same fetal subject. Consequently, the organization of the imaging data also influences the assignment of reference annotations, the construction of experimental datasets, and the interpretation of model performance.
+
+\paragraph*{Pixels, voxels and spatial resolution.}
+
+A digital two-dimensional image consists of a matrix of numerical elements known as pixels (picture elements). Each pixel is associated with a position within the image and contains a numerical value representing the reconstructed MRI signal intensity at that position.
+
+Although an MRI slice is displayed as a two-dimensional image, its signal originates from tissue occupying a finite three-dimensional region. A voxel (volume element) represents an elementary spatial region within a volumetric image representation.
+
+The physical dimensions associated with a voxel are commonly expressed using three spatial dimensions, denoted by $\Delta x$, $\Delta y$, and $\Delta z$. For an orthogonal image grid, the corresponding nominal voxel volume is
+
+\begin{equation}
+V_{\mathrm{voxel}} = \Delta x \, \Delta y \, \Delta z,
+\end{equation}
+
+where $V_{\mathrm{voxel}}$ is expressed in cubic millimeters when the spatial dimensions are expressed in millimeters.
+
+The field of view (FOV) describes the physical extent of the region represented by the image. For a regularly sampled Cartesian image matrix, the nominal in-plane sampling intervals can be expressed as
+
+\begin{equation}
+\Delta x = \frac{\mathrm{FOV}_x}{N_x},
+\qquad
+\Delta y = \frac{\mathrm{FOV}_y}{N_y},
+\end{equation}
+
+where $\mathrm{FOV}_x$ and $\mathrm{FOV}_y$ denote the physical field of view along the corresponding image axes, and $N_x$ and $N_y$ denote the number of reconstructed image elements along those axes.
+
+The nominal sampling intervals describe the spacing of the reconstructed image grid. They should not be interpreted as a complete measure of the effective spatial resolution, which also depends on the acquisition and reconstruction characteristics \autocite{mcrobbie2017mri,tamir2025cookbook}.
+
+When the spatial sampling intervals are equal along all three axes, the image grid is described as isotropic. An anisotropic grid has unequal sampling intervals in at least two spatial directions.
+
+For example, a regularly sampled isotropic grid with nominal dimensions of $3\times3\times3$\,mm$^3$ has a nominal voxel volume of 27\,mm$^3$.
+
+This example corresponds to the nominal resolution reported for the published low-field diffusion MRI protocol described in Chapter~4 \autocite{avilesverdera2025heron}.
+
+Resizing an image changes its numerical matrix dimensions but does not recover anatomical information that was not resolved during the original acquisition.
+
+\paragraph*{MRI slices and anatomical orientations.}
+
+An MRI slice represents a spatial section through the examined anatomy. In two-dimensional MRI acquisition, signal measurements are associated with a tissue section of finite thickness.
+
+Slice thickness describes the extent of the excited or acquired tissue section in the through-plane direction. Slice spacing describes the distance between the centers of neighboring slices.
+
+These quantities are not necessarily identical, because adjacent acquired slices may have a gap or may overlap depending on the imaging protocol. In such cases, the nominal voxel dimensions based on grid spacing do not necessarily describe the full extent of the excited tissue.
+
+The in-plane directions refer to the two spatial directions within an image slice, whereas the through-plane direction refers to the direction perpendicular to the slice plane.
+
+MRI examinations commonly employ three principal anatomical imaging orientations:
+
+\begin{itemize}
+    \item \textbf{Axial:} a plane separating superior and inferior anatomical regions.
+    \item \textbf{Coronal:} a plane separating anterior and posterior anatomical regions.
+    \item \textbf{Sagittal:} a plane separating left and right anatomical regions.
+\end{itemize}
+
+Oblique imaging planes may also be used when the required anatomical orientation does not correspond to one of these principal planes.
+
+In fetal MRI, the orientation of the fetal brain may differ considerably from the orientation of the maternal body and the scanner coordinate system. Consequently, the relationship between stored image axes and fetal anatomical directions must be established using appropriate spatial information rather than inferred solely from the numerical array dimensions \autocite{isuog2023fetalmri,malamateniou2013motion}.
+
+\paragraph*{Volumes, dynamics and acquisition sequences.}
+
+A three-dimensional MRI volume represents image information along three spatial dimensions. For multi-slice acquisitions, a set of spatially organized two-dimensional slices may be represented as a volumetric image array.
+
+The term volumetric image representation therefore does not necessarily imply that the data were acquired using a dedicated three-dimensional MRI pulse sequence.
+
+An MRI pulse sequence describes the organization and timing of radiofrequency pulses, magnetic field gradients, and signal measurements used to produce a particular type of image \autocite{plewes2012physics,mcrobbie2017mri}.
+
+A diffusion MRI acquisition can contain multiple volumes obtained using different diffusion weightings, diffusion-encoding directions, or repeated measurements.
+
+The present thesis uses the term \emph{dynamic} to denote one complete three-dimensional diffusion MRI volume associated with a particular acquisition configuration.
+
+This definition is specific to the terminology used throughout the experimental chapters. A dynamic is not an individual MRI slice.
+
+At the dataset level, multiple dynamics may belong to one recorded acquisition sequence, and multiple acquisition records may originate from one fetal subject.
+
+The organizational hierarchy considered in this thesis therefore comprises:
+
+\begin{center}
+Subject $\rightarrow$ Acquisition sequence
+$\rightarrow$ Dynamic $\rightarrow$ Slice.
+\end{center}
+
+Individual slices contain pixel-based image representations, while complete dynamics are represented using volumetric image elements.
+
+The actual dataset organization and acquisition properties are described in Section~\ref{sec:mri-dataset-ground-truth}.
+
+\paragraph*{Two-dimensional, three-dimensional and four-dimensional image representations.}
+
+A two-dimensional (2D) MRI slice can be represented as a numerical intensity array
+
+\begin{equation}
+I_{\mathrm{2D}} \in \mathbb{R}^{N_x\times N_y},
+\end{equation}
+
+where $N_x$ and $N_y$ represent the numbers of image elements along the two in-plane array axes.
+
+Each array element contains a reconstructed image intensity associated with a particular position within the slice.
+
+A three-dimensional (3D) image volume can be represented as
+
+\begin{equation}
+I_{\mathrm{3D}} \in \mathbb{R}^{N_x\times N_y\times N_z},
+\end{equation}
+
+where $N_z$ denotes the number of spatial samples along the third image axis.
+
+For a stack of slices represented on a common image grid, this third dimension can correspond to the through-plane direction.
+
+When multiple volumes are represented within a common multidimensional array, a four-dimensional (4D) representation can be expressed as
+
+\begin{equation}
+I_{\mathrm{4D}} \in \mathbb{R}^{N_x\times N_y\times N_z\times N_d},
+\end{equation}
+
+where $N_d$ denotes the number of volumes in the collection.
+
+In some MRI applications, the fourth dimension represents repeated measurements over time. In diffusion MRI, it may instead index volumes obtained using different diffusion-encoding configurations or repetitions.
+
+Although these volumes are acquired over time, their fourth array dimension should not automatically be interpreted as a uniformly sampled physiological time series.
+
+The diffusion weighting and encoding direction associated with each volume must be established using the corresponding acquisition metadata \autocite{bids_mri_specification}.
+
+For computational illustration, a hypothetical image matrix containing $N_x=128$ and $N_y=128$ has 16,384 numerical image elements per slice.
+
+If the same illustrative volume contains 36 slices, it has
+
+\[
+128 \times 128 \times 36 = 589{,}824
+\]
+
+volumetric image elements.
+
+A collection of 22 such volumes would contain
+
+\[
+128 \times 128 \times 36 \times 22 = 12{,}976{,}128
+\]
+
+intensity values.
+
+These dimensions are illustrative and do not establish the original array shape of the experimental dataset.
+
+\paragraph*{NIfTI files and spatial metadata.}
+
+The Neuroimaging Informatics Technology Initiative (NIfTI) format is widely used to store neuroimaging data for computational analysis.
+
+A NIfTI image contains numerical image data together with header information describing relevant properties of the stored representation.
+
+Single-file NIfTI images commonly use the filename extension \texttt{.nii}, while compressed files commonly use \texttt{.nii.gz}.
+
+Depending on the available information, the NIfTI header can describe properties such as the array dimensions, numerical data type, spatial sampling intervals, measurement units, and spatial coordinate transformations \autocite{nifti1documentation}.
+
+An important distinction exists between the index of an element within an image array and its physical position within a spatial coordinate system.
+
+For example, the array indices $(i,j,k)$ identify a numerical element within a three-dimensional image grid.
+
+These indices alone do not establish the corresponding physical position or anatomical orientation.
+
+An affine transformation can represent the mapping from voxel indices to physical coordinates:
+
+\begin{equation}
+\begin{bmatrix}
+x\\
+y\\
+z\\
+1
+\end{bmatrix}
+=
+\mathbf{A}
+\begin{bmatrix}
+i\\
+j\\
+k\\
+1
+\end{bmatrix},
+\end{equation}
+
+where $\mathbf{A}$ denotes a $4\times4$ affine transformation matrix, $(i,j,k)$ denotes the voxel indices, and $(x,y,z)$ denotes the corresponding spatial coordinates.
+
+NIfTI provides mechanisms known as \texttt{qform} and \texttt{sform} for representing spatial coordinate transformations. The meaning and validity of these transformations depend on the associated header codes and the available metadata \autocite{nifti1documentation}.
+
+Consequently, identical numerical array dimensions do not by themselves guarantee that two images represent the same physical positions or anatomical structures.
+
+This distinction is particularly important when associating an MRI image with its reference segmentation mask. Reliable spatial correspondence requires consideration of the image dimensions, orientation, spacing, coordinate information, and annotation provenance.
+
+Diffusion MRI additionally requires information about the acquisition configuration associated with each volume. For example, the Brain Imaging Data Structure (BIDS) specification describes the use of accompanying \texttt{.bval} and \texttt{.bvec} files to represent diffusion weighting and diffusion-gradient directions \autocite{bids_mri_specification}.
+
+The presence of these file conventions in neuroimaging standards does not establish that the experimental dataset used in this thesis follows the complete BIDS specification.
+
+\paragraph*{Relevance to automated image analysis.}
+
+The dimensional representation of an MRI image determines the spatial information available to the developed image-analysis models.
+
+A slice-wise model processes information within an individual two-dimensional image, whereas a volumetric model can also use spatial relationships across neighboring image planes.
+
+For neural network processing, additional dimensions may be introduced to represent input channels and groups of samples processed together.
+
+These computational dimensions must be distinguished from the physical spatial dimensions of the acquired MRI data.
+
+The developed volumetric approaches in this thesis process complete diffusion dynamics. In contrast, the developed slice-wise approach processes individual images and subsequently combines the available outputs into dynamic-level quality decisions.
+
+The distinction also affects reference annotations.
+
+A brain segmentation mask provides spatially resolved anatomical targets, whereas a dynamic-level quality annotation describes an entire diffusion volume.
+
+Inheriting such a quality annotation for individual slices does not establish that every slice from an Artifact-labelled dynamic independently contains visible corruption.
+
+Furthermore, different slices and dynamics originating from the same fetal subject may share anatomical and acquisition-related characteristics. The number of image observations is therefore not equivalent to the number of independent fetal subjects.
+
+These considerations are relevant to model input preparation, annotation interpretation, experimental partitioning, and performance evaluation.
+
+The corresponding implementation procedures are described in Section~\ref{sec:data-preparation}, while the implications of label granularity and related observations are considered in Section~\ref{subsec:label-uncertainty-theory}.
 
 \section{Diffusion Magnetic Resonance Imaging}
+\label{sec:diffusion-mri-theory}
 \subsection{Fundamentals of Diffusion MRI}
+\label{subsec:diffusion-fundamentals}
 
 Diffusion magnetic resonance imaging (dMRI) is an MRI technique that provides information about tissue microstructure by measuring signal changes associated with the microscopic displacement of water molecules. Unlike conventional anatomical MRI, in which image contrast primarily reflects properties such as proton density and relaxation times, diffusion MRI introduces sensitivity to molecular motion. The resulting measurements provide indirect information about the microscopic environment within biological tissues \autocite{lebihan1986ivim,basser1994tensor}.
+
+\paragraph*{Molecular diffusion and tissue microstructure.}
+
+Diffusion describes the microscopic displacement of molecules arising from thermal motion. Water molecules within biological tissues continuously undergo random movement, even when the tissue itself remains stationary.
+
+Diffusion magnetic resonance imaging does not directly observe the individual trajectories of these molecules. Instead, it measures the collective effects of molecular displacement on the magnetic resonance signal.
+
+The magnitude and directional characteristics of this displacement depend on the microscopic environment through which water molecules move. Consequently, diffusion-sensitive measurements can provide indirect information about tissue organization at spatial scales smaller than the dimensions of the acquired MRI voxels \autocite{lebihan1986ivim,lebihan2001dti}.
 
 The physical process underlying diffusion is the random thermal movement of molecules, commonly referred to as Brownian motion. In an unrestricted environment, water molecules move randomly in different directions, producing a statistical distribution of displacements over time. For ideal isotropic diffusion in three dimensions, the mean squared displacement is given by
 \begin{equation}
@@ -86,7 +573,37 @@ The physical process underlying diffusion is the random thermal movement of mole
 \end{equation}
 where $\langle r^2(t)\rangle$ represents the mean squared molecular displacement, $D$ is the diffusion coefficient, and $t$ is the diffusion time. This relationship describes unrestricted diffusion under a simple physical model. In biological tissues, molecular displacement is influenced by cell membranes, tissue compartments, and other microscopic structures.
 
+The mean squared displacement describes a statistical property of a population of molecules rather than the trajectory of an individual molecule.
+
+For example, under the idealized free-diffusion model, increasing the observation time increases the mean squared displacement. Individual molecules nevertheless continue to move randomly rather than following a predetermined direction.
+
+In biological tissues, this simplified relationship must be interpreted with consideration of cellular boundaries, molecular interactions, and the observation time of the diffusion measurement.
+
 The diffusion of water within biological tissue is therefore more complex than diffusion in a homogeneous fluid. Cellular organization and microscopic boundaries can restrict or hinder molecular displacement. Furthermore, diffusion may depend on direction because tissue structures are not necessarily distributed uniformly. In organized white matter, for example, the arrangement of axonal structures can produce direction-dependent diffusion properties. These characteristics make diffusion MRI useful for investigating tissue organization and structural development \autocite{basser1994tensor}.
+
+\paragraph*{Free, hindered and restricted diffusion.}
+
+Free diffusion describes molecular displacement in an idealized environment without significant confining boundaries.
+
+Within biological tissues, molecular displacement may instead be hindered or restricted by surrounding microstructures.
+
+Hindered diffusion describes a reduction in effective molecular displacement associated with obstacles, complex pathways, and other interactions within the tissue environment.
+
+Restricted diffusion occurs when physical boundaries confine molecular displacement over the relevant observation time.
+
+These descriptions are conceptual distinctions. Biological tissues can contain multiple interacting water compartments, and the measured diffusion signal does not necessarily permit these contributions to be uniquely separated \autocite{lebihan2001dti,jones2013diffusion}.
+
+\paragraph*{Isotropic and anisotropic diffusion.}
+
+Isotropic diffusion describes diffusion behavior that is statistically equivalent in different spatial directions.
+
+Anisotropic diffusion describes diffusion behavior that depends on the measurement direction.
+
+For example, the structural organization of cerebral white matter can produce greater apparent diffusion along some directions than along others.
+
+The distinction between isotropic and anisotropic diffusion is therefore relevant to investigations of tissue organization.
+
+Importantly, anisotropy is an indirect property of the measured diffusion behavior and should not be interpreted as a direct measurement of individual axons or a uniquely determined measure of tissue health \autocite{basser1994tensor,jones2013diffusion}.
 
 Diffusion sensitivity in MRI is generated by applying magnetic field gradients that cause the accumulated phase of the magnetic resonance signal to depend on molecular displacement. When water molecules move between the application of diffusion-sensitizing gradients, their phase evolution is altered. The resulting incomplete rephasing produces attenuation of the measured signal. The use of pulsed magnetic field gradients for measuring diffusion was established by Stejskal and Tanner \autocite{stejskal1965diffusion}.
 
@@ -96,19 +613,38 @@ S(b) = S_0 e^{-b\,ADC},
 \end{equation}
 where $S(b)$ denotes the diffusion-weighted signal, $S_0$ is the reference signal acquired without diffusion weighting, $b$ describes the strength and timing of diffusion sensitization, and $ADC$ is the apparent diffusion coefficient. The ADC characterizes the observed diffusion-related signal attenuation under the assumed model rather than representing a direct measurement of unrestricted molecular diffusion \autocite{lebihan1986ivim}.
 
-As diffusion weighting increases, the signal generally decreases, with the amount of attenuation depending on tissue properties and the measurement direction. Images acquired using different diffusion weightings and gradient directions can therefore contain complementary information about tissue microstructure. The acquisition parameters that determine diffusion sensitivity, including the b-value and diffusion-gradient configuration, are described in Section 3.2.2.
+As diffusion weighting increases, the signal generally decreases, with the amount of attenuation depending on tissue properties and the measurement direction. Images acquired using different diffusion weightings and gradient directions can therefore contain complementary information about tissue microstructure. The acquisition parameters that determine diffusion sensitivity, including the b-value and diffusion-gradient configuration, are described in Section~\ref{subsec:diffusion-acquisition}.
 
 Diffusion properties may also vary with spatial direction. Diffusion tensor imaging (DTI) represents this directional dependence using a symmetric second-order tensor, allowing diffusion measurements to be characterized in three dimensions. Tensor-derived quantities such as mean diffusivity and fractional anisotropy summarize different aspects of the measured diffusion behavior \autocite{basser1994tensor}. These quantities are relevant to the study of tissue organization, although their reliable estimation depends on the quality and consistency of the acquired diffusion measurements.
+
+The estimation and interpretation of these parameters are discussed in Section~\ref{subsec:diffusion-analysis}.
 
 An important distinction must be made between microscopic diffusion and macroscopic movement during image acquisition. Diffusion MRI is designed to measure signal effects caused by molecular displacement, but the applied diffusion gradients are also sensitive to larger-scale motion. Movement of the subject during acquisition can therefore produce signal changes that are unrelated to the underlying tissue microstructure. In fetal diffusion MRI, this presents an important challenge because motion-related signal degradation may interfere with the interpretation of diffusion-weighted images \autocite{malamateniou2013motion,snoussi2025haitch}.
 
 The distinction between molecular displacement and bulk motion is especially important when interpreting diffusion signal attenuation.
 
 \subsection{Diffusion-Weighted Image Acquisition}
+\label{subsec:diffusion-acquisition}
 
-Diffusion-weighted image acquisition implements the sensitivity to molecular motion described in Section 3.2.1 through the timing, amplitude and orientation of diffusion-encoding gradients \autocite{stejskal1965diffusion,basser1994tensor}.
+Diffusion-weighted image acquisition implements the sensitivity to molecular motion described in Section~\ref{subsec:diffusion-fundamentals} through the timing, amplitude and orientation of diffusion-encoding gradients \autocite{stejskal1965diffusion,basser1994tensor}.
+
+Diffusion-weighted imaging (DWI) refers to the acquisition of MRI measurements whose signal intensity is sensitized to molecular diffusion.
+
+Diffusion magnetic resonance imaging (dMRI) is a broader term encompassing diffusion-sensitive image acquisition and the methods used to characterize and interpret the resulting measurements.
+
+A diffusion-weighted image contains signal intensities acquired under a particular diffusion-encoding configuration. Quantitative diffusion analysis may subsequently combine multiple such images to estimate parameters describing apparent diffusion behavior.
+
+The distinction is relevant to the present research because the developed artifact-detection models operate on reconstructed diffusion MRI images rather than on fitted diffusion tensor or tractography representations.
 
 A widely used approach to diffusion encoding is the pulsed-gradient spin-echo (PGSE) sequence introduced by Stejskal and Tanner \autocite{stejskal1965diffusion}. In its conventional implementation, two diffusion-sensitizing gradient pulses are applied on opposite sides of a 180-degree refocusing radiofrequency pulse. The first gradient introduces position-dependent phase shifts, while the second gradient compensates for these shifts when the spins remain stationary. If water molecules move between the gradient pulses, complete phase rephasing does not occur, producing attenuation of the measured signal.
+
+The phase of a magnetic resonance signal describes the relative position within its oscillatory cycle.
+
+During diffusion encoding, the first gradient introduces a spatially dependent phase change. For stationary spins, the effective phase changes associated with the gradient pair can be compensated under idealized conditions.
+
+Molecular displacement between the gradient pulses changes the spatial positions at which the spins experience the applied gradients. The resulting distribution of residual phase changes reduces the coherence of the combined signal.
+
+The measured diffusion-related signal attenuation therefore arises from the collective behavior of many contributing spins rather than from the direct observation of individual molecules \autocite{stejskal1965diffusion,lebihan2001dti}.
 
 The degree of diffusion sensitization is characterized by the b-value, which incorporates the strength and timing of the applied diffusion gradients. For an idealized Stejskal--Tanner sequence using rectangular gradient pulses, the b-value is expressed as
 \begin{equation}
@@ -116,23 +652,325 @@ b = \gamma^2 G^2 \delta^2 \left(\Delta-\frac{\delta}{3}\right),
 \end{equation}
 where $\gamma$ represents the gyromagnetic ratio, $G$ is the diffusion-gradient amplitude, $\delta$ is the duration of each gradient pulse, and $\Delta$ is the time interval between the onset of the two diffusion-gradient pulses. The b-value is commonly expressed in $\mathrm{s/mm^2}$ and describes the sensitivity of the acquired signal to molecular diffusion \autocite{stejskal1965diffusion}.
 
+For the idealized rectangular-gradient sequence, the b-value increases with the square of the gradient amplitude when the other parameters remain fixed.
+
+It also depends on the gradient duration and the separation between the diffusion-encoding pulses.
+
+The b-value should therefore not be interpreted simply as the magnetic field strength of the MRI scanner.
+
+It describes diffusion sensitization associated with the acquisition gradient configuration, whereas the main magnetic field strength $B_0$ describes the static magnetic field of the imaging system.
+
+The b-value and the apparent diffusion coefficient have complementary units of $\mathrm{s/mm^2}$ and $\mathrm{mm^2/s}$, respectively. Their product in the monoexponential signal model is dimensionless.
+
 Higher b-values increase diffusion weighting, resulting in greater signal attenuation for a given diffusion coefficient. Although stronger diffusion weighting can increase sensitivity to tissue microstructure, it also reduces the available signal and may decrease the signal-to-noise ratio (SNR). Achieving higher b-values may additionally require stronger gradient amplitudes or longer diffusion-encoding intervals, depending on the capabilities of the MRI system. These factors influence the choice of acquisition parameters and the balance between diffusion sensitivity, image quality, and acquisition duration \autocite{snoussi2025haitch}.
 
 Diffusion MRI acquisitions commonly include reference images acquired with little or no diffusion weighting, often denoted by $b=0$, together with images acquired at one or more nonzero b-values. The reference measurements provide a basis for examining diffusion-dependent signal attenuation. When multiple b-values are acquired, the resulting measurements can also support the estimation of diffusion parameters using appropriate mathematical models.
 
-In addition to diffusion-weighting strength, the direction of the applied gradients is an important acquisition parameter. Diffusion gradients can be applied along different spatial directions to investigate directional variations in water displacement. Acquiring measurements along multiple directions enables the characterization of anisotropic diffusion, which is particularly relevant in organized tissues such as cerebral white matter. For diffusion tensor imaging, at least six non-collinear diffusion-encoding directions are required to estimate the six independent components of a symmetric diffusion tensor, together with suitable reference measurements \autocite{basser1994tensor}.
+A nominal $b=0$ image provides a reference measurement without intentionally applied diffusion weighting. It still contains contrast arising from tissue properties and the underlying MRI acquisition sequence.
+
+Comparing diffusion-weighted measurements with this reference helps characterize the additional signal attenuation associated with diffusion sensitization.
+
+A group of measurements obtained at approximately the same nonzero b-value is commonly referred to as a diffusion shell.
+
+Acquisitions containing measurements at multiple nonzero b-values are commonly described as multi-shell acquisitions.
+
+Different shells provide information about signal attenuation at different diffusion weightings. The amount of directional information available within or across shells depends on the corresponding diffusion-encoding directions \autocite{lebihan2001dti,snoussi2025haitch}.
+
+\paragraph*{Diffusion-encoding directions.}
+
+While the b-value describes the magnitude of diffusion weighting, a diffusion-encoding direction specifies the spatial direction along which the signal is sensitized to molecular displacement.
+
+For conventional linear diffusion encoding with nonzero diffusion weighting, this direction can be represented by a three-component vector, commonly referred to as a b-vector:
+
+\begin{equation}
+\mathbf{g} =
+\begin{bmatrix}
+g_x\\
+g_y\\
+g_z
+\end{bmatrix},
+\qquad
+\|\mathbf{g}\|_2=1.
+\end{equation}
+
+The components $g_x$, $g_y$, and $g_z$ describe the encoding direction relative to the corresponding coordinate convention.
+
+For nominal non-diffusion-weighted volumes, a zero vector may be used in the associated metadata.
+
+For illustration, the vectors $(1,0,0)$, $(0,1,0)$, and $(0,0,1)$ describe three orthogonal directions in a selected coordinate system.
+
+A b-vector specifies an acquisition direction rather than the direction of fetal movement or a directly observed orientation of a nerve fiber.
+
+The diffusion-encoding directions must remain associated with their corresponding image volumes. When image orientations are transformed, the corresponding gradient information must be handled consistently with the applicable coordinate convention.
+
+As introduced in Section~\ref{subsec:mri-data-hierarchy}, the BIDS specification describes the use of accompanying \texttt{.bval} and \texttt{.bvec} files for storing these acquisition parameters \autocite{bids_mri_specification}.
+
+In addition to diffusion-weighting strength, the direction of the applied gradients is an important acquisition parameter. Diffusion gradients can be applied along different spatial directions to investigate directional variations in water displacement. Acquiring measurements along multiple directions enables the characterization of anisotropic diffusion, which is particularly relevant in organized tissues such as cerebral white matter. For diffusion tensor imaging, at least six suitably independent diffusion-encoding directions are required, together with appropriate reference measurements, to estimate the six independent components of a general symmetric diffusion tensor. The corresponding tensor-fitting design must contain sufficient independent information. Merely acquiring additional measurements along the same directions does not necessarily satisfy this requirement \autocite{basser1994tensor,lebihan2001dti}.
 
 Diffusion-weighted imaging is frequently performed using single-shot spin-echo echo-planar imaging (SE-EPI). In this acquisition strategy, diffusion preparation is followed by rapid collection of spatially encoded signal measurements. The use of single-shot EPI reduces the duration of individual image readouts and is advantageous in applications where movement is difficult to control. However, the sequence remains sensitive to magnetic field inhomogeneities, geometric distortions, and motion during diffusion encoding \autocite{snoussi2025haitch,avilesverdera2025heron}.
 
 Several acquisition parameters influence the resulting image quality. The echo time (TE) determines the interval between excitation and signal-echo formation, while the repetition time (TR) describes the interval between successive excitation cycles. Spatial resolution depends on parameters including the field of view, acquisition matrix, and slice thickness. Changes in these parameters affect signal intensity, image contrast, coverage, and acquisition duration. In diffusion-weighted imaging, the requirements of diffusion preparation and rapid spatial encoding introduce additional trade-offs between image quality and acquisition efficiency.
 
-Motion during diffusion preparation and movement between acquired slices represent distinct sources of measurement inconsistency in fetal imaging \autocite{malamateniou2013motion,snoussi2025haitch}. Their image-quality consequences are considered in Section 3.3.
+Motion during diffusion preparation and movement between acquired slices represent distinct sources of measurement inconsistency in fetal imaging \autocite{malamateniou2013motion,snoussi2025haitch}. Their image-quality consequences are considered in Section~\ref{sec:artifact-theory}.
 
 Diffusion images can be stored as two-dimensional slices grouped by diffusion weighting and direction. The precise organization of the experimental data used here is described in Chapter 4.
 
-Section 3.2.3 considers the application of these measurements to fetal-brain development.
+Section~\ref{subsec:diffusion-analysis} introduces quantitative diffusion analysis, Section~\ref{subsec:diffusion-tractography} describes tractography, and Section~\ref{subsec:diffusion-fetal-brain} considers their application to fetal-brain development.
+
+\subsection{Diffusion MRI Analysis}
+\label{subsec:diffusion-analysis}
+
+Diffusion MRI analysis aims to derive quantitative descriptions of apparent water diffusion from measurements acquired under different diffusion-encoding configurations.
+
+Unlike conventional visual image interpretation, quantitative diffusion analysis combines multiple signal measurements using an explicit mathematical model.
+
+The resulting parameter estimates may provide information about tissue organization and microstructure, although their biological interpretation depends on the underlying model, acquisition protocol, and quality of the measured data \autocite{basser1994tensor,lebihan2001dti}.
+
+\paragraph*{Apparent diffusion coefficient.}
+
+The apparent diffusion coefficient (ADC) characterizes the diffusion-related signal attenuation observed under a specified acquisition and modeling configuration.
+
+As described in Section~\ref{subsec:diffusion-fundamentals}, the simplified monoexponential model relates the diffusion-weighted signal to its reference measurement.
+
+For a nominal $b=0$ reference measurement and one nonzero diffusion weighting, the ADC can be estimated by rearranging the signal model:
+
+\begin{equation}
+ADC =
+-\frac{1}{b}
+\ln\left(\frac{S(b)}{S_0}\right),
+\qquad
+b>0,
+\end{equation}
+
+where $S_0$ is the positive reference signal intensity, $S(b)$ is the positive diffusion-weighted signal intensity, and $b$ denotes the applied diffusion weighting.
+
+This expression represents an idealized two-point estimate. When several measurements are available, an appropriate fitting procedure can be applied to estimate the parameters.
+
+For illustration, consider a reference signal intensity of 100 arbitrary units and a diffusion-weighted signal intensity of 50 arbitrary units at
+
+\[
+b=600\,\mathrm{s/mm^2}.
+\]
+
+The corresponding apparent diffusion coefficient is approximately
+
+\[
+ADC =
+-\frac{\ln(0.5)}{600}
+\approx 1.16\times10^{-3}\,\mathrm{mm^2/s}.
+\]
+
+This calculation is illustrative and does not represent a measurement from the experimental dataset.
+
+Under the simplified model, a greater ADC produces greater signal attenuation at a fixed b-value.
+
+However, ADC depends on the selected acquisition conditions and model assumptions. In biological tissues, it should not be interpreted as a direct measurement of unrestricted molecular diffusion or as a unique descriptor of tissue pathology \autocite{lebihan1986ivim,jones2013diffusion}.
+
+\paragraph*{Diffusion tensor imaging.}
+
+A scalar ADC estimate does not fully describe the directional dependence of diffusion in anisotropic tissue.
+
+Diffusion tensor imaging (DTI) extends the diffusion model by representing the apparent diffusion behavior using a symmetric second-order tensor.
+
+In three spatial dimensions, the diffusion tensor can be expressed as
+
+\begin{equation}
+\mathbf{D} =
+\begin{bmatrix}
+D_{xx} & D_{xy} & D_{xz}\\
+D_{xy} & D_{yy} & D_{yz}\\
+D_{xz} & D_{yz} & D_{zz}
+\end{bmatrix},
+\end{equation}
+
+where the matrix components describe the modeled diffusion behavior relative to a selected coordinate system.
+
+Because the tensor is symmetric, it contains six independent components.
+
+The diffusion-weighted signal under the conventional tensor model can be represented as
+
+\begin{equation}
+S(b,\mathbf{g}) =
+S_0
+\exp\left(
+-b\,\mathbf{g}^{\mathsf{T}}
+\mathbf{D}\mathbf{g}
+\right),
+\end{equation}
+
+where $\mathbf{g}$ denotes a unit diffusion-encoding direction and $\mathbf{D}$ denotes the diffusion tensor.
+
+The expression
+
+\[
+\mathbf{g}^{\mathsf{T}}
+\mathbf{D}\mathbf{g}
+\]
+
+represents the modeled apparent diffusivity along the selected direction.
+
+Estimating the tensor requires diffusion measurements that provide sufficient independent directional information.
+
+DTI therefore introduces a directional representation of apparent diffusion rather than describing the tissue using only a single scalar diffusion parameter \autocite{basser1994tensor,lebihan2001dti}.
+
+\paragraph*{Principal diffusion directions.}
+
+The diffusion tensor can be decomposed into three eigenvalues and corresponding eigenvectors.
+
+The eigenvalues, denoted by $\lambda_1$, $\lambda_2$, and $\lambda_3$, describe the principal modeled diffusivities.
+
+The associated eigenvectors describe the corresponding principal directions.
+
+For a physically meaningful positive semidefinite diffusion tensor, the eigenvalues are nonnegative and may be ordered as
+
+\[
+\lambda_1\geq\lambda_2\geq\lambda_3\geq0.
+\]
+
+A diffusion tensor can be visualized conceptually using an ellipsoid.
+
+When the three principal diffusivities are equal and positive, the representation is spherical, indicating isotropic diffusion under the tensor model.
+
+When the principal diffusivities differ, the ellipsoid becomes directionally dependent.
+
+The direction associated with the largest eigenvalue, when unique, is commonly referred to as the principal diffusion direction.
+
+Although this direction may reflect local tissue organization, it does not necessarily correspond to a uniquely defined anatomical fiber direction, particularly in regions containing complex or crossing fiber populations \autocite{basser1994tensor,jones2013diffusion}.
+
+\paragraph*{Mean diffusivity.}
+
+Mean diffusivity (MD) summarizes the average magnitude of the three principal diffusivities.
+
+It is defined as
+
+\begin{equation}
+MD =
+\frac{\lambda_1+\lambda_2+\lambda_3}{3}.
+\end{equation}
+
+MD is expressed in $\mathrm{mm^2/s}$.
+
+It provides a scalar description of the average diffusion magnitude represented by the fitted tensor.
+
+Two regions can have identical mean diffusivity despite having different directional diffusion characteristics.
+
+Consequently, MD does not independently describe the extent of diffusion anisotropy or the orientation of the principal diffusion directions \autocite{basser1996quantitative}.
+
+\paragraph*{Fractional anisotropy.}
+
+Fractional anisotropy (FA) describes the degree to which the principal diffusivities differ from one another.
+
+For a nonzero diffusion tensor, FA is commonly defined as
+
+\begin{equation}
+FA =
+\sqrt{\frac{3}{2}}
+\sqrt{
+\frac{
+(\lambda_1-MD)^2+
+(\lambda_2-MD)^2+
+(\lambda_3-MD)^2
+}{
+\lambda_1^2+\lambda_2^2+\lambda_3^2
+}
+}.
+\end{equation}
+
+For nonnegative eigenvalues, FA is dimensionless and lies between zero and one.
+
+A value of zero represents equal principal diffusivities, provided that the tensor is nonzero.
+
+A value approaching one represents increasingly strong anisotropy under the tensor model. The limiting value of one occurs when only one principal diffusivity is nonzero.
+
+These interpretations describe mathematical properties of the estimated tensor.
+
+High FA does not necessarily indicate healthy tissue, and low FA does not necessarily indicate abnormal tissue.
+
+Developmental processes, tissue organization, crossing fiber populations, partial-volume effects, noise, and model-fitting limitations may all influence the resulting estimates \autocite{basser1996quantitative,jones2013diffusion}.
+
+\paragraph*{Interpretation of quantitative diffusion measurements.}
+
+ADC, MD, and FA describe different aspects of apparent diffusion behavior.
+
+Their interpretation must account for the acquisition protocol, diffusion model, tissue characteristics, and quality of the input measurements.
+
+Signal attenuation caused by image artifacts may be incorrectly attributed to molecular diffusion during model fitting.
+
+Similarly, spatial displacement between measurements may cause signals from different anatomical locations to be combined within the same estimation procedure.
+
+These effects can compromise quantitative diffusion measurements, although the direction and magnitude of the resulting bias depend on the affected observations and the estimation method.
+
+The corresponding image-quality challenges are considered in Section~\ref{sec:artifact-theory}.
+
+The published low-field acquisition protocol described in Chapter~4 used multiple b-values with three orthogonal diffusion-encoding directions per nonzero b-value \autocite{avilesverdera2025heron}.
+
+The number of diffusion weightings should not be confused with the number of independent diffusion-encoding directions.
+
+If the same three orthogonal directions are repeated across different b-values, the measurements do not provide sufficient independent directional information to estimate all six components of a general diffusion tensor without additional assumptions.
+
+The original gradient table was not independently verified in the present analysis. Consequently, the suitability of the experimental dataset for unrestricted full-tensor estimation or tensor-based tractography is not established by this thesis.
+
+These considerations do not prevent the use of the reconstructed diffusion-weighted images for the investigated segmentation and artifact-classification tasks.
+
+The quantitative diffusion parameters introduced in this subsection provide theoretical background. Their estimation and validation were not performed as experimental endpoints of the present artifact-detection research.
+
+\subsection{Diffusion MRI Tractography}
+\label{subsec:diffusion-tractography}
+
+Diffusion MRI tractography is a computational technique used to reconstruct possible trajectories of white matter pathways from the directional information contained in diffusion MRI measurements.
+
+White matter contains organized populations of axons that contribute to communication between different regions of the brain.
+
+The microscopic organization of these structures influences the directional properties of water diffusion.
+
+Tractography exploits this relationship to estimate pathways that are consistent with the local diffusion orientations derived from an appropriate mathematical model \autocite{lebihan2001dti,christiaens2019inutero}.
+
+\paragraph*{Principle of pathway reconstruction.}
+
+In conventional tensor-based tractography, the principal diffusion direction estimated within each voxel can provide information about the local orientation of diffusion.
+
+A tracking algorithm begins from selected starting locations, commonly referred to as seed points, and propagates trajectories through neighboring spatial regions according to the estimated local diffusion orientations.
+
+The resulting computational trajectories are commonly referred to as streamlines.
+
+The tracking procedure may incorporate termination criteria based on anatomical boundaries, directional changes, diffusion properties, or other model-dependent conditions.
+
+More advanced tractography approaches can use diffusion models that estimate multiple orientations within individual voxels.
+
+Such approaches may provide additional information in regions containing complex white matter organization, although their applicability depends on the available acquisition and modeling information \autocite{jones2013diffusion}.
+
+\paragraph*{Application to fetal brain development.}
+
+In fetal brain imaging, diffusion MRI tractography can support investigations of developing white matter organization and the spatial arrangement of potential neural pathways.
+
+These applications are particularly relevant during pregnancy because cerebral structures and patterns of tissue organization change substantially with gestational age.
+
+The interpretation of fetal tractography therefore requires consideration of developmental stage, anatomical variability, spatial resolution, and the available diffusion-encoding information \autocite{christiaens2019inutero}.
+
+\paragraph*{Limitations of tractography.}
+
+Tractography does not directly visualize individual axons.
+
+The reconstructed streamlines represent model-dependent estimates of possible pathways rather than direct observations of anatomical connections.
+
+Complex tissue organization, crossing fiber populations, insufficient directional sampling, image noise, and reconstruction errors may influence the generated trajectories.
+
+Consequently, the number of reconstructed streamlines should not automatically be interpreted as the number of biological nerve fibers or as a direct measurement of connection strength \autocite{jones2013diffusion}.
+
+In fetal diffusion MRI, movement between acquisitions and motion-related signal attenuation can additionally compromise the consistency of the measurements used to estimate local diffusion orientations.
+
+Reliable artifact assessment therefore represents an important consideration for downstream diffusion MRI processing.
+
+\paragraph*{Relationship to the present research.}
+
+Tractography is introduced in this thesis as an example of a downstream application that depends on reliable diffusion MRI measurements.
+
+The present research did not perform tractography or validate reconstructed white matter pathways.
+
+Instead, the developed methods investigate the identification of artifact-corrupted diffusion MRI images that may compromise subsequent quantitative or structural analysis.
 
 \subsection{Diffusion MRI in Fetal Brain Imaging}
+\label{subsec:diffusion-fetal-brain}
 
 Diffusion magnetic resonance imaging (dMRI) provides a non-invasive approach for investigating the microstructural organization of the developing fetal brain. In contrast to conventional anatomical imaging, diffusion measurements can characterize aspects of tissue organization associated with cellular development and the formation of neural pathways. This makes fetal dMRI a valuable research technique for examining brain maturation during gestation \autocite{christiaens2019inutero}.
 
@@ -142,14 +980,18 @@ Diffusion tensor imaging (DTI) is commonly used to investigate these development
 
 Calixto et al. \autocite{calixto2024microstructure} investigated fetal-brain microstructural development using diffusion MRI in 44 fetuses between 23 and 36 weeks of gestation. Their analysis examined regional developmental patterns in diffusion measurements, demonstrating that diffusion properties vary across brain regions and stages of development. Such investigations illustrate the importance of diffusion MRI for understanding the spatially heterogeneous maturation of the fetal brain.
 
-Beyond regional diffusion measurements, diffusion MRI supports the investigation of developing white matter pathways through tractography. This technique uses estimated diffusion orientations to reconstruct trajectories that provide an indirect representation of possible neural pathways. Fetal diffusion tractography can therefore contribute to the study of developing structural connectivity, although the resulting trajectories remain dependent on diffusion modeling and reconstruction assumptions \autocite{christiaens2019inutero}.
+Beyond regional quantitative diffusion measurements, tractography provides an additional approach for investigating developing white matter organization, as described in Section~\ref{subsec:diffusion-tractography}.
+
+These applications require diffusion measurements that provide sufficient directional information and preserve meaningful anatomical and signal characteristics \autocite{christiaens2019inutero}.
 
 These applications rely on the availability of diffusion measurements that preserve meaningful anatomical and signal information. Measurements affected by substantial image degradation may be unsuitable for reliable downstream analysis, even when they can be included in an image-processing workflow. Consequently, image-quality assessment is an important consideration when preparing fetal diffusion MRI data for quantitative analysis.
 
 In the present thesis, diffusion MRI is not used to estimate developmental biomarkers or reconstruct white matter pathways. Instead, the research investigates automatic identification of artifact-corrupted fetal diffusion MRI acquisitions. The developmental applications discussed in this subsection establish the scientific importance of obtaining reliable diffusion measurements, while the specific image-analysis methods are described in Chapter 4.
 
 \section{Image Artifacts and Quality Assessment}
+\label{sec:artifact-theory}
 \subsection{Fetal Motion and Acquisition-Related Artifacts}
+\label{subsec:motion-artifact-theory}
 
 Artifact mechanisms in diffusion MRI can be distinguished by whether they perturb the diffusion-encoded signal, the spatial correspondence of anatomy, or the image reconstruction. The following distinctions describe their physical and visual signatures rather than the published correction methods reviewed in Chapter 2 \autocite{malamateniou2013motion,snoussi2025haitch}.
 \begin{figure}[htbp]
@@ -176,7 +1018,7 @@ Artifact mechanisms in diffusion MRI can be distinguished by whether they pertur
 \end{figure}
 
 \paragraph{Motion-Induced Signal Dropout}
-Macroscopic displacement during diffusion sensitization can produce spatially varying phase changes across spins contributing to the measured signal. Incomplete signal coherence may cause localized attenuation or severe loss of intensity within an acquired diffusion-weighted slice \autocite{snoussi2025haitch}. Such dropout may obscure parts of the fetal brain even when other slices remain interpretable. It must be distinguished from the expected signal attenuation caused by diffusion weighting itself, described in Section 3.2.1.
+Macroscopic displacement during diffusion sensitization can produce spatially varying phase changes across spins contributing to the measured signal. Incomplete signal coherence may cause localized attenuation or severe loss of intensity within an acquired diffusion-weighted slice \autocite{snoussi2025haitch}. Such dropout may obscure parts of the fetal brain even when other slices remain interpretable. It must be distinguished from the expected signal attenuation caused by diffusion weighting itself, described in Section~\ref{subsec:diffusion-fundamentals}.
 
 \paragraph{Inter-Slice and Inter-Volume Motion}
 Movement between individually acquired slices changes the anatomical locations represented by their nominal spatial coordinates. Neighboring slices may consequently show discontinuous brain contours or inconsistent positions. Movement between diffusion volumes similarly alters correspondence among repeated or differently encoded measurements, even when each individual image retains recognizable anatomy \autocite{malamateniou2013motion}. Unlike signal dropout, this form of degradation is principally an inconsistency of spatial alignment.
@@ -190,6 +1032,7 @@ Phase or amplitude inconsistencies between readout lines can generate displaced 
 These mechanisms are not mutually exclusive. A single measurement may contain both signal loss and spatial misregistration, so the visible appearance of an artifact does not always uniquely determine its physical cause.
 
 \subsection{Effects of Artifacts on Image Quality}
+\label{subsec:artifact-effects}
 
 The practical consequence of an artifact depends on the information required for the intended analysis. A localized disturbance may leave some structures usable while preventing reliable interpretation of a different region. Therefore, severity and location matter alongside overall visual appearance \autocite{malamateniou2013motion,snoussi2025haitch}.
 
@@ -207,19 +1050,20 @@ Image usability is task-dependent rather than an intrinsic binary property of th
 Beyond recognizing visible degradation, an automated system must produce decisions that remain interpretable under uncertain supervision and multi-stage processing. The main methodological challenges concern the relation between available evidence, prediction scores, and the actual decision being evaluated \autocite{roecher2024motion,sanchez2024fetmrqc}.
 
 \paragraph{Evidence and Annotation Granularity}
-A mismatch between the granularity of available labels and the visual evidence in a classifier input can limit the interpretation of supervised predictions. The formal label-inheritance assumption and its statistical implications are addressed in Section 3.5.3.
+A mismatch between the granularity of available labels and the visual evidence in a classifier input can limit the interpretation of supervised predictions. The formal label-inheritance assumption and its statistical implications are addressed in Section~\ref{subsec:label-uncertainty-theory}.
 
 \paragraph{End-to-End Reliability}
-When classification follows segmentation and region extraction, evaluation of a classifier on reference crops does not characterize the complete automated system. An end-to-end assessment must account for the distribution of generated crops, failures that prevent predictions, and downstream decision rules. The image-level consequences of inaccurate localization were described in Section 3.3.2; the additional issue here is how those events are represented in system-level performance reporting.
+When classification follows segmentation and region extraction, evaluation of a classifier on reference crops does not characterize the complete automated system. An end-to-end assessment must account for the distribution of generated crops, failures that prevent predictions, and downstream decision rules. The image-level consequences of inaccurate localization were described in Section~\ref{subsec:artifact-effects}; the additional issue here is how those events are represented in system-level performance reporting.
 
 \paragraph{Confidence, Imbalance, and Decision Criteria}
-Model scores require an explicit decision rule, and uncertainty about the score's interpretation matters when translating predictions into quality-control actions. The effects of class prevalence and threshold selection are defined in Section 3.5 rather than repeated here.
+Model scores require an explicit decision rule, and uncertainty about the score's interpretation matters when translating predictions into quality-control actions. The effects of class prevalence and threshold selection are defined in Section~\ref{sec:evaluation-theory} rather than repeated here.
 
 The distinction between image-level prediction, missing outputs, and dynamic-level quality decisions is especially important for sequential slice-wise processing. How such outputs are combined is a methodological choice to be tested in Chapters 4 and 5, not a property guaranteed by the classifier architecture.
 
 \section{Deep Learning for Medical Image Analysis}
 
 \subsection{Convolutional Neural Networks}
+\label{subsec:cnn-theory}
 
 Convolutional neural networks (CNNs) are deep learning models designed to process spatially organized data, including two-dimensional images and three-dimensional medical imaging volumes. Instead of connecting every input element to every output unit, convolutional layers apply spatially localized filters with shared learnable parameters. This enables hierarchical image feature extraction with fewer parameters than a comparable dense transformation \autocite{lecun2015deeplearning,litjens2017survey}.
 
@@ -241,6 +1085,7 @@ Two-dimensional CNNs perform spatial convolution across image height and width; 
 During training, a loss function measures disagreement between predictions and target labels. Backpropagation computes gradients with respect to network parameters, which are updated through an optimization algorithm. A CNN can produce an image-level classification output or spatially resolved segmentation predictions, depending on its output architecture and objective \autocite{lecun2015deeplearning,litjens2017survey}.
 
 \subsection{U-Net and Encoder--Decoder Architectures}
+\label{subsec:unet-theory}
 
 Semantic segmentation assigns a class to each pixel or voxel, requiring an output that preserves anatomical location rather than only describing an entire image. Encoder--decoder networks address this requirement by combining extraction of contextual features with progressive recovery of spatial resolution.
 
@@ -257,6 +1102,7 @@ By merging local spatial detail with deeper context, skip connections facilitate
 The encoder--decoder concept also supports alternative feature-extraction backbones and U-Net variants, including the nnU-Net family reviewed in Chapter 2 \autocite{isensee2021nnunet}.
 
 \subsection{Residual Networks}
+\label{subsec:resnet-theory}
 
 Increasing CNN depth can make network optimization difficult. He et al. identified a degradation problem in which deeper networks can exhibit higher training error despite having greater representational capacity. Residual networks (ResNets) were introduced to address this difficulty through shortcut connections and residual learning \autocite{he2016resnet}.
 
@@ -283,6 +1129,7 @@ A ResNet classifier typically combines successive residual stages with a classif
 Residual connections facilitate optimization but do not alone establish task-specific classification accuracy.
 
 \subsection{Efficient and Lightweight Neural Networks}
+\label{subsec:lightweight-theory}
 
 The computational demands of a CNN depend on network depth, channel width, convolutional kernel dimensions, and input resolution. Efficient architectures seek useful representations while limiting parameter counts, memory demands, and computation. MobileNetV3 \autocite{howard2019mobilenetv3} and EfficientNet \autocite{tan2019efficientnet} use related efficient convolutional components but emphasize different architectural design strategies.
 
@@ -324,8 +1171,10 @@ Parameter count and theoretical operation count do not fully determine measured 
 In this thesis, MobileNetV3-based features support two-dimensional brain segmentation, EfficientNet-B0 supports slice-wise artifact classification, and a three-dimensional ResNet supports dynamic-level classification. Chapter 4 specifies the implemented network configurations and Chapter 5 reports their experimental evaluation.
 
 \section{Model Evaluation Principles}
+\label{sec:evaluation-theory}
 
 \subsection{Segmentation Evaluation Metrics}
+\label{subsec:segmentation-metrics-theory}
 
 Medical image segmentation is evaluated by comparing a predicted mask with a corresponding reference annotation. In binary foreground--background segmentation, true positives (TP) are foreground elements correctly identified, false positives (FP) are background elements incorrectly identified as foreground, false negatives (FN) are omitted reference foreground elements, and true negatives (TN) are correctly identified background elements. Overlap measures and foreground/background detection rates provide complementary information about segmentation quality \autocite{isensee2021nnunet,payette2023feta}.
 
@@ -366,6 +1215,7 @@ Segmentation scores may be computed separately for each image and then averaged,
 When both masks are empty, the conventional Dice and IoU expressions have zero denominators and require an explicit convention. An empty prediction against a nonempty reference denotes a failed foreground detection. Such failures require particular attention when segmentation is used to generate regions of interest for a downstream model. The actual empty-mask conventions and aggregation procedures used in this thesis are specified in Chapter 4; their results are reported in Chapter 5.
 
 \subsection{Classification Evaluation Metrics}
+\label{subsec:classification-metrics-theory}
 
 For binary artifact classification, the positive class denotes an artifact-corrupted observation and the negative class an acceptable observation. The evaluation unit may be an individual slice or an entire diffusion dynamic; the meaning of a metric depends on that unit. The confusion matrix is represented here with reference classes as rows and predicted classes as columns:
 \begin{equation}
@@ -386,7 +1236,7 @@ Precision, or positive predictive value, is the proportion of predictions flagge
 \begin{equation}
 \mathrm{Precision}=\frac{TP}{TP+FP}.
 \end{equation}
-Recall and specificity retain the mathematical definitions in Section 3.5.1, but refer here to corrupted and acceptable observations instead of foreground and background elements. A false negative represents missed corruption; a false positive represents unnecessary rejection of an observation considered acceptable by the reference labels.
+Recall and specificity retain the mathematical definitions in Section~\ref{subsec:segmentation-metrics-theory}, but refer here to corrupted and acceptable observations instead of foreground and background elements. A false negative represents missed corruption; a false positive represents unnecessary rejection of an observation considered acceptable by the reference labels.
 
 The F1-score combines precision and recall through their harmonic mean:
 \begin{equation}
@@ -411,6 +1261,7 @@ Threshold selection changes the balance between missed corruption and unnecessar
 Slice-level classification scores measure agreement with slice-level evaluation targets and cannot, without a defined aggregation and reference protocol, be interpreted as dynamic-level classification performance. The evaluation levels and decision procedures used in the present research are documented in Chapter 4.
 
 \subsection{Class Imbalance and Label Uncertainty}
+\label{subsec:label-uncertainty-theory}
 
 Classification performance depends on the relative frequencies of annotated classes and on how closely those labels describe the observations supplied to the model. These are distinct concerns: imbalance describes class distribution, whereas label uncertainty describes the relationship between an annotation and the relevant image information.
 
@@ -419,7 +1270,7 @@ For $N_+$ annotated positive observations and $N_-$ negative observations, the p
 \begin{equation}
 \pi=\frac{N_+}{N_++N_-}.
 \end{equation}
-When positive observations are comparatively rare, minimizing an unweighted training loss can place greater aggregate emphasis on the majority class. High overall accuracy may then coexist with limited sensitivity to corrupted acquisitions. The classification metrics defined in Section 3.5.2 make these outcomes visible without implying that a particular balancing strategy is always preferable.
+When positive observations are comparatively rare, minimizing an unweighted training loss can place greater aggregate emphasis on the majority class. High overall accuracy may then coexist with limited sensitivity to corrupted acquisitions. The classification metrics defined in Section~\ref{subsec:classification-metrics-theory} make these outcomes visible without implying that a particular balancing strategy is always preferable.
 
 Possible interventions include resampling, class-weighted learning, and operating-threshold adjustment. They affect different aspects of training or decision-making and must be evaluated rather than assumed beneficial.
 

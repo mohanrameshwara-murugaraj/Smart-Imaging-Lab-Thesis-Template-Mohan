@@ -5,11 +5,23 @@ Image quality assessment (IQA) concerns whether acquired fetal MRI images contai
 
 Traditionally, experienced observers have assessed anatomical visibility and imaging degradation by visual inspection. Automated IQA methods seek more reproducible, scalable estimates of image usability; their definitions of quality and evaluation protocols nevertheless depend on the imaging task.
 
-An important development in this area is FetMRQC, introduced by Sanchez et al. \autocite{sanchez2024fetmrqc}. FetMRQC is an open-source machine learning framework designed for automated quality assessment of fetal brain MRI. The method extracts multiple image-quality metrics from unprocessed MRI images and combines these features using a Random Forest model to predict expert-assigned quality ratings. Rather than relying on a single quality indicator, the framework considers several measurable image characteristics to estimate overall image quality.
+An important development in this area is FetMRQC, introduced by Sanchez et al. \autocite{sanchez2024fetmrqc}. FetMRQC is an open-source framework that combines predefined image-quality metrics derived from unprocessed fetal brain MRI images with supervised machine learning.
+
+Image-derived descriptors provide numerical representations of different quality characteristics, while a Random Forest model learns their relationship with expert-assigned quality ratings.
+
+The approach therefore combines explicitly designed feature representations with learned quality prediction rather than learning image representations directly through convolutional neural networks \autocite{sanchez2024fetmrqc}.
+
+This distinction is relevant to the preliminary feature-based classification approach investigated in the present research, although the implemented features, imaging modality, and prediction targets differ substantially from those of FetMRQC.
 
 The authors evaluated FetMRQC using more than 1,600 manually rated fetal brain T2-weighted images collected from four clinical centers and 13 MRI scanners. This multi-center evaluation was designed to investigate the robustness of quality predictions under heterogeneous acquisition conditions. The study demonstrated the potential of combining interpretable image-derived features with machine learning to support automated quality assessment across different clinical environments \autocite{sanchez2024fetmrqc}.
 
 However, the applicability of such methods depends on the imaging modality and the quality characteristics being assessed. FetMRQC was developed and evaluated using anatomical T2-weighted fetal brain MRI. Diffusion MRI presents additional challenges because diffusion encoding introduces sensitivity to motion-related signal variations that may not be adequately represented by quality metrics developed for anatomical images. Consequently, the demonstrated performance of FetMRQC cannot be assumed to transfer directly to fetal diffusion MRI without further evaluation.
+
+The multi-center evaluation of FetMRQC provides evidence for quality assessment under heterogeneous anatomical MRI acquisition conditions.
+
+However, prediction of expert-assigned anatomical image-quality ratings is not equivalent to detecting diffusion-specific signal corruption or identifying measurements requiring immediate reacquisition.
+
+FetMRQC therefore provides a relevant methodological example of feature-based fetal MRI quality assessment, rather than a directly comparable performance benchmark for the present artifact-classification experiments.
 
 A different application is acquisition-oriented quality control, exemplified by HERON \autocite{avilesverdera2025heron}. Unlike prediction of an overall expert quality rating, its objective is to identify diffusion measurements for potential reacquisition. Its scanner-integrated workflow and decision criteria are examined in Section~\ref{sec:acquisition-quality-control}.
 
@@ -25,13 +37,29 @@ In addition to motion, diffusion MRI is affected by spatial distortions associat
 
 Several approaches have been developed to reduce the effects of motion and image distortion during fetal diffusion MRI processing. Retrospective motion-correction methods generally attempt to align acquired images and reconstruct a consistent representation of the fetal brain. Depending on the acquisition and reconstruction strategy, correction may operate at the volume, slice, or voxel level. However, motion correction alone does not guarantee recovery of information affected by severe signal loss. This motivates the incorporation of outlier detection and data-rejection strategies alongside image registration and reconstruction \autocite{malamateniou2013motion,snoussi2025haitch}.
 
-A relevant example is the HAITCH framework proposed by Snoussi et al. \autocite{snoussi2025haitch}. HAITCH addresses distortion and motion correction in fetal multi-shell diffusion MRI through a combination of acquisition design, image registration, outlier detection, and robust reconstruction. The framework incorporates a blip-reversed dual-echo acquisition strategy for distortion correction and employs motion-estimation and adaptive data-weighting procedures during reconstruction. Its reconstruction methodology accounts for inconsistencies across diffusion measurements and reduces the contribution of corrupted observations. Evaluation on fetal diffusion MRI data demonstrated improvements in reconstructed image quality and the reliability of subsequent diffusion analysis.
+A relevant example of reconstruction-oriented artifact handling is the High Angular resolution diffusion Imaging reconsTruction and Correction approacH (HAITCH), introduced by Snoussi et al. \autocite{snoussi2025haitch}.
 
-An important characteristic of HAITCH is that artifact handling forms part of a broader reconstruction framework. Rather than treating artifact detection as an independent binary classification problem, the approach identifies and downweights unreliable measurements during iterative correction. This distinction is relevant because a method that improves reconstruction quality does not necessarily provide the same output as a classifier intended to distinguish acceptable and artifact-corrupted acquisitions.
+HAITCH combines acquisition and reconstruction strategies to address fetal movement, geometric distortion, and interactions between these sources of image degradation.
+
+Its acquisition strategy uses blip-reversed dual-echo diffusion imaging to support estimation and correction of geometric distortions.
+
+The reconstruction procedure incorporates motion estimation, spatial alignment, outlier detection, and adaptive weighting of diffusion measurements.
+
+Rather than assigning an independent binary quality label to every acquired image, the framework reduces the contribution of unreliable measurements during reconstruction.
+
+The published evaluation demonstrates improvements in reconstructed fetal diffusion images and diffusion-derived tissue representations \autocite{snoussi2025haitch}.
+
+The principal output of HAITCH is a corrected and reconstructed diffusion dataset intended for subsequent analysis.
+
+Its quality-assessment operations support this reconstruction objective and are not directly equivalent to the Good-versus-Artifact classification investigated in the present thesis.
+
+HAITCH therefore illustrates how unreliable measurements can be handled retrospectively, whereas acquisition-oriented quality assessment investigates whether degraded measurements can be identified and potentially repeated during the examination.
+
+These approaches are complementary rather than necessarily competing alternatives.
 
 Prospective reacquisition is a complementary strategy to retrospective reconstruction: rather than compensating for corrupted information after acquisition, it seeks to identify measurements while they may still be repeated. HERON provides an example of this strategy; the implementation and validation are reviewed in Section~\ref{sec:acquisition-quality-control} \autocite{avilesverdera2025heron}.
 
-These methods solve related but distinct tasks; their implications for the research gap are summarized in Section 2.6.
+These methods solve related but distinct tasks; their implications for the research gap are summarized in Section~\ref{sec:literature-research-gap}.
 
 \section{Deep Learning-Based Fetal Brain Segmentation}
 
@@ -57,11 +85,41 @@ Overall, existing research establishes U-Net-based architectures as important fo
 
 Deep learning has increasingly been investigated for automated magnetic resonance image-quality assessment, particularly for the identification of motion-related artifacts. Unlike conventional approaches that rely on predefined image-quality metrics, convolutional neural networks (CNNs) can learn discriminative image features directly from training data. This enables the development of classification models that estimate image quality or identify artifact-corrupted acquisitions without explicitly defining every visual characteristic associated with image degradation. However, the effectiveness of these approaches depends on the available training annotations, imaging modality, and characteristics of the artifacts under investigation \autocite{oksuz2019cardiac,vakli2023motion}.
 
-An early application of CNN-based motion-artifact detection was presented by Oksuz et al. \autocite{oksuz2019cardiac}, who developed a method for identifying motion-corrupted cardiac MRI images. The approach employed a spatiotemporal CNN and introduced synthetic motion corruption in k-space to generate additional training examples. Curriculum learning was used to progressively introduce training samples with different levels of artifact severity. The method achieved an area under the receiver operating characteristic curve (ROC-AUC) of 0.89, demonstrating the potential of CNNs to distinguish motion-corrupted images in the investigated cardiac MRI setting. Nevertheless, the cardiac imaging context, characteristic motion patterns, and available temporal information differ substantially from fetal diffusion MRI.
+Oksuz et al. investigated automated detection of motion artifacts in cardiac cine MRI \autocite{oksuz2019cardiac}.
 
-The use of deep learning for volumetric MRI quality assessment was further investigated by Vakli et al. \autocite{vakli2023motion}. Their study compared an end-to-end three-dimensional CNN with a conventional machine learning approach trained on image-quality metrics for detecting head-motion artifacts in brain MRI. The evaluation included 2,072 MRI scans rated by neuroradiologists. The CNN achieved approximately 94\% balanced accuracy for identifying severe motion artifacts, while a support vector machine based on image-quality metrics achieved approximately 88\%. However, the reported comparison did not establish a statistically significant overall advantage of the CNN over the conventional approach. These findings demonstrate both the capability of volumetric deep learning models and the importance of evaluating whether additional model complexity provides meaningful improvements over established quality measures.
+The study compared a three-dimensional CNN with a long-term recurrent convolutional network (LRCN), which combines convolutional feature extraction with sequential information processing.
+
+Synthetic motion corruption was introduced in k-space to increase the availability of artifact-containing training observations.
+
+Curriculum learning was additionally employed to organize training according to artifact severity.
+
+The LRCN outperformed the investigated 3D CNN, and the study reported an overall ROC-AUC of 0.89.
+
+However, cardiac cine MRI contains temporal information associated with cardiac motion, whereas fetal diffusion dynamics represent measurements acquired under different diffusion-encoding conditions.
+
+The reported findings therefore motivate the investigation of contextual image representations but do not establish the relative effectiveness of volumetric and slice-wise classification in fetal diffusion MRI.
+
+Vakli et al. compared end-to-end deep learning with conventional feature-based machine learning for detecting head-motion-related degradation in brain MRI \autocite{vakli2023motion}.
+
+The study included 2,072 MRI scans assessed by neuroradiologists according to their clinical usability.
+
+On a test population of 411 scans, the lightweight three-dimensional CNN achieved 94.41\% balanced accuracy, while a support vector machine trained on predefined image-quality metrics achieved 88.44\%.
+
+Despite the numerical difference, the authors did not establish a statistically significant overall advantage of the deep learning approach.
+
+These findings demonstrate that learned spatial representations can support volumetric quality classification, while also emphasizing that deep learning does not necessarily outperform conventional feature-based methods.
+
+The reported results concern clinical usability assessment in brain MRI and cannot be directly transferred to low-field fetal diffusion MRI.
 
 Another investigation was conducted by Roecher et al. \autocite{roecher2024motion}, who applied CNN-based classification to motion artifacts in T1-weighted brain MRI. Their study used 420 whole-brain MRI volumes that were assigned artifact-severity categories by human experts. The authors evaluated a two-stage classification approach, initially distinguishing images with pronounced artifacts and subsequently investigating more detailed quality categories. The model achieved 95\% accuracy for identifying pronounced artifact loads, whereas classification involving an intermediate artifact-severity category achieved 76\% accuracy. The results suggest that distinguishing substantially corrupted images may be easier than differentiating more subtle levels of image degradation.
+
+The difference between these reported classification outcomes illustrates the importance of defining the intended quality-assessment categories.
+
+Distinguishing substantially degraded images from other observations is not equivalent to separating multiple adjacent artifact-severity categories.
+
+For fetal diffusion MRI, the available Good and Artifact annotations similarly represent an operational quality distinction rather than a complete description of artifact severity, spatial extent, or physical mechanism.
+
+Consequently, model performance must be interpreted with respect to the available annotation scheme and the intended quality-control objective.
 
 These studies also illustrate the importance of label definitions when evaluating artifact classifiers. Motion-related image degradation is not necessarily a binary phenomenon, and the distinction between acceptable and unacceptable quality depends on the intended clinical or research application. Models trained using different annotation criteria may therefore learn different classification boundaries. Furthermore, results obtained from simulated artifacts or structural MRI cannot be directly compared with those obtained from naturally occurring artifacts in fetal diffusion-weighted images.
 
@@ -214,7 +272,97 @@ Its experimental contribution concerns the development and retrospective evaluat
 
 The results therefore cannot establish superiority over HERON without a controlled comparison using equivalent datasets, reference annotations, and evaluation conditions.
 
+\subsection{Comparative Analysis of Existing Quality-Assessment Approaches}
+\label{subsec:literature-comparison}
+
+The reviewed literature demonstrates several distinct strategies for addressing image degradation in MRI.
+
+These strategies differ in their intended outputs, the information used for quality assessment, and the stage at which corrective decisions are made.
+
+Feature-based approaches such as FetMRQC combine predefined image characteristics with learned prediction models.
+
+End-to-end convolutional approaches learn quality-related feature representations directly from image inputs.
+
+Reconstruction-oriented approaches such as HAITCH incorporate unreliable-measurement identification into motion correction and diffusion reconstruction.
+
+Acquisition-oriented frameworks such as HERON combine anatomical segmentation and explicitly defined quality criteria to support corrective measurements during the MRI examination.
+
+Table~\ref{tab:literature_quality_comparison} summarizes these methodological differences.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Comparison of selected MRI quality-assessment and artifact-handling approaches.}
+\label{tab:literature_quality_comparison}
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{
+@{}
+>{\raggedright\arraybackslash}p{0.19\textwidth}
+>{\raggedright\arraybackslash}p{0.20\textwidth}
+>{\raggedright\arraybackslash}p{0.25\textwidth}
+>{\raggedright\arraybackslash}p{0.23\textwidth}
+@{}}
+\toprule
+\textbf{Study} & \textbf{Imaging data} & \textbf{Method} & \textbf{Primary output}\\
+\midrule
+FetMRQC \autocite{sanchez2024fetmrqc} &
+Fetal T2-weighted MRI &
+Image-quality metrics and Random Forest &
+Predicted expert quality ratings \\
+
+HAITCH \autocite{snoussi2025haitch} &
+Fetal multi-shell diffusion MRI &
+Motion and distortion correction, outlier weighting &
+Corrected diffusion dataset \\
+
+HERON \autocite{avilesverdera2025heron} &
+Low-field fetal diffusion MRI &
+Brain segmentation and quantitative quality criteria &
+Prioritized volume reacquisition \\
+
+Targeted slice reacquisition \autocite{avilesverdera2026slicereacquisition} &
+Fetal diffusion MRI &
+Segmentation, intensity criteria, modified acquisition sequence &
+Slice or volume reacquisition \\
+
+Oksuz et al. \autocite{oksuz2019cardiac} &
+Cardiac cine MRI &
+CNN and recurrent convolutional classification &
+Motion-artifact prediction \\
+
+Vakli et al. \autocite{vakli2023motion} &
+Brain MRI &
+3D CNN and feature-based support vector machine &
+Clinical usability classification \\
+
+Roecher et al. \autocite{roecher2024motion} &
+T1-weighted brain MRI &
+CNN-based classification &
+Artifact-severity categories \\
+
+Present research &
+Low-field fetal diffusion MRI &
+Segmentation-guided 3D and 2D convolutional classification &
+Retrospective quality predictions and dynamic-level decisions \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The comparison highlights that reconstruction quality, expert-rating prediction, artifact classification, and successful reacquisition represent different evaluation objectives.
+
+Numerical performance measurements reported across these studies should therefore not be interpreted as a common ranking of competing models.
+
+Even when studies report identically named metrics, such as sensitivity or accuracy, their interpretation depends on the reference annotations, prediction units, population characteristics, and evaluation independence.
+
+The most directly relevant acquisition-oriented research is represented by HERON and its slice-reacquisition extension because both address fetal diffusion MRI quality assessment.
+
+However, their predefined quality-assessment criteria differ from the learned classification strategies investigated in the present research.
+
+The existing CNN-based classification studies provide architectural and methodological motivation, while their differing imaging domains limit direct empirical comparison.
+
 \section{Limitations of Existing Approaches and Research Gap}
+\label{sec:literature-research-gap}
 
 The reviewed methods solve related but non-identical tasks. The research gap is not the absence of fetal MRI quality assessment, but the limited directly comparable evidence for learned artifact classification on low-field fetal diffusion MRI using both slice-wise and volumetric representations.
 

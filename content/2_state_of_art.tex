@@ -11,7 +11,7 @@ The authors evaluated FetMRQC using more than 1,600 manually rated fetal brain T
 
 However, the applicability of such methods depends on the imaging modality and the quality characteristics being assessed. FetMRQC was developed and evaluated using anatomical T2-weighted fetal brain MRI. Diffusion MRI presents additional challenges because diffusion encoding introduces sensitivity to motion-related signal variations that may not be adequately represented by quality metrics developed for anatomical images. Consequently, the demonstrated performance of FetMRQC cannot be assumed to transfer directly to fetal diffusion MRI without further evaluation.
 
-A different application is acquisition-oriented quality control, exemplified by HERON \autocite{avilesverdera2025heron}. Unlike prediction of an overall expert quality rating, its objective is to identify diffusion measurements for potential reacquisition. Its scanner-integrated workflow and decision criteria are examined in Section 2.5.
+A different application is acquisition-oriented quality control, exemplified by HERON \autocite{avilesverdera2025heron}. Unlike prediction of an overall expert quality rating, its objective is to identify diffusion measurements for potential reacquisition. Its scanner-integrated workflow and decision criteria are examined in Section~\ref{sec:acquisition-quality-control}.
 
 FetMRQC and HERON therefore address different quality-assessment objectives: retrospective expert-rating prediction and acquisition-oriented decisions, respectively. Neither result directly establishes the performance of a learned image-based classifier on the fetal diffusion data considered in this thesis.
 
@@ -29,7 +29,7 @@ A relevant example is the HAITCH framework proposed by Snoussi et al. \autocite{
 
 An important characteristic of HAITCH is that artifact handling forms part of a broader reconstruction framework. Rather than treating artifact detection as an independent binary classification problem, the approach identifies and downweights unreliable measurements during iterative correction. This distinction is relevant because a method that improves reconstruction quality does not necessarily provide the same output as a classifier intended to distinguish acceptable and artifact-corrupted acquisitions.
 
-Prospective reacquisition is a complementary strategy to retrospective reconstruction: rather than compensating for corrupted information after acquisition, it seeks to identify measurements while they may still be repeated. HERON provides an example of this strategy; the implementation and validation are reviewed in Section 2.5 \autocite{avilesverdera2025heron}.
+Prospective reacquisition is a complementary strategy to retrospective reconstruction: rather than compensating for corrupted information after acquisition, it seeks to identify measurements while they may still be repeated. HERON provides an example of this strategy; the implementation and validation are reviewed in Section~\ref{sec:acquisition-quality-control} \autocite{avilesverdera2025heron}.
 
 These methods solve related but distinct tasks; their implications for the research gap are summarized in Section 2.6.
 
@@ -76,30 +76,143 @@ Annotation schemes also differ between published MRI studies, limiting the direc
 Overall, existing research demonstrates that CNN-based methods can support automated MRI artifact classification using both individual images and complete volumes. Nevertheless, classification performance varies according to artifact characteristics, annotation criteria, imaging modality, and evaluation methodology. The literature motivates the investigation of both volumetric and slice-wise classification architectures for fetal diffusion MRI, while emphasizing the need to evaluate their performance on the specific target data rather than transferring conclusions directly from other MRI applications.
 
 \section{Automated and Real-Time MRI Quality Control}
+\label{sec:acquisition-quality-control}
 
 Automated quality control during magnetic resonance imaging aims to identify acquisition-related problems while additional measurements can still be obtained. Unlike retrospective image-quality assessment, which is generally performed after an examination, acquisition-time approaches evaluate incoming data and may support corrective actions before the scan is completed. Such strategies are particularly relevant to fetal diffusion MRI, where unpredictable fetal motion can corrupt individual measurements and where repeating an entire acquisition may increase examination duration. The integration of automatic quality assessment with reacquisition therefore represents an important direction in improving the reliability and efficiency of fetal MRI \autocite{avilesverdera2025heron}.
 
-A significant development in this area is the High-Efficiency Real-Time Motion Quantification and Re-Acquisition (HERON) framework introduced by Aviles Verdera et al. \autocite{avilesverdera2025heron}. HERON was designed to automate fetal diffusion MRI acquisition through image-based planning, motion assessment, and targeted repetition of corrupted diffusion volumes. The framework was implemented on a clinical 0.55 T MRI scanner and combines deep learning-based fetal-brain localization and segmentation with motion- and signal-derived quality measures.
+\subsection{The HERON Framework}
+\label{subsec:heron-framework}
 
-The HERON workflow consists of three main stages. First, anatomical landmarks are detected automatically to support scan planning. Second, diffusion MRI measurements are acquired according to the prescribed acquisition protocol. Third, the acquired diffusion volumes undergo automated quality assessment, producing a prioritized list of measurements requiring reacquisition. This information is communicated to the scanner, allowing corrupted volumes to be repeated within the examination workflow \autocite{avilesverdera2025heron}.
+The High-Efficiency Real-Time Motion Quantification and Re-Acquisition (HERON) framework, introduced by Aviles Verdera et al., represents an acquisition-oriented approach to automated fetal diffusion MRI quality assessment \autocite{avilesverdera2025heron}.
 
-Fetal-brain segmentation represents an important component of this process. HERON employs a three-dimensional neural network based on nnU-Net to identify the brain in individual diffusion volumes. The resulting masks support the calculation of motion-related measures, including changes in brain position, variations in segmented brain volume, and signal-intensity differences between slices. Inter-volume movement is assessed using changes in the brain's center of mass, while intra-volume artifacts are identified using intensity-based and segmentation-derived criteria.
+The principal objective of HERON is to identify motion-affected diffusion measurements during an ongoing MRI examination and selectively repeat measurements when necessary.
 
-For example, the framework identifies potential signal-loss artifacts by comparing the mean intensity of individual brain-containing slices with the mean intensity of the segmented brain volume. A slice is considered corrupted when its mean intensity falls more than 35\% below the corresponding volumetric reference. Changes in segmented brain volume are evaluated using thresholds that account for diffusion weighting, reducing the risk of interpreting expected signal attenuation as motion-related degradation. These criteria are subsequently used to identify diffusion volumes requiring repetition \autocite{avilesverdera2025heron}.
+Unlike retrospective quality assessment, which evaluates previously acquired images, HERON connects automated image analysis with the scanner acquisition workflow.
 
-The framework was evaluated prospectively in 20 fetal MRI examinations. The authors reported agreement with human quality assessment corresponding to 92\% sensitivity and 97\% specificity. Reacquisition improved image quality in several affected cases and supported more reliable diffusion-derived measurements. Nevertheless, the reported results also demonstrated limitations under severe fetal motion and in cases where artifacts could not be adequately corrected through repeated acquisition \autocite{avilesverdera2025heron}.
+The framework was implemented on a clinical 0.55~T MRI system and combines automated anatomical localization, fetal-brain segmentation, quantitative quality assessment, and prioritized reacquisition.
+
+Its relevance to the present research arises from both its application to low-field fetal diffusion MRI and its use of brain localization as a prerequisite for image-quality assessment.
+
+\subsection{Acquisition and Processing Workflow}
+\label{subsec:heron-workflow}
+
+The HERON framework integrates three principal stages within the fetal diffusion MRI acquisition workflow:
+
+\begin{enumerate}
+    \item \textbf{Automated scan planning:} anatomical landmarks are identified to support positioning and planning of the diffusion acquisition.
+    \item \textbf{Diffusion MRI acquisition:} diffusion-weighted volumes are acquired according to the prescribed imaging protocol, with measurements obtained under different diffusion weightings and directions.
+    \item \textbf{Quality assessment and reacquisition:} acquired volumes undergo automated brain segmentation and quantitative quality assessment. Measurements identified as corrupted are prioritized for repetition, and the corresponding acquisition requirements are communicated to the scanner.
+\end{enumerate}
+
+This integration enables quality-assessment results to influence subsequent acquisition decisions within the same examination \autocite{avilesverdera2025heron}.
+
+The approach differs from conventional retrospective processing because the identification of corrupted measurements can lead to the acquisition of additional data rather than relying exclusively on correction or rejection of existing measurements.
+
+\subsection{Brain Localization and Quality Assessment}
+\label{subsec:heron-quality-assessment}
+
+HERON uses a three-dimensional nnU-Net-based segmentation model to identify the fetal brain within each acquired diffusion volume.
+
+The segmentation masks provide an anatomical reference for calculating quality-related measurements within the brain region rather than across the entire acquired field of view.
+
+The quality-assessment approach distinguishes between changes in brain position across volumes and degradation occurring within individual volumes.
+
+\paragraph*{Inter-volume motion assessment.}
+
+Changes in fetal-brain position are assessed using the center of mass of the segmented brain region.
+
+Differences between brain positions across successive diffusion measurements provide information about fetal displacement.
+
+Such displacement measurements indicate changes in anatomical position but do not necessarily establish that every displaced volume contains severe signal corruption.
+
+\paragraph*{Intra-volume artifact assessment.}
+
+HERON additionally examines signal-intensity variations and changes in segmented brain volume to identify potentially degraded measurements.
+
+Localized signal loss may affect individual slices even when other regions of the same volume retain interpretable anatomical information.
+
+Segmentation-derived volume measurements provide additional information about changes in the detected brain region.
+
+These measurements depend on the reliability of the underlying brain segmentation \autocite{avilesverdera2025heron}.
+
+\paragraph*{Intensity-based signal-loss detection.}
+
+The intensity-based quality-assessment criterion compares the mean signal intensity of an individual brain-containing slice with the mean signal intensity of the segmented brain volume.
+
+Let $\mu_s$ denote the mean intensity of slice $s$ within the brain region and $\mu_V$ denote the corresponding volumetric brain intensity.
+
+The intensity reference associated with the reported 35\% reduction criterion is
+
+\begin{equation}
+\mu_{\mathrm{threshold}}=(1-0.35)\mu_V=0.65\mu_V.
+\end{equation}
+
+The slice mean $\mu_s$ is compared with this reference to identify potential signal loss \autocite{avilesverdera2025heron}. This expression describes the reported threshold magnitude without specifying how equality at the boundary is handled.
+
+The threshold represents an explicitly defined quality-assessment rule rather than a probability estimated by a trained artifact classifier.
+
+Changes in segmented brain volume are additionally evaluated using thresholds that account for diffusion weighting and expected signal-dependent segmentation variability.
+
+The resulting quality indicators contribute to the selection of diffusion measurements for reacquisition.
+
+\subsection{Published Performance and Limitations}
+\label{subsec:heron-performance}
+
+HERON was prospectively applied in 20 fetal MRI examinations.
+
+The authors reported 96.3\% agreement between manual and automated intra-volume quality assessment, with sensitivity of 92\% and specificity of 97\% \autocite{avilesverdera2025heron}.
+
+These measurements describe agreement with the quality-assessment reference used in the published HERON study.
+
+They do not represent the performance of an independently trained convolutional artifact classifier on the dataset evaluated in the present thesis.
+
+Reacquisition successfully corrected degraded measurements in several examinations. However, some examinations retained corrupted measurements despite repeated acquisition, while substantial fetal movement or inadequate brain coverage limited successful processing in other cases.
+
+The authors additionally investigated changes in diffusion-derived measurements following reacquisition.
+
+These findings demonstrate the potential value of identifying and replacing degraded diffusion measurements, while also illustrating that reacquisition does not guarantee complete artifact removal.
 
 An important characteristic of HERON is its combination of learned anatomical localization with explicitly defined quality-assessment criteria. Although neural networks are used for brain localization and segmentation, the described artifact-detection stage primarily relies on motion- and intensity-derived measurements and associated thresholds. The authors identified occasional false-positive detections caused by naturally occurring intensity variations and noted that other artifact types were not comprehensively addressed. They consequently identified a unified deep learning-based artifact-detection method as a potential direction for further development \autocite{avilesverdera2025heron}.
 
+\subsection{Extension to Targeted Slice Reacquisition}
+\label{subsec:heron-slice-reacquisition}
+
 More recently, Aviles Verdera et al. extended acquisition-time quality assessment toward targeted slice-level reacquisition \autocite{avilesverdera2026slicereacquisition}. Their approach modifies the diffusion-weighted acquisition sequence to permit independent diffusion preparation for individual slices. An updated nnU-Net segmentation model, together with intensity-based artifact detection and segmentation-derived volume-change criteria, is used to identify corrupted slices and determine whether slice-level or complete-volume repetition is appropriate.
+
+The distinction between the original HERON framework and the targeted slice-reacquisition approach concerns the spatial unit of corrective acquisition.
+
+In the original framework, localized slice corruption could lead to repetition of the complete diffusion volume.
+
+The subsequent approach allows selected slice positions to receive independently specified diffusion preparations within a reacquisition block.
+
+This modification enables replacement of individual degraded slices without necessarily repeating all measurements belonging to their original volume \autocite{avilesverdera2026slicereacquisition}.
 
 The proposed reacquisition strategy differentiates between localized corruption and more extensive degradation. When fewer than six slices are identified as corrupted and the volume-change criterion is not exceeded, targeted slice-level repetition can be performed. More extensively corrupted volumes are selected for complete-volume reacquisition. This provides a mechanism for reducing redundant measurements by repeating only the affected image information when feasible \autocite{avilesverdera2026slicereacquisition}.
 
 The method was evaluated retrospectively on 60 cases from three cohorts and prospectively in 14 examinations across two clinical sites using 0.55 T and 1.5 T scanners. The authors reported a mean F1-score of 0.81 for blackout-slice detection at the selected intensity threshold and demonstrated the technical feasibility of scanner-integrated slice-level reacquisition. These results represent an important extension of automated fetal diffusion MRI quality control from complete-volume repetition toward more targeted correction of individual images \autocite{avilesverdera2026slicereacquisition}.
 
-Nevertheless, a distinction remains between the automated quality-assessment methods employed in these frameworks and general image-based artifact classification. Both HERON and its slice-level extension use learned segmentation to support quality assessment, while the reported artifact-detection decisions rely substantially on predefined intensity and anatomical-change criteria. Their successful clinical deployment establishes the feasibility of acquisition-time processing and reacquisition but does not establish the performance of an independently trained deep learning classifier for artifact detection.
+\subsection{Relevance to the Present Research}
+\label{subsec:heron-thesis-relevance}
 
-The existing literature therefore demonstrates that automated fetal diffusion MRI quality control can be incorporated into clinical acquisition workflows at both volume and slice levels. It also identifies the importance of reliable brain localization, accurate identification of corrupted measurements, processing efficiency, and the balance between detecting artifacts and unnecessarily repeating acceptable acquisitions. These developments provide a relevant context for investigating deep learning-based artifact classification using volumetric and slice-wise image representations. However, the suitability of a learned classifier for scanner-integrated quality control requires evaluation beyond retrospective classification performance and offline workflow simulation.
+HERON and its subsequent slice-level extension provide an important methodological foundation for acquisition-oriented fetal diffusion MRI quality assessment.
+
+Both approaches employ deep learning for anatomical segmentation, while artifact-related quality decisions rely substantially on explicitly defined intensity and anatomical-change criteria \autocite{avilesverdera2025heron,avilesverdera2026slicereacquisition}.
+
+The present research investigates whether quality-related image features can instead be learned directly through supervised classification of brain-centered diffusion MRI images.
+
+The investigated volumetric approach combines nnU-Net-based segmentation with a three-dimensional residual convolutional classifier.
+
+The developed slice-wise approach combines MobileNetV3-Large U-Net segmentation with EfficientNet-B0 classification, followed by dynamic-level quality assessment.
+
+These approaches investigate learned quality classification as a potential component of an acquisition-oriented processing workflow.
+
+Nevertheless, the available artifact annotations, segmentation dependencies, and computational evaluation conditions introduce limitations that must be considered when interpreting their performance.
+
+Unlike the published HERON frameworks, the present research does not demonstrate direct scanner communication or prospective automated reacquisition.
+
+Its experimental contribution concerns the development and retrospective evaluation of learned volumetric and slice-wise quality assessment, together with offline sequential processing demonstrations.
+
+The results therefore cannot establish superiority over HERON without a controlled comparison using equivalent datasets, reference annotations, and evaluation conditions.
 
 \section{Limitations of Existing Approaches and Research Gap}
 

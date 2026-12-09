@@ -187,38 +187,79 @@ These interconnected challenges define the research objectives and questions pre
 Their relationship to existing research is examined in Section~\ref{sec:literature-research-gap}.
 
 \section{Research Objectives and Research Questions}
+\label{sec:research-objectives}
 
-The objective is to establish the capabilities and limitations of two deep learning approaches to artifact detection in low-field fetal diffusion MRI, and to determine what conclusions can be supported by the available data and offline evaluations.
+The principal objective of this thesis is to develop and experimentally evaluate deep learning-based approaches for automated artifact assessment in low-field fetal diffusion MRI.
 
-The experiments examine 3D dynamic-level assessment and 2D slice-wise assessment as complementary approaches, without assuming that either representation is inherently superior.
+The research investigates two complementary processing configurations: volumetric dynamic-level assessment and slice-wise assessment followed by dynamic-level decision-making.
 
-The following research questions specify how these factors will be investigated.
+The evaluation considers anatomical localization, artifact classification, annotation granularity, segmentation failures, and computational performance as interconnected aspects of the quality-assessment problem.
 
-The research is guided by the following questions:
+The objective is not to establish the universal superiority of either approach, but to determine their capabilities and limitations under the available experimental conditions.
+
+Building upon the research gaps identified in Section~\ref{sec:literature-research-gap}, the investigation addresses the following five research questions.
 
 \noindent\textbf{RQ1: How effectively can a 3D deep learning pipeline identify artifact-corrupted fetal diffusion MRI dynamics using volumetric image information?}
 
-This question addresses the development and evaluation of fetal-brain segmentation, volumetric region-of-interest extraction, and dynamic-level artifact classification. It investigates the performance and limitations of the nnU-Net v2 and 3D ResNet framework.
+This question investigates the development of the nnU-Net v2 and 3D ResNet framework, including fetal-brain segmentation, volumetric region-of-interest extraction, and dynamic-level artifact classification.
+
+The evaluation examines the agreement between recorded classification predictions and the available dynamic-level quality annotations.
+
+The interpretation distinguishes demonstrated pipeline functionality from independently validated segmentation and classification performance.
 
 \noindent\textbf{RQ2: How effectively can a 2D deep learning pipeline perform fetal-brain localization and artifact classification using individual diffusion MRI slices?}
 
-This question examines the performance of MobileNetV3-U-Net segmentation and EfficientNet-B0 classification, including the influence of reference-mask and predicted-mask cropping, segmentation failures, and uncertainty in slice-level quality annotations.
+This question investigates fetal-brain localization using MobileNetV3-U-Net and slice-wise quality classification using EfficientNet-B0.
+
+The evaluation examines segmentation accuracy, crop availability, and classification agreement with inherited dynamic-level quality annotations.
+
+Reference-mask-assisted and predicted-mask-based classification configurations are compared to investigate the relationship between anatomical localization and downstream classification performance.
+
+The interpretation accounts for segmentation failures, separately trained classifiers, and the absence of independently assessed slice-level artifact annotations.
 
 \noindent\textbf{RQ3: What differences can be observed between volumetric and slice-wise artifact detection in terms of classification performance and the information available for quality assessment?}
 
-This question evaluates the recorded differences between the 3D and 2D approaches, particularly their use of spatial context, classification errors, and processing requirements. The comparison considers differences in experimental design and the available evaluation evidence.
+This question examines differences between the developed volumetric and slice-wise processing configurations in terms of classification outcomes, spatial information, and processing requirements.
+
+Recorded dynamic-level predictions are compared on a matched population to investigate their respective classification error patterns.
+
+The interpretation considers differences in network architectures, training procedures, evaluation independence, and quality-decision mechanisms.
+
+The comparison therefore evaluates complete processing configurations rather than isolating input dimensionality as a single experimental variable.
 
 \noindent\textbf{RQ4: How do slice-level prediction aggregation and segmentation-failure handling influence artifact detection at the dynamic level?}
 
-This question investigates different strategies for combining slice-level classification outputs into quality decisions for complete diffusion dynamics. It examines the influence of aggregation methods, decision thresholds, and unsuccessful brain-region extraction on classification performance.
+This question investigates the aggregation of slice-level classification scores into dynamic-level quality decisions.
+
+The evaluation examines different aggregation methods, operating thresholds, and decision rules incorporating unavailable brain crops.
+
+The analysis distinguishes the performance of the combined quality-assessment policy from that of the standalone artifact classifier.
+
+Segmentation failure is considered an indicator of processing unreliability rather than independently confirmed image corruption.
+
+The interpretation accounts for the limitations of operating-threshold selection and retrospective evaluation.
 
 \noindent\textbf{RQ5: What can offline scanner-simulation experiments and computational measurements establish about the potential use of the developed approaches in acquisition-oriented quality control?}
 
-This question examines the simulated processing workflows, computational latency, and sequential quality-assessment experiments. The evaluation focuses on the evidence provided by offline experiments rather than direct real-time scanner integration.
+This question examines computational measurements, offline file-triggered processing, and sequential slice-wise quality assessment.
 
-The original research proposal additionally identified evaluation across acquisition parameters, gestational age, and fetal pathology, together with potential generalization across different MRI field strengths. These aspects form part of the initial research context; however, the experimental scope is determined by the dataset ultimately provided and the analyses documented in the completed work. Cross-field generalization and prospective scanner integration are not treated as demonstrated outcomes of this thesis.
+The evaluation considers the computational requirements of individual processing stages and the potential for quality assessment using partial image sequences.
 
-These questions define the evaluation scope used throughout the thesis.
+The interpretation distinguishes model inference latency from complete pipeline processing time and acquisition-to-decision latency.
+
+Offline sequential stopping demonstrations are not interpreted as evidence of prospectively validated early detection, scanner-controlled intervention, or measured acquisition-time savings.
+
+The original research proposal additionally considered the influence of acquisition parameters, gestational age, fetal pathology, and generalization across different MRI field strengths.
+
+The completed experimental scope was determined by the available dataset, reference annotations, computational resources, and access to MRI acquisition systems.
+
+The principal experiments therefore focus on the development and evaluation of artifact-assessment pipelines using the available low-field fetal diffusion MRI data.
+
+Comprehensive subgroup validation across acquisition parameters, gestational age, and fetal pathology was not established.
+
+Cross-field generalization and prospective scanner integration similarly remain outside the demonstrated experimental scope.
+
+These boundaries define the interpretation of the five research questions throughout the thesis.
 
 \section{Main Contributions}
 
@@ -229,27 +270,78 @@ The main contributions of this work are summarized as follows:
 \begin{enumerate}
     \item \textbf{Development and evaluation of a volumetric artifact-detection pipeline.}
 
-    A three-dimensional processing framework was developed by combining nnU-Net v2 for automatic fetal-brain segmentation with a 3D ResNet classifier for identifying artifact-corrupted diffusion dynamics. The framework incorporates volumetric brain-region extraction and dynamic-level quality classification. Its development was preceded by preliminary experiments involving custom 3D U-Net segmentation, handcrafted image features, and Random Forest classification. The resulting pipeline was evaluated to investigate the capabilities and limitations of artifact detection using complete diffusion volumes.
+    A volumetric processing framework was implemented by combining nnU-Net v2 fetal-brain segmentation, brain-centered volume extraction, and 3D ResNet artifact classification.
+
+    Its development was preceded by exploratory experiments involving custom 3D U-Net segmentation, handcrafted image features, and Random Forest classification.
+
+    The recorded volumetric classification predictions were evaluated against dynamic-level quality annotations.
+
+    This contribution establishes the implemented processing framework and its observed classification behavior, while acknowledging the limitations of the recovered segmentation evaluation and classifier training provenance.
 
     \item \textbf{Development and evaluation of a slice-wise artifact-detection pipeline.}
 
-    A complementary two-dimensional framework was developed using MobileNetV3-U-Net for fetal-brain segmentation and EfficientNet-B0 for artifact classification. The approach processes individual diffusion MRI slices and extracts brain-centered regions before classification. Its evaluation includes segmentation performance, classification reliability, and the influence of reference-mask and predicted-mask cropping. This provides an experimental basis for examining artifact detection when classification is performed using individual slices rather than complete volumes.
+    A complementary slice-wise processing framework was implemented using MobileNetV3-U-Net for fetal-brain segmentation and EfficientNet-B0 for artifact classification.
+
+    The framework performs anatomical localization, brain-centered crop extraction, and classification of individual diffusion MRI slices.
+
+    The segmentation component was evaluated using subject-separated experimental partitions.
+
+    The classification experiments examined agreement with inherited dynamic-level quality annotations under reference-mask and predicted-mask cropping configurations.
+
+    This contribution provides an experimental basis for assessing the capabilities and limitations of slice-wise artifact assessment.
 
     \item \textbf{Investigation of segmentation reliability and its influence on artifact classification.}
 
-    Both pipelines incorporate automatic fetal-brain localization as an essential processing stage. The research evaluates the relationship between segmentation quality, brain-region extraction, and subsequent artifact classification. In particular, the 2D experiments examine unsuccessful crop generation, differences between reference and predicted brain regions, and the effects of segmentation failures on classification decisions. The investigation also considers the limitations introduced when dynamic-level artifact annotations are used as slice-level classification targets.
+    The relationship between anatomical localization and downstream quality assessment was investigated through segmentation overlap measurements, crop-availability analysis, and comparisons of reference-mask-assisted and predicted-mask-based classification configurations.
+
+    The analysis distinguishes successful crop generation from accurate anatomical localization and identifies cases in which segmentation failure prevents classification.
+
+    The comparison additionally accounts for the separately trained classifiers and the limitations of inherited slice-level quality annotations.
+
+    This contribution establishes the importance of evaluating anatomical localization as a component of the complete quality-assessment pipeline.
 
     \item \textbf{Evaluation of dynamic-level decision strategies and comparison of the two processing approaches.}
 
-    The research investigates methods for combining individual-slice artifact predictions into a quality decision for an entire diffusion dynamic. Different prediction aggregation strategies, classification thresholds, and segmentation-failure-aware decision rules are examined. A matched experimental comparison of the 3D and 2D pipelines is also conducted to investigate differences in artifact-detection behavior and classification errors, while accounting for limitations in the available evaluation evidence.
+    Dynamic-level decision strategies were implemented and evaluated using different slice-score aggregation methods, operating thresholds, and segmentation-failure indicators.
+
+    The analysis examined the contribution of unavailable brain crops to the recorded quality decisions and distinguished failure-aware system performance from standalone classifier performance.
+
+    A matched comparison of recorded volumetric and slice-wise dynamic-level predictions was additionally conducted.
+
+    The comparison characterized their respective classification outcomes and error patterns, subject to differences in experimental configuration and unresolved evaluation provenance.
+
+    This contribution provides evidence about the behavior of alternative quality-decision strategies without establishing the universal superiority of either pipeline.
 
     \item \textbf{Investigation of computational performance through offline scanner-simulation experiments.}
 
-    The developed approaches were further investigated through computational measurements and offline acquisition-workflow simulations. These experiments examine the processing characteristics of volumetric and slice-wise artifact assessment, including sequential evaluation and the potential for earlier quality decisions. Because direct MRI scanner access was unavailable, the investigation is limited to retrospective and simulated workflows and does not establish real-time clinical integration.
+    Offline acquisition-workflow demonstrations were implemented for volumetric and sequential slice-wise artifact assessment.
+
+    Computational benchmarks examined the processing requirements of the implemented model components and the available segmentation-to-classification workflow.
+
+    Sequential processing additionally demonstrated configurable first-trigger stopping logic using reconstructed MRI data.
+
+    These experiments provide a technical foundation for investigating acquisition-oriented quality assessment.
+
+    However, they do not establish a controlled end-to-end computational ranking, prospective early-decision performance, direct scanner integration, or actual examination-time savings.
+
 \end{enumerate}
 
 The experimental evidence and its limitations are reported in Chapters 5 and 6.
 
 \section{Thesis Structure}
 
-This thesis is organized into seven chapters. Chapter 2 reviews the existing literature on fetal diffusion MRI, image artifacts, and automated quality assessment. Chapter 3 introduces the theoretical foundations of diffusion MRI, deep learning, image segmentation, and classification. Chapter 4 describes the dataset, preprocessing procedures, and methodology used to develop the 3D and 2D artifact-detection pipelines. Chapter 5 presents the experimental setup, evaluation procedures, and results obtained from both approaches, including their comparative analysis. Chapter 6 discusses the findings, methodological limitations, and implications of the results. Finally, Chapter 7 summarizes the main conclusions and outlines directions for future research.
+This thesis is organized into seven chapters.
+
+Chapter~1 introduces the clinical motivation, research problem, research objectives, and principal contributions.
+
+Chapter~2 reviews existing fetal MRI quality-assessment approaches, motion correction, deep learning-based segmentation and classification, and acquisition-oriented frameworks, establishing the research gap.
+
+Chapter~3 presents the theoretical foundations of antenatal imaging, MRI, diffusion imaging, image artifacts, machine learning, neural network architectures, model training, and evaluation principles.
+
+Chapter~4 describes the dataset, reference annotations, preprocessing, experimental partitioning, preliminary model development, implemented volumetric and slice-wise pipelines, dynamic-level decision strategies, and experimental evaluation protocols.
+
+Chapter~5 presents the experimental findings, including segmentation and classification performance, crop reliability, dynamic-level quality decisions, matched pipeline comparisons, and computational measurements.
+
+Chapter~6 discusses the findings, methodological limitations, and implications for automated fetal diffusion MRI quality assessment.
+
+Chapter~7 answers the research questions, summarizes the scientific and technical contributions, and outlines directions for future research.

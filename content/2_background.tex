@@ -993,6 +993,12 @@ In the present thesis, diffusion MRI is not used to estimate developmental bioma
 \subsection{Fetal Motion and Acquisition-Related Artifacts}
 \label{subsec:motion-artifact-theory}
 
+An MRI artifact is an unwanted alteration of the reconstructed image that does not faithfully represent the underlying anatomy or intended tissue contrast. Artifacts may affect image intensity, anatomical boundaries, spatial position, or structural visibility.
+
+In fetal MRI, spontaneous fetal movement and maternal respiration introduce additional challenges because the position of the examined anatomy may change during signal acquisition. Unlike cooperative adult subjects, fetal movement cannot be controlled through instructions.
+
+The appearance of motion-related artifacts depends on when movement occurs relative to diffusion encoding, spatial encoding, and signal readout \autocite{malamateniou2013motion,snoussi2025haitch}.
+
 Artifact mechanisms in diffusion MRI can be distinguished by whether they perturb the diffusion-encoded signal, the spatial correspondence of anatomy, or the image reconstruction. The following distinctions describe their physical and visual signatures rather than the published correction methods reviewed in Chapter 2 \autocite{malamateniou2013motion,snoussi2025haitch}.
 \begin{figure}[htbp]
     \centering
@@ -1020,16 +1026,59 @@ Artifact mechanisms in diffusion MRI can be distinguished by whether they pertur
 \paragraph{Motion-Induced Signal Dropout}
 Macroscopic displacement during diffusion sensitization can produce spatially varying phase changes across spins contributing to the measured signal. Incomplete signal coherence may cause localized attenuation or severe loss of intensity within an acquired diffusion-weighted slice \autocite{snoussi2025haitch}. Such dropout may obscure parts of the fetal brain even when other slices remain interpretable. It must be distinguished from the expected signal attenuation caused by diffusion weighting itself, described in Section~\ref{subsec:diffusion-fundamentals}.
 
+Signal dropout refers to an unintended reduction or loss of measurable signal within an image region. In fetal diffusion MRI, severe dropout can make anatomical structures partially or completely indistinguishable from their surroundings.
+
+However, reduced image intensity alone does not establish the presence of an artifact. As described in Section~\ref{subsec:diffusion-analysis}, increasing diffusion weighting can produce expected signal attenuation even in an artifact-free acquisition.
+
+Image noise must also be distinguished from signal dropout. Noise introduces unwanted fluctuations in measured intensity, whereas dropout describes a loss of the intended signal. Both may reduce anatomical visibility, but they arise through different mechanisms.
+
+Reliable quality assessment must therefore consider the spatial distribution of signal loss, anatomical visibility, and expected acquisition-dependent contrast rather than relying exclusively on absolute image intensity \autocite{lebihan1986ivim,snoussi2025haitch,avilesverdera2025heron}.
+
 \paragraph{Inter-Slice and Inter-Volume Motion}
+Motion in fetal diffusion MRI can be distinguished according to the stage of acquisition during which it occurs.
+
+\begin{itemize}
+    \item \textbf{Intra-slice motion:} movement occurring during the acquisition of an individual slice, potentially resulting in signal dropout, blurring, or other reconstruction errors.
+    \item \textbf{Inter-slice motion:} movement occurring between the acquisitions of neighboring slices, potentially producing discontinuities within the reconstructed volume.
+    \item \textbf{Inter-volume motion:} movement occurring between successive diffusion dynamics, potentially changing the anatomical correspondence between measurements acquired under different diffusion-encoding configurations.
+\end{itemize}
+
+These motion categories are not mutually exclusive, and more than one type of movement may occur during a single acquisition \autocite{malamateniou2013motion,snoussi2025haitch}.
+
 Movement between individually acquired slices changes the anatomical locations represented by their nominal spatial coordinates. Neighboring slices may consequently show discontinuous brain contours or inconsistent positions. Movement between diffusion volumes similarly alters correspondence among repeated or differently encoded measurements, even when each individual image retains recognizable anatomy \autocite{malamateniou2013motion}. Unlike signal dropout, this form of degradation is principally an inconsistency of spatial alignment.
 
 \paragraph{Susceptibility-Related Geometric Distortion}
 Off-resonance effects caused by magnetic field inhomogeneity can alter the relationship between acquired signal and reconstructed spatial position. Echo-planar imaging (EPI) is particularly sensitive along its phase-encoding direction, where the effective bandwidth is relatively low. Susceptibility differences involving maternal anatomy can therefore contribute to stretching, compression, or displacement of fetal-brain structures \autocite{snoussi2025haitch}. Anatomical contrast may remain recognizable despite inaccurate geometry.
 
-\paragraph{Ghosting and Other Acquisition-Related Degradation}
-Phase or amplitude inconsistencies between readout lines can generate displaced replicas of image structures. In EPI, mismatches between alternating readout lines may produce Nyquist ghosts; this sequence-specific mechanism should be supported by an additional technical citation at final bibliography review. Eddy-current-induced field perturbations can also cause distortion, while low signal-to-noise ratio reduces the visibility of anatomical detail.
+Geometric distortion differs from signal dropout because an anatomical structure may remain visible while appearing at an incorrect spatial position or with an altered shape.
 
-These mechanisms are not mutually exclusive. A single measurement may contain both signal loss and spatial misregistration, so the visible appearance of an artifact does not always uniquely determine its physical cause.
+For example, a fetal-brain region may appear compressed or displaced relative to its expected anatomical geometry.
+
+Although lower magnetic field strengths can reduce certain susceptibility-related distortions, they do not eliminate the effects of magnetic field inhomogeneity or fetal movement \autocite{lowfieldbody2023,snoussi2025haitch}.
+
+\paragraph{Ghosting, Blurring and Other Acquisition-Related Degradation}
+
+Ghosting refers to the appearance of displaced replicas of anatomical structures within the reconstructed image. These replicas may overlap with relevant anatomy and interfere with its interpretation.
+
+In echo-planar imaging, differences between alternating readout lines can produce a characteristic artifact known as Nyquist ghosting. This can arise from phase inconsistencies between odd and even echoes \autocite{buonocore1997ghost}.
+
+Blurring describes the loss of sharpness of anatomical boundaries and fine structural details. Movement during spatial encoding can introduce inconsistencies in the acquired k-space measurements, reducing the clarity of the reconstructed image \autocite{zaitsev2015motion}.
+
+Eddy currents generated by rapidly changing magnetic field gradients can additionally introduce unwanted magnetic field perturbations and geometric distortions. Low signal-to-noise ratio also reduces the visibility of anatomical detail.
+
+These mechanisms are not mutually exclusive. A single measurement may exhibit multiple forms of degradation, and visual appearance alone does not always establish the underlying physical cause.
+
+\paragraph{Artifact Characteristics in the Present Dataset}
+
+The artifact mechanisms described above represent established sources of MRI image degradation.
+
+Figure~\ref{fig:fetal_dmri_signal_loss} illustrates representative signal-loss appearances in fetal diffusion MRI images used to contextualize the present research.
+
+However, the available quality annotations distinguish Good, Artifact, and Uncertain dynamics rather than individual artifact mechanisms.
+
+Consequently, the prevalence of ghosting, blurring, geometric distortion, and other specific artifact subtypes cannot be established from the available annotations.
+
+The developed classification models therefore investigate acquisition-quality classification rather than the identification of individual physical artifact mechanisms.
 
 \subsection{Effects of Artifacts on Image Quality}
 \label{subsec:artifact-effects}
@@ -1039,8 +1088,32 @@ The practical consequence of an artifact depends on the information required for
 \paragraph{Anatomical Visibility and Brain Localization}
 Signal attenuation can obscure tissue boundaries, whereas spatial distortion changes their apparent geometry. In automated localization, an image with degraded boundaries may yield an incomplete, displaced, or missing brain mask. Region-of-interest extraction then operates on an altered representation: relevant anatomy may be excluded, or surrounding tissue may be included. These are possible consequences of degraded input, not proof that a particular segmentation error necessarily causes a classification error.
 
+In a segmentation-based artifact-detection pipeline, image degradation can affect both brain localization and the subsequent classification input.
+
+An empty predicted segmentation mask prevents bounding-box extraction and may therefore prevent artifact classification altogether.
+
+A nonempty but anatomically inaccurate mask may produce a technically valid crop that excludes relevant brain tissue or includes unrelated surrounding structures.
+
+Successful crop generation must therefore be distinguished from anatomically accurate brain localization.
+
+Furthermore, segmentation failure is not necessarily evidence of an imaging artifact. It may also arise from limited anatomical visibility, slice position, or insufficient segmentation-model generalization.
+
+The experimental relationship between inherited quality annotations, segmentation accuracy, and crop availability is investigated in Chapter~5.
+
 \paragraph{Reliability of Diffusion Measurements}
 Quantitative diffusion analysis combines signal observations obtained with different diffusion weightings and directions. If motion-related signal attenuation affects some observations, or if measurements no longer correspond to the same anatomical location, diffusion-model fitting can become unreliable \autocite{snoussi2025haitch}. Apparent diffusion coefficient, mean diffusivity, and fractional anisotropy estimates may be affected, but the direction and size of any bias depend on the corrupted data, model, and correction procedure.
+
+The influence of signal corruption can be illustrated using the simplified ADC estimation model introduced in Section~\ref{subsec:diffusion-analysis}.
+
+If an artifact reduces the diffusion-weighted signal while the reference signal remains unchanged, the resulting attenuation may be incorrectly interpreted as increased apparent diffusivity.
+
+This example describes an idealized measurement condition. When multiple measurements, reference images, and diffusion directions are affected, the resulting estimation bias may be more complex.
+
+In diffusion tensor imaging, inconsistent measurements can additionally influence the estimated principal diffusion directions and the derived MD and FA values.
+
+Errors in the estimated diffusion orientations may subsequently affect the trajectories reconstructed through tractography \autocite{snoussi2025haitch,jones2013diffusion}.
+
+These consequences establish the importance of reliable diffusion MRI quality assessment. However, the present research does not experimentally quantify improvements in diffusion parameter estimation or tractography resulting from artifact detection.
 
 \paragraph{Fitness for the Intended Assessment}
 Image usability is task-dependent rather than an intrinsic binary property of the acquisition. A binary acceptable-versus-artifact decision is therefore an operational simplification whose interpretation depends on the quality criterion being applied. The implications for classifier outputs and evaluation are considered below.
@@ -1052,6 +1125,18 @@ Beyond recognizing visible degradation, an automated system must produce decisio
 \paragraph{Evidence and Annotation Granularity}
 A mismatch between the granularity of available labels and the visual evidence in a classifier input can limit the interpretation of supervised predictions. The formal label-inheritance assumption and its statistical implications are addressed in Section~\ref{subsec:label-uncertainty-theory}.
 
+Consider a diffusion dynamic containing several anatomically interpretable slices and one severely degraded slice.
+
+If the complete dynamic receives an Artifact label, assigning that label to every constituent slice produces positive training targets even for slices that may not contain visible corruption.
+
+A slice-wise classifier may consequently encounter inputs whose visual characteristics do not fully correspond to their inherited quality targets.
+
+Conversely, an individual slice may contain degradation that is not explicitly identified by its parent-dynamic annotation.
+
+This distinction is particularly important when interpreting slice-level classification errors. Disagreement with an inherited annotation does not, by itself, establish disagreement with independently verified slice-level image quality.
+
+The available annotations therefore support weakly supervised slice-level classification rather than fully supervised identification of visible artifacts within individual slices.
+
 \paragraph{End-to-End Reliability}
 When classification follows segmentation and region extraction, evaluation of a classifier on reference crops does not characterize the complete automated system. An end-to-end assessment must account for the distribution of generated crops, failures that prevent predictions, and downstream decision rules. The image-level consequences of inaccurate localization were described in Section~\ref{subsec:artifact-effects}; the additional issue here is how those events are represented in system-level performance reporting.
 
@@ -1059,6 +1144,18 @@ When classification follows segmentation and region extraction, evaluation of a 
 Model scores require an explicit decision rule, and uncertainty about the score's interpretation matters when translating predictions into quality-control actions. The effects of class prevalence and threshold selection are defined in Section~\ref{sec:evaluation-theory} rather than repeated here.
 
 The distinction between image-level prediction, missing outputs, and dynamic-level quality decisions is especially important for sequential slice-wise processing. How such outputs are combined is a methodological choice to be tested in Chapters 4 and 5, not a property guaranteed by the classifier architecture.
+
+\paragraph{Quality Assessment and Reacquisition}
+
+During MRI acquisition, quality assessment can support decisions concerning whether an acquired measurement should be retained, repeated, or subjected to subsequent correction.
+
+Acquisition-oriented frameworks such as HERON investigate the identification and reacquisition of degraded fetal diffusion MRI measurements \autocite{avilesverdera2025heron,avilesverdera2026slicereacquisition}.
+
+For automated artifact detection, missed artifact-affected measurements may allow degraded data to enter subsequent processing, whereas incorrect artifact flags may lead to unnecessary reacquisition.
+
+The selection of an appropriate decision criterion therefore requires consideration of both detection reliability and the consequences of incorrect quality decisions.
+
+The present thesis investigates computational quality-assessment strategies through retrospective evaluation and offline sequential processing. Prospective scanner-controlled reacquisition and actual acquisition-time savings were not experimentally demonstrated.
 
 \section{Deep Learning for Medical Image Analysis}
 

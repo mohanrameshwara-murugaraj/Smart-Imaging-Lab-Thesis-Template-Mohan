@@ -1806,6 +1806,478 @@ Moreover, the use of pretrained initialization does not by itself establish impr
 
 Such a conclusion would require an appropriately controlled experimental comparison.
 
+\section{Model Training and Selection}
+\label{sec:model-training-theory}
+
+\subsection{Fundamentals of Neural Network Training}
+\label{subsec:neural-network-training}
+
+Neural network training is the process of adjusting learnable model parameters so that the network produces predictions that better correspond to the available reference targets.
+
+The training procedure generally consists of a sequence of forward computations, evaluation of prediction errors, calculation of gradients, and updates to model parameters.
+
+\paragraph*{Forward propagation.}
+
+During forward propagation, an input observation is passed through the successive layers of a neural network to generate a prediction.
+
+For fetal brain segmentation, the prediction consists of spatially resolved scores describing brain foreground.
+
+For artifact classification, the prediction consists of class scores corresponding to the available quality categories.
+
+\paragraph*{Loss function.}
+
+A loss function quantifies disagreement between model predictions and reference targets.
+
+For a training dataset containing $N$ observations, a general empirical training objective can be expressed as
+
+\begin{equation}
+\mathcal{L}(\theta)=
+\frac{1}{N}\sum_{i=1}^{N}
+\ell(f_{\theta}(\mathbf{x}_i),y_i),
+\end{equation}
+
+where $\ell$ denotes the loss associated with an individual observation, $f_{\theta}$ represents the model, and $\theta$ denotes its learnable parameters.
+
+Training seeks parameter values that reduce the selected objective.
+
+The loss function is not necessarily identical to the evaluation metric used to report model performance.
+
+For example, a segmentation network may minimize a differentiable loss function during training while its performance is evaluated using binary foreground overlap after thresholding.
+
+\paragraph*{Backpropagation and parameter updates.}
+
+Backpropagation calculates derivatives of the loss with respect to the learnable parameters by applying the chain rule through successive network operations.
+
+These derivatives, referred to as gradients, describe how changes in model parameters locally influence the training objective.
+
+An optimization algorithm uses these gradients to update the model parameters.
+
+A simplified gradient-descent update is given by
+
+\begin{equation}
+\theta_{t+1}
+=
+\theta_t-\eta\nabla_{\theta}\mathcal{L}(\theta_t),
+\end{equation}
+
+where $\theta_t$ represents the current parameter values, $\eta$ is the learning rate, and $\nabla_{\theta}\mathcal{L}$ denotes the gradient of the objective.
+
+This expression illustrates the basic optimization principle. More advanced optimizers modify the update using additional information about previous gradients \autocite{goodfellow2016deep,lecun2015deeplearning}.
+
+\paragraph*{Batch size, iteration and epoch.}
+
+A batch is a collection of training observations processed together during a training step.
+
+Batch size specifies the number of observations included in that collection.
+
+An iteration commonly refers to one training step involving a batch and its associated optimization operations.
+
+An epoch represents one complete traversal of the training observations under the configured sampling procedure.
+
+For illustration, a dataset containing 1,000 observations processed in batches of 20 requires 50 iterations per epoch, assuming each observation is used once and each batch produces one optimization update.
+
+Increasing the number of epochs allows additional parameter updates but does not necessarily improve performance on previously unseen data.
+
+\subsection{Loss Functions for Segmentation and Classification}
+\label{subsec:loss-functions-theory}
+
+The choice of loss function determines which prediction errors contribute to the optimization objective and how strongly those errors influence model parameter updates.
+
+\paragraph*{Binary cross-entropy loss.}
+
+Binary cross-entropy (BCE) measures disagreement between binary reference targets and predicted positive-class probabilities.
+
+For $N$ evaluated elements, it can be expressed as
+
+\begin{equation}
+\mathcal{L}_{\mathrm{BCE}}
+=
+-\frac{1}{N}\sum_{i=1}^{N}
+\left[
+y_i\log(p_i)
++
+(1-y_i)\log(1-p_i)
+\right],
+\end{equation}
+
+where $y_i\in\{0,1\}$ denotes the reference target and $p_i$ denotes the corresponding predicted positive-class probability.
+
+In binary brain segmentation, the evaluated elements correspond to individual pixels or voxels.
+
+The loss penalizes predictions that assign low probabilities to the correct reference class.
+
+Confident incorrect predictions receive larger penalties than less confident incorrect predictions.
+
+Practical implementations may compute BCE directly from logits using a numerically stable formulation rather than explicitly evaluating logarithms of probabilities \autocite{goodfellow2016deep}.
+
+\paragraph*{Dice loss.}
+
+Dice-based loss functions encourage spatial overlap between predicted foreground regions and reference segmentation masks.
+
+A differentiable soft Dice loss can be expressed as
+
+\begin{equation}
+\mathcal{L}_{\mathrm{Dice}}
+=
+1-
+\frac{
+2\sum_{i=1}^{N}p_i y_i+\epsilon
+}{
+\sum_{i=1}^{N}p_i+
+\sum_{i=1}^{N}y_i+\epsilon
+},
+\end{equation}
+
+where $p_i$ represents the predicted foreground probability, $y_i$ represents the binary reference target, and $\epsilon>0$ is a smoothing constant.
+
+Unlike Dice evaluation performed using binary predictions, soft Dice loss operates directly on continuous foreground probabilities.
+
+This distinction allows gradients to propagate through the predicted probabilities during network optimization.
+
+Dice-based objectives are particularly relevant to medical image segmentation when the anatomical foreground occupies only a small proportion of the complete image \autocite{milletari2016vnet,sudre2017generalised}.
+
+\paragraph*{Combined segmentation loss.}
+
+Binary cross-entropy evaluates prediction errors at individual image elements, whereas Dice loss emphasizes foreground overlap.
+
+Combining these objectives allows both aspects of segmentation quality to influence optimization.
+
+A general combined objective can be expressed as
+
+\begin{equation}
+\mathcal{L}_{\mathrm{combined}}
+=
+\lambda_{\mathrm{Dice}}\mathcal{L}_{\mathrm{Dice}}
++
+\lambda_{\mathrm{BCE}}\mathcal{L}_{\mathrm{BCE}},
+\end{equation}
+
+where the coefficients determine the relative contribution of each loss component.
+
+The developed MobileNetV3-Large U-Net used a combined Dice and BCE objective, as specified in Section~\ref{subsec:2d_segmentation_training}.
+
+In contrast, the preliminary custom 3D U-Net computed its Dice component after applying a hard threshold to the predicted probabilities.
+
+Because hard thresholding does not provide a useful gradient for standard backpropagation, the Dice component contributed to the reported numerical objective but did not provide the intended overlap-based optimization signal.
+
+The implementation and its limitations are described in Section~\ref{subsec:initial_3d_unet}.
+
+\paragraph*{Categorical cross-entropy.}
+
+For classification involving $K$ mutually exclusive classes, categorical cross-entropy can be expressed for one observation as
+
+\begin{equation}
+\mathcal{L}_{\mathrm{CE}}
+=
+-\sum_{k=1}^{K}y_k\log(p_k),
+\end{equation}
+
+where $y_k$ denotes the reference class indicator and $p_k$ denotes the predicted probability of class $k$.
+
+For an observation belonging to one reference class, this expression reduces to the negative logarithm of the predicted probability assigned to that class.
+
+Class weighting can modify the contribution of observations from different classes to the training objective.
+
+An early EfficientNet-B0 oracle-crop classifier used class-weighted cross-entropy, as documented in Section~\ref{subsec:2d_classifier_training}.
+
+The same configuration is not assumed to apply to every subsequently trained classifier.
+
+\paragraph*{Focal loss.}
+
+Focal loss modifies cross-entropy by reducing the relative contribution of examples that the model already classifies with high confidence.
+
+The general formulation for an individual observation is
+
+\begin{equation}
+\mathcal{L}_{\mathrm{focal}}
+=
+-\alpha_t(1-p_t)^{\gamma}\log(p_t),
+\end{equation}
+
+where $p_t$ denotes the predicted probability assigned to the reference class, $\alpha_t$ is a weighting factor, and $\gamma\geq0$ is the focusing parameter.
+
+When $\gamma=0$, the modulation factor becomes one and the expression reduces to an alpha-weighted cross-entropy objective.
+
+For positive values of $\gamma$, observations assigned high probabilities for their correct classes contribute relatively less to the loss \autocite{lin2017focal}.
+
+The documented 3D ResNet training implementation specified focal loss and weighted sampling.
+
+However, the exact loss configuration associated with every recovered classifier checkpoint could not be independently established.
+
+The corresponding experimental configuration is described in Section~\ref{subsec:3d_training_model_selection}.
+
+\subsection{Optimization and Training Configuration}
+\label{subsec:optimization-theory}
+
+\paragraph*{Learning rate.}
+
+The learning rate controls the scale of parameter updates during gradient-based optimization.
+
+An excessively large learning rate may produce unstable updates or prevent convergence toward a suitable solution.
+
+An excessively small learning rate may result in slow optimization.
+
+The learning rate is therefore an important training hyperparameter that influences how the model parameters evolve during training.
+
+\paragraph*{Adam optimizer.}
+
+Adam is an adaptive gradient-based optimization algorithm that maintains estimates of the first and second moments of the gradients.
+
+These estimates support parameter-specific adjustment of the optimization updates.
+
+Adam combines information about recent gradient directions and gradient magnitudes rather than using only the current gradient \autocite{kingma2015adam}.
+
+The preliminary custom 3D U-Net was trained using the Adam optimizer.
+
+\paragraph*{AdamW and weight decay.}
+
+Weight decay is a regularization mechanism that reduces the magnitude of model parameters during training.
+
+It can discourage unnecessarily large parameter values, although it does not guarantee improved generalization.
+
+AdamW extends the Adam optimization procedure by decoupling weight decay from the adaptive gradient-based update \autocite{loshchilov2019adamw}.
+
+The developed MobileNetV3-Large U-Net and the documented early EfficientNet-B0 baseline used AdamW optimization.
+
+\paragraph*{Learning-rate scheduling.}
+
+A learning-rate scheduler modifies the learning rate according to a predefined schedule or observed training behavior.
+
+For example, a plateau-based scheduler may reduce the learning rate when a monitored validation metric fails to improve for a specified number of epochs.
+
+The resulting smaller updates may allow further refinement of the model parameters.
+
+The MobileNetV3-Large U-Net training procedure used a plateau-based learning-rate scheduler that monitored validation Dice.
+
+\paragraph*{Gradient clipping.}
+
+Gradient clipping limits gradient magnitude before the optimizer updates model parameters.
+
+For a gradient vector $\mathbf{g}$ and a maximum permitted norm $c>0$, norm-based clipping can be expressed as
+
+\begin{equation}
+\widetilde{\mathbf{g}}=
+\begin{cases}
+\mathbf{g},
+& \|\mathbf{g}\|_2\leq c,\\
+\dfrac{c}{\|\mathbf{g}\|_2}\mathbf{g},
+& \|\mathbf{g}\|_2>c.
+\end{cases}
+\end{equation}
+
+This operation can limit excessively large gradients that may otherwise produce unstable parameter updates.
+
+Gradient clipping was included in the developed two-dimensional segmentation training configuration.
+
+The exact learning rates, weight-decay settings, batch sizes, and scheduler configurations used in the experiments are specified in Chapter~4.
+
+\subsection{Training, Validation and Test Partitions}
+\label{subsec:dataset-partition-theory}
+
+The evaluation of a machine learning model requires a distinction between the data used to learn model parameters and the data used to assess predictive performance.
+
+A conventional experimental design separates available observations into training, validation, and test partitions \autocite{james2021statistical}.
+
+\paragraph*{Training dataset.}
+
+The training dataset provides observations and reference targets used to estimate model parameters.
+
+During neural network training, predictions on these observations contribute to loss calculation, backpropagation, and optimization.
+
+Performance measured on the training dataset describes agreement with observations that influenced the learned parameters.
+
+It does not independently establish performance on previously unseen data.
+
+\paragraph*{Validation dataset.}
+
+The validation dataset is used during model development to assess performance outside the parameter-fitting observations.
+
+Validation results may guide the selection of architectures, hyperparameters, checkpoints, and decision thresholds.
+
+Under a conventional fixed-split design, validation observations do not directly contribute to gradient-based parameter updates.
+
+Nevertheless, repeated model-selection decisions based on validation results can influence the final model configuration.
+
+Validation performance should therefore not automatically be interpreted as an unbiased estimate of final test performance.
+
+\paragraph*{Test dataset.}
+
+The test dataset provides a separate population for evaluating the selected model and decision configuration.
+
+Its observations should remain excluded from parameter fitting and model-selection decisions.
+
+Selecting architectures, checkpoints, or classification thresholds according to test results compromises the independence of the reported test evaluation.
+
+A held-out test partition therefore provides evidence of generalization only within the population and experimental conditions represented by that partition.
+
+It does not independently establish performance across different hospitals, scanner systems, or acquisition protocols.
+
+\paragraph*{Subject-level partitioning and data leakage.}
+
+Data leakage occurs when information that should remain unavailable during model development influences the training or selection procedure.
+
+In medical imaging, multiple observations may originate from the same subject.
+
+As described in Section~\ref{subsec:mri-data-hierarchy}, a fetal diffusion MRI dataset can contain multiple dynamics and individual slices associated with one fetus.
+
+Randomly distributing these observations across different partitions may allow the model to encounter related anatomical structures during both training and evaluation.
+
+This can produce overly optimistic estimates of performance on previously unseen subjects \autocite{yagis2021leakage}.
+
+A subject-level split assigns all observations associated with a given subject to the same experimental partition.
+
+For subject-disjoint training, validation, and test populations, the corresponding subject sets must satisfy
+
+\begin{equation}
+\begin{aligned}
+\mathcal{S}_{\mathrm{train}}\cap\mathcal{S}_{\mathrm{val}}&=\varnothing,\\
+\mathcal{S}_{\mathrm{train}}\cap\mathcal{S}_{\mathrm{test}}&=\varnothing,\\
+\mathcal{S}_{\mathrm{val}}\cap\mathcal{S}_{\mathrm{test}}&=\varnothing.
+\end{aligned}
+\end{equation}
+
+Subject-level partitioning addresses overlap between related observations but does not eliminate every possible source of data leakage.
+
+Other potential sources include duplicate observations, preprocessing procedures fitted using evaluation data, and repeated selection based on test performance.
+
+\paragraph*{Stratified partitioning.}
+
+Stratification attempts to preserve the distribution of selected population characteristics across experimental partitions.
+
+For classification, the stratification variable may correspond to reference class membership.
+
+When multiple observations originate from one subject, stratification must be performed while respecting the required subject grouping.
+
+Preserving class proportions alone does not establish independence between partitions.
+
+In the developed two-dimensional experiments, subject-level partitioning was used, with stratification based on whether a subject included artifact-labelled observations.
+
+The earlier three-dimensional experiments used volume-entry or dynamic-level partitions that did not establish complete subject independence.
+
+The documented partitioning procedures and their evidential limitations are specified in Section~\ref{sec:data-preparation}.
+
+\subsection{Generalization and Regularization}
+\label{subsec:generalization-theory}
+
+Generalization describes the ability of a trained model to produce useful predictions for previously unseen observations.
+
+A low training loss does not necessarily indicate strong generalization because the model parameters have been optimized using the training observations \autocite{goodfellow2016deep,james2021statistical}.
+
+\paragraph*{Underfitting.}
+
+Underfitting occurs when a model fails to capture important relationships within the available training data.
+
+This may result from insufficient model capacity, inadequate optimization, unsuitable input features, or excessively restrictive regularization.
+
+Underfitting can lead to poor performance on both training and unseen observations.
+
+\paragraph*{Overfitting.}
+
+Overfitting occurs when a model learns relationships that are specific to its training observations but do not generalize adequately to unseen data.
+
+A common indication of overfitting is continued improvement in training loss accompanied by deteriorating validation performance.
+
+However, differences between training and validation behavior can also be influenced by population differences, augmentation, class distribution, and annotation uncertainty.
+
+Training and validation curves should therefore be interpreted together with the characteristics of the experimental partitions.
+
+\paragraph*{Regularization.}
+
+Regularization encompasses methods intended to reduce overfitting and improve generalization.
+
+Examples include weight decay, dropout, data augmentation, and early stopping.
+
+These approaches influence model optimization or the effective training distribution in different ways.
+
+Their effectiveness depends on the selected configuration, available data, and prediction objective.
+
+\paragraph*{Dropout.}
+
+Dropout randomly deactivates selected intermediate feature responses during training.
+
+This discourages the network from relying excessively on particular feature combinations.
+
+During standard inference, dropout is disabled, allowing the complete learned representation to contribute to the prediction.
+
+\paragraph*{Data augmentation.}
+
+Data augmentation generates modified training observations through transformations intended to preserve the relevant reference targets.
+
+For medical image segmentation, geometric transformations may include rotation, translation, scaling, or flipping.
+
+Corresponding geometric transformations must be applied consistently to the MRI image and its reference segmentation mask to preserve spatial correspondence.
+
+Intensity transformations may introduce controlled variations in signal magnitude or noise without changing the anatomical mask.
+
+Augmentation transformations should remain appropriate to the imaging modality and prediction objective.
+
+In artifact classification, transformations that introduce or remove relevant degradation may alter the validity of the original quality label.
+
+Data augmentation increases the variability of training observations but does not generate additional independent subjects.
+
+The developed two-dimensional segmentation pipeline applied geometric and intensity augmentation to training observations only, as described in Section~\ref{subsec:2d_segmentation_training}.
+
+\subsection{Checkpoint Selection and Early Stopping}
+\label{subsec:model-selection-theory}
+
+A model checkpoint is a saved representation of the network parameters at a particular stage of training.
+
+Depending on the implementation, a checkpoint may additionally contain optimizer states, training configuration, and performance measurements.
+
+Saving checkpoints allows selected model parameters to be restored for subsequent evaluation or inference.
+
+\paragraph*{Validation-based checkpoint selection.}
+
+The final training epoch does not necessarily produce the model with the best validation performance.
+
+When model selection is based on maximizing a validation metric $M_{\mathrm{val}}$, the selected epoch can be expressed as
+
+\begin{equation}
+e^{*}
+=
+\underset{e\in\{1,\ldots,E\}}
+{\operatorname{argmax}}\,
+M_{\mathrm{val}}(e),
+\end{equation}
+
+where $E$ denotes the number of completed training epochs.
+
+When selection is based on validation loss, the corresponding objective is instead to identify the epoch minimizing that loss.
+
+Different selection criteria can identify different checkpoints.
+
+For segmentation, validation Dice may be used to prioritize foreground overlap.
+
+For artifact classification, metrics such as F1-score, sensitivity, or precision--recall performance may be more informative than accuracy when artifact-positive observations are comparatively uncommon.
+
+The selection criterion should reflect the intended prediction objective and be established independently of the final test evaluation.
+
+\paragraph*{Early stopping.}
+
+Early stopping terminates training when a monitored validation criterion fails to improve over a specified period.
+
+This period is commonly referred to as patience.
+
+Early stopping can reduce unnecessary optimization and limit further fitting to the training observations.
+
+The checkpoint associated with the best monitored validation performance may subsequently be restored rather than using the parameters from the final training epoch.
+
+Early stopping does not guarantee optimal generalization or eliminate the need for independent test evaluation \autocite{goodfellow2016deep}.
+
+\paragraph*{Model selection in the present research.}
+
+The developed MobileNetV3-Large U-Net used validation Dice for checkpoint selection.
+
+The documented 3D ResNet training script specified Artifact-class F1-score as its checkpoint-selection criterion.
+
+The early EfficientNet-B0 oracle-crop baseline used validation precision--recall performance for model selection.
+
+These criteria reflect the different objectives of segmentation and artifact classification.
+
+However, the exact selected checkpoints and their relationships to subsequent prediction exports were not independently established for every historical experiment.
+
+The documented training configurations are presented in Chapter~4, while the recovered training histories and their evidential limitations are reported in Chapter~5.
+
 \section{Model Evaluation Principles}
 \label{sec:evaluation-theory}
 
@@ -1853,7 +2325,7 @@ When both masks are empty, the conventional Dice and IoU expressions have zero d
 \subsection{Classification Evaluation Metrics}
 \label{subsec:classification-metrics-theory}
 
-For binary artifact classification, the positive class denotes an artifact-corrupted observation and the negative class an acceptable observation. The evaluation unit may be an individual slice or an entire diffusion dynamic; the meaning of a metric depends on that unit. The confusion matrix is represented here with reference classes as rows and predicted classes as columns:
+For binary artifact classification, the positive reference class denotes an Artifact-labelled observation, while the negative reference class denotes a Good-labelled observation. The correspondence between these labels and independently verified visible corruption depends on the annotation granularity. The evaluation unit may be an individual slice or an entire diffusion dynamic; the meaning of a metric depends on that unit. The confusion matrix is represented here with reference classes as rows and predicted classes as columns:
 \begin{equation}
 \mathbf{C}=
 \begin{bmatrix}
@@ -1861,7 +2333,7 @@ TN & FP\\
 FN & TP
 \end{bmatrix}.
 \end{equation}
-A true positive identifies a corrupted observation correctly; a false negative misses a corrupted observation. A false positive flags an acceptable observation, and a true negative correctly retains an acceptable observation.
+A true positive is an Artifact prediction for an Artifact-labelled observation; a false negative is a Good prediction for an Artifact-labelled observation. A false positive is an Artifact prediction for a Good-labelled observation, and a true negative is a Good prediction for a Good-labelled observation.
 
 \paragraph{Accuracy, Precision, and F1-Score}
 Accuracy is the proportion of all predictions that are correct:
@@ -1872,7 +2344,7 @@ Precision, or positive predictive value, is the proportion of predictions flagge
 \begin{equation}
 \mathrm{Precision}=\frac{TP}{TP+FP}.
 \end{equation}
-Recall and specificity retain the mathematical definitions in Section~\ref{subsec:segmentation-metrics-theory}, but refer here to corrupted and acceptable observations instead of foreground and background elements. A false negative represents missed corruption; a false positive represents unnecessary rejection of an observation considered acceptable by the reference labels.
+Recall and specificity retain the mathematical definitions in Section~\ref{subsec:segmentation-metrics-theory}, but refer here to Artifact-labelled and Good-labelled observations instead of foreground and background elements. False negatives and false positives describe disagreement with these reference labels; their interpretation as missed corruption or unnecessary rejection depends on annotation granularity.
 
 The F1-score combines precision and recall through their harmonic mean:
 \begin{equation}
@@ -1929,7 +2401,11 @@ without establishing that $y_{d,s}=Y_d$ for every slice.
 Such labels are not automatically incorrect: the underlying slice-level status can be unknown, and some degradation may only be identifiable across multiple images. Metrics calculated against inherited targets quantify agreement with those targets, not necessarily with independently established slice-level artifact status. Class reweighting does not resolve this uncertainty.
 
 \paragraph{Evaluation Independence}
-Slices drawn from the same dynamic or examination can share anatomy and acquisition conditions. Consequently, distributing related observations across training and test sets may yield optimistic generalization estimates. Evaluation on unseen slices, dynamics, examinations, and subjects supports different claims, and the grouping used to construct each split must be documented. Statistical uncertainty may also be understated when correlated slices are treated as independent observations.
+As described in Section~\ref{subsec:dataset-partition-theory}, the grouping used to construct experimental partitions determines the level at which generalization can be evaluated.
+
+Statistical uncertainty may additionally be understated when correlated slices or dynamics are treated as independent observations.
+
+Evaluation results must therefore be interpreted with consideration of both partition independence and the statistical dependence of observations.
 
 The actual label inheritance, data splits, and training choices in this thesis are described in Chapter 4. Their effects on the interpretation of reported results are discussed in Chapters 5 and 6.
 

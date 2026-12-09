@@ -559,13 +559,51 @@ The corresponding implementation procedures are described in Section~\ref{sec:da
 
 Diffusion magnetic resonance imaging (dMRI) is an MRI technique that provides information about tissue microstructure by measuring signal changes associated with the microscopic displacement of water molecules. Unlike conventional anatomical MRI, in which image contrast primarily reflects properties such as proton density and relaxation times, diffusion MRI introduces sensitivity to molecular motion. The resulting measurements provide indirect information about the microscopic environment within biological tissues \autocite{lebihan1986ivim,basser1994tensor}.
 
+\paragraph*{Molecular diffusion and tissue microstructure.}
+
+Diffusion describes the microscopic displacement of molecules arising from thermal motion. Water molecules within biological tissues continuously undergo random movement, even when the tissue itself remains stationary.
+
+Diffusion magnetic resonance imaging does not directly observe the individual trajectories of these molecules. Instead, it measures the collective effects of molecular displacement on the magnetic resonance signal.
+
+The magnitude and directional characteristics of this displacement depend on the microscopic environment through which water molecules move. Consequently, diffusion-sensitive measurements can provide indirect information about tissue organization at spatial scales smaller than the dimensions of the acquired MRI voxels \autocite{lebihan1986ivim,lebihan2001dti}.
+
 The physical process underlying diffusion is the random thermal movement of molecules, commonly referred to as Brownian motion. In an unrestricted environment, water molecules move randomly in different directions, producing a statistical distribution of displacements over time. For ideal isotropic diffusion in three dimensions, the mean squared displacement is given by
 \begin{equation}
 \langle r^2(t)\rangle = 6Dt,
 \end{equation}
 where $\langle r^2(t)\rangle$ represents the mean squared molecular displacement, $D$ is the diffusion coefficient, and $t$ is the diffusion time. This relationship describes unrestricted diffusion under a simple physical model. In biological tissues, molecular displacement is influenced by cell membranes, tissue compartments, and other microscopic structures.
 
+The mean squared displacement describes a statistical property of a population of molecules rather than the trajectory of an individual molecule.
+
+For example, under the idealized free-diffusion model, increasing the observation time increases the mean squared displacement. Individual molecules nevertheless continue to move randomly rather than following a predetermined direction.
+
+In biological tissues, this simplified relationship must be interpreted with consideration of cellular boundaries, molecular interactions, and the observation time of the diffusion measurement.
+
 The diffusion of water within biological tissue is therefore more complex than diffusion in a homogeneous fluid. Cellular organization and microscopic boundaries can restrict or hinder molecular displacement. Furthermore, diffusion may depend on direction because tissue structures are not necessarily distributed uniformly. In organized white matter, for example, the arrangement of axonal structures can produce direction-dependent diffusion properties. These characteristics make diffusion MRI useful for investigating tissue organization and structural development \autocite{basser1994tensor}.
+
+\paragraph*{Free, hindered and restricted diffusion.}
+
+Free diffusion describes molecular displacement in an idealized environment without significant confining boundaries.
+
+Within biological tissues, molecular displacement may instead be hindered or restricted by surrounding microstructures.
+
+Hindered diffusion describes a reduction in effective molecular displacement associated with obstacles, complex pathways, and other interactions within the tissue environment.
+
+Restricted diffusion occurs when physical boundaries confine molecular displacement over the relevant observation time.
+
+These descriptions are conceptual distinctions. Biological tissues can contain multiple interacting water compartments, and the measured diffusion signal does not necessarily permit these contributions to be uniquely separated \autocite{lebihan2001dti,jones2013diffusion}.
+
+\paragraph*{Isotropic and anisotropic diffusion.}
+
+Isotropic diffusion describes diffusion behavior that is statistically equivalent in different spatial directions.
+
+Anisotropic diffusion describes diffusion behavior that depends on the measurement direction.
+
+For example, the structural organization of cerebral white matter can produce greater apparent diffusion along some directions than along others.
+
+The distinction between isotropic and anisotropic diffusion is therefore relevant to investigations of tissue organization.
+
+Importantly, anisotropy is an indirect property of the measured diffusion behavior and should not be interpreted as a direct measurement of individual axons or a uniquely determined measure of tissue health \autocite{basser1994tensor,jones2013diffusion}.
 
 Diffusion sensitivity in MRI is generated by applying magnetic field gradients that cause the accumulated phase of the magnetic resonance signal to depend on molecular displacement. When water molecules move between the application of diffusion-sensitizing gradients, their phase evolution is altered. The resulting incomplete rephasing produces attenuation of the measured signal. The use of pulsed magnetic field gradients for measuring diffusion was established by Stejskal and Tanner \autocite{stejskal1965diffusion}.
 
@@ -579,6 +617,8 @@ As diffusion weighting increases, the signal generally decreases, with the amoun
 
 Diffusion properties may also vary with spatial direction. Diffusion tensor imaging (DTI) represents this directional dependence using a symmetric second-order tensor, allowing diffusion measurements to be characterized in three dimensions. Tensor-derived quantities such as mean diffusivity and fractional anisotropy summarize different aspects of the measured diffusion behavior \autocite{basser1994tensor}. These quantities are relevant to the study of tissue organization, although their reliable estimation depends on the quality and consistency of the acquired diffusion measurements.
 
+The estimation and interpretation of these parameters are discussed in Section~\ref{subsec:diffusion-analysis}.
+
 An important distinction must be made between microscopic diffusion and macroscopic movement during image acquisition. Diffusion MRI is designed to measure signal effects caused by molecular displacement, but the applied diffusion gradients are also sensitive to larger-scale motion. Movement of the subject during acquisition can therefore produce signal changes that are unrelated to the underlying tissue microstructure. In fetal diffusion MRI, this presents an important challenge because motion-related signal degradation may interfere with the interpretation of diffusion-weighted images \autocite{malamateniou2013motion,snoussi2025haitch}.
 
 The distinction between molecular displacement and bulk motion is especially important when interpreting diffusion signal attenuation.
@@ -588,7 +628,23 @@ The distinction between molecular displacement and bulk motion is especially imp
 
 Diffusion-weighted image acquisition implements the sensitivity to molecular motion described in Section~\ref{subsec:diffusion-fundamentals} through the timing, amplitude and orientation of diffusion-encoding gradients \autocite{stejskal1965diffusion,basser1994tensor}.
 
+Diffusion-weighted imaging (DWI) refers to the acquisition of MRI measurements whose signal intensity is sensitized to molecular diffusion.
+
+Diffusion magnetic resonance imaging (dMRI) is a broader term encompassing diffusion-sensitive image acquisition and the methods used to characterize and interpret the resulting measurements.
+
+A diffusion-weighted image contains signal intensities acquired under a particular diffusion-encoding configuration. Quantitative diffusion analysis may subsequently combine multiple such images to estimate parameters describing apparent diffusion behavior.
+
+The distinction is relevant to the present research because the developed artifact-detection models operate on reconstructed diffusion MRI images rather than on fitted diffusion tensor or tractography representations.
+
 A widely used approach to diffusion encoding is the pulsed-gradient spin-echo (PGSE) sequence introduced by Stejskal and Tanner \autocite{stejskal1965diffusion}. In its conventional implementation, two diffusion-sensitizing gradient pulses are applied on opposite sides of a 180-degree refocusing radiofrequency pulse. The first gradient introduces position-dependent phase shifts, while the second gradient compensates for these shifts when the spins remain stationary. If water molecules move between the gradient pulses, complete phase rephasing does not occur, producing attenuation of the measured signal.
+
+The phase of a magnetic resonance signal describes the relative position within its oscillatory cycle.
+
+During diffusion encoding, the first gradient introduces a spatially dependent phase change. For stationary spins, the effective phase changes associated with the gradient pair can be compensated under idealized conditions.
+
+Molecular displacement between the gradient pulses changes the spatial positions at which the spins experience the applied gradients. The resulting distribution of residual phase changes reduces the coherence of the combined signal.
+
+The measured diffusion-related signal attenuation therefore arises from the collective behavior of many contributing spins rather than from the direct observation of individual molecules \autocite{stejskal1965diffusion,lebihan2001dti}.
 
 The degree of diffusion sensitization is characterized by the b-value, which incorporates the strength and timing of the applied diffusion gradients. For an idealized Stejskal--Tanner sequence using rectangular gradient pulses, the b-value is expressed as
 \begin{equation}
@@ -596,11 +652,60 @@ b = \gamma^2 G^2 \delta^2 \left(\Delta-\frac{\delta}{3}\right),
 \end{equation}
 where $\gamma$ represents the gyromagnetic ratio, $G$ is the diffusion-gradient amplitude, $\delta$ is the duration of each gradient pulse, and $\Delta$ is the time interval between the onset of the two diffusion-gradient pulses. The b-value is commonly expressed in $\mathrm{s/mm^2}$ and describes the sensitivity of the acquired signal to molecular diffusion \autocite{stejskal1965diffusion}.
 
+For the idealized rectangular-gradient sequence, the b-value increases with the square of the gradient amplitude when the other parameters remain fixed.
+
+It also depends on the gradient duration and the separation between the diffusion-encoding pulses.
+
+The b-value should therefore not be interpreted simply as the magnetic field strength of the MRI scanner.
+
+It describes diffusion sensitization associated with the acquisition gradient configuration, whereas the main magnetic field strength $B_0$ describes the static magnetic field of the imaging system.
+
+The b-value and the apparent diffusion coefficient have complementary units of $\mathrm{s/mm^2}$ and $\mathrm{mm^2/s}$, respectively. Their product in the monoexponential signal model is dimensionless.
+
 Higher b-values increase diffusion weighting, resulting in greater signal attenuation for a given diffusion coefficient. Although stronger diffusion weighting can increase sensitivity to tissue microstructure, it also reduces the available signal and may decrease the signal-to-noise ratio (SNR). Achieving higher b-values may additionally require stronger gradient amplitudes or longer diffusion-encoding intervals, depending on the capabilities of the MRI system. These factors influence the choice of acquisition parameters and the balance between diffusion sensitivity, image quality, and acquisition duration \autocite{snoussi2025haitch}.
 
 Diffusion MRI acquisitions commonly include reference images acquired with little or no diffusion weighting, often denoted by $b=0$, together with images acquired at one or more nonzero b-values. The reference measurements provide a basis for examining diffusion-dependent signal attenuation. When multiple b-values are acquired, the resulting measurements can also support the estimation of diffusion parameters using appropriate mathematical models.
 
-In addition to diffusion-weighting strength, the direction of the applied gradients is an important acquisition parameter. Diffusion gradients can be applied along different spatial directions to investigate directional variations in water displacement. Acquiring measurements along multiple directions enables the characterization of anisotropic diffusion, which is particularly relevant in organized tissues such as cerebral white matter. For diffusion tensor imaging, at least six non-collinear diffusion-encoding directions are required to estimate the six independent components of a symmetric diffusion tensor, together with suitable reference measurements \autocite{basser1994tensor}.
+A nominal $b=0$ image provides a reference measurement without intentionally applied diffusion weighting. It still contains contrast arising from tissue properties and the underlying MRI acquisition sequence.
+
+Comparing diffusion-weighted measurements with this reference helps characterize the additional signal attenuation associated with diffusion sensitization.
+
+A group of measurements obtained at approximately the same nonzero b-value is commonly referred to as a diffusion shell.
+
+Acquisitions containing measurements at multiple nonzero b-values are commonly described as multi-shell acquisitions.
+
+Different shells provide information about signal attenuation at different diffusion weightings. The amount of directional information available within or across shells depends on the corresponding diffusion-encoding directions \autocite{lebihan2001dti,snoussi2025haitch}.
+
+\paragraph*{Diffusion-encoding directions.}
+
+While the b-value describes the magnitude of diffusion weighting, a diffusion-encoding direction specifies the spatial direction along which the signal is sensitized to molecular displacement.
+
+For conventional linear diffusion encoding with nonzero diffusion weighting, this direction can be represented by a three-component vector, commonly referred to as a b-vector:
+
+\begin{equation}
+\mathbf{g} =
+\begin{bmatrix}
+g_x\\
+g_y\\
+g_z
+\end{bmatrix},
+\qquad
+\|\mathbf{g}\|_2=1.
+\end{equation}
+
+The components $g_x$, $g_y$, and $g_z$ describe the encoding direction relative to the corresponding coordinate convention.
+
+For nominal non-diffusion-weighted volumes, a zero vector may be used in the associated metadata.
+
+For illustration, the vectors $(1,0,0)$, $(0,1,0)$, and $(0,0,1)$ describe three orthogonal directions in a selected coordinate system.
+
+A b-vector specifies an acquisition direction rather than the direction of fetal movement or a directly observed orientation of a nerve fiber.
+
+The diffusion-encoding directions must remain associated with their corresponding image volumes. When image orientations are transformed, the corresponding gradient information must be handled consistently with the applicable coordinate convention.
+
+As introduced in Section~\ref{subsec:mri-data-hierarchy}, the BIDS specification describes the use of accompanying \texttt{.bval} and \texttt{.bvec} files for storing these acquisition parameters \autocite{bids_mri_specification}.
+
+In addition to diffusion-weighting strength, the direction of the applied gradients is an important acquisition parameter. Diffusion gradients can be applied along different spatial directions to investigate directional variations in water displacement. Acquiring measurements along multiple directions enables the characterization of anisotropic diffusion, which is particularly relevant in organized tissues such as cerebral white matter. For diffusion tensor imaging, at least six suitably independent diffusion-encoding directions are required, together with appropriate reference measurements, to estimate the six independent components of a general symmetric diffusion tensor. The corresponding tensor-fitting design must contain sufficient independent information. Merely acquiring additional measurements along the same directions does not necessarily satisfy this requirement \autocite{basser1994tensor,lebihan2001dti}.
 
 Diffusion-weighted imaging is frequently performed using single-shot spin-echo echo-planar imaging (SE-EPI). In this acquisition strategy, diffusion preparation is followed by rapid collection of spatially encoded signal measurements. The use of single-shot EPI reduces the duration of individual image readouts and is advantageous in applications where movement is difficult to control. However, the sequence remains sensitive to magnetic field inhomogeneities, geometric distortions, and motion during diffusion encoding \autocite{snoussi2025haitch,avilesverdera2025heron}.
 
@@ -610,7 +715,259 @@ Motion during diffusion preparation and movement between acquired slices represe
 
 Diffusion images can be stored as two-dimensional slices grouped by diffusion weighting and direction. The precise organization of the experimental data used here is described in Chapter 4.
 
-Section~\ref{subsec:diffusion-fetal-brain} considers the application of these measurements to fetal-brain development.
+Section~\ref{subsec:diffusion-analysis} introduces quantitative diffusion analysis, Section~\ref{subsec:diffusion-tractography} describes tractography, and Section~\ref{subsec:diffusion-fetal-brain} considers their application to fetal-brain development.
+
+\subsection{Diffusion MRI Analysis}
+\label{subsec:diffusion-analysis}
+
+Diffusion MRI analysis aims to derive quantitative descriptions of apparent water diffusion from measurements acquired under different diffusion-encoding configurations.
+
+Unlike conventional visual image interpretation, quantitative diffusion analysis combines multiple signal measurements using an explicit mathematical model.
+
+The resulting parameter estimates may provide information about tissue organization and microstructure, although their biological interpretation depends on the underlying model, acquisition protocol, and quality of the measured data \autocite{basser1994tensor,lebihan2001dti}.
+
+\paragraph*{Apparent diffusion coefficient.}
+
+The apparent diffusion coefficient (ADC) characterizes the diffusion-related signal attenuation observed under a specified acquisition and modeling configuration.
+
+As described in Section~\ref{subsec:diffusion-fundamentals}, the simplified monoexponential model relates the diffusion-weighted signal to its reference measurement.
+
+For a nominal $b=0$ reference measurement and one nonzero diffusion weighting, the ADC can be estimated by rearranging the signal model:
+
+\begin{equation}
+ADC =
+-\frac{1}{b}
+\ln\left(\frac{S(b)}{S_0}\right),
+\qquad
+b>0,
+\end{equation}
+
+where $S_0$ is the positive reference signal intensity, $S(b)$ is the positive diffusion-weighted signal intensity, and $b$ denotes the applied diffusion weighting.
+
+This expression represents an idealized two-point estimate. When several measurements are available, an appropriate fitting procedure can be applied to estimate the parameters.
+
+For illustration, consider a reference signal intensity of 100 arbitrary units and a diffusion-weighted signal intensity of 50 arbitrary units at
+
+\[
+b=600\,\mathrm{s/mm^2}.
+\]
+
+The corresponding apparent diffusion coefficient is approximately
+
+\[
+ADC =
+-\frac{\ln(0.5)}{600}
+\approx 1.16\times10^{-3}\,\mathrm{mm^2/s}.
+\]
+
+This calculation is illustrative and does not represent a measurement from the experimental dataset.
+
+Under the simplified model, a greater ADC produces greater signal attenuation at a fixed b-value.
+
+However, ADC depends on the selected acquisition conditions and model assumptions. In biological tissues, it should not be interpreted as a direct measurement of unrestricted molecular diffusion or as a unique descriptor of tissue pathology \autocite{lebihan1986ivim,jones2013diffusion}.
+
+\paragraph*{Diffusion tensor imaging.}
+
+A scalar ADC estimate does not fully describe the directional dependence of diffusion in anisotropic tissue.
+
+Diffusion tensor imaging (DTI) extends the diffusion model by representing the apparent diffusion behavior using a symmetric second-order tensor.
+
+In three spatial dimensions, the diffusion tensor can be expressed as
+
+\begin{equation}
+\mathbf{D} =
+\begin{bmatrix}
+D_{xx} & D_{xy} & D_{xz}\\
+D_{xy} & D_{yy} & D_{yz}\\
+D_{xz} & D_{yz} & D_{zz}
+\end{bmatrix},
+\end{equation}
+
+where the matrix components describe the modeled diffusion behavior relative to a selected coordinate system.
+
+Because the tensor is symmetric, it contains six independent components.
+
+The diffusion-weighted signal under the conventional tensor model can be represented as
+
+\begin{equation}
+S(b,\mathbf{g}) =
+S_0
+\exp\left(
+-b\,\mathbf{g}^{\mathsf{T}}
+\mathbf{D}\mathbf{g}
+\right),
+\end{equation}
+
+where $\mathbf{g}$ denotes a unit diffusion-encoding direction and $\mathbf{D}$ denotes the diffusion tensor.
+
+The expression
+
+\[
+\mathbf{g}^{\mathsf{T}}
+\mathbf{D}\mathbf{g}
+\]
+
+represents the modeled apparent diffusivity along the selected direction.
+
+Estimating the tensor requires diffusion measurements that provide sufficient independent directional information.
+
+DTI therefore introduces a directional representation of apparent diffusion rather than describing the tissue using only a single scalar diffusion parameter \autocite{basser1994tensor,lebihan2001dti}.
+
+\paragraph*{Principal diffusion directions.}
+
+The diffusion tensor can be decomposed into three eigenvalues and corresponding eigenvectors.
+
+The eigenvalues, denoted by $\lambda_1$, $\lambda_2$, and $\lambda_3$, describe the principal modeled diffusivities.
+
+The associated eigenvectors describe the corresponding principal directions.
+
+For a physically meaningful positive semidefinite diffusion tensor, the eigenvalues are nonnegative and may be ordered as
+
+\[
+\lambda_1\geq\lambda_2\geq\lambda_3\geq0.
+\]
+
+A diffusion tensor can be visualized conceptually using an ellipsoid.
+
+When the three principal diffusivities are equal and positive, the representation is spherical, indicating isotropic diffusion under the tensor model.
+
+When the principal diffusivities differ, the ellipsoid becomes directionally dependent.
+
+The direction associated with the largest eigenvalue, when unique, is commonly referred to as the principal diffusion direction.
+
+Although this direction may reflect local tissue organization, it does not necessarily correspond to a uniquely defined anatomical fiber direction, particularly in regions containing complex or crossing fiber populations \autocite{basser1994tensor,jones2013diffusion}.
+
+\paragraph*{Mean diffusivity.}
+
+Mean diffusivity (MD) summarizes the average magnitude of the three principal diffusivities.
+
+It is defined as
+
+\begin{equation}
+MD =
+\frac{\lambda_1+\lambda_2+\lambda_3}{3}.
+\end{equation}
+
+MD is expressed in $\mathrm{mm^2/s}$.
+
+It provides a scalar description of the average diffusion magnitude represented by the fitted tensor.
+
+Two regions can have identical mean diffusivity despite having different directional diffusion characteristics.
+
+Consequently, MD does not independently describe the extent of diffusion anisotropy or the orientation of the principal diffusion directions \autocite{basser1996quantitative}.
+
+\paragraph*{Fractional anisotropy.}
+
+Fractional anisotropy (FA) describes the degree to which the principal diffusivities differ from one another.
+
+For a nonzero diffusion tensor, FA is commonly defined as
+
+\begin{equation}
+FA =
+\sqrt{\frac{3}{2}}
+\sqrt{
+\frac{
+(\lambda_1-MD)^2+
+(\lambda_2-MD)^2+
+(\lambda_3-MD)^2
+}{
+\lambda_1^2+\lambda_2^2+\lambda_3^2
+}
+}.
+\end{equation}
+
+For nonnegative eigenvalues, FA is dimensionless and lies between zero and one.
+
+A value of zero represents equal principal diffusivities, provided that the tensor is nonzero.
+
+A value approaching one represents increasingly strong anisotropy under the tensor model. The limiting value of one occurs when only one principal diffusivity is nonzero.
+
+These interpretations describe mathematical properties of the estimated tensor.
+
+High FA does not necessarily indicate healthy tissue, and low FA does not necessarily indicate abnormal tissue.
+
+Developmental processes, tissue organization, crossing fiber populations, partial-volume effects, noise, and model-fitting limitations may all influence the resulting estimates \autocite{basser1996quantitative,jones2013diffusion}.
+
+\paragraph*{Interpretation of quantitative diffusion measurements.}
+
+ADC, MD, and FA describe different aspects of apparent diffusion behavior.
+
+Their interpretation must account for the acquisition protocol, diffusion model, tissue characteristics, and quality of the input measurements.
+
+Signal attenuation caused by image artifacts may be incorrectly attributed to molecular diffusion during model fitting.
+
+Similarly, spatial displacement between measurements may cause signals from different anatomical locations to be combined within the same estimation procedure.
+
+These effects can compromise quantitative diffusion measurements, although the direction and magnitude of the resulting bias depend on the affected observations and the estimation method.
+
+The corresponding image-quality challenges are considered in Section~\ref{sec:artifact-theory}.
+
+The published low-field acquisition protocol described in Chapter~4 used multiple b-values with three orthogonal diffusion-encoding directions per nonzero b-value \autocite{avilesverdera2025heron}.
+
+The number of diffusion weightings should not be confused with the number of independent diffusion-encoding directions.
+
+If the same three orthogonal directions are repeated across different b-values, the measurements do not provide sufficient independent directional information to estimate all six components of a general diffusion tensor without additional assumptions.
+
+The original gradient table was not independently verified in the present analysis. Consequently, the suitability of the experimental dataset for unrestricted full-tensor estimation or tensor-based tractography is not established by this thesis.
+
+These considerations do not prevent the use of the reconstructed diffusion-weighted images for the investigated segmentation and artifact-classification tasks.
+
+The quantitative diffusion parameters introduced in this subsection provide theoretical background. Their estimation and validation were not performed as experimental endpoints of the present artifact-detection research.
+
+\subsection{Diffusion MRI Tractography}
+\label{subsec:diffusion-tractography}
+
+Diffusion MRI tractography is a computational technique used to reconstruct possible trajectories of white matter pathways from the directional information contained in diffusion MRI measurements.
+
+White matter contains organized populations of axons that contribute to communication between different regions of the brain.
+
+The microscopic organization of these structures influences the directional properties of water diffusion.
+
+Tractography exploits this relationship to estimate pathways that are consistent with the local diffusion orientations derived from an appropriate mathematical model \autocite{lebihan2001dti,christiaens2019inutero}.
+
+\paragraph*{Principle of pathway reconstruction.}
+
+In conventional tensor-based tractography, the principal diffusion direction estimated within each voxel can provide information about the local orientation of diffusion.
+
+A tracking algorithm begins from selected starting locations, commonly referred to as seed points, and propagates trajectories through neighboring spatial regions according to the estimated local diffusion orientations.
+
+The resulting computational trajectories are commonly referred to as streamlines.
+
+The tracking procedure may incorporate termination criteria based on anatomical boundaries, directional changes, diffusion properties, or other model-dependent conditions.
+
+More advanced tractography approaches can use diffusion models that estimate multiple orientations within individual voxels.
+
+Such approaches may provide additional information in regions containing complex white matter organization, although their applicability depends on the available acquisition and modeling information \autocite{jones2013diffusion}.
+
+\paragraph*{Application to fetal brain development.}
+
+In fetal brain imaging, diffusion MRI tractography can support investigations of developing white matter organization and the spatial arrangement of potential neural pathways.
+
+These applications are particularly relevant during pregnancy because cerebral structures and patterns of tissue organization change substantially with gestational age.
+
+The interpretation of fetal tractography therefore requires consideration of developmental stage, anatomical variability, spatial resolution, and the available diffusion-encoding information \autocite{christiaens2019inutero}.
+
+\paragraph*{Limitations of tractography.}
+
+Tractography does not directly visualize individual axons.
+
+The reconstructed streamlines represent model-dependent estimates of possible pathways rather than direct observations of anatomical connections.
+
+Complex tissue organization, crossing fiber populations, insufficient directional sampling, image noise, and reconstruction errors may influence the generated trajectories.
+
+Consequently, the number of reconstructed streamlines should not automatically be interpreted as the number of biological nerve fibers or as a direct measurement of connection strength \autocite{jones2013diffusion}.
+
+In fetal diffusion MRI, movement between acquisitions and motion-related signal attenuation can additionally compromise the consistency of the measurements used to estimate local diffusion orientations.
+
+Reliable artifact assessment therefore represents an important consideration for downstream diffusion MRI processing.
+
+\paragraph*{Relationship to the present research.}
+
+Tractography is introduced in this thesis as an example of a downstream application that depends on reliable diffusion MRI measurements.
+
+The present research did not perform tractography or validate reconstructed white matter pathways.
+
+Instead, the developed methods investigate the identification of artifact-corrupted diffusion MRI images that may compromise subsequent quantitative or structural analysis.
 
 \subsection{Diffusion MRI in Fetal Brain Imaging}
 \label{subsec:diffusion-fetal-brain}
@@ -623,7 +980,9 @@ Diffusion tensor imaging (DTI) is commonly used to investigate these development
 
 Calixto et al. \autocite{calixto2024microstructure} investigated fetal-brain microstructural development using diffusion MRI in 44 fetuses between 23 and 36 weeks of gestation. Their analysis examined regional developmental patterns in diffusion measurements, demonstrating that diffusion properties vary across brain regions and stages of development. Such investigations illustrate the importance of diffusion MRI for understanding the spatially heterogeneous maturation of the fetal brain.
 
-Beyond regional diffusion measurements, diffusion MRI supports the investigation of developing white matter pathways through tractography. This technique uses estimated diffusion orientations to reconstruct trajectories that provide an indirect representation of possible neural pathways. Fetal diffusion tractography can therefore contribute to the study of developing structural connectivity, although the resulting trajectories remain dependent on diffusion modeling and reconstruction assumptions \autocite{christiaens2019inutero}.
+Beyond regional quantitative diffusion measurements, tractography provides an additional approach for investigating developing white matter organization, as described in Section~\ref{subsec:diffusion-tractography}.
+
+These applications require diffusion measurements that provide sufficient directional information and preserve meaningful anatomical and signal characteristics \autocite{christiaens2019inutero}.
 
 These applications rely on the availability of diffusion measurements that preserve meaningful anatomical and signal information. Measurements affected by substantial image degradation may be unsuitable for reliable downstream analysis, even when they can be included in an image-processing workflow. Consequently, image-quality assessment is an important consideration when preparing fetal diffusion MRI data for quantitative analysis.
 

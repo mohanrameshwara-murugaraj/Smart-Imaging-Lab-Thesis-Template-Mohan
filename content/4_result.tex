@@ -583,12 +583,12 @@ The available confusion matrices and model outputs did not establish case-specif
 \section{Brain Region Extraction and Crop Reliability}
 \label{sec:results_roi_reliability}
 
-The reliability of the two-dimensional region-of-interest (ROI) extraction stage was evaluated by examining whether predicted brain masks produced usable crops and whether those crops corresponded spatially to the reference fetal-brain regions. This evaluation distinguished technical crop-generation success from anatomical localization accuracy. The analysis used the saved crop metadata for the training, validation, and test partitions, with detailed error analysis performed on the 1,529-slice test population.
+The reliability of the two-dimensional region-of-interest (ROI) extraction stage was evaluated by examining whether predicted brain masks produced usable crops and whether those crops corresponded spatially to the reference fetal-brain regions. In practical terms, the evaluation asked two different questions: could the system produce an image for the classifier, and did that image actually focus on the fetal brain? The first concerns technical crop availability; the second concerns anatomical localization. The analysis used the saved crop metadata for the training, validation, and test partitions, with detailed error analysis performed on the 1,529-slice test population.
 
 \subsection{Predicted Brain-Crop Generation Success}
 \label{subsec:results_crop_success}
 
-Reference-mask-based oracle crops were available for all 9,113 selected classification slices. In contrast, predicted-mask-based cropping successfully produced 8,951 crops, while 162 slices did not yield a usable predicted crop. The overall predicted-crop availability was therefore 98.2\%.
+Reference-mask-based oracle crops were available for all 9,113 selected classification slices. In contrast, predicted-mask-based cropping successfully produced 8,951 crops, while 162 slices did not yield a usable predicted crop. The overall predicted-crop availability was therefore 98.2\%. This percentage measures the availability of classifier inputs, not the proportion of anatomically correct crops.
 
 The training partition contained 5,954 successful predicted crops from 6,078 selected slices, corresponding to 98.0\% availability. The validation partition produced 1,498 crops from 1,506 slices (99.5\%), and the test partition produced 1,499 crops from 1,529 slices (98.0\%). These results are summarized in Table~\ref{tab:roi_crop_availability}.
 
@@ -611,7 +611,7 @@ Total & 9,113 & 9,113 & 8,951 & 162 \\
 
 All 30 failed predicted crops in the test metadata were associated with empty predicted segmentation masks. No failed test crops were recorded with a non-empty predicted mask. Thus, the recorded failures occurred at the mask-generation stage rather than because a crop could not be extracted from a non-empty mask.
 
-Crop failure was concentrated among slices from artifact-positive dynamics. The exact subgroup counts and rates are reported in Table~\ref{tab:2d_segmentation_label_subgroups}; crop availability was lower in the artifact-positive subgroup.
+Crop failure was concentrated among slices from artifact-positive dynamics. The exact subgroup counts and rates are reported in Table~\ref{tab:2d_segmentation_label_subgroups}; crop availability was lower in the artifact-positive subgroup. Figure~\ref{fig:results_crop_failure_rates_reconstructed} shows why an overall availability rate alone can conceal failures in the group that quality control is intended to identify.
 
 % Reconstructed directly from 2/1258 and 28/271 unavailable predicted crops in Table~\ref{tab:2d_segmentation_label_subgroups}; not an original experiment-exported plot.
 \begin{figure}[htbp]
@@ -652,7 +652,7 @@ All test slices with Dice below 0.5 & 51 \\
 \end{tabular}
 \end{table}
 
-The distinction is relevant because crop availability alone would classify the 21 low-overlap examples as successful. A crop-success indicator therefore captures whether a classifier input can be produced, but not whether that input contains the intended anatomical region.
+The distinction is relevant because crop availability alone would classify the 21 low-overlap examples as successful. An empty mask prevents classification through the crop-based pathway, whereas an inaccurate nonempty mask may allow the classifier to process the wrong anatomical region. A crop-success indicator therefore captures whether a classifier input can be produced, but not whether that input contains the intended anatomical region.
 
 The crop metadata also showed a difference between training, validation, and test populations. Mean Dice among successfully generated predicted crops was approximately 0.9631 for training, 0.9609 for validation, and 0.9443 for testing. These descriptive values suggest greater localization variability in the test population, although differences between the partition compositions prevent a direct causal interpretation.
 
@@ -661,7 +661,7 @@ These findings demonstrate that ROI reliability requires assessment of both mask
 \subsection{Oracle Versus Predicted Crop Classification}
 \label{subsec:results_matched_crops}
 
-To compare the two classifier variants under identical sample availability, the recovered matched evaluation file was used to restrict the analysis to 1,499 common slices. This subset comprised 1,256 good-labelled and 243 artifact-labelled slices.
+The complete oracle and predicted-crop evaluations used different numbers of slices because automatic cropping sometimes failed. To make the comparison less dependent on this difference, both classifiers were evaluated on the same available observations. To compare the two classifier variants under identical sample availability, the recovered matched evaluation file was used to restrict the analysis to 1,499 common slices. This subset comprised 1,256 good-labelled and 243 artifact-labelled slices.
 
 On this matched population, the oracle-crop classifier produced 1,142 true negatives, 114 false positives, 196 false negatives, and 47 true positives. The predicted-crop classifier produced 1,122 true negatives, 134 false positives, 186 false negatives, and 57 true positives. Table~\ref{tab:results_matched_oracle_predicted} summarizes the paired results.
 
@@ -691,7 +691,7 @@ Average precision & 0.2656 & 0.2593 \\
 
 The oracle-crop classifier achieved slightly higher accuracy, specificity, ROC-AUC, and average precision. In contrast, the predicted-crop classifier identified ten additional artifact-labelled slices, increasing sensitivity from 19.3\% to 23.5\%, but also generated 20 additional false-positive classifications.
 
-The matched results therefore did not establish uniform superiority of either crop strategy across all evaluation measures. Both variants achieved lower overall accuracy than the common always-Good baseline of 83.8\%. The additional correct Artifact flags from the predicted-crop classifier were accompanied by a larger increase in false alerts, illustrating a trade-off between sensitivity and specificity. Matching the observations controlled differences in evaluation population but did not isolate the effect of crop localization, because the two classifier variants were trained separately.
+The matched results therefore did not establish uniform superiority of either crop strategy across all evaluation measures. In practical terms, the predicted-crop classifier flagged more positively labelled slices but also incorrectly flagged more negatively labelled slices. Both variants achieved lower overall accuracy than the common always-Good baseline of 83.8\%. The additional correct Artifact flags from the predicted-crop classifier were accompanied by a larger increase in false alerts, illustrating a trade-off between sensitivity and specificity. Matching the observations controlled differences in evaluation population but did not isolate the effect of crop localization, because the two classifier variants were trained separately.
 
 The ROC-AUC values of 0.6440 and 0.6335 indicate limited discrimination against the inherited slice-level targets. No statistical significance or confidence interval for the paired difference was established from the reported analysis, and the modest numerical difference should not be interpreted as a demonstrated advantage.
 
@@ -712,12 +712,12 @@ Examples (a) and (b), from Good-labelled dynamics, achieved Dice coefficients of
 \end{figure}
 \FloatBarrier
 
-These cases establish two separate outcomes: missing crops after empty-mask predictions, and crops generated from masks with poor anatomical agreement. The recovered data do not quantify the causal effect of individual segmentation errors on classification predictions; moreover, the oracle- and predicted-crop classifiers were trained separately, so their performance differences cannot be attributed solely to predicted-mask accuracy.
+Reading the figure from the original image through the contours to the crops reveals whether a technically available classifier input corresponds to the intended brain region. These cases establish two separate outcomes: missing crops after empty-mask predictions, and crops generated from masks with poor anatomical agreement. The recovered data do not quantify the causal effect of individual segmentation errors on classification predictions; moreover, the oracle- and predicted-crop classifiers were trained separately, so their performance differences cannot be attributed solely to predicted-mask accuracy.
 
 \section{Dynamic-Level and Sequential Decision Results}
 \label{sec:results_dynamic_decisions}
 
-The two-dimensional artifact-classification framework generated predictions for individual MRI slices, whereas the original quality annotations were assigned to complete diffusion dynamics. A subsequent evaluation therefore examined the aggregation of slice-level probabilities into dynamic-level quality decisions. In addition to the original aggregation output, two failure-aware policies were evaluated to determine how unsuccessful brain segmentation and crop generation affected the final decisions.
+The two-dimensional artifact-classification framework generated predictions for individual MRI slices, whereas the original quality annotations were assigned to complete diffusion dynamics. A subsequent evaluation therefore examined the aggregation of slice-level probabilities into dynamic-level quality decisions. Aggregation converts multiple slice scores into a single assessment of the parent acquisition, allowing comparison with its original quality annotation. In addition to the original aggregation output, two failure-aware policies were evaluated to determine how unsuccessful brain segmentation and crop generation affected the final decisions.
 
 The recovered results included individual predictions for 88 test dynamics and a separate validation-based search over aggregation methods and decision thresholds. These experiments are presented separately from the matched 71-dynamic 3D-versus-2D comparison described in Section~\ref{sec:results_3d_vs_2d}.
 
@@ -730,11 +730,11 @@ The original recorded dynamic-level decision rule correctly classified 66 of the
 
 The original decision is retained as the baseline column of the consolidated three-policy confusion matrix and metric comparison (Table~\ref{tab:results_failure_aware_policies}).
 
-The original aggregation achieved relatively high specificity but failed to identify most artifact-positive dynamics. Consequently, its overall accuracy substantially exceeded its artifact sensitivity. This difference demonstrates the limitations of evaluating dynamic-level artifact detection using accuracy alone in a population containing considerably more good-quality than artifact-positive acquisitions.
+The original aggregation achieved relatively high specificity but failed to identify most artifact-positive dynamics. Consequently, its overall accuracy substantially exceeded its artifact sensitivity. This difference demonstrates the limitations of evaluating dynamic-level artifact detection using accuracy alone in a population containing considerably more good-quality than artifact-positive acquisitions. A system can correctly accept many Good-labelled acquisitions while still missing most acquisitions labelled Artifact.
 
 The recovered scores yielded a ROC-AUC of 0.6944 and an average precision of 0.3637. These measures describe discrimination across score thresholds; they do not imply that the recorded binary decision threshold achieved comparable artifact sensitivity.
 
-An additional validation-based threshold search examined mean, median, maximum, and top-$k$ aggregation strategies. The recorded search included top-two, top-three, and top-five probability averages, combined with different binary thresholds and optional segmentation-failure criteria. These experiments demonstrated that the final classification outcomes depended on both the aggregation operator and its selected operating threshold.
+An additional validation-based threshold search examined mean, median, maximum, and top-$k$ aggregation strategies. The recorded search included top-two, top-three, and top-five probability averages, combined with different binary thresholds and optional segmentation-failure criteria. These experiments demonstrated that the final classification outcomes depended on both the aggregation operator and its selected operating threshold. Mean and median aggregation summarize the available scores, whereas maximum and top-$k$ aggregation emphasize the strongest slice-level evidence. The threshold then determines when the resulting score is sufficient to flag the dynamic.
 
 Figure~\ref{fig:results_dynamic_scores} illustrates the overlap between the recovered aggregation scores of the two annotation groups, providing context for the limited discrimination and the sensitivity--specificity trade-off.
 
@@ -749,7 +749,7 @@ Figure~\ref{fig:results_dynamic_scores} illustrates the overlap between the reco
 \subsection{Classification Threshold Evaluation}
 \label{subsec:results_dynamic_thresholds}
 
-The recovered validation-based search comprised 86 dynamics, including 80 Good and six Artifact labels. Candidate operating rules combined slice-score aggregation, probability thresholding, and optional failed-crop criteria. The selected balanced setting used median aggregation, threshold 0.93, and a trigger of at least one unavailable crop. A second recall-oriented setting used a mean of the five highest available slice scores, threshold 0.98, and the same one-crop trigger.
+The recovered validation-based search comprised 86 dynamics, including 80 Good and six Artifact labels. Candidate operating rules combined slice-score aggregation, probability thresholding, and optional failed-crop criteria. The selected balanced setting used median aggregation, threshold 0.93, and a trigger of at least one unavailable crop. Thus, even when the aggregated classifier score remained below its threshold, a missing crop could independently trigger a positive quality-control decision. A second recall-oriented setting used a mean of the five highest available slice scores, threshold 0.98, and the same one-crop trigger.
 
 \begin{table}[htbp]
 \centering
@@ -815,7 +815,7 @@ F1-score & 24.0\% & 70.6\% & 60.0\% \\
 
 Relative to the original decision rule, the balanced configuration identified nine additional artifact-positive dynamics without increasing the total number of false-positive decisions in the recorded test population. This increased artifact sensitivity from 16.7\% to 66.7\% and F1-score from 24.0\% to 70.6\%.
 
-Examination of the balanced policy's individual predictions showed that ten of its 12 true-positive decisions were triggered by the segmentation-failure criterion, while two were triggered by the classifier-score criterion. Of the four false-positive decisions, two were associated with segmentation failure and two with the classifier threshold. The two decision criteria therefore contributed differently to artifact detection and false alarms.
+Examination of the balanced policy's individual predictions showed that ten of its 12 true-positive decisions were triggered by the segmentation-failure criterion, while two were triggered by the classifier-score criterion. Of the four false-positive decisions, two were associated with segmentation failure and two with the classifier threshold. The two decision criteria therefore contributed differently to artifact detection and false alarms. The improvement was primarily associated with the additional localization-failure signal, rather than evidence that the standalone slice classifier had learned to recognize more artifacts.
 
 The recall-oriented policy identified the same number of artifact-positive dynamics but produced six additional false positives compared with the balanced policy. Although it was designed to prioritize sensitivity, no additional true-positive detections were observed on this test population.
 
@@ -830,7 +830,7 @@ The balanced policy therefore represents the strongest recorded operating point 
 
 The broader research objective considered the possibility of examining slices sequentially and identifying artifact-positive dynamics before all slices had been processed. Such an approach would require an ordered sequence of slice-level inference results, a defined stopping condition, and a measurable first-decision position.
 
-The recovered implementation also demonstrated sequential processing of ordered slices from reconstructed NIfTI inputs. Its documented default examined slice indices 8--25, inclusive, with a slice-level score threshold initialized at 0.92 and optional stopping on segmentation or crop failure. This slice-level stopping threshold was distinct from the retrospective dynamic-level thresholds. The retrospective results were obtained after grouping available slice outputs; the sequential demonstration did not establish equivalent prospective decision performance. However, it did not provide a verified experiment documenting first-trigger slice indices, decisions made using only the preceding slices, or measured processing time saved through early stopping.
+The recovered implementation also demonstrated sequential processing of ordered slices from reconstructed NIfTI inputs. Its documented default examined slice indices 8--25, inclusive, with a slice-level score threshold initialized at 0.92 and optional stopping on segmentation or crop failure. This slice-level stopping threshold was distinct from the retrospective dynamic-level thresholds. The retrospective results were obtained after grouping available slice outputs; the sequential demonstration did not establish equivalent prospective decision performance. In practical terms, this implementation could stop processing the stored sequence once a configured condition was met, but this is not equivalent to stopping MRI acquisition itself. However, the available evidence did not provide a verified experiment documenting first-trigger slice indices, decisions made using only the preceding slices, or measured processing time saved through early stopping.
 
 Consequently, no quantitative sequential detection rate, number of processed slices before stopping, or latency reduction attributable to an early-decision rule can be reported from the available evidence.
 
@@ -843,7 +843,7 @@ On the common 88-dynamic test cohort, the original rule achieved 16.7\% Artifact
 
 The balanced policy was the strongest of these three recorded operating points under the reported metrics. Nevertheless, ten of its 12 true-positive outcomes were attributed to failed-crop triggers rather than a classifier-score threshold, so the improvement cannot be described as improved standalone EfficientNet-B0 Artifact sensitivity. A failure signal indicates missing anatomical localization, not independently verified visible corruption.
 
-The evaluation involved only four test subjects and an operating-point search with six positive validation dynamics; acquisitions within subjects were not independent biological observations. No subject-clustered interval, independently frozen threshold protocol, or prospective validation was established. False positives may cause unnecessary review or future reacquisition, while false negatives may permit unsuitable acquisitions to pass. Without quantified operational costs and independent validation, the balanced setting is a favorable observed retrospective configuration, not an established clinically optimal policy.
+The evaluation involved only four test subjects and an operating-point search with six positive validation dynamics; acquisitions within subjects were not independent biological observations. No subject-clustered interval, independently frozen threshold protocol, or prospective validation was established. False positives may cause unnecessary review or future reacquisition, while false negatives may permit unsuitable acquisitions to pass. The preferable balance depends on the consequences of these errors in the intended workflow, not solely on the percentage of correct decisions. Without quantified operational costs and independent validation, the balanced setting is a favorable observed retrospective configuration, not an established clinically optimal policy.
 
 The sequential demo supports logical first-trigger stopping on completed files only; it does not substantiate earlier scanner-time quality detection or measured latency savings. The distinct matched 71-dynamic 3D--2D comparison is reported in Section~\ref{sec:results_3d_vs_2d}.
 

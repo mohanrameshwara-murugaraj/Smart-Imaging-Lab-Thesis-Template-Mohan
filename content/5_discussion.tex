@@ -206,13 +206,13 @@ The interpretation of the results is constrained by four cross-cutting features 
 
 One of the principal limitations of the present study concerns the number of independent fetal subjects represented in the experimental populations. Although the available imaging data provided numerous diffusion dynamics and individual MRI slices, these observations were not statistically independent. Multiple dynamics acquired from the same fetus share anatomical characteristics, acquisition conditions, and potentially subject-specific imaging patterns. Likewise, neighbouring slices within a dynamic contain correlated anatomical information. Consequently, a large number of image observations does not necessarily correspond to an equally large number of independent biological samples.
 
-The 2D segmentation and classification inventories comprised 15,600 and 9,113 slices, respectively, but only 24 recorded subject groups were partitioned as 16 training, four validation, and four test subjects. Even with disjoint recorded subject identifiers, performance on four held-out fetuses may be sensitive to the particular anatomy and acquisition characteristics represented. Slice-level sample size must not be confused with the number of independent subjects.
+The 2D segmentation and classification inventories comprised 15,600 and 9,113 slices, respectively, but only 24 recorded subject groups were partitioned as 16 training, four validation, and four test subjects. Even with disjoint recorded subject identifiers, performance on four held-out fetuses may be sensitive to the particular anatomy and acquisition characteristics represented. Slice-level sample size must not be confused with the number of independent subjects. Adding more slices from the same fetus increases the number of image observations but does not provide the same evidence of generalization as evaluating additional previously unseen fetuses.
 
 The available experiments did not establish subject-clustered confidence intervals or formal statistical uncertainty estimates for the principal model comparisons. Consequently, the reported performance differences should be interpreted as descriptive findings for the evaluated populations rather than precise estimates of expected performance across a broader fetal MRI population. The absence of such uncertainty estimates is especially important when comparing configurations that differ by only a small number of correct predictions.
 
-Good-labelled observations predominated, with a different positive-class prevalence in the 2D training, validation, and test partitions. This affects precision, F1-score, average precision, and the stability of operating-point selection. Class-sensitive metrics improve transparency but do not compensate for scarce independent positive cases.
+Good-labelled observations predominated, with a different positive-class prevalence in the 2D training, validation, and test partitions. This affects precision, F1-score, average precision, and the stability of operating-point selection. Class-sensitive metrics improve transparency but do not compensate for scarce independent positive cases. In particular, the validation search contained only six Artifact-labelled dynamics, so changing the outcome for a single positive acquisition could substantially change estimated sensitivity and the apparent preference among candidate decision rules.
 
-Another important consideration is the diversity of the imaging data. The developed methods were evaluated using the available low-field fetal dMRI acquisitions, and the documented imaging protocol was associated with a 0.55\,T MRI system. The experiments did not establish external validation across independently collected datasets, different scanner manufacturers, magnetic field strengths, acquisition protocols, or clinical institutions. Consequently, the models' robustness to such variations remains unknown.
+Another important consideration is the diversity of the imaging data. The developed methods were evaluated using the available low-field fetal dMRI acquisitions, and the documented imaging protocol was associated with a 0.55\,T MRI system. The experiments did not establish external validation across independently collected datasets, different scanner manufacturers, magnetic field strengths, acquisition protocols, or clinical institutions. Consequently, the models' robustness to such variations remains unknown. Changes in signal characteristics, image geometry or patient population could affect both localization and classification; successful evaluation under the available protocol is not evidence that the same operating thresholds will remain suitable elsewhere.
 
 No systematic subgroup validation was established by gestational age, fetal pathology, or acquisition settings. The results therefore cannot determine whether performance varies across those characteristics.
 
@@ -220,23 +220,23 @@ No systematic subgroup validation was established by gestational age, fetal path
 
 Anatomical masks and quality labels provide different reference targets. The former describe fetal-brain location, whereas the latter classify complete diffusion dynamics. Their respective uncertainties must be considered separately.
 
-The reference masks originated from automatic segmentation followed by manual correction, but independent inter-observer agreement was not established. Consequently, agreement with those references is not proof of absolute anatomical accuracy.
+The reference masks originated from automatic segmentation followed by manual correction, but independent inter-observer agreement was not established. Consequently, agreement with those references is not proof of absolute anatomical accuracy. Reference-mask uncertainty affects the interpretation of anatomical overlap, whereas quality-label uncertainty affects the interpretation of classification errors. These are distinct sources of evaluation uncertainty.
 
 Background-only slices and the treatment of empty reference and predicted masks can influence aggregate Dice and IoU. The original per-mask evaluator outputs needed to verify all averaging conventions were not recovered, so those aggregate values remain reported rather than independently reconstructed.
 
-The original inventory included an Uncertain category that was excluded from binary training and testing. This reduced ambiguity in the chosen binary targets but left the system unevaluated on uncertain acquisitions.
+The original inventory included an Uncertain category that was excluded from binary training and testing. This reduced ambiguity in the chosen binary targets but left the system unevaluated on uncertain acquisitions. A future acquisition-oriented system would need to account for ambiguous image evidence rather than assuming that every input permits a confident binary decision. An explicit uncertainty or review outcome is a possible design response, not an outcome validated here.
 
 Dynamic-level Artifact labels were inherited by selected 2D slices without separate confirmation of visible corruption in each slice. The resulting label uncertainty can affect optimization and evaluation; its magnitude was not quantified. The mechanism and classification consequences are discussed in Section~\ref{subsec:discussion_2d_weak_labels}.
 
-A further limitation is that the binary quality-label formulation does not characterize different artifact mechanisms separately. The available evaluation did not establish independently verified labels distinguishing motion-related signal loss, geometric distortion, or other acquisition-related degradation. As a result, the study could not determine whether particular artifact categories were more readily detected by the 3D or 2D models.
+A further limitation is that the binary quality-label formulation does not characterize different artifact mechanisms separately. The available evaluation did not establish independently verified labels distinguishing motion-related signal loss, geometric distortion, or other acquisition-related degradation. As a result, the study could not determine whether particular artifact categories were more readily detected by the 3D or 2D models. Artifact-specific expert annotations would be needed to distinguish, for example, blackout-slice recognition from detection of more spatially distributed degradation.
 
 \subsection{Experimental Comparability and Evaluation Independence}
 
 The experiments were developed sequentially, with different input units, architectures, preprocessing, training histories, and evaluation sets. They do not form one controlled comparison in which dimensionality is the only changing factor.
 
-The early custom 3D U-Net lacks a verified independent segmentation test, while the four-record Random Forest experiment used incorrect subject-to-annotation matching. These outputs document exploratory development, not valid comparative generalization performance.
+The early custom 3D U-Net lacks a verified independent segmentation test, while the four-record Random Forest experiment used incorrect subject-to-annotation matching. These outputs document exploratory development, not valid comparative generalization performance. In particular, incorrect matching compromises the meaning of the recorded prediction targets and cannot be remedied merely by reporting additional classification metrics.
 
-The later nnU-Net partition contained some of the same subjects across its train/test volume-entry allocations. For the 600-record 3D ResNet export, executed checkpoint and classifier training exposure remain unverified. Accordingly, the reported accuracy and sensitivity are export-level observations, not estimates of held-out-subject generalization.
+The later nnU-Net partition contained some of the same subjects across its train/test volume-entry allocations. For the 600-record 3D ResNet export, executed checkpoint and classifier training exposure remain unverified. Accordingly, the reported accuracy and sensitivity are export-level observations, not estimates of held-out-subject generalization. If related acquisitions from the same fetus appear in development and evaluation partitions, a model may benefit from previously encountered anatomical or acquisition characteristics. The subsequent subject-separated design reduces this specific risk, but it does not retrospectively resolve the earlier evaluation provenance.
 
 The 2D partitions were subject-separated according to the recovered metadata, but the oracle and predicted classifiers were trained separately and their complete test populations differed by 30 unavailable predicted crops. Even the matched 1,499-slice analysis cannot isolate crop-source causality without holding the classifier fixed.
 
@@ -244,7 +244,30 @@ The interpretation of dynamic-level decision strategies was also limited by the 
 
 The matched 71-dynamic comparison controlled observation identity, not training provenance, architecture, input eligibility, or failure-aware decision logic. The recorded differences in sensitivity and specificity must therefore not be attributed solely to volumetric versus slice-wise representation.
 
-Run-specific package versions, executed checkpoints, full input-to-output logs, and the origin of some reconstructed prediction exports were incompletely retained. These gaps limit reproducibility even where saved metrics and confusion matrices are arithmetically consistent.
+Run-specific package versions, executed checkpoints, full input-to-output logs, and the origin of some reconstructed prediction exports were incompletely retained. These gaps limit reproducibility even where saved metrics and confusion matrices are arithmetically consistent. A reproducible evaluation would link subject identifiers, reference annotations, partition assignments, model checkpoints, configuration files and prediction outputs to each executed experiment.
+
+Table~\ref{tab:discussion_methodological_limitations} consolidates the principal experiment-specific limitations and the conclusions that they restrict. It summarizes previously discussed evidence rather than introducing additional experimental results.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Principal methodological limitations and their implications for interpretation of the experimental findings.}
+\label{tab:discussion_methodological_limitations}
+\begin{tabular}{p{0.25\textwidth}p{0.30\textwidth}p{0.34\textwidth}}
+\hline
+Experiment & Main limitation & Consequence for interpretation \\
+\hline
+Custom 3D U-Net & Independent segmentation test unverified & Training feasibility rather than independent performance \\
+Random Forest & Incorrect annotation matching & No valid comparative performance conclusion \\
+3D ResNet & Training exposure unresolved & Held-out-subject generalization unverified \\
+2D segmentation & Small independent test population & Limited evidence of broader generalization \\
+Oracle versus predicted classification & Separately trained models and differing input availability & Causal effect of crop source not isolated \\
+Dynamic-level policies & Small positive validation population and incomplete threshold provenance & Stability of selected operating rules uncertain \\
+Matched 3D--2D comparison & Non-equivalent experimental configurations & Exploratory comparison rather than definitive ranking \\
+Timing benchmarks & Different measurement boundaries and incomplete common-environment verification & Exact end-to-end speedup not established \\
+\hline
+\end{tabular}
+\end{table}
 
 \subsection{Limitations of Computational and Real-Time Evaluation}
 
@@ -252,13 +275,13 @@ The timing studies were retrospective measurements on reconstructed MRI files, n
 
 The historical 3D workflow times included broader processing than the prepared-volume ResNet benchmark; the separate 2D reports measured segmentation alone or successful multi-stage slice processing. These values cannot support an end-to-end speedup factor without a common hardware configuration and identical timing boundaries.
 
-The millisecond-scale successful-slice results exclude some processing failures and contain an unresolved discrepancy between summed stage means and reported totals. They are evidence of feasible offline computation, not a fully reconciled end-to-end latency distribution.
+The millisecond-scale successful-slice results exclude some processing failures and contain an unresolved discrepancy between summed stage means and reported totals. They are evidence of feasible offline computation, not a fully reconciled end-to-end latency distribution. Future measurements should include successful and unsuccessful processing paths, use consistent timing boundaries and record both typical and unusually slow outcomes.
 
 Hardware dependence represents another limitation. The dedicated 2D segmentation benchmark identified an NVIDIA RTX PRO 6000 Blackwell GPU partition, whereas complete hardware equivalence could not be established for all historical experiments. Inference latency may vary with hardware resources, memory availability, numerical precision, model-loading conditions, and input-processing implementations. The reported measurements therefore cannot be assumed to apply directly to other computational environments, including hardware deployed near an MRI scanner.
 
-Scanner-to-decision latency would additionally include reconstruction, transfer, preprocessing, and communication with an acquisition controller. No live scanner integration or validated acquisition-time reaction loop was demonstrated.
+Scanner-to-decision latency would additionally include reconstruction, transfer, preprocessing, and communication with an acquisition controller. No live scanner integration or validated acquisition-time reaction loop was demonstrated. The complete acquisition-to-decision pathway includes the availability of reconstructed images and the transmission of a usable decision; the time required for model inference covers only part of that pathway.
 
-The sequential NIfTI demonstration lacked verified first-trigger distributions, decision accuracy on partial acquisitions, and measured time saved through stopping. A software stopping condition is not evidence that the scanner can be stopped earlier.
+The sequential NIfTI demonstration lacked verified first-trigger distributions, decision accuracy on partial acquisitions, and measured time saved through stopping. A software stopping condition is not evidence that the scanner can be stopped earlier. An ordered replay evaluation should first restrict each decision to the slices available at its stopping point and record the first-trigger position, detection outcomes and false alerts. Such an evaluation would still need prospective confirmation under actual acquisition conditions.
 
 No prospective evaluation established whether warnings would improve retained image quality, justify reacquisition, or reduce review effort. The costs of false-positive and false-negative quality decisions remain operationally unmeasured.
 
@@ -271,9 +294,9 @@ The principal design implication is that fetal dMRI quality control should be tr
 
 The representation should be selected with the intended decision time in mind. Volumetric analysis preserves relationships across the complete reconstructed dynamic; slice-wise analysis permits processing of individual images. A possible staged workflow could exploit both, but this study did not develop or validate such a combined system.
 
-The failure-aware findings motivate an explicit distinction between three possible system states: acceptable image quality, suspected artifact, and insufficient evidence because processing or localization failed. This is a proposed design requirement, not a tested three-class classifier. In particular, a missing brain crop should not automatically be interpreted as verified corruption or silently recoded as Good.
+The failure-aware findings motivate an explicit distinction between three possible system states: acceptable image quality, suspected artifact, and insufficient evidence because processing or localization failed. This is a proposed design requirement, not a tested three-class classifier. In particular, a missing brain crop should not automatically be interpreted as verified corruption or silently recoded as Good. A suspected artifact could be directed to review, while insufficient evidence could motivate manual assessment or a separately validated fallback. These are prospective design options, not tested clinical actions.
 
-The training target should correspond to the level at which a decision is required. Dynamic-level quality annotations are suitable for evaluating complete-acquisition decisions, while expert-reviewed slice-level artifact visibility would be necessary to validate the recognition of individual corrupted images. Collecting both could clarify when local deterioration is sufficient to classify an acquisition as unusable.
+The training target should correspond to the level at which a decision is required. Dynamic-level quality annotations are suitable for evaluating complete-acquisition decisions, while expert-reviewed slice-level artifact visibility would be necessary to validate the recognition of individual corrupted images. Collecting both could clarify when local deterioration is sufficient to classify an acquisition as unusable. Artifact-specific annotations and review by independent readers could also help characterize label uncertainty and distinguish degradation mechanisms.
 
 Operational decision rules should be frozen on validation data and assessed on truly independent subjects before deployment. Calibration, rejection of uncertain outputs, and false-alarm costs deserve explicit evaluation; no retrospective threshold in this thesis should be treated as a validated clinical operating point.
 
@@ -281,6 +304,6 @@ A false negative could allow degraded data to enter diffusion analysis, whereas 
 
 A sequential system must validate decisions using only information available at each potential stopping point. First-trigger timing, sensitivity before completing the dynamic, and false-trigger consequences would need to be measured prospectively, rather than inferred from retrospective aggregation or GPU inference times.
 
-Practical deployment would also require a tested interface for reconstructed or intermediate scanner data, a predictable compute environment, communication of warnings, and an approved response to a quality alert. The present folder-based and NIfTI simulations did not evaluate these interfaces.
+Practical deployment would also require a tested interface for reconstructed or intermediate scanner data, a predictable compute environment, communication of warnings, and an approved response to a quality alert. The present folder-based and NIfTI simulations did not evaluate these interfaces. A staged future validation pathway would first establish independent retrospective performance, improve annotation quality and conduct controlled pipeline comparisons. Ordered replay could then test partial-sequence decisions before live scanner shadow-mode evaluation, in which warnings and timing would be recorded without automatically changing acquisition. Only after satisfactory independent validation and appropriate clinical and technical approval should prospective acquisition-control strategies be evaluated. Their assessment would need to consider retained image quality, unnecessary interventions, missed degradation and workflow consequences.
 
 In summary, this work identifies concrete requirements for later acquisition-oriented quality control: reliable anatomical localization, evidence-aligned labels, decision rules tested on independent subjects, explicit uncertainty states, and measured scanner-to-decision performance. These requirements follow from the observed pipeline dependencies without implying that clinical deployment or real-time intervention has already been achieved.

@@ -146,6 +146,57 @@ Crucially, the retrospective 88-dynamic results used available slice evidence fr
 
 In summary, the study demonstrates that dynamic-level interpretation and processing-failure handling materially affect retrospective classification. For operational use, both the selected threshold and the time at which sufficient evidence becomes available must be validated independently.
 
+\section{Relationship to Existing Research}
+\label{sec:discussion_existing_research}
+
+The research gap identified in Section~\ref{sec:literature-research-gap} concerns the investigation of learned image-based quality classification as a potential component of acquisition-oriented fetal dMRI quality control. The experimental findings can be interpreted in relation to existing approaches by distinguishing the information used for quality assessment, the unit of prediction, and the intended use of the resulting decision.
+
+\subsection{Relationship to HERON and Targeted Slice Reacquisition}
+\label{subsec:discussion_heron_relationship}
+
+HERON demonstrated that automated fetal-brain localization, quality assessment and selective reacquisition can be integrated into an MRI acquisition workflow \autocite{avilesverdera2025heron}. As discussed in Section~\ref{subsec:heron-performance}, its quality criteria rely primarily on motion, intensity and segmentation-derived measurements. Naturally occurring intensity variations can lead to false alerts, and the range of artifact mechanisms addressed by predefined criteria is limited. The present thesis investigates the research opportunity identified in that work: learning quality-related image representations directly from annotated diffusion MRI data.
+
+The volumetric pipeline shares the general principle of segmentation-based anatomical localization with HERON but uses a residual convolutional classifier to estimate dynamic quality from the extracted brain volume. The slice-wise pipeline extends this investigation to individual images, with subsequent aggregation of classifier scores and explicit handling of unavailable crops. The distinction is therefore not between a system that uses deep learning and one that does not: HERON already uses learned anatomical segmentation. Rather, the distinction concerns how evidence for the quality decision is obtained.
+
+The experimental findings indicate that replacing predefined quality measurements with learned image features does not automatically remove the difficulties of artifact assessment. The recorded volumetric classification performance is encouraging but has unresolved evaluation independence, while the slice classifier exhibits limited agreement with inherited positive labels even when reference masks are used. Moreover, the failure-aware policy still relies on an explicit decision rule incorporating crop availability. The present approach is thus a learned classification investigation with rule-based decision components, not a fully learned replacement for every part of HERON.
+
+The association between missing crops and Artifact-labelled dynamics suggests that intermediate localization outcomes may provide additional quality information. This observation is conceptually related to the use of segmentation-derived quality indicators in HERON, although missing-crop flags and HERON's anatomical-change measurements are distinct signals. The present results do not establish that either signal is preferable or that the observed association generalizes to other subjects.
+
+The targeted slice-reacquisition extension of HERON further demonstrates the relevance of individual image planes to acquisition-oriented quality control \autocite{avilesverdera2026slicereacquisition}. Its acquisition modifications and decision mechanism permit selective repetition of affected slices under specified conditions. In contrast, the present slice-wise pipeline investigates image classification, dynamic-level quality decisions and configurable stopping logic on reconstructed data. A slice score, a dynamic-level warning and a scanner command to repeat an affected slice are different outputs. Neither the accuracy of prospective early decisions nor targeted reacquisition was established in this thesis (Section~\ref{sec:results_dynamic_decisions}).
+
+Consequently, the research gap has been addressed at the level of implemented and retrospectively evaluated learning-based quality-assessment methods, but not resolved at the level of reliable scanner-integrated replacement or improvement of existing criteria. No direct comparison with HERON under equivalent acquisition conditions, annotations and evaluation populations was performed. The developed methods may motivate future investigation of learned components within acquisition-oriented frameworks, but superiority over HERON and clinical benefits remain unestablished.
+
+\subsection{Relationship to Feature-Based Assessment and Diffusion Reconstruction}
+\label{subsec:discussion_other_literature}
+
+FetMRQC provides an example of automated fetal brain MRI quality assessment using predefined image-quality features and supervised machine learning \autocite{sanchez2024fetmrqc}. The preliminary handcrafted-feature and Random Forest experiment in this thesis is related to that general methodological strategy, whereas the subsequent convolutional classifiers learn image representations during training. This comparison illustrates the difference between specifying image features in advance and learning representations from examples. It does not demonstrate that learned representations outperform handcrafted features: the preliminary experiment has annotation-matching limitations, and FetMRQC was developed for anatomical fetal MRI rather than the diffusion MRI classification task investigated here.
+
+HAITCH addresses fetal diffusion MRI degradation through acquisition and reconstruction strategies that account for motion and distortion \autocite{snoussi2025haitch}. The present research instead investigates the identification of potentially unsuitable diffusion measurements. Quality assessment and reconstruction can serve complementary purposes: the former may inform review or future reacquisition decisions, while the latter addresses the handling of acquired measurements during reconstruction. No integration with HAITCH or experimental improvement of diffusion reconstruction through the developed classifiers was established.
+
+These relationships position the thesis as an investigation of the quality-assessment component rather than a complete acquisition or reconstruction solution. The different imaging modalities, reference targets, processing conditions and intended outputs of the published approaches prevent a direct ranking based on their reported performance measures.
+
+\section{Interpretation in Relation to the Research Questions}
+\label{sec:discussion_research_questions}
+
+The research questions established in Section~\ref{sec:research-objectives} connect the experimental findings to the original research objective. The following interpretation identifies what the available evidence supports and what remains unresolved; the final concise answers are presented in the conclusion.
+
+\paragraph*{RQ1: Volumetric artifact detection.}
+The nnU-Net v2 and 3D ResNet pipeline establishes the functionality of brain-centered volumetric quality classification. The recovered export of 600 dynamics reports 93.5\% accuracy and 100\% Artifact sensitivity (Section~\ref{sec:results_3d_classification}). These observations support further investigation of volumetric classification, but incomplete checkpoint-specific training provenance prevents their interpretation as independently validated performance on unseen subjects. The absence of a complete localization-to-prediction evaluation also limits conclusions about the reliability of the entire volumetric pipeline.
+
+\paragraph*{RQ2: Slice-wise localization and artifact classification.}
+MobileNetV3-U-Net achieved a reported test Dice of 0.8620 on the subject-separated test population, and predicted crops were available for 98.2\% of the selected classification slices across partitions. These results support anatomical localization as a functional component, while the observed empty and inaccurate masks qualify its reliability. The oracle and predicted-crop classifiers achieved Artifact sensitivities of 26.2\% and 23.5\% on their respective full eligible test populations. Limited agreement even with reference-mask-assisted inputs indicates that predicted localization alone cannot explain the classification difficulty. Inherited dynamic labels and the absence of independent slice-level artifact annotations further limit conclusions about recognition of visible corruption (Sections~\ref{sec:results_2d_segmentation}, \ref{sec:results_2d_classification} and~\ref{sec:results_roi_reliability}).
+
+\paragraph*{RQ3: Differences between volumetric and slice-wise approaches.}
+The matched 71-dynamic comparison recorded Artifact sensitivity of 100.0\% for the volumetric classifier and 50.0\% for the slice-wise failure-aware system, with respective specificities of 84.7\% and 93.2\% (Section~\ref{sec:results_3d_vs_2d}). These findings reveal different observed error trade-offs and are consistent with potential benefits of volumetric context. However, the comparison does not isolate dimensionality from annotation alignment, model design, training independence or decision rules. The evidence supports an exploratory comparison of implemented configurations, not a definitive ranking of their generalization.
+
+\paragraph*{RQ4: Aggregation and segmentation-failure handling.}
+On the separate 88-dynamic evaluation population, the balanced failure-aware policy increased recorded Artifact sensitivity from 16.7\% to 66.7\% while retaining 94.3\% specificity. The reported trigger attribution indicates that missing crops contributed substantially to the positive decisions (Section~\ref{sec:results_dynamic_decisions}). This supports the importance of interpreting intermediate processing outcomes as part of dynamic-level quality assessment. It does not establish improved standalone classifier recognition, the isolated causal effect of the failure criterion, or independently validated optimal thresholds.
+
+\paragraph*{RQ5: Acquisition-oriented computational feasibility.}
+The dedicated segmentation benchmark reported inference of approximately 2.75\,ms per slice, while the separate successful-slice processing report gave 5.239\,ms (Section~\ref{sec:results_computational_performance}). Together with the offline sequential demonstration, these observations support the feasibility of investigating computationally inexpensive slice-wise processing and configurable stopping logic. However, different timing boundaries, unavailable scanner-stream measurements, and unverified first-trigger performance preclude conclusions about actual acquisition-to-decision latency, prospective early detection or examination-time savings.
+
+Taken together, the research questions have been investigated through implemented pipelines, retrospective evaluations and offline demonstrations. Their answers are qualified by the distinction between recorded experimental agreement and independently validated performance. The original acquisition-oriented objective remains a motivation for subsequent validation rather than an achieved clinical capability.
+
 \section{Methodological Limitations}
 \label{sec:discussion_limitations}
 

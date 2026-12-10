@@ -3,7 +3,7 @@
 \section{Experimental Dataset Characteristics}
 \label{sec:results_evaluation_framework}
 
-The experimental evaluation used several populations derived from the available fetal diffusion magnetic resonance imaging (dMRI) data. These populations differed in their prediction units, inclusion criteria, quality annotations, and experimental partitions. The preliminary and developed 3D approaches operated on complete diffusion dynamics, whereas the 2D approach processed individual image slices, requiring distinct populations for segmentation, artifact classification, cropping, and dynamic-level decisions. This section reports the observed dataset composition and evaluation denominators without treating the different populations as interchangeable.
+The experimental evaluation used several populations derived from the available fetal diffusion magnetic resonance imaging (dMRI) data. These populations differed in their prediction units, inclusion criteria, quality annotations, and experimental partitions. The preliminary and developed 3D approaches operated on complete diffusion dynamics, whereas the 2D approach processed individual image slices, requiring distinct populations for segmentation, artifact classification, cropping, and dynamic-level decisions. This section reports the observed dataset composition and evaluation denominators without treating the different populations as interchangeable. In practical terms, the annotation inventory counts quality labels, the volumetric inventories count prepared image entries, and the slice-wise inventories count individual images. Segmentation includes background-only images, classification restricts the population to brain-containing selected slices, and predicted crop failures further reduce the available classifier inputs. These are task-specific populations, not a single continuous filtering chain with verified record-by-record correspondence.
 
 \subsection{Dataset Composition and Quality-Label Distribution}
 \label{subsec:results_annotations}
@@ -30,7 +30,7 @@ The segmentation test population consequently included 3,168 slices from four he
 \paragraph{Two-dimensional artifact-classification population.}
 The classification dataset applied additional brain-content and slice-index selection, resulting in 9,113 selected slices from the 24 subject groups. Table~\ref{tab:method_2d_classification_inventory} gives the recorded class composition and subject allocations.
 
-The proportion of Artifact-labelled slices was approximately 17.8\% in training, 6.7\% in validation, and 17.7\% in testing. These differing prevalences are relevant when interpreting precision, average precision, and other prevalence-sensitive measures. The recovered classification metadata confirmed disjoint subject identifiers across the three partitions, although the original split-generation procedure and complete identifier mapping were not independently verified in every historical record.
+The proportion of Artifact-labelled slices was approximately 17.8\% in training, 6.7\% in validation, and 17.7\% in testing. These differing prevalences are relevant when interpreting precision, F1-score, average precision, and other prevalence-sensitive measures. For example, at the same sensitivity and specificity, a lower Artifact prevalence can reduce the fraction of Artifact flags that are correct. The recovered classification metadata confirmed disjoint subject identifiers across the three partitions, although the original split-generation procedure and complete identifier mapping were not independently verified in every historical record.
 
 The full 2D segmentation test population of 3,168 slices and the restricted classification test population of 1,529 slices therefore describe different denominators and were not used interchangeably.
 
@@ -100,7 +100,7 @@ Epoch & Training loss & Training Dice \\
 \end{tabular}
 \end{table}
 
-Training Dice increased from 0.7825 to 0.9656 while loss decreased from 0.6177 to 0.0361. Figure~\ref{fig:results_historical_3d_training_curves} shows the recovered epoch-wise histories.
+Training Dice increased from 0.7825 to 0.9656 while loss decreased from 0.6177 to 0.0361. Increasing Dice indicates greater spatial agreement between predicted and reference brain regions in the training population, while decreasing loss indicates improvement according to the training objective. Figure~\ref{fig:results_historical_3d_training_curves} shows the recovered epoch-wise histories.
 
 \begin{figure}[htbp]
 \centering
@@ -132,7 +132,7 @@ Subject identifier & Dynamic & Result \\
 \end{tabular}
 \end{table}
 
-The observed three-of-five (60\%) crop success rate pertains only to this small inspection and is not an estimate of dataset-wide segmentation reliability. The two empty-mask cases demonstrate failure of the normal segmentation-to-crop pathway.
+The observed three-of-five (60\%) crop success rate pertains only to this small inspection and is not an estimate of dataset-wide segmentation reliability. The two empty-mask cases demonstrate failure of the normal segmentation-to-crop pathway. Thus, high training overlap did not guarantee successful localization and provision of a classifier input in the inspected volumes.
 
 \paragraph{Exploratory overlap measurements.}
 An additional historical notebook evaluation recorded four Dice/IoU pairs (Table~\ref{tab:historical_unet_overlap}).
@@ -209,7 +209,7 @@ The preliminary experiments established a functioning segmentation--crop--featur
 
 The feature extractor summarized global image intensity and crop dimensions without directly encoding localized spatial artifact patterns. The Random Forest experiment contained only four records and used an incorrect crop-to-quality-label join, making its apparent classification scores unsuitable for generalization claims.
 
-These observations motivated adoption of nnU-Net v2 brain localization and a 3D residual classifier capable of learning spatial image representations. This was a development decision, not statistically verified superiority over the invalid Random Forest benchmark. Results from the developed volumetric pipeline follow in Section 5.3.
+These observations motivated adoption of nnU-Net v2 brain localization and a 3D residual classifier capable of learning spatial image representations. The transition addressed the need for a more systematic localization workflow and learned spatial features rather than global handcrafted descriptors. This was a development decision, not statistically verified superiority over the preliminary segmentation model or the invalid Random Forest benchmark. Results from the developed volumetric pipeline follow in Section 5.3.
 
 \section{Developed 3D Pipeline Results}
 \label{sec:results_3d_pipeline}
@@ -221,7 +221,7 @@ The developed volumetric framework combined nnU-Net v2 brain segmentation, segme
 
 The nnU-Net v2 segmentation dataset contained 770 volumetric entries, allocated as 600 training and 170 test entries from 35 subjects. Some subject identities occurred in both partitions. The recorded model used a 3D full-resolution configuration with target voxel spacing of $3\times3\times3$\,mm$^3$, patch size $40\times160\times160$, and inference from fold 0.
 
-Predicted brain masks were used for subsequent volumetric cropping. The downstream classifier export provided 600 eligible input records, but their availability does not measure nnU-Net segmentation overlap or demonstrate that every candidate dynamic was processed successfully. Complete cohort-wide matched prediction, reference-mask, and test-metric records were not recovered. A separate recovered fold-0 training log documents five completed epochs on 480 training and 120 validation volume entries, with a reported mean validation Dice of 0.9404 from a subsequent validation procedure. The 600/170 allocation mentioned above and this 480/120 training/validation partition refer to different recorded partitions and should not be combined into a single independent test design. Neither split establishes independence at the fetus level. Figure~\ref{fig:results_nnunet_3d_training_progress} presents the logged training progress; the reported validation Dice does not replace an independent test evaluation.
+Predicted brain masks were used for subsequent volumetric cropping. The downstream classifier export provided 600 eligible input records, but their availability does not measure nnU-Net segmentation overlap or demonstrate that every candidate dynamic was processed successfully. Complete cohort-wide matched prediction, reference-mask, and test-metric records were not recovered. A separate recovered fold-0 training log documents five completed epochs on 480 training and 120 validation volume entries, with a reported mean validation Dice of 0.9404 from a subsequent validation procedure. The 600/170 allocation mentioned above and this 480/120 training/validation partition refer to different recorded partitions and should not be combined into a single independent test design. Neither split establishes independence at the fetus level. Figure~\ref{fig:results_nnunet_3d_training_progress} presents the logged training progress; the reported validation Dice does not replace an independent test evaluation. The internal pseudo Dice shown in the training-progress figure is a monitoring quantity during optimization and should not be equated with the mean Dice reported by the subsequent validation procedure.
 
 \begin{figure}[htbp]
 \centering
@@ -250,7 +250,7 @@ The recovered classifier population comprised 600 brain-centered volumetric reco
 
 The complete executed training history, selected checkpoint epoch, and correspondence of the exported predictions with the data used to train and select that checkpoint were not established. A reliable training-convergence plot or independent validation score therefore could not be reconstructed. Earlier presentations described approximately 94\% volumetric classification accuracy, but shared checkpoint identity and evaluation population with the available export were not verified.
 
-The archived 600-prediction export was additionally partitioned retrospectively using the stratified 80/20 split specified in the recovered training script (seed 42). This assigns 480 dynamics to the reconstructed training partition and 120 to the reconstructed validation partition. Accuracy against the recorded labels was 93.33\% (448/480) and 94.17\% (113/120), respectively. Figure~\ref{fig:results_3d_reconstructed_partition_metrics} displays the associated classification metrics. These are \emph{post hoc} summaries of the saved predictions, not independently documented epoch-specific training/validation results or an unseen-subject evaluation. Matching the reconstructed split does not prove that the historical checkpoint was selected using precisely that frozen partition.
+The archived 600-prediction export was additionally partitioned retrospectively using the stratified 80/20 split specified in the recovered training script (seed 42). This assigns 480 dynamics to the reconstructed training partition and 120 to the reconstructed validation partition. Accuracy against the recorded labels was 93.33\% (448/480) and 94.17\% (113/120), respectively. Figure~\ref{fig:results_3d_reconstructed_partition_metrics} displays the associated classification metrics. These are \emph{post hoc} summaries of the saved predictions, not independently documented epoch-specific training/validation results or an unseen-subject evaluation. Matching the reconstructed split does not prove that the historical checkpoint was selected using precisely that frozen partition. Unlike epoch-wise learning curves, these summaries do not show how performance changed during training and cannot establish convergence, the onset of overfitting, or performance at original checkpoint selection.
 
 \begin{figure}[htbp]
 \centering
@@ -390,11 +390,11 @@ The MobileNetV3-U-Net segmentation experiment was recorded over 51 training epoc
 
 During the first epoch, training Dice was 0.6612 and validation Dice was 0.0244. By epoch 5, these values had increased to 0.8829 and 0.8194, respectively. Improvements continued during subsequent training, although the validation Dice did not increase monotonically.
 
-The highest recorded validation Dice of 0.8749 was achieved at epoch 39, with a corresponding validation IoU of 0.8471 and validation loss of 0.0918. At this epoch, training Dice was 0.9288. By the final recorded epoch, training Dice had increased slightly to 0.9303, whereas validation Dice was 0.8710. The epoch selected by validation Dice therefore differed from the final training epoch.
+The highest recorded validation Dice of 0.8749 was achieved at epoch 39, with a corresponding validation IoU of 0.8471 and validation loss of 0.0918. At this epoch, training Dice was 0.9288. By the final recorded epoch, training Dice had increased slightly to 0.9303, whereas validation Dice was 0.8710. Further optimization on the training population did not produce a corresponding improvement in validation overlap. The epoch 39 checkpoint was therefore selected according to validation Dice rather than training Dice or the final epoch.
 
 Figure~\ref{fig:results_mobilenet_learning} presents the recovered training and validation histories across the 51 recorded epochs.
 
-The training and validation loss curves provide complementary evidence of optimization behavior. Although training loss declined substantially during the experiment, the validation loss fluctuated rather than decreasing uniformly. The selected validation Dice maximum provides the principal reference point for interpreting the recorded model-selection outcome.
+The training and validation loss curves provide complementary evidence: declining training loss reflects improvement on the optimization objective, whereas fluctuating validation loss indicates that equivalent improvements were not consistently reproduced on the validation population. The relatively small difference between selected and final validation Dice does not by itself establish severe overfitting.
 
 \begin{figure}[htbp]
 \centering
@@ -438,11 +438,11 @@ Model parameters & 6.69 million \\
 \end{tabular}
 \end{table}
 
-The high specificity indicates that the model generally distinguished background pixels from the relatively small fetal-brain regions. Nevertheless, the overall overlap metrics summarize images with differing amounts of brain content and do not fully characterize segmentation performance within the brain-containing subset.
+The high reported specificity indicates that the model generally recognized background pixels. However, the background occupies much of the image, and approximately 40\% of the test slices contain no reference brain foreground. High specificity alone therefore does not establish reliable brain localization. Segmentation is an intermediate localization task: high spatial overlap supports subsequent brain-centered cropping, but neither anatomically correct cropping in every case nor reliable artifact classification follows automatically from an aggregate overlap score.
 
-The separate brain-present-slice evaluation previously reported a mean Dice of 0.9106 and a median Dice of 0.9700 across 1,902 slices. The difference between these values indicates that the distribution included a subset of substantially poorer segmentation outcomes despite high overlap in many individual images.
+The separate brain-present-slice evaluation previously reported a mean Dice of 0.9106 and a median Dice of 0.9700 across 1,902 slices. The difference between these values indicates that the distribution included a subset of substantially poorer segmentation outcomes despite high overlap in many individual images. The recorded validation analysis also identified 48 completely empty predicted masks in this brain-present subset. Restricting the population for classification did not eliminate localization failures, as shown in the next subsection.
 
-The metric values in Table~\ref{tab:2d_segmentation_test_metrics} were taken from the recorded test evaluation. The precise averaging implementation, including its treatment of empty reference masks, remains relevant when comparing these aggregate measurements against the per-slice Dice distributions.
+The metric values in Table~\ref{tab:2d_segmentation_test_metrics} were taken from the recorded test evaluation. The precise averaging implementation, including its treatment of empty reference masks, remains relevant when comparing these aggregate measurements against the per-slice Dice distributions. The mathematical relationship between Dice and IoU for an individual mask pair need not hold between separately averaged dataset-level metrics. Similarly, the reported sensitivity should not automatically be interpreted as the fraction of all pooled reference brain pixels detected. The original evaluator and its conventions remain to be verified; the recorded values are retained without recalculation.
 
 \subsection{Segmentation Performance Across Quality Conditions}
 \label{subsec:results_2d_segmentation_subgroups}
@@ -467,7 +467,7 @@ Total & 1,529 & 0.9258 & 0.9728 & 30 \\
 \end{tabular}
 \end{table}
 
-The lower mean Dice in the artifact-positive group demonstrates greater variability in brain localization among slices belonging to degraded dynamics. The median Dice remained relatively high in both groups, indicating that many artifact-labelled images could still be segmented accurately, while a smaller number of poor outcomes reduced the mean substantially.
+Although both annotation groups achieved high median Dice values, the Artifact-labelled group exhibited a substantially lower mean. This difference is consistent with a subset of poor segmentation outcomes reducing the average despite substantial overlap in many other observations. This finding is particularly relevant to quality assessment because unsuccessful brain localization can prevent the classifier from receiving an input in observations for which artifact detection may be important.
 
 The difference was also evident in predicted-mask availability. Among good-labelled slices, two of 1,258 (0.16\%) failed to produce a usable predicted crop, compared with 28 of 271 (10.33\%) artifact-labelled slices. These outcomes were associated with empty or unusable predicted masks.
 
@@ -481,7 +481,7 @@ Figure~\ref{fig:results_segmentation_dice_distribution} shows the recovered dist
 \end{figure}
 \FloatBarrier
 
-These subgroup results are based on inherited dynamic-level quality labels. They therefore indicate an association between the parent dynamic's quality category and segmentation reliability, rather than proving that every individual slice in the artifact-positive group visibly contains an artifact.
+These subgroup results are based on inherited dynamic-level quality labels. They therefore indicate an association between the parent dynamic's quality category and segmentation reliability, rather than proving that every individual slice in the artifact-positive group visibly contains an artifact. The association also does not establish that visible artifacts caused every localization failure.
 
 \subsection{EfficientNet-B0 Training and Validation}
 \label{sec:results_2d_classification}
@@ -495,7 +495,7 @@ Similarly, the predicted-crop classifier's training loss decreased from 0.5655 t
 
 The differences between the epochs achieving the highest validation F1-score and ROC-AUC show that the two performance criteria did not identify the same operating point. Although the training histories are available, the recovered evidence does not conclusively establish the exact checkpoint-selection criterion associated with every subsequent test prediction export.
 
-The divergence between decreasing training loss and increasing validation loss indicates deteriorating validation loss despite continued optimization of the training objective. This pattern is consistent with limited generalization and possible overfitting, although the training histories alone do not establish its precise cause.
+The decreasing training losses indicate that both classifiers progressively fitted their training objectives, whereas increasing validation losses show that this improvement was not reproduced according to the validation loss. This divergence contrasts with the relatively stable later validation Dice of the segmentation network and illustrates why successful anatomical localization alone did not establish reliable artifact classification. The histories are consistent with limited generalization and possible overfitting, but do not independently establish its precise causes.
 
 The recovered learning curves in Figure~\ref{fig:results_efficientnet_learning} illustrate this divergence for both classifier variants.
 

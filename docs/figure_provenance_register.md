@@ -1,0 +1,43 @@
+# Figure provenance and remediation register
+
+Audit date: 2026-12-10.
+
+This register records evidence available in active thesis sources and repository files. A viewed image does not independently validate its underlying dataset or checkpoint. No experimental plots were regenerated or deleted.
+
+| Asset | Category | Evidence / scope | Verification and open requirements |
+|---|---|---|---|
+| mri_quality_comparison.png | MRI panels | Original MRI display; dynamics 0,14,15 at slice 18 visible | PNG viewed; subject and display parameters require source record |
+| fetal_dmri_signal_loss.png | MRI panels | Paired Good/Artifact parent dynamics; shared grayscale per caption | PNG viewed; source IDs and scaling not independently checked |
+| research_workflow.pdf | Conceptual | Existing methodology overview | PDF bytes accessible; visual review pending |
+| pipeline_3d.svg | Conceptual | Volumetric segmentation and intensity crop | Source inspected; final render pending |
+| pipeline_2d.svg | Conceptual | Successful slice processing path | Source inspected; final render pending |
+| mobilenetv3_unet_architecture.svg | Conceptual | Five encoder scales, four decoder stages | Source inspected; final render pending |
+| single_slice_segmentation_workflow.svg | Conceptual | Normalization, resize, mask and ROI | Source inspected; final render pending |
+| oracle_vs_predicted.svg | Conceptual | Separately trained classifiers and crop sources | Source inspected; final render pending |
+| F05_historical_3D_training_loss.png / F04_historical_3D_training_dice.png | Historical plot | 25 training epochs | PNG viewed; raw epoch log not in repository |
+| preliminary_3d_segmentation_verified.pdf | MRI/masks | Three recovered cases; volume metrics | Source correspondence documented; binary rendering pending |
+| nnUNet_3D_training_progress.png | Historical plot | Fold 0, epochs 0-4; pseudo Dice | PNG viewed; full history unresolved |
+| nnunet_segmentation_roi.pdf | MRI/masks | Selected training allocation case | Rendering and primary source verification pending |
+| 02_partition_metrics.png | Reconstructed plot | 600 prediction records; reconstructed train/validation | PNG viewed; title/legend explicitly reconstructed; checkpoint exposure unresolved |
+| 01_confusion_matrix.png | Reconstructed plot | 600 records; TN469 FP39 FN0 TP92 | PNG viewed; counts correct; black 469 on dark cell needs contrast improvement |
+| 03_roc_curve.png / 04_precision_recall_curve.png | Reconstructed plot | Combined export; ROC AUC 0.995; AP 0.972 displayed | PNG viewed; titles correct; raw probabilities absent |
+| 05_probability_distribution.png | Reconstructed plot | Combined export; threshold 0.5 | PNG viewed; raw probabilities absent |
+| mobilenetv3_dice_history.pdf / mobilenetv3_loss_history.pdf | Historical plot | 51 epochs; best validation Dice 0.8749 at epoch 39 | Original logs and rendering pending |
+| segmentation_dice_distribution.pdf | Historical distribution | 1529 selected slices; counts not normalized | Per-slice Dice absent; rendering pending |
+| efficientnet_oracle_loss_history.pdf / efficientnet_predicted_loss_history.pdf | Historical plot | Separate runs 12/17 epochs | Raw histories absent; rendering pending |
+| figure20_crop_failure_by_label.pdf | Reconstructed plot | 2/1258 and 28/271 unavailable crops | Counts support rates; plot rendering pending |
+| qualitative_segmentation_crops.pdf | MRI/masks | Four examples; independently normalized display panels | Primary MRI/mask identifiers and rendering pending |
+| dynamic_artifact_scores.pdf | Historical scores | 88 dynamics; within-group ranks | Original probability export absent; rendering pending |
+| figure23_dynamic_policy_comparison.pdf | Reconstructed plot | 88 dynamics; three policies | Counts support rates; plot rendering pending |
+| figure24_matched_3d_vs_2d_comparison.pdf | Reconstructed plot | 71 dynamics; matched predictions | Counts support rates; training independence unresolved; rendering pending |
+
+## Unused assets
+
+- `progress.png` is byte-identical to `nnUNet_3D_training_progress.png` (Git blob `2a7f61a865ee12fca75d0e9d99c0292e3a6d2920`). Both retained.
+- `sample.png` and `sam_overview2.png` are not active chapter figures; retain pending provenance and attribution review.
+
+## Data availability and build
+
+The inspected repository tree contains no raw CSV/JSON prediction exports, per-slice Dice records, epoch logs, model checkpoints or generation scripts for the existing result charts. The prior audit documents numerical reconstruction and remaining evidence gaps. Do not digitize or invent curves to replace missing data. Obtain original per-slice values and epoch logs before normalized histogram or common-axis plots are produced. Recover source MRI/mask identifiers and confirm permissions before final submission.
+
+The repository has no compiled thesis PDF and the Actions artifact list was empty. Binary PNGs were retrieved via base64 and viewed; existing PDF assets can be retrieved as bytes but no PDF renderer was available in the connected repository execution environment. A full checkout could not be downloaded in the local environment. A complete LaTeX/Biber build and rendered page review remain necessary. The institutional title-page figure is outside the experimental figure register and should be checked in that review.

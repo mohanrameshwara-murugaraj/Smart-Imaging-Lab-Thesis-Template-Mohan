@@ -301,7 +301,7 @@ Artifact F1-score & 82.5\% \\
 \end{tabular}
 \end{table}
 
-The 100\% Artifact sensitivity applies only to the stored prediction population. The corresponding visualization is shown in Figure~\ref{fig:results_3d_resnet_export_confusion_plot}.
+For context, a majority-class baseline assigning every dynamic to the Good class would correctly classify 508 of the 600 exported observations, corresponding to an accuracy of 84.7\%. The recorded ResNet accuracy of 93.5\% exceeded this baseline by approximately 8.8 percentage points, while identifying all 92 Artifact-labelled dynamics in the export. The 100\% Artifact sensitivity applies only to the stored prediction population and does not establish performance on independently held-out subjects. The corresponding visualization is shown in Figure~\ref{fig:results_3d_resnet_export_confusion_plot}.
 
 \begin{figure}[htbp]
 \centering
@@ -325,7 +325,7 @@ Figure~\ref{fig:results_3d_resnet_export_roc_pr} supplements the thresholded con
 \subsection{Classification Errors and Failure Cases}
 \label{subsec:results_3d_classification_errors}
 
-The export contained 39 classification errors, all false-positive Artifact decisions for Good-labelled dynamics. No false-negative Artifact decision was present. The false-positive probabilities included both borderline and higher-confidence outputs, and affected multiple subjects and dynamics rather than a single recorded case. Figure~\ref{fig:results_3d_resnet_probability_distribution} visualizes the score distributions by recorded class.
+The export contained 39 classification errors, all false-positive Artifact decisions for Good-labelled dynamics. No false-negative Artifact decision was present. Of the 131 recorded Artifact predictions, 92 agreed with Artifact annotations and 39 were associated with Good-labelled dynamics. Thus, approximately 29.8\% of the Artifact flags were false positives relative to the reference labels. In a quality-control application, these flags could lead to unnecessary image review or reacquisition requests if acted upon directly; such consequences were not measured in the offline evaluation. The false-positive scores included both borderline and higher Artifact scores, and the errors affected multiple subjects and dynamics rather than a single recorded case. A high score should not be equated with a calibrated probability of artifact occurrence without separate calibration evidence. Figure~\ref{fig:results_3d_resnet_probability_distribution} visualizes the score distributions by recorded class.
 
 \begin{figure}[htbp]
 \centering
@@ -527,9 +527,9 @@ The oracle-crop classifier was evaluated on 1,529 slices from four held-out subj
 
 The recovered test predictions contained 1,144 true negatives, 114 false positives, 200 false negatives, and 71 true positives. This corresponded to an accuracy of 79.5\%, artifact sensitivity of 26.2\%, specificity of 90.9\%, precision of 38.4\%, and F1-score of 31.1\%. The ROC-AUC was 0.6742 and average precision was 0.3632.
 
-The classifier therefore correctly identified most slices inherited from good-quality dynamics but missed 200 of the 271 slices inherited from artifact-positive dynamics. Despite using brain crops defined by reference segmentation masks, artifact sensitivity remained low at the recorded decision threshold.
+The classifier therefore correctly identified most slices inherited from good-quality dynamics but missed 200 of the 271 slices inherited from artifact-positive dynamics. Despite using brain crops defined by reference segmentation masks, artifact sensitivity remained low at the recorded decision threshold: the classifier flagged only approximately one quarter of the observations carrying inherited Artifact labels. Reference-assisted localization alone was therefore insufficient to resolve the classification problem.
 
-These findings indicate that access to accurately localized brain regions did not eliminate the difficulty of predicting the inherited artifact labels. The weak-label formulation is relevant here, since a positive target could be assigned to a slice even when the visual evidence of the parent dynamic's artifact was not present within that slice.
+The weak-label formulation is relevant to this result, as discussed in the following error analysis. The observed errors cannot be assigned exclusively to weak supervision, model limitations, or particular image properties without further case-specific evidence.
 
 \paragraph{Predicted-crop test results.}
 \label{subsec:results_predicted_crop_classification}
@@ -566,11 +566,17 @@ Average precision & 0.3632 & 0.2593 \\
 \end{tabular}
 \end{table}
 
+\paragraph{Comparison with the majority-class baseline.}
+An always-Good classifier would achieve an accuracy of 82.3\% (1,258 of 1,529) on the complete oracle-crop test population and 83.8\% (1,256 of 1,499) on the successful predicted-crop population. Both trained EfficientNet-B0 variants achieved lower overall accuracy than their respective majority-class baselines. Nevertheless, the baseline would have zero Artifact sensitivity because it would not flag any observation as Artifact. The trained classifiers identified some Artifact-labelled observations, but their low sensitivity demonstrates that reliable recognition of the inherited Artifact targets remained unresolved at the recorded decision thresholds. Overall accuracy alone is therefore insufficient for evaluating this imbalanced classification problem.
+
+\paragraph{Discrimination across thresholds.}
+The reported ROC-AUC values exceed the random-ranking reference of 0.5, indicating some discrimination between the inherited quality categories, although the discrimination remained limited. Average precision should also be interpreted in relation to Artifact prevalence, which was approximately 17.7\% and 16.2\% in the respective evaluation populations. The reported average precision values exceed these prevalence-based random-ranking reference levels. Together, the threshold-dependent and ranking-based metrics indicate some quality-related discrimination, but not reliable identification of the inherited Artifact targets. These subject-separated slice-level test results and the recovered 3D dynamic-level prediction export differ in observation unit, target interpretation, and verified evaluation independence; their accuracies should not be treated as directly comparable estimates of generalization.
+
 \subsection{Classification Errors and Failure Cases}
 
-The dominant recorded error was failure to flag slices from Artifact-labelled dynamics: 200 of 271 in the oracle-crop test and 186 of 243 among predicted-crop classifier inputs. Conversely, the models flagged 114 and 134 Good-labelled slices as Artifact, respectively. These errors are defined relative to inherited dynamic-level targets, not independent slice-level expert annotations. In particular, a false negative against an inherited label need not correspond to a visibly corrupted slice being missed.
+The dominant recorded error was failure to flag slices from Artifact-labelled dynamics: 200 of 271 in the oracle-crop test and 186 of 243 among predicted-crop classifier inputs. Conversely, the models flagged 114 and 134 Good-labelled slices as Artifact, respectively. These errors are defined relative to inherited dynamic-level targets, not independent slice-level expert annotations. In particular, a false negative against an inherited label need not correspond to a visibly corrupted slice being missed. For example, an Artifact-labelled dynamic may contain eligible slices with substantially different degrees of visible degradation. A slice without visible corruption can still receive an Artifact target under the inherited-label procedure; a Good prediction for that slice would then count as a false negative against the experimental target. This hypothetical example illustrates a potential disagreement between the target and the visual information available to the classifier, not an observed case. The number of recorded errors attributable to this mechanism could not be established without independently verified slice-level artifact annotations.
 
-The two complete classifier test populations differed because predicted crops were missing for 30 originally eligible slices. A missing classifier input is not a Good prediction and should not be counted as a conventional classifier false negative. The unavailable predicted crops were disproportionately associated with Artifact-labelled dynamics. Consequently, numerical differences between the complete oracle and successful predicted-crop metrics cannot be attributed only to mask localization, especially since the classifier variants were trained separately.
+The two complete classifier test populations differed because predicted crops were missing for 30 originally eligible slices. A missing classifier input is not a Good prediction and should not be counted as a conventional classifier false negative. Conversely, a technically successful but anatomically inaccurate crop may still yield a classifier prediction; such localization errors must be distinguished from unavailable inputs. The unavailable predicted crops were disproportionately associated with Artifact-labelled dynamics. Consequently, numerical differences between the complete oracle and successful predicted-crop metrics cannot be attributed only to mask localization, especially since the classifier variants were trained separately.
 
 The available confusion matrices and model outputs did not establish case-specific image causes for the observed errors. Matched image, reference mask, predicted mask, and crop inspection is required to investigate localization contributions. Crop failures and the controlled-by-population comparison are analyzed in Section~\ref{sec:results_roi_reliability}; dynamic-level aggregation is examined in Section~\ref{sec:results_dynamic_decisions}.
 
@@ -685,7 +691,7 @@ Average precision & 0.2656 & 0.2593 \\
 
 The oracle-crop classifier achieved slightly higher accuracy, specificity, ROC-AUC, and average precision. In contrast, the predicted-crop classifier identified ten additional artifact-labelled slices, increasing sensitivity from 19.3\% to 23.5\%, but also generated 20 additional false-positive classifications.
 
-The matched results therefore did not establish uniform superiority of either crop strategy across all evaluation measures. Their relative performance depended on whether the emphasis was placed on correct classification of good-labelled slices, detection of artifact-labelled slices, or discrimination across thresholds.
+The matched results therefore did not establish uniform superiority of either crop strategy across all evaluation measures. Both variants achieved lower overall accuracy than the common always-Good baseline of 83.8\%. The additional correct Artifact flags from the predicted-crop classifier were accompanied by a larger increase in false alerts, illustrating a trade-off between sensitivity and specificity. Matching the observations controlled differences in evaluation population but did not isolate the effect of crop localization, because the two classifier variants were trained separately.
 
 The ROC-AUC values of 0.6440 and 0.6335 indicate limited discrimination against the inherited slice-level targets. No statistical significance or confidence interval for the paired difference was established from the reported analysis, and the modest numerical difference should not be interpreted as a demonstrated advantage.
 

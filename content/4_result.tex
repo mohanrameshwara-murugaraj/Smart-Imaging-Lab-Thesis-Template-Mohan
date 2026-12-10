@@ -806,6 +806,8 @@ F1-score & 24.0\% & 70.6\% & 60.0\% \\
 \end{table}
 
 % Reconstructed directly from the 88-dynamic confusion matrices in Table~\ref{tab:results_failure_aware_policies}; not an original experiment-exported plot.
+Figure~\ref{fig:results_dynamic_policies_reconstructed} illustrates the sensitivity--specificity trade-off among the evaluated dynamic-level decision policies.
+
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.90\textwidth,height=0.38\textheight,keepaspectratio]{images/figure23_dynamic_policy_comparison.pdf}
@@ -922,6 +924,8 @@ Artifact F1-score & 72.7\% & 54.5\% \\
 The 3D model's higher recorded Artifact sensitivity was accompanied by five more false-positive decisions. Conversely, the 2D pipeline classified more Good-labelled dynamics correctly but missed six positive dynamics. The total accuracy difference therefore amounted to only one additional correct observation for 3D, despite substantially different sensitivities. In practical terms, similar overall accuracy concealed a different balance between missed Artifact-labelled acquisitions and false alarms on Good-labelled acquisitions. The observed 100\% 3D sensitivity must not be interpreted as independently verified generalization because its checkpoint's training exposure to the matched cohort could not be excluded. The 50\% 2D sensitivity is specific to this matched configuration and is not the 66.7\% sensitivity recorded for the balanced policy on the separate 88-dynamic cohort.
 
 % Figure reconstructed directly from matched 71-dynamic confusion matrices in Table~\ref{tab:results_matched_pipeline_confusion}.
+Figure~\ref{fig:results_matched_3d_2d_reconstructed} summarizes the different sensitivity and specificity profiles observed in the matched evaluation.
+
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.90\textwidth,height=0.38\textheight,keepaspectratio]{images/figure24_matched_3d_vs_2d_comparison.pdf}

@@ -1,0 +1,70 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 440 355] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+6 0 obj
+<< /Length 3110 >>
+stream
+1 1 1 rg 0 0 440 355 re f
+0.918 0.949 1.000 rg 0.322 0.408 0.478 RG 1 w 135 313 170 34 re B
+0.125 0.204 0.278 rg BT /F2 11 Tf 158.56 326 Td (Same original MRI slice) Tj ET
+0.886 0.941 0.898 rg 0.322 0.408 0.478 RG 1 w 12 247 192 42 re B
+0.125 0.204 0.278 rg BT /F2 11 Tf 55.73 270.5 Td (Corrected reference) Tj ET
+0.125 0.204 0.278 rg BT /F1 10 Tf 65.22 257.5 Td (brain mask \(oracle\)) Tj ET
+0.886 0.941 0.898 rg 0.322 0.408 0.478 RG 1 w 236 247 192 42 re B
+0.125 0.204 0.278 rg BT /F2 11 Tf 265.99 270.5 Td (MobileNetV3-Large U-Net) Tj ET
+0.125 0.204 0.278 rg BT /F1 10 Tf 285.04 257.5 Td (Predicted brain mask) Tj ET
+0.863 0.910 0.953 rg 0.322 0.408 0.478 RG 1 w 12 189 192 42 re B
+0.125 0.204 0.278 rg BT /F2 11 Tf 41.68 206 Td (Oracle MRI intensity crop) Tj ET
+0.863 0.910 0.953 rg 0.322 0.408 0.478 RG 1 w 236 189 192 42 re B
+0.125 0.204 0.278 rg BT /F2 11 Tf 257.73 206 Td (Predicted MRI intensity crop) Tj ET
+0.918 0.890 0.953 rg 0.322 0.408 0.478 RG 1 w 12 127 192 44 re B
+0.125 0.204 0.278 rg BT /F2 11 Tf 68.58 151.5 Td (EfficientNet-B0) Tj ET
+0.125 0.204 0.278 rg BT /F1 10 Tf 37.42 138.5 Td (Separately trained oracle model) Tj ET
+0.918 0.890 0.953 rg 0.322 0.408 0.478 RG 1 w 236 127 192 44 re B
+0.125 0.204 0.278 rg BT /F2 11 Tf 292.58 151.5 Td (EfficientNet-B0) Tj ET
+0.125 0.204 0.278 rg BT /F1 10 Tf 254.47 138.5 Td (Separately trained predicted model) Tj ET
+0.965 0.875 0.875 rg 0.322 0.408 0.478 RG 1 w 236 63 192 42 re B
+0.125 0.204 0.278 rg BT /F2 11 Tf 273.31 86.5 Td (Empty predicted mask) Tj ET
+0.125 0.204 0.278 rg BT /F1 10 Tf 274.21 73.5 Td (No crop or classifier score) Tj ET
+1.000 0.941 0.843 rg 0.322 0.408 0.478 RG 1 w 12 9 416 36 re B
+0.125 0.204 0.278 rg BT /F2 11 Tf 93.76 23 Td (Compare classifier outcomes on common slices) Tj ET
+0.322 0.408 0.478 RG 1.2 w [] 0 d 220 313 m 220 301 l 332 301 l 332 289 l S [] 0 d 0.322 0.408 0.478 rg 332 289 m 335 295 l 329 295 l h f
+0.322 0.408 0.478 RG 1.2 w [4 3] 0 d 135 330 m 5 330 l 5 210 l 12 210 l S [] 0 d 0.322 0.408 0.478 rg 12 210 m 6 213 l 6 207 l h f
+0.322 0.408 0.478 RG 1.2 w [4 3] 0 d 305 330 m 435 330 l 435 210 l 428 210 l S [] 0 d 0.322 0.408 0.478 rg 428 210 m 434 207 l 434 213 l h f
+0.322 0.408 0.478 RG 1.2 w [] 0 d 108 247 m 108 231 l S [] 0 d 0.322 0.408 0.478 rg 108 231 m 111 237 l 105 237 l h f
+0.322 0.408 0.478 RG 1.2 w [] 0 d 332 247 m 332 231 l S [] 0 d 0.322 0.408 0.478 rg 332 231 m 335 237 l 329 237 l h f
+0.322 0.408 0.478 RG 1.2 w [] 0 d 108 189 m 108 171 l S [] 0 d 0.322 0.408 0.478 rg 108 171 m 111 177 l 105 177 l h f
+0.322 0.408 0.478 RG 1.2 w [] 0 d 332 189 m 332 171 l S [] 0 d 0.322 0.408 0.478 rg 332 171 m 335 177 l 329 177 l h f
+0.322 0.408 0.478 RG 1.2 w [4 3] 0 d 428 268 m 439 268 l 439 84 l 428 84 l S [] 0 d 0.322 0.408 0.478 rg 428 84 m 434 81 l 434 87 l h f
+0.322 0.408 0.478 RG 1.2 w [] 0 d 108 127 m 108 45 l S [] 0 d 0.322 0.408 0.478 rg 108 45 m 111 51 l 105 51 l h f
+0.322 0.408 0.478 RG 1.2 w [] 0 d 236 149 m 220 149 l 220 45 l S [] 0 d 0.322 0.408 0.478 rg 220 45 m 223 51 l 217 51 l h f
+0.125 0.204 0.278 rg BT /F1 10 Tf 42.75 87 Td (Dashed: intensity / failure path) Tj ET
+endstream
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000251 00000 n 
+0000000321 00000 n 
+0000000396 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+3557
+%%EOF

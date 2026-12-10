@@ -764,7 +764,7 @@ Figure~\ref{fig:pipeline_3d} summarizes the developed volumetric pipeline.
 
 \begin{figure}[htbp]
     \centering
-    \includesvg[width=0.65\textwidth,inkscapelatex=false]{images/pipeline_3d}
+    \includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{images/pipeline_3d.pdf}
     \caption{Developed 3D artifact-detection pipeline. nnU-Net v2 predicts the fetal brain mask, which guides extraction of a brain-centered MRI region of interest. A 3D ResNet classifies the resulting intensity crop to obtain a dynamic-level quality prediction.}
     \label{fig:pipeline_3d}
 \end{figure}
@@ -1180,7 +1180,7 @@ Figure~\ref{fig:pipeline_2d} illustrates the processing path for slices with suc
 
 \begin{figure}[htbp]
     \centering
-    \includesvg[width=0.65\textwidth,inkscapelatex=false]{images/pipeline_2d}
+    \includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{images/pipeline_2d.pdf}
     \caption{Developed 2D segmentation--classification pipeline for successful brain localization. MobileNetV3-Large U-Net predicts a binary brain mask, which guides extraction of a brain-centered intensity crop. The crop is resized to $224\times224$ pixels and classified using EfficientNet-B0 to estimate the artifact probability.}
     \label{fig:pipeline_2d}
 \end{figure}
@@ -1202,7 +1202,7 @@ A two-dimensional segmentation network combining MobileNetV3-Large with a U-Net-
 
 \begin{figure}[htbp]
 \centering
-\includesvg[width=\textwidth,inkscapelatex=false]{images/mobilenetv3_unet_architecture}
+\includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{images/mobilenetv3_unet_architecture.pdf}
 \caption{Architecture of the MobileNetV3-Large U-Net for two-dimensional fetal brain segmentation. Five encoder feature scales connect to the four-stage decoder through skip connections. A final convolution produces segmentation logits, which are converted to a binary mask using sigmoid activation and a threshold of 0.5.}
 \label{fig:mobilenetv3_unet_architecture}
 \end{figure}
@@ -1241,7 +1241,7 @@ The complete single-slice segmentation procedure is illustrated in Figure~\ref{f
 
 \begin{figure}[htbp]
 \centering
-\includesvg[width=\textwidth,inkscapelatex=false]{images/single_slice_segmentation_workflow}
+\includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{images/single_slice_segmentation_workflow.pdf}
 \caption{Single-slice segmentation workflow. Two-dimensional fetal MRI slices undergo intensity normalization and resizing before inference with the MobileNetV3-Large U-Net. The predicted brain masks support subsequent region-of-interest localization.}
 \label{fig:single_slice_segmentation_workflow}
 \end{figure}
@@ -1405,7 +1405,7 @@ Figure~\ref{fig:oracle_vs_predicted} illustrates the two mask-based cropping con
 
 \begin{figure}[htbp]
     \centering
-    \includesvg[width=0.95\textwidth,inkscapelatex=false]{images/oracle_vs_predicted}
+    \includegraphics[width=\textwidth,height=0.72\textheight,keepaspectratio]{images/oracle_vs_predicted.pdf}
     \caption{Oracle-mask and predicted-mask crop methodologies. The reference brain mask or the MobileNetV3-Large U-Net prediction guides extraction of a brain-centered intensity crop from the same MRI slice. Separate EfficientNet-B0 classifier variants enable comparison of the two localization conditions. Empty predicted masks do not yield a valid crop.}
     \label{fig:oracle_vs_predicted}
 \end{figure}

@@ -1,0 +1,84 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 440 446] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+6 0 obj
+<< /Length 4224 >>
+stream
+1 1 1 rg 0 0 440 446 re f
+0.918 0.949 1.000 rg 0.322 0.408 0.478 RG 1 w 8 403 172 35 re B
+0.125 0.204 0.278 rg BT /F2 11 Tf 43.56 416.5 Td (Input: 1 x 160 x 160) Tj ET
+0.886 0.941 0.898 rg 0.322 0.408 0.478 RG 1 w 8 349 172 32 re B
+0.125 0.204 0.278 rg BT /F2 11 Tf 52.12 361 Td (Encoder scale 1) Tj ET
+0.886 0.941 0.898 rg 0.322 0.408 0.478 RG 1 w 8 302 172 32 re B
+0.125 0.204 0.278 rg BT /F2 11 Tf 52.12 314 Td (Encoder scale 2) Tj ET
+0.886 0.941 0.898 rg 0.322 0.408 0.478 RG 1 w 8 255 172 32 re B
+0.125 0.204 0.278 rg BT /F2 11 Tf 52.12 267 Td (Encoder scale 3) Tj ET
+0.886 0.941 0.898 rg 0.322 0.408 0.478 RG 1 w 8 208 172 32 re B
+0.125 0.204 0.278 rg BT /F2 11 Tf 52.12 220 Td (Encoder scale 4) Tj ET
+0.886 0.941 0.898 rg 0.322 0.408 0.478 RG 1 w 8 161 172 32 re B
+0.125 0.204 0.278 rg BT /F2 11 Tf 42.34 173 Td (Scale 5 \(bottleneck\)) Tj ET
+0.886 0.941 0.898 rg 0.322 0.408 0.478 RG 1 w 258 208 174 32 re B
+0.125 0.204 0.278 rg BT /F2 11 Tf 280.5 220 Td (Decoder 1: 256 channels) Tj ET
+0.886 0.941 0.898 rg 0.322 0.408 0.478 RG 1 w 258 255 174 32 re B
+0.125 0.204 0.278 rg BT /F2 11 Tf 280.5 267 Td (Decoder 2: 128 channels) Tj ET
+0.886 0.941 0.898 rg 0.322 0.408 0.478 RG 1 w 258 302 174 32 re B
+0.125 0.204 0.278 rg BT /F2 11 Tf 283.56 314 Td (Decoder 3: 64 channels) Tj ET
+0.886 0.941 0.898 rg 0.322 0.408 0.478 RG 1 w 258 349 174 32 re B
+0.125 0.204 0.278 rg BT /F2 11 Tf 283.56 361 Td (Decoder 4: 32 channels) Tj ET
+0.886 0.941 0.898 rg 0.322 0.408 0.478 RG 1 w 258 104 174 32 re B
+0.125 0.204 0.278 rg BT /F2 11 Tf 281.42 116 Td (Final block: 24 channels) Tj ET
+1.000 0.941 0.843 rg 0.322 0.408 0.478 RG 1 w 258 50 174 42 re B
+0.125 0.204 0.278 rg BT /F2 11 Tf 282.04 73.5 Td (1 x 1 convolution: logits) Tj ET
+0.125 0.204 0.278 rg BT /F1 10 Tf 295.25 60.5 Td (Sigmoid; threshold 0.5) Tj ET
+1.000 0.941 0.843 rg 0.322 0.408 0.478 RG 1 w 258 8 174 30 re B
+0.125 0.204 0.278 rg BT /F2 11 Tf 284.48 19 Td (Binary fetal brain mask) Tj ET
+0.322 0.408 0.478 RG 1.2 w [] 0 d 94 403 m 94 381 l S [] 0 d 0.322 0.408 0.478 rg 94 381 m 97 387 l 91 387 l h f
+0.322 0.408 0.478 RG 1.2 w [] 0 d 94 349 m 94 334 l S [] 0 d 0.322 0.408 0.478 rg 94 334 m 97 340 l 91 340 l h f
+0.322 0.408 0.478 RG 1.2 w [] 0 d 94 302 m 94 287 l S [] 0 d 0.322 0.408 0.478 rg 94 287 m 97 293 l 91 293 l h f
+0.322 0.408 0.478 RG 1.2 w [] 0 d 94 255 m 94 240 l S [] 0 d 0.322 0.408 0.478 rg 94 240 m 97 246 l 91 246 l h f
+0.322 0.408 0.478 RG 1.2 w [] 0 d 94 208 m 94 193 l S [] 0 d 0.322 0.408 0.478 rg 94 193 m 97 199 l 91 199 l h f
+0.322 0.408 0.478 RG 1.2 w [4 3] 0 d 180 224 m 258 224 l S [] 0 d 0.322 0.408 0.478 rg 258 224 m 252 227 l 252 221 l h f
+0.322 0.408 0.478 RG 1.2 w [4 3] 0 d 180 271 m 258 271 l S [] 0 d 0.322 0.408 0.478 rg 258 271 m 252 274 l 252 268 l h f
+0.322 0.408 0.478 RG 1.2 w [] 0 d 345 240 m 345 255 l S [] 0 d 0.322 0.408 0.478 rg 345 255 m 342 249 l 348 249 l h f
+0.322 0.408 0.478 RG 1.2 w [4 3] 0 d 180 318 m 258 318 l S [] 0 d 0.322 0.408 0.478 rg 258 318 m 252 321 l 252 315 l h f
+0.322 0.408 0.478 RG 1.2 w [] 0 d 345 287 m 345 302 l S [] 0 d 0.322 0.408 0.478 rg 345 302 m 342 296 l 348 296 l h f
+0.322 0.408 0.478 RG 1.2 w [4 3] 0 d 180 365 m 258 365 l S [] 0 d 0.322 0.408 0.478 rg 258 365 m 252 368 l 252 362 l h f
+0.322 0.408 0.478 RG 1.2 w [] 0 d 345 334 m 345 349 l S [] 0 d 0.322 0.408 0.478 rg 345 349 m 342 343 l 348 343 l h f
+0.322 0.408 0.478 RG 1.2 w [] 0 d 180 177 m 345 177 l 345 208 l S [] 0 d 0.322 0.408 0.478 rg 345 208 m 342 202 l 348 202 l h f
+0.322 0.408 0.478 RG 1.2 w [] 0 d 432 365 m 437 365 l 437 146 l 345 146 l 345 136 l S [] 0 d 0.322 0.408 0.478 rg 345 136 m 348 142 l 342 142 l h f
+0.322 0.408 0.478 RG 1.2 w [] 0 d 345 104 m 345 92 l S [] 0 d 0.322 0.408 0.478 rg 345 92 m 348 98 l 342 98 l h f
+0.322 0.408 0.478 RG 1.2 w [] 0 d 345 50 m 345 38 l S [] 0 d 0.322 0.408 0.478 rg 345 38 m 348 44 l 342 44 l h f
+0.125 0.204 0.278 rg BT /F1 10 Tf 31.48 138 Td (MobileNetV3-Large encoder) Tj ET
+0.125 0.204 0.278 rg BT /F1 10 Tf 37.03 123 Td (Dashed: skip connections) Tj ET
+0.125 0.204 0.278 rg BT /F1 10 Tf 51.2 108 Td (6,690,633 trainable) Tj ET
+0.125 0.204 0.278 rg BT /F1 10 Tf 68.72 95 Td (parameters) Tj ET
+0.125 0.204 0.278 rg BT /F1 10 Tf 312.49 394 Td (U-Net decoder) Tj ET
+endstream
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000251 00000 n 
+0000000321 00000 n 
+0000000396 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+4671
+%%EOF

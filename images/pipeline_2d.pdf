@@ -1,0 +1,60 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 440 330] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+6 0 obj
+<< /Length 2080 >>
+stream
+1 1 1 rg 0 0 440 330 re f
+0.918 0.949 1.000 rg 0.322 0.408 0.478 RG 1 w 20 282 286 40 re B
+0.125 0.204 0.278 rg BT /F2 11 Tf 95.76 298 Td (Individual fetal dMRI slice) Tj ET
+0.886 0.941 0.898 rg 0.322 0.408 0.478 RG 1 w 20 228 286 40 re B
+0.125 0.204 0.278 rg BT /F2 11 Tf 96.99 250.5 Td (MobileNetV3-Large U-Net) Tj ET
+0.125 0.204 0.278 rg BT /F1 10 Tf 128.81 237.5 Td (160 x 160 input) Tj ET
+0.886 0.941 0.898 rg 0.322 0.408 0.478 RG 1 w 20 174 286 40 re B
+0.125 0.204 0.278 rg BT /F2 11 Tf 89.33 196.5 Td (Predicted binary brain mask) Tj ET
+0.125 0.204 0.278 rg BT /F1 10 Tf 132.43 183.5 Td (Threshold 0.5) Tj ET
+0.863 0.910 0.953 rg 0.322 0.408 0.478 RG 1 w 20 120 286 40 re B
+0.125 0.204 0.278 rg BT /F2 11 Tf 74.98 142.5 Td (Brain-centered MRI intensity crop) Tj ET
+0.125 0.204 0.278 rg BT /F1 10 Tf 96.3 129.5 Td (15% margin; 224 x 224 output) Tj ET
+0.918 0.890 0.953 rg 0.322 0.408 0.478 RG 1 w 20 66 286 40 re B
+0.125 0.204 0.278 rg BT /F2 11 Tf 123.58 88.5 Td (EfficientNet-B0) Tj ET
+0.125 0.204 0.278 rg BT /F1 10 Tf 110.49 75.5 Td (Slice-level classification) Tj ET
+1.000 0.941 0.843 rg 0.322 0.408 0.478 RG 1 w 20 12 286 40 re B
+0.125 0.204 0.278 rg BT /F2 11 Tf 114.1 28 Td (Artifact probability) Tj ET
+0.322 0.408 0.478 RG 1.2 w [] 0 d 163 282 m 163 268 l S [] 0 d 0.322 0.408 0.478 rg 163 268 m 166 274 l 160 274 l h f
+0.322 0.408 0.478 RG 1.2 w [] 0 d 163 228 m 163 214 l S [] 0 d 0.322 0.408 0.478 rg 163 214 m 166 220 l 160 220 l h f
+0.322 0.408 0.478 RG 1.2 w [] 0 d 163 174 m 163 160 l S [] 0 d 0.322 0.408 0.478 rg 163 160 m 166 166 l 160 166 l h f
+0.322 0.408 0.478 RG 1.2 w [] 0 d 163 120 m 163 106 l S [] 0 d 0.322 0.408 0.478 rg 163 106 m 166 112 l 160 112 l h f
+0.322 0.408 0.478 RG 1.2 w [] 0 d 163 66 m 163 52 l S [] 0 d 0.322 0.408 0.478 rg 163 52 m 166 58 l 160 58 l h f
+0.322 0.408 0.478 RG 1.2 w [4 3] 0 d 306 302 m 410 302 l 410 140 l 306 140 l S [] 0 d 0.322 0.408 0.478 rg 306 140 m 312 137 l 312 143 l h f
+0.125 0.204 0.278 rg BT /F1 10 Tf 327.22 225 Td (Original MRI) Tj ET
+0.125 0.204 0.278 rg BT /F1 10 Tf 332.77 212 Td (intensities) Tj ET
+endstream
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000251 00000 n 
+0000000321 00000 n 
+0000000396 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+2527
+%%EOF

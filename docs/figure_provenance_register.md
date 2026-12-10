@@ -9,11 +9,11 @@ This register records evidence available in active thesis sources and repository
 | mri_quality_comparison.png | MRI panels | Original MRI display; dynamics 0,14,15 at slice 18 visible | PNG viewed; subject and display parameters require source record |
 | fetal_dmri_signal_loss.png | MRI panels | Paired Good/Artifact parent dynamics; shared grayscale per caption | PNG viewed; source IDs and scaling not independently checked |
 | research_workflow.pdf | Conceptual | Existing methodology overview | PDF bytes accessible; visual review pending |
-| pipeline_3d.svg | Conceptual | Volumetric segmentation and intensity crop | Source inspected; final render pending |
-| pipeline_2d.svg | Conceptual | Successful slice processing path | Source inspected; final render pending |
-| mobilenetv3_unet_architecture.svg | Conceptual | Five encoder scales, four decoder stages | Source inspected; final render pending |
-| single_slice_segmentation_workflow.svg | Conceptual | Normalization, resize, mask and ROI | Source inspected; final render pending |
-| oracle_vs_predicted.svg | Conceptual | Separately trained classifiers and crop sources | Source inspected; final render pending |
+| pipeline_3d.svg / pipeline_3d.pdf | Conceptual | Volumetric segmentation and intensity crop | Source inspected; final render pending |
+| pipeline_2d.svg / pipeline_2d.pdf | Conceptual | Successful slice processing path | Source inspected; final render pending |
+| mobilenetv3_unet_architecture.svg / mobilenetv3_unet_architecture.pdf | Conceptual | Five encoder scales, four decoder stages | Source inspected; final render pending |
+| single_slice_segmentation_workflow.svg / single_slice_segmentation_workflow.pdf | Conceptual | Normalization, resize, mask and ROI | Source inspected; final render pending |
+| oracle_vs_predicted.svg / oracle_vs_predicted.pdf | Conceptual | Separately trained classifiers and crop sources | Source inspected; final render pending |
 | F05_historical_3D_training_loss.png / F04_historical_3D_training_dice.png | Historical plot | 25 training epochs | PNG viewed; raw epoch log not in repository |
 | preliminary_3d_segmentation_verified.pdf | MRI/masks | Three recovered cases; volume metrics | Source correspondence documented; binary rendering pending |
 | nnUNet_3D_training_progress.png | Historical plot | Fold 0, epochs 0-4; pseudo Dice | PNG viewed; full history unresolved |
@@ -41,3 +41,7 @@ This register records evidence available in active thesis sources and repository
 The inspected repository tree contains no raw CSV/JSON prediction exports, per-slice Dice records, epoch logs, model checkpoints or generation scripts for the existing result charts. The prior audit documents numerical reconstruction and remaining evidence gaps. Do not digitize or invent curves to replace missing data. Obtain original per-slice values and epoch logs before normalized histogram or common-axis plots are produced. Recover source MRI/mask identifiers and confirm permissions before final submission.
 
 The repository has no compiled thesis PDF and the Actions artifact list was empty. Binary PNGs were retrieved via base64 and viewed; existing PDF assets can be retrieved as bytes but no PDF renderer was available in the connected repository execution environment. A full checkout could not be downloaded in the local environment. A complete LaTeX/Biber build and rendered page review remain necessary. The institutional title-page figure is outside the experimental figure register and should be checked in that review.
+
+## Methodology diagram remediation
+
+Five original conceptual diagrams were redrawn from the existing SVGs and Methods descriptions using consistent Helvetica-family typography and vector geometry. SVG and PDF versions share drawing primitives. Active Methods inclusions now use PDF. PDF object offsets and source consistency checked; rendered-page verification remains open. Experimental image files were not changed. The editable SVG source is retained for every diagram.

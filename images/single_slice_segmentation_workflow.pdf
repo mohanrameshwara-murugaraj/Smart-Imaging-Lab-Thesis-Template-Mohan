@@ -1,0 +1,61 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 440 190] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+6 0 obj
+<< /Length 2026 >>
+stream
+1 1 1 rg 0 0 440 190 re f
+0.918 0.949 1.000 rg 0.322 0.408 0.478 RG 1 w 8 138 130 44 re B
+0.125 0.204 0.278 rg BT /F2 11 Tf 24.4 156 Td (2D fetal dMRI slice) Tj ET
+0.863 0.910 0.953 rg 0.322 0.408 0.478 RG 1 w 155 138 130 44 re B
+0.125 0.204 0.278 rg BT /F2 11 Tf 175.98 162.5 Td (Percentile-based) Tj ET
+0.125 0.204 0.278 rg BT /F1 10 Tf 190.27 149.5 Td (normalization) Tj ET
+0.863 0.910 0.953 rg 0.322 0.408 0.478 RG 1 w 302 138 130 44 re B
+0.125 0.204 0.278 rg BT /F2 11 Tf 316.86 156 Td (Resize to 160 x 160) Tj ET
+0.886 0.941 0.898 rg 0.322 0.408 0.478 RG 1 w 302 74 130 44 re B
+0.125 0.204 0.278 rg BT /F2 11 Tf 317.19 98.5 Td (MobileNetV3-Large) Tj ET
+0.125 0.204 0.278 rg BT /F1 10 Tf 353.94 85.5 Td (U-Net) Tj ET
+0.886 0.941 0.898 rg 0.322 0.408 0.478 RG 1 w 155 74 130 44 re B
+0.125 0.204 0.278 rg BT /F2 11 Tf 198.3 98.5 Td (Sigmoid) Tj ET
+0.125 0.204 0.278 rg BT /F1 10 Tf 185.55 85.5 Td (Probability map) Tj ET
+0.886 0.941 0.898 rg 0.322 0.408 0.478 RG 1 w 8 74 130 44 re B
+0.125 0.204 0.278 rg BT /F2 11 Tf 37.24 98.5 Td (Threshold 0.5) Tj ET
+0.125 0.204 0.278 rg BT /F1 10 Tf 32.99 85.5 Td (Binary brain mask) Tj ET
+1.000 0.941 0.843 rg 0.322 0.408 0.478 RG 1 w 8 10 130 44 re B
+0.125 0.204 0.278 rg BT /F2 11 Tf 34.19 34.5 Td (Brain-centered) Tj ET
+0.125 0.204 0.278 rg BT /F1 10 Tf 37.99 21.5 Td (ROI localization) Tj ET
+0.322 0.408 0.478 RG 1.2 w [] 0 d 138 160 m 155 160 l S [] 0 d 0.322 0.408 0.478 rg 155 160 m 149 163 l 149 157 l h f
+0.322 0.408 0.478 RG 1.2 w [] 0 d 285 160 m 302 160 l S [] 0 d 0.322 0.408 0.478 rg 302 160 m 296 163 l 296 157 l h f
+0.322 0.408 0.478 RG 1.2 w [] 0 d 367 138 m 367 118 l S [] 0 d 0.322 0.408 0.478 rg 367 118 m 370 124 l 364 124 l h f
+0.322 0.408 0.478 RG 1.2 w [] 0 d 302 96 m 285 96 l S [] 0 d 0.322 0.408 0.478 rg 285 96 m 291 93 l 291 99 l h f
+0.322 0.408 0.478 RG 1.2 w [] 0 d 155 96 m 138 96 l S [] 0 d 0.322 0.408 0.478 rg 138 96 m 144 93 l 144 99 l h f
+0.322 0.408 0.478 RG 1.2 w [] 0 d 73 74 m 73 54 l S [] 0 d 0.322 0.408 0.478 rg 73 54 m 76 60 l 70 60 l h f
+endstream
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000251 00000 n 
+0000000321 00000 n 
+0000000396 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+2473
+%%EOF

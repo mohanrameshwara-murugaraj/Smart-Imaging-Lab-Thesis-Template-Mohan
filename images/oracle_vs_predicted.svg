@@ -1,1 +1,36 @@
-<svg font-family="-apple-system-body, ui-sans-serif, -apple-system, system-ui, &quot;Segoe UI&quot;, Helvetica, &quot;Apple Color Emoji&quot;, Arial, sans-serif, &quot;Segoe UI Emoji&quot;, &quot;Segoe UI Symbol&quot;" font-weight="400" data-d-component="svg" fill="currentColor" style="color:rgb(13, 13, 13)" viewBox="0 0 360 295" width="100%" xmlns="http://www.w3.org/2000/svg"><rect x="95" y="8" width="170" height="35" rx="5" fill="#e8eef4" stroke="#52687a"/><text x="180" y="30" fill="#25394b" font-size="11" text-anchor="middle">Same fetal dMRI slice</text><rect x="9" y="65" width="160" height="41" rx="5" fill="#f1f5f8" stroke="#52687a"/><text x="89" y="90" text-anchor="middle" font-size="10" fill="#25394b">Reference brain_PP mask</text><path d="M89 106 V121" stroke="#52687a"/><path d="M85 115 l4 7 l4 -7" fill="#52687a"/><rect x="9" y="122" width="160" height="41" rx="5" fill="#f1f5f8" stroke="#52687a"/><text x="89" y="147" text-anchor="middle" font-size="10" fill="#25394b">Oracle ROI crop</text><path d="M89 163 V178" stroke="#52687a"/><path d="M85 172 l4 7 l4 -7" fill="#52687a"/><rect x="9" y="179" width="160" height="41" rx="5" fill="#f1f5f8" stroke="#52687a"/><text x="89" y="196" text-anchor="middle" font-size="10" fill="#25394b">EfficientNet-B0</text><text x="89" y="209" text-anchor="middle" font-size="10" fill="#25394b">Oracle-crop experiment</text><rect x="191" y="65" width="160" height="41" rx="5" fill="#f1f5f8" stroke="#52687a"/><text x="271" y="82" text-anchor="middle" font-size="10" fill="#25394b">MobileNetV3-U-Net</text><text x="271" y="95" text-anchor="middle" font-size="10" fill="#25394b">Predicted brain mask</text><path d="M271 106 V121" stroke="#52687a"/><path d="M267 115 l4 7 l4 -7" fill="#52687a"/><rect x="191" y="122" width="160" height="41" rx="5" fill="#f1f5f8" stroke="#52687a"/><text x="271" y="147" text-anchor="middle" font-size="10" fill="#25394b">Predicted ROI crop</text><path d="M271 163 V178" stroke="#52687a"/><path d="M267 172 l4 7 l4 -7" fill="#52687a"/><rect x="191" y="179" width="160" height="41" rx="5" fill="#f1f5f8" stroke="#52687a"/><text x="271" y="196" text-anchor="middle" font-size="10" fill="#25394b">EfficientNet-B0</text><text x="271" y="209" text-anchor="middle" font-size="10" fill="#25394b">Predicted-crop experiment</text><path d="M180 43 V54 H271 V65" stroke="#52687a" fill="none"/><path d="M267 59 L271 66 L275 59" fill="#52687a"/><path d="M95 25 H3 V143 H9 M265 25 H357 V143 H351" stroke="#52687a" fill="none" stroke-dasharray="4 3"/><path d="M89 220 V236 H271 V220 M180 236 V250" stroke="#52687a" fill="none"/><path d="M176 245 L180 252 L184 245" fill="#52687a"/><rect x="55" y="252" width="250" height="35" rx="5" fill="#e2ece9" stroke="#52776a"/><text x="180" y="274" font-size="11" text-anchor="middle" fill="#25394b">Compare classification performance</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="440pt" height="355pt" viewBox="0 0 440 355" font-family="Helvetica, Arial, sans-serif"><rect width="440" height="355" fill="white"/>
+<rect x="135" y="8" width="170" height="34" fill="#EAF2FF" stroke="#52687A"/>
+<text x="220" y="29" text-anchor="middle" font-size="11" font-weight="700" fill="#203447">Same original MRI slice</text>
+<rect x="12" y="66" width="192" height="42" fill="#E2F0E5" stroke="#52687A"/>
+<text x="108" y="84.5" text-anchor="middle" font-size="11" font-weight="700" fill="#203447">Corrected reference</text>
+<text x="108" y="97.5" text-anchor="middle" font-size="10" font-weight="400" fill="#203447">brain mask (oracle)</text>
+<rect x="236" y="66" width="192" height="42" fill="#E2F0E5" stroke="#52687A"/>
+<text x="332" y="84.5" text-anchor="middle" font-size="11" font-weight="700" fill="#203447">MobileNetV3-Large U-Net</text>
+<text x="332" y="97.5" text-anchor="middle" font-size="10" font-weight="400" fill="#203447">Predicted brain mask</text>
+<rect x="12" y="124" width="192" height="42" fill="#DCE8F3" stroke="#52687A"/>
+<text x="108" y="149" text-anchor="middle" font-size="11" font-weight="700" fill="#203447">Oracle MRI intensity crop</text>
+<rect x="236" y="124" width="192" height="42" fill="#DCE8F3" stroke="#52687A"/>
+<text x="332" y="149" text-anchor="middle" font-size="11" font-weight="700" fill="#203447">Predicted MRI intensity crop</text>
+<rect x="12" y="184" width="192" height="44" fill="#EAE3F3" stroke="#52687A"/>
+<text x="108" y="203.5" text-anchor="middle" font-size="11" font-weight="700" fill="#203447">EfficientNet-B0</text>
+<text x="108" y="216.5" text-anchor="middle" font-size="10" font-weight="400" fill="#203447">Separately trained oracle model</text>
+<rect x="236" y="184" width="192" height="44" fill="#EAE3F3" stroke="#52687A"/>
+<text x="332" y="203.5" text-anchor="middle" font-size="11" font-weight="700" fill="#203447">EfficientNet-B0</text>
+<text x="332" y="216.5" text-anchor="middle" font-size="10" font-weight="400" fill="#203447">Separately trained predicted model</text>
+<rect x="236" y="250" width="192" height="42" fill="#F6DFDF" stroke="#52687A"/>
+<text x="332" y="268.5" text-anchor="middle" font-size="11" font-weight="700" fill="#203447">Empty predicted mask</text>
+<text x="332" y="281.5" text-anchor="middle" font-size="10" font-weight="400" fill="#203447">No crop or classifier score</text>
+<rect x="12" y="310" width="416" height="36" fill="#FFF0D7" stroke="#52687A"/>
+<text x="220" y="332" text-anchor="middle" font-size="11" font-weight="700" fill="#203447">Compare classifier outcomes on common slices</text>
+<polyline points="220,42 220,54 332,54 332,66" fill="none" stroke="#52687A" stroke-width="1.2"/><polygon points="332,66 335,60 329,60" fill="#52687A"/>
+<polyline points="135,25 5,25 5,145 12,145" fill="none" stroke="#52687A" stroke-width="1.2" stroke-dasharray="4 3"/><polygon points="12,145 6,142 6,148" fill="#52687A"/>
+<polyline points="305,25 435,25 435,145 428,145" fill="none" stroke="#52687A" stroke-width="1.2" stroke-dasharray="4 3"/><polygon points="428,145 434,148 434,142" fill="#52687A"/>
+<polyline points="108,108 108,124" fill="none" stroke="#52687A" stroke-width="1.2"/><polygon points="108,124 111,118 105,118" fill="#52687A"/>
+<polyline points="332,108 332,124" fill="none" stroke="#52687A" stroke-width="1.2"/><polygon points="332,124 335,118 329,118" fill="#52687A"/>
+<polyline points="108,166 108,184" fill="none" stroke="#52687A" stroke-width="1.2"/><polygon points="108,184 111,178 105,178" fill="#52687A"/>
+<polyline points="332,166 332,184" fill="none" stroke="#52687A" stroke-width="1.2"/><polygon points="332,184 335,178 329,178" fill="#52687A"/>
+<polyline points="428,87 439,87 439,271 428,271" fill="none" stroke="#52687A" stroke-width="1.2" stroke-dasharray="4 3"/><polygon points="428,271 434,274 434,268" fill="#52687A"/>
+<polyline points="108,228 108,310" fill="none" stroke="#52687A" stroke-width="1.2"/><polygon points="108,310 111,304 105,304" fill="#52687A"/>
+<polyline points="236,206 220,206 220,310" fill="none" stroke="#52687A" stroke-width="1.2"/><polygon points="220,310 223,304 217,304" fill="#52687A"/>
+<text x="110" y="268" text-anchor="middle" font-size="10" font-weight="400" fill="#203447">Dashed: intensity / failure path</text>
+</svg>

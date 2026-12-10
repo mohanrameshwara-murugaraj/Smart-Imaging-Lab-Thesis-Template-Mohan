@@ -850,12 +850,12 @@ The sequential demo supports logical first-trigger stopping on completed files o
 \section{Matched Comparison of 3D and 2D Pipelines}
 \label{sec:results_3d_vs_2d}
 
-The developed 3D and 2D artifact-detection pipelines were compared on a common set of diffusion dynamics, with one reference quality annotation and one binary prediction from each approach per acquisition. The 3D ResNet classified prepared volumetric brain crops directly, while the 2D pipeline combined slice-wise evidence and segmentation-failure indicators into a dynamic-level decision. Matching the observations permitted comparison of recorded classification outcomes without differences in the test sample, but did not independently establish the training--evaluation independence of the 3D model.
+The developed 3D and 2D artifact-detection pipelines were compared on a common set of diffusion dynamics, with one reference quality annotation and one binary prediction from each approach per acquisition. The 3D ResNet classified prepared volumetric brain crops directly, while the 2D pipeline combined slice-wise evidence and segmentation-failure indicators into a dynamic-level decision. If the pipelines had been evaluated on different acquisitions, differences in image quality or subject composition could have affected their reported performance. Matching the observations permitted comparison of recorded classification outcomes without differences in the test sample, but did not independently establish the training--evaluation independence of the 3D model.
 
 \subsection{Matched Evaluation Dataset}
 \label{subsec:results_matched_dynamic_cohort}
 
-The matched evaluation contained 71 diffusion dynamics from four subjects, comprising 59 Good-labelled and 12 Artifact-labelled acquisitions. Each subject--dynamic identifier was unique. Table~\ref{tab:results_matched_subject_counts} shows the recorded distribution.
+The matched evaluation contained 71 diffusion dynamics from four subjects, comprising 59 Good-labelled and 12 Artifact-labelled acquisitions. Each subject--dynamic identifier was unique. Thus, each comparison pairs the predictions for the same acquisition against the same reference annotation. Table~\ref{tab:results_matched_subject_counts} shows the recorded distribution.
 
 \begin{table}[htbp]
 \centering
@@ -919,7 +919,7 @@ Artifact F1-score & 72.7\% & 54.5\% \\
 \end{tabular}
 \end{table}
 
-The 3D model's higher recorded Artifact sensitivity was accompanied by five more false-positive decisions. Conversely, the 2D pipeline classified more Good-labelled dynamics correctly but missed six positive dynamics. The total accuracy difference therefore amounted to only one additional correct observation for 3D, despite substantially different sensitivities. The observed 100\% 3D sensitivity must not be interpreted as independently verified generalization because its checkpoint's training exposure to the matched cohort could not be excluded. The 50\% 2D sensitivity is specific to this matched configuration and is not the 66.7\% sensitivity recorded for the balanced policy on the separate 88-dynamic cohort.
+The 3D model's higher recorded Artifact sensitivity was accompanied by five more false-positive decisions. Conversely, the 2D pipeline classified more Good-labelled dynamics correctly but missed six positive dynamics. The total accuracy difference therefore amounted to only one additional correct observation for 3D, despite substantially different sensitivities. In practical terms, similar overall accuracy concealed a different balance between missed Artifact-labelled acquisitions and false alarms on Good-labelled acquisitions. The observed 100\% 3D sensitivity must not be interpreted as independently verified generalization because its checkpoint's training exposure to the matched cohort could not be excluded. The 50\% 2D sensitivity is specific to this matched configuration and is not the 66.7\% sensitivity recorded for the balanced policy on the separate 88-dynamic cohort.
 
 % Figure reconstructed directly from matched 71-dynamic confusion matrices in Table~\ref{tab:results_matched_pipeline_confusion}.
 \begin{figure}[htbp]
@@ -954,7 +954,7 @@ Total & 71 \\
 \end{tabular}
 \end{table}
 
-The absence of jointly incorrect predictions illustrates different recorded error patterns, not a validated opportunity for an error-free ensemble. No prospective combination rule was tested.
+The absence of jointly incorrect predictions illustrates different recorded error patterns, not a validated opportunity for an error-free ensemble. Correctness agreement is determined retrospectively using the reference labels; during deployment, these labels would not be available to decide which prediction to trust. No prospective combination rule was tested.
 
 The 2D records additionally attributed ten Artifact-positive final decisions to either the classifier flag or the segmentation-failure flag. Three were classifier-triggered (one true positive and two false positives), and seven failure-triggered (five true positives and two false positives), as shown in Table~\ref{tab:results_matched_2d_triggers}.
 
@@ -981,16 +981,16 @@ Thus, segmentation failure contributed to five of the six true-positive 2D dynam
 
 The evaluation comprised only 71 dynamics from four subjects, including 12 Artifact-positive acquisitions. Each additional correctly identified positive would change sensitivity by approximately 8.3 percentage points, while observations from one fetus are not independent biological samples. No subject-clustered confidence interval or formal paired significance analysis was established.
 
-More importantly, the 71 recovered 3D predictions belonged to the wider 600-record ResNet export, without a complete executed training split or checkpoint-specific evaluation history. Training--evaluation overlap therefore cannot be excluded. Agreement with the recorded comparison presentation and larger prediction export supports internal consistency, not independent-subject validation. The source matched CSV was also recovered as a candidate reconstruction without fully verified original execution provenance.
+More importantly, the 71 recovered 3D predictions belonged to the wider 600-record ResNet export, without a complete executed training split or checkpoint-specific evaluation history. Training--evaluation overlap therefore cannot be excluded. If an evaluation acquisition or related subject had contributed to training, its prediction would not provide an independent estimate of performance on an unseen fetus. Agreement with the recorded comparison presentation and larger prediction export supports internal consistency, not independent-subject validation. The source matched CSV was also recovered as a candidate reconstruction without fully verified original execution provenance.
 
-The exact operating-rule selection and threshold provenance for the 2D matched decisions were not independently verified as frozen without inspection of this evaluation population. The comparison additionally involved different architectures and failure treatment: the 3D results were conditional on eligible prepared volume crops, whereas the 2D decision incorporated missing-crop flags.
+The exact operating-rule selection and threshold provenance for the 2D matched decisions were not independently verified as frozen without inspection of this evaluation population. Matching the evaluation observations addresses population differences but does not make the models otherwise identical. The comparison additionally involved different architectures and failure treatment: the 3D results were conditional on eligible prepared volume crops, whereas the 2D decision incorporated missing-crop flags.
 
 Accordingly, the matched study documents different recorded sensitivities, specificities, and error patterns on a common population. It does not establish a definitive generalization ranking or that a combination of the models would perform perfectly on new acquisitions. A stronger comparison would require independently held-out subjects, verified checkpoints and thresholds, comparable processing denominators, and uncertainty estimates that respect subject clustering. Computational results are considered separately in Section~\ref{sec:results_computational_performance}.
 
 \section{Computational Performance}
 \label{sec:results_computational_performance}
 
-Computational measurements investigated the practical cost of volumetric and slice-wise artifact-quality assessment. Available evidence included historical 3D workflow reports, a prepared-volume 3D ResNet benchmark, dedicated MobileNetV3-U-Net inference measurements, and stage-specific 2D processing observations. Because execution conditions and measurement boundaries differed, these reports were interpreted according to the included processing operations rather than pooled into a common end-to-end speed estimate.
+Computational measurements investigated the practical cost of volumetric and slice-wise artifact-quality assessment. Available evidence included historical 3D workflow reports, a prepared-volume 3D ResNet benchmark, dedicated MobileNetV3-U-Net inference measurements, and stage-specific 2D processing observations. A measurement boundary specifies where timing begins and ends in a workflow. For example, timing a classifier on an already prepared crop does not include the work required to locate and extract that crop. Because execution conditions and measurement boundaries differed, these reports were interpreted according to the included processing operations rather than pooled into a common end-to-end speed estimate.
 
 \subsection{3D Segmentation and Classification Timing}
 \label{subsec:results_3d_latency}
@@ -999,7 +999,7 @@ The recorded 3D timing evidence covered two distinct scopes: historical processi
 
 An earlier offline-workflow report described approximately 15--25 seconds per scan for an earlier offline volume-processing workflow, identifying nnU-Net segmentation as a principal computational bottleneck. A separate full-volume processing report referred to approximately 17--20 seconds per volume for historical complete-volume processing. The exact hardware, model versions, image dimensions, and measurement boundaries were not conclusively verified as identical across these reports.
 
-A separate prepared-crop classifier benchmark measured a mean time of 5.901\,ms per volume for the prepared-crop 3D ResNet classification path. This number excluded nnU-Net segmentation and extraction of the original brain-centered crop. It must therefore not be interpreted as complete segmentation-to-classification latency.
+A separate prepared-crop classifier benchmark measured a mean time of 5.901\,ms per volume for the prepared-crop 3D ResNet classification path. This number excluded nnU-Net segmentation and extraction of the original brain-centered crop. It must therefore not be interpreted as complete segmentation-to-classification latency. The historical workflow timings and the prepared-crop benchmark answer different questions: the former concern processing an available volume, whereas the latter concerns classification after brain localization and crop preparation.
 
 \begin{table}[htbp]
 \centering
@@ -1021,7 +1021,7 @@ The historical differences indicate why millisecond-scale classification inferen
 \subsection{2D Segmentation and Classification Timing}
 \label{subsec:results_2d_latency}
 
-A recovered batch-size-one MobileNetV3-U-Net inference benchmark used an NVIDIA RTX PRO 6000 Blackwell Server Edition GPU partition (MIG 1g.24gb), automatic mixed precision, 50 warm-up iterations, and 200 measured iterations. Two runs reported segmentation-inference mean times of 2.759 and 2.748\,ms per slice, medians of 2.758 and 2.747\,ms, and 95th percentiles of 2.776 and 2.758\,ms, respectively (Table~\ref{tab:results_2d_inference_benchmark}). These values exclude loading, crop generation, EfficientNet-B0 inference, and dynamic-level decision logic.
+A recovered batch-size-one MobileNetV3-U-Net inference benchmark used an NVIDIA RTX PRO 6000 Blackwell Server Edition GPU partition (MIG 1g.24gb), automatic mixed precision, 50 warm-up iterations, and 200 measured iterations. Two runs reported segmentation-inference mean times of 2.759 and 2.748\,ms per slice, medians of 2.758 and 2.747\,ms, and 95th percentiles of 2.776 and 2.758\,ms, respectively (Table~\ref{tab:results_2d_inference_benchmark}). These values exclude loading, crop generation, EfficientNet-B0 inference, and dynamic-level decision logic. Processing a batch containing a single slice measures inference without averaging the cost over a group of simultaneously processed slices.
 
 \begin{table}[htbp]
 \centering
@@ -1058,9 +1058,9 @@ Dynamic aggregation & 0.048\,ms \\
 \end{tabular}
 \end{table}
 
-The four component means sum to 5.234\,ms, slightly different from the displayed 5.239\,ms successful-slice result. The presentation also reported a separate total of 5.257\,ms, which was not independently reconcilable with the recovered component measurements. These figures are retained as recorded rather than silently corrected. The stage-specific segmentation-inference component of 2.302\,ms also differs from the approximately 2.75\,ms dedicated benchmark; identical experimental conditions were not established.
+The component timings show that neural-network inference for segmentation and classification accounts for most of the reported processing cost, whereas the preprocessing stages contribute smaller amounts. The four component means sum to 5.234\,ms, slightly different from the displayed 5.239\,ms successful-slice result. The presentation also reported a separate total of 5.257\,ms, which was not independently reconcilable with the recovered component measurements. These figures are retained as recorded rather than silently corrected. The stage-specific segmentation-inference component of 2.302\,ms also differs from the approximately 2.75\,ms dedicated benchmark; identical experimental conditions were not established.
 
-An earlier batch-size-32 throughput benchmark yielded 0.541\,ms per slice as an average throughput-derived cost. This is not equivalent to the latency of processing an isolated arriving slice and was therefore not used as the principal sequential inference estimate. All successful-slice measurements were conditional on obtaining the necessary classifier crop; their timing summaries did not establish complete behavior for unsuccessful segmentation or cropping cases.
+Throughput describes how much work can be completed in a given time, whereas latency describes how long a particular input takes to process. An earlier batch-size-32 throughput benchmark yielded 0.541\,ms per slice as an average throughput-derived cost. This is not equivalent to the latency of processing an isolated arriving slice and was therefore not used as the principal sequential inference estimate. All successful-slice measurements were conditional on obtaining the necessary classifier crop; their timing summaries did not establish complete behavior for unsuccessful segmentation or cropping cases.
 
 \subsection{Processing-Time Comparison}
 \label{subsec:results_latency_comparison}
@@ -1086,9 +1086,9 @@ Experiment & Reported time & Measurement scope \\
 
 Comparing 5.239\,ms for successful 2D slice processing with 5.901\,ms for 3D prepared-volume classification would be misleading: the former covers multiple model and preprocessing stages for one slice, whereas the latter excludes 3D segmentation and crop construction. Likewise, historical seconds-per-volume results cannot establish an exact speedup over milliseconds-per-slice measurements without identical processing boundaries and execution conditions.
 
-The 3D approach required a completed dynamic before segmentation and quality classification. The 2D approach could process individual slices, but a full dynamic decision would require the selected number of slice evaluations, handling of crop failures, aggregation or a defined stopping rule, and any data-loading or acquisition overhead. A complete scanner-to-decision timing benchmark under matched conditions was not recovered.
+The 3D approach required a completed dynamic before segmentation and quality classification. The 2D approach could process individual slices, but a full dynamic decision would require the selected number of slice evaluations, handling of crop failures, aggregation or a defined stopping rule, and any data-loading or acquisition overhead. The potential advantage of slice-wise processing is therefore earlier availability of individual quality observations, provided that reconstructed slices can be delivered during acquisition. A complete scanner-to-decision timing benchmark under matched conditions was not recovered.
 
-The stage-specific timing report included arithmetic illustrations based on the reported 5.239\,ms average successful-slice time: 18 slices correspond to approximately 94.3\,ms and 32 slices to approximately 167.6\,ms. These products assume the average time applies to every slice and omit additional system overhead. They are not measured early-stopping latencies or acquisition-time savings. Accordingly, the evidence suggests computationally inexpensive offline 2D inference, but does not establish a reproducible complete-pipeline 3D-to-2D speedup factor.
+The stage-specific timing report included arithmetic illustrations based on the reported 5.239\,ms average successful-slice time: 18 slices correspond to approximately 94.3\,ms and 32 slices to approximately 167.6\,ms. These products assume the average time applies to every slice and omit additional system overhead. They are not measured early-stopping latencies or acquisition-time savings. A fast computation on an available image does not establish how soon that image becomes available from the scanner or whether an acquisition controller can act on its result. Accordingly, the evidence suggests computationally inexpensive offline 2D inference, but does not establish a reproducible complete-pipeline 3D-to-2D speedup factor.
 
 \subsection{Implications for Acquisition-Time Quality Assessment}
 \label{subsec:results_acquisition_time_implications}
@@ -1104,7 +1104,7 @@ Therefore, the findings support low computational cost for offline successful-sl
 \section{Summary of Experimental Findings}
 \label{sec:results_summary}
 
-The principal findings are consolidated in Table~\ref{tab:results_summary_overview}, which reports the appropriate observation unit and major evidential qualification for each experiment. In particular, the preliminary 3D measurements cannot support independent generalization claims, the later 3D export has unresolved training exposure, and the 2D classification and quality-control evaluations used different populations. The balance of sensitivity and specificity is discussed in Section~\ref{sec:discussion_main_findings}.
+The principal findings are consolidated in Table~\ref{tab:results_summary_overview}, which reports the appropriate observation unit and major evidential qualification for each experiment. In particular, the preliminary 3D measurements cannot support independent generalization claims, the later 3D export has unresolved training exposure, and the 2D classification and quality-control evaluations used different populations. The table follows the research progression from preliminary volumetric segmentation and classification to slice-wise localization, crop preparation, classification, dynamic-level quality decisions and computational evaluation. The balance of sensitivity and specificity is discussed in Section~\ref{sec:discussion_main_findings}.
 
 \begin{table}[htbp]
 \centering
@@ -1116,15 +1116,15 @@ Experiment & Principal observation & Population or limitation \\
 \hline
 Custom 3D U-Net & Training Dice 0.9656 & Training only; no verified independent test \\
 3D ResNet & Accuracy 93.5\% & 600 exported dynamics; training overlap unresolved \\
-2D segmentation & Test Dice 0.8620 & 3,168 slices \\
-Predicted crop availability & 98.2\% & 8,951 of 9,113 selected slices \\
-Oracle 2D classification & Artifact recall 26.2\% & 1,529 test slices \\
-Predicted 2D classification & Artifact recall 23.5\% & 1,499 usable test slices \\
-Balanced failure-aware QC & Artifact recall 66.7\% & 88 test dynamics \\
+2D segmentation & Test Dice 0.8620 & 3,168 slices; brain localization \\
+Predicted crop availability & 98.2\% & 8,951 of 9,113 selected slices; technical availability only \\
+Oracle 2D classification & Artifact recall 26.2\% & 1,529 test slices; inherited labels \\
+Predicted 2D classification & Artifact recall 23.5\% & 1,499 usable test slices; inherited labels \\
+Balanced failure-aware QC & Artifact recall 66.7\% & 88 test dynamics; missing-crop signal included \\
 Matched 3D versus 2D & Accuracy 87.3\% vs.\ 85.9\% & 71 dynamics; 3D evaluation exposure unresolved \\
 2D successful-slice timing & 5.239\,ms/slice & Reported offline stage benchmark \\
 \hline
 \end{tabular}
 \end{table}
 
-Overall, the experiments establish implemented volumetric and slice-wise fetal dMRI quality-assessment workflows, substantial subject-separated 2D segmentation performance, limited slice-level agreement with dynamic-inherited artifact labels, and materially different retrospective dynamic decisions when segmentation failures are included. They do not establish independent-subject generalization for the recovered 3D export, a controlled complete 3D--2D speed ranking, or scanner-integrated real-time artifact detection. These evidential boundaries provide the basis for the interpretation and limitations discussed in the next chapter.
+The principal observations can be separated into four aspects: the volumetric classifier showed higher recorded Artifact sensitivity in the matched comparison, with unresolved evaluation independence; slice-wise segmentation provided brain localization but retained important failure cases; failure-aware decisions improved retrospective Artifact detection relative to the original slice-aggregation rule; and the offline successful-slice processing measurements supported further investigation of acquisition-oriented quality assessment. Overall, the experiments establish implemented volumetric and slice-wise fetal dMRI quality-assessment workflows, substantial subject-separated 2D segmentation performance, limited slice-level agreement with dynamic-inherited artifact labels, and materially different retrospective dynamic decisions when segmentation failures are included. They do not establish independent-subject generalization for the recovered 3D export, a controlled complete 3D--2D speed ranking, or scanner-integrated real-time artifact detection. These evidential boundaries provide the basis for the interpretation and limitations discussed in the next chapter.

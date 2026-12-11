@@ -1,386 +1,77 @@
-% Detailed academic architecture figures; editable LaTeX picture diagrams.
-% Grey levels indicate processing roles, not experimental performance.
+% Original corrected vector PDF architecture figures supplied by the author.
+% Existing figure macros and labels are retained for cross-reference compatibility.
 \newcommand{\ChFourWorkflow}{%
 \begin{figure}[htbp]
-\centering
-\begingroup
-\setlength{\unitlength}{1pt}
-\setlength{\fboxsep}{0pt}
-\setlength{\fboxrule}{0.45pt}
-\resizebox{0.98\linewidth}{!}{%
-\begin{picture}(420,364)
-\footnotesize
-\put(210,327){\line(0,-1){7}}
-\put(210,320){\line(-1,0){108}}
-\put(102,320){\vector(0,-1){9}}
-\put(210,320){\line(1,0){108}}
-\put(318,320){\vector(0,-1){9}}
-\put(102,281){\line(0,-1){8}}
-\put(102,273){\line(1,0){108}}
-\put(210,273){\vector(0,-1){9}}
-\put(318,281){\line(0,-1){8}}
-\put(318,273){\line(-1,0){108}}
-\put(210,234){\line(0,-1){9}}
-\put(210,225){\line(-1,0){108}}
-\put(102,225){\vector(0,-1){12}}
-\put(210,225){\line(1,0){108}}
-\put(318,225){\vector(0,-1){12}}
-\put(102,173){\vector(0,-1){17}}
-\put(318,173){\vector(0,-1){17}}
-\put(102,111){\vector(0,-1){17}}
-\put(318,111){\vector(0,-1){17}}
-\put(102,62){\line(0,-1){11}}
-\put(102,51){\line(1,0){108}}
-\put(210,51){\vector(0,-1){12}}
-\put(318,62){\line(0,-1){11}}
-\put(318,51){\line(-1,0){108}}
-\put(100,327){\fcolorbox{black}{black!18}{\makebox(220,32){\shortstack{\textbf{Research dataset}\\0.55 T fetal diffusion MRI; NIfTI}}}}
-\put(4,281){\fcolorbox{black}{black!5}{\makebox(196,30){\shortstack{Reference brain masks\\Binary anatomical target}}}}
-\put(220,281){\fcolorbox{black}{black!5}{\makebox(196,30){\shortstack{Dynamic quality annotations\\Good / Artifact / Uncertain}}}}
-\put(90,234){\fcolorbox{black}{black!15}{\makebox(240,30){\shortstack{\textbf{Image--mask pairing and identifiers}\\Quality association and eligibility}}}}
-\put(4,173){\fcolorbox{black}{black!8}{\makebox(196,40){\shortstack{Preliminary volumetric experiment\\Custom 3D U-Net $\rightarrow$ brain crop\\Five features $\rightarrow$ Random Forest}}}}
-\put(220,173){\fcolorbox{black}{black!8}{\makebox(196,40){\shortstack{Subject-level split: 16 / 4 / 4\\Paired slice extraction\\Percentile normalization}}}}
-\put(4,111){\fcolorbox{black}{black!20}{\makebox(196,45){\shortstack{\textbf{Developed 3D pipeline}\\nnU-Net v2 $\rightarrow$ brain mask\\2-voxel margin $\rightarrow$ 3D ResNet}}}}
-\put(220,111){\fcolorbox{black}{black!20}{\makebox(196,45){\shortstack{\textbf{Developed 2D pipeline}\\MobileNetV3-U-Net $\rightarrow$ brain mask\\Square crop $\rightarrow$ EfficientNet-B0}}}}
-\put(4,62){\fcolorbox{black}{black!8}{\makebox(196,32){\shortstack{Dynamic score $p_{d,1}$\\One prediction per usable volume}}}}
-\put(220,62){\fcolorbox{black}{black!8}{\makebox(196,32){\shortstack{Slice score $p_{d,s}$ / missing crop\\Aggregation or sequential trigger}}}}
-\put(55,7){\fcolorbox{black}{black!18}{\makebox(310,32){\shortstack{\textbf{Experimental evaluation}\\Segmentation, classification, decisions, latency}}}}
-\put(102,219){\makebox(0,0){\scriptsize Volumetric development}}
-\put(318,219){\makebox(0,0){\scriptsize Slice-wise development}}
-\end{picture}}
-\endgroup
-\caption{Research development framework, distinguishing the historical volumetric experiments from subject-separated slice-wise assessment. The 2D direction was selected for its sequential-processing potential, not established superiority in artifact detection.}
-\label{fig:research_workflow}
-\label{fig:pipeline_3d}
-\label{fig:pipeline_2d}
-\end{figure}
+  \centering
+  \includegraphics[width=.92\linewidth,height=0.70\textheight,keepaspectratio]{images/architecture_08_research_framework.pdf}
+  \caption{Research framework and model selection. Historical volumetric experiments used volume-level partitions, whereas the slice-wise experiments used subject-disjoint partitions. The 2D direction was selected for its sequential-processing potential, not demonstrated superiority in artifact classification.}
+  \label{fig:research_workflow}
+  \label{fig:pipeline_3d}
+  \label{fig:pipeline_2d}
+\end{figure}%
 }
 
 \newcommand{\ChFourPreliminaryUNet}{%
 \begin{figure}[htbp]
-\centering
-\begingroup
-\setlength{\unitlength}{1pt}
-\setlength{\fboxsep}{0pt}
-\setlength{\fboxrule}{0.45pt}
-\resizebox{0.98\linewidth}{!}{%
-\begin{picture}(420,291)
-\footnotesize
-\put(95,251){\vector(0,-1){21}}
-\put(95,199){\vector(0,-1){26}}
-\put(95,142){\vector(0,-1){26}}
-\put(95,85){\line(0,-1){14}}
-\put(95,71){\line(1,0){75}}
-\put(170,71){\vector(0,-1){10}}
-\put(250,61){\line(0,1){10}}
-\put(250,71){\line(1,0){75}}
-\put(325,71){\vector(0,1){14}}
-\put(325,116){\vector(0,1){26}}
-\put(325,173){\vector(0,1){26}}
-\put(325,230){\vector(0,1){21}}
-\multiput(186,215)(4,0){10}{\line(1,0){2}}
-\put(229,215){\vector(1,0){5}}
-\multiput(186,158)(4,0){10}{\line(1,0){2}}
-\put(229,158){\vector(1,0){5}}
-\multiput(186,101)(4,0){10}{\line(1,0){2}}
-\put(229,101){\vector(1,0){5}}
-\put(4,251){\fcolorbox{black}{black!5}{\makebox(182,36){\shortstack{Input: $1\times134\times134\times36$\\Max normalization; zero padding\\$1\times136\times136\times40$}}}}
-\put(4,199){\fcolorbox{black}{black!18}{\makebox(182,31){\shortstack{\textbf{Encoder 1: double Conv3D}\\$16\times136\times136\times40$}}}}
-\put(4,142){\fcolorbox{black}{black!18}{\makebox(182,31){\shortstack{\textbf{Encoder 2: double Conv3D}\\$32\times68\times68\times20$}}}}
-\put(4,85){\fcolorbox{black}{black!18}{\makebox(182,31){\shortstack{\textbf{Encoder 3: double Conv3D}\\$64\times34\times34\times10$}}}}
-\put(122,29){\fcolorbox{black}{black!25}{\makebox(176,32){\shortstack{\textbf{Bottleneck: double Conv3D}\\$128\times17\times17\times5$}}}}
-\put(234,85){\fcolorbox{black}{black!12}{\makebox(182,31){\shortstack{Transpose Conv3D + skip concat\\Double Conv: $64\times34\times34\times10$}}}}
-\put(234,142){\fcolorbox{black}{black!12}{\makebox(182,31){\shortstack{Transpose Conv3D + skip concat\\Double Conv: $32\times68\times68\times20$}}}}
-\put(234,199){\fcolorbox{black}{black!12}{\makebox(182,31){\shortstack{Transpose Conv3D + skip concat\\Double Conv: $16\times136\times136\times40$}}}}
-\put(234,251){\fcolorbox{black}{black!5}{\makebox(182,36){\shortstack{$1^3$ convolution + sigmoid\\Threshold $>0.5$; unpad\\Mask $134\times134\times36$}}}}
-\put(95,187){\makebox(0,0){\scriptsize MaxPool $2^3$}}
-\put(95,130){\makebox(0,0){\scriptsize MaxPool $2^3$}}
-\put(95,75){\makebox(0,0){\scriptsize MaxPool $2^3$}}
-\put(325,187){\makebox(0,0){\scriptsize Upsampling}}
-\put(325,130){\makebox(0,0){\scriptsize Upsampling}}
-\put(210,13){\makebox(0,0){\scriptsize \textit{Training: Adam, 25 epochs, batch size 1; BCE + hard Dice term}}}
-\end{picture}}
-\endgroup
-\caption{Preliminary custom 3D U-Net reconstructed from the notebook. Double convolution denotes two 3 by 3 by 3 convolutions with padding one, batch normalization and ReLU. Dashed arrows denote skip concatenation; dimensions follow the recorded array order.}
-\label{fig:preliminary_unet}
-\end{figure}
+  \centering
+  \includegraphics[width=1.0\linewidth,height=0.70\textheight,keepaspectratio]{images/architecture_01_custom_3d_unet.pdf}
+  \caption{Preliminary custom 3D U-Net reconstructed from the original notebook. Tensor dimensions follow the recorded array order; dashed arrows denote skip concatenations. The hard-threshold Dice term does not supply useful gradients.}
+  \label{fig:preliminary_unet}
+\end{figure}%
 }
 
 \newcommand{\ChFourRandomForest}{%
 \begin{figure}[htbp]
-\centering
-\begingroup
-\setlength{\unitlength}{1pt}
-\setlength{\fboxsep}{0pt}
-\setlength{\fboxrule}{0.45pt}
-\resizebox{0.98\linewidth}{!}{%
-\begin{picture}(420,266)
-\footnotesize
-\put(105,232){\line(0,-1){8}}
-\put(105,224){\line(1,0){105}}
-\put(210,224){\vector(0,-1){9}}
-\put(315,232){\line(0,-1){8}}
-\put(315,224){\line(-1,0){105}}
-\put(210,179){\line(0,-1){9}}
-\put(210,170){\line(-1,0){77}}
-\put(133,170){\vector(0,-1){9}}
-\put(133,105){\line(0,-1){9}}
-\put(133,96){\line(1,0){77}}
-\put(210,96){\vector(0,-1){10}}
-\put(343,105){\line(0,-1){9}}
-\put(343,96){\line(-1,0){133}}
-\put(210,54){\vector(0,-1){18}}
-\put(8,232){\fcolorbox{black}{black!5}{\makebox(194,30){\shortstack{Normalized volume $I$\\Original spatial dimensions}}}}
-\put(218,232){\fcolorbox{black}{black!5}{\makebox(194,30){\shortstack{Predicted brain mask $M$\\Remove segmentation padding}}}}
-\put(85,179){\fcolorbox{black}{black!18}{\makebox(250,36){\shortstack{\textbf{Rectangular ROI extraction}\\Foreground bounding box + 8 voxels\\Clip to image boundaries}}}}
-\put(8,105){\fcolorbox{black}{black!12}{\makebox(250,56){\shortstack{\textbf{Five-dimensional feature vector}\\$[\mu,\sigma,\prod_kD_k,N_+,\mu/(\sigma+10^{-5})]$\\Positive intensities: $C_i>0$\\Zero features if no positive intensities}}}}
-\put(275,105){\fcolorbox{black}{black!5}{\makebox(137,56){\shortstack{\textbf{Quality annotations}\\Good = 0; Artifact = 1\\Exclude uncertain\\Match dynamic index}}}}
-\put(80,54){\fcolorbox{black}{black!25}{\makebox(260,32){\shortstack{\textbf{Random Forest classifier}\\200 trees; depth 10; balanced weights}}}}
-\put(100,7){\fcolorbox{black}{black!5}{\makebox(220,29){\shortstack{Predicted class $\hat y\in\{0,1\}$\\Exploratory experiment only}}}}
-\end{picture}}
-\endgroup
-\caption{Preliminary feature-based classification. A nonempty mask was required for crop generation. Filename collisions and ambiguous annotation association limited the recovered linked population to four observations.}
-\label{fig:preliminary_rf}
-\end{figure}
+  \centering
+  \includegraphics[width=.92\linewidth,height=0.70\textheight,keepaspectratio]{images/architecture_02_random_forest.pdf}
+  \caption{Exploratory handcrafted-feature classification. The dynamic-only annotation association was ambiguous and yielded insufficient linked observations for a valid performance estimate. Feature definitions are specified in the accompanying text and table.}
+  \label{fig:preliminary_rf}
+\end{figure}%
 }
 
 \newcommand{\ChFourNNUNet}{%
 \begin{figure}[htbp]
-\centering
-\begingroup
-\setlength{\unitlength}{1pt}
-\setlength{\fboxsep}{0pt}
-\setlength{\fboxrule}{0.45pt}
-\resizebox{0.98\linewidth}{!}{%
-\begin{picture}(420,319)
-\footnotesize
-\put(100,283){\line(0,-1){8}}
-\put(100,275){\line(1,0){110}}
-\put(210,275){\vector(0,-1){10}}
-\put(320,283){\line(0,-1){8}}
-\put(320,275){\line(-1,0){110}}
-\put(210,228){\line(0,-1){9}}
-\put(210,219){\line(-1,0){115}}
-\put(95,219){\vector(0,-1){10}}
-\put(95,170){\line(0,-1){10}}
-\put(95,160){\line(1,0){80}}
-\put(175,160){\vector(0,-1){11}}
-\put(245,149){\line(0,1){11}}
-\put(245,160){\line(1,0){80}}
-\put(325,160){\vector(0,1){10}}
-\multiput(186,189)(4,0){10}{\line(1,0){2}}
-\put(229,189){\vector(1,0){5}}
-\put(416,189){\line(1,0){3}}
-\put(419,189){\line(0,-1){80}}
-\put(419,109){\line(-1,0){209}}
-\put(210,109){\vector(0,-1){10}}
-\put(210,67){\vector(0,-1){18}}
-\put(5,283){\fcolorbox{black}{black!5}{\makebox(190,32){\shortstack{Single-channel MRI volume $V$\\Reference mask during training}}}}
-\put(225,283){\fcolorbox{black}{black!5}{\makebox(190,32){\shortstack{Dataset501; dataset fingerprint\\Plans and preprocessing}}}}
-\put(75,228){\fcolorbox{black}{black!18}{\makebox(270,37){\shortstack{\textbf{3d\_fullres; fold 0}\\Reported patch: $40\times160\times160$\\Reported spacing: $3\times3\times3$ mm}}}}
-\put(4,170){\fcolorbox{black}{black!20}{\makebox(182,39){\shortstack{\textbf{3D encoder}\\Reported channel progression\\32, 64, 128, 256, 320, 320}}}}
-\put(234,170){\fcolorbox{black}{black!12}{\makebox(182,39){\shortstack{\textbf{3D decoder}\\Upsampling + skip fusion\\Restore patch spatial detail}}}}
-\put(127,119){\fcolorbox{black}{black!25}{\makebox(166,30){\shortstack{Deepest feature representation\\Reported 320 channels}}}}
-\put(76,67){\fcolorbox{black}{black!12}{\makebox(268,32){\shortstack{Patch logits; combine overlapping predictions\\Restore original image geometry}}}}
-\put(110,19){\fcolorbox{black}{black!5}{\makebox(200,30){\shortstack{Class selection (softmax / argmax)\\Binary 3D brain mask}}}}
-\put(210,199){\makebox(0,0){\scriptsize Skips}}
-\put(210,10){\makebox(0,0){\scriptsize \textit{Reported batch size 2; exact layer shapes depend on the original plans}}}
-\end{picture}}
-\endgroup
-\caption{nnU-Net v2 volumetric segmentation. Patch dimensions, spacing and channel progression are historically reported; exact stride schedules, decoder widths and trainer settings are unverified. Patch inference and restoration show the framework-level processing principle.}
-\label{fig:nnunet_architecture}
-\end{figure}
+  \centering
+  \includegraphics[width=1.0\linewidth,height=0.70\textheight,keepaspectratio]{images/architecture_03_nnunet_v2.pdf}
+  \caption{Schematic nnU-Net v2 volumetric segmentation with historically reported configuration and training record. Internal stage widths, strides, kernels and training loss require confirmation against the original plans and trainer files.}
+  \label{fig:nnunet_architecture}
+\end{figure}%
 }
 
 \newcommand{\ChFourResNet}{%
 \begin{figure}[htbp]
-\centering
-\begingroup
-\setlength{\unitlength}{1pt}
-\setlength{\fboxsep}{0pt}
-\setlength{\fboxrule}{0.45pt}
-\resizebox{0.98\linewidth}{!}{%
-\begin{picture}(420,356)
-\footnotesize
-\put(210,320){\vector(0,-1){15}}
-\put(210,275){\line(0,-1){8}}
-\put(210,267){\line(-1,0){107}}
-\put(103,267){\vector(0,-1){9}}
-\put(103,229){\vector(0,-1){15}}
-\put(103,185){\vector(0,-1){15}}
-\put(103,141){\line(0,-1){9}}
-\put(103,132){\line(1,0){107}}
-\put(210,132){\vector(0,-1){9}}
-\put(210,95){\vector(0,-1){15}}
-\put(210,52){\vector(0,-1){15}}
-\put(317,234){\line(0,-1){6}}
-\put(317,228){\line(-1,0){33}}
-\put(284,228){\vector(0,-1){7}}
-\put(317,228){\line(1,0){65}}
-\put(382,228){\vector(0,-1){7}}
-\put(284,179){\line(0,-1){7}}
-\put(284,172){\line(1,0){33}}
-\put(317,172){\vector(0,-1){6}}
-\put(382,179){\line(0,-1){7}}
-\put(382,172){\line(-1,0){65}}
-\put(105,320){\fcolorbox{black}{black!5}{\makebox(210,32){\shortstack{Brain-centered 3D intensity crop\\2-voxel margin; percentile normalization}}}}
-\put(105,275){\fcolorbox{black}{black!18}{\makebox(210,30){\shortstack{\textbf{Stem: Conv3D $3^3$, 32 channels}\\Batch normalization + ReLU}}}}
-\put(8,229){\fcolorbox{black}{black!20}{\makebox(190,29){\shortstack{Residual stage 1: 64 channels\\Spatial downsampling}}}}
-\put(8,185){\fcolorbox{black}{black!20}{\makebox(190,29){\shortstack{Residual stage 2: 128 channels}}}}
-\put(8,141){\fcolorbox{black}{black!20}{\makebox(190,29){\shortstack{Residual stage 3: 256 channels}}}}
-\put(222,234){\fcolorbox{black}{black!5}{\makebox(190,24){\shortstack{Residual unit input $x$}}}}
-\put(222,179){\fcolorbox{black}{black!12}{\makebox(125,42){\shortstack{Conv3D + BN + ReLU\\Conv3D + BN\\$F(x)$}}}}
-\put(353,179){\fcolorbox{black}{black!8}{\makebox(59,42){\shortstack{Shortcut\\$S(x)$}}}}
-\put(222,141){\fcolorbox{black}{black!18}{\makebox(190,25){\shortstack{Addition + ReLU: $F(x)+S(x)$}}}}
-\put(105,95){\fcolorbox{black}{black!12}{\makebox(210,28){\shortstack{Adaptive average pooling\\256-dimensional vector}}}}
-\put(105,52){\fcolorbox{black}{black!18}{\makebox(210,28){\shortstack{Dense: 128 units + ReLU\\Dropout 0.5}}}}
-\put(105,7){\fcolorbox{black}{black!5}{\makebox(210,30){\shortstack{Dense: 2 logits $\rightarrow$ softmax\\$p_{\rm Good},p_{\rm Artifact}$}}}}
-\put(317,265){\makebox(0,0){\scriptsize \textit{Residual block detail}}}
-\end{picture}}
-\endgroup
-\caption{Historically reported ResNetSmall3D configuration and residual-unit principle. The residual unit uses two 3D convolutions and identity or projection shortcuts. Exact block counts, strides and the executed model definition remain unverified.}
-\label{fig:resnet3d_architecture}
-\end{figure}
+  \centering
+  \includegraphics[width=.90\linewidth,height=0.70\textheight,keepaspectratio]{images/architecture_04_resnet3d.pdf}
+  \caption{Historically reconstructed ResNetSmall3D classifier with a conceptual residual unit. Exact internal architecture and partition provenance are not independently established; the historical 120-volume allocation is termed a validation allocation in the reconstructed methodology.}
+  \label{fig:resnet3d_architecture}
+\end{figure}%
 }
 
 \newcommand{\ChFourMobileNet}{%
 \begin{figure}[htbp]
-\centering
-\begingroup
-\setlength{\unitlength}{1pt}
-\setlength{\fboxsep}{0pt}
-\setlength{\fboxrule}{0.45pt}
-\resizebox{0.98\linewidth}{!}{%
-\begin{picture}(420,350)
-\footnotesize
-\put(94,304){\vector(0,-1){17}}
-\put(94,252){\vector(0,-1){21}}
-\put(94,196){\vector(0,-1){21}}
-\put(94,140){\vector(0,-1){21}}
-\put(94,84){\line(0,-1){11}}
-\put(94,73){\line(1,0){72}}
-\put(166,73){\vector(0,-1){11}}
-\put(254,62){\line(0,1){11}}
-\put(254,73){\line(1,0){72}}
-\put(326,73){\vector(0,1){11}}
-\put(326,119){\vector(0,1){21}}
-\put(326,175){\vector(0,1){21}}
-\put(326,231){\vector(0,1){21}}
-\put(326,287){\vector(0,1){17}}
-\multiput(184,270)(4,0){11}{\line(1,0){2}}
-\put(231,270){\vector(1,0){5}}
-\multiput(184,214)(4,0){11}{\line(1,0){2}}
-\put(231,214){\vector(1,0){5}}
-\multiput(184,158)(4,0){11}{\line(1,0){2}}
-\put(231,158){\vector(1,0){5}}
-\multiput(184,102)(4,0){11}{\line(1,0){2}}
-\put(231,102){\vector(1,0){5}}
-\put(4,304){\fcolorbox{black}{black!5}{\makebox(180,42){\shortstack{MRI slice $I$\\Percentile normalization; resize\\$1\times160\times160$}}}}
-\put(4,252){\fcolorbox{black}{black!18}{\makebox(180,35){\shortstack{\textbf{MobileNetV3-Large: scale 1}\\$E_1:C_1\times H_1\times W_1$\\Grayscale-adapted pretrained stem}}}}
-\put(4,196){\fcolorbox{black}{black!18}{\makebox(180,35){\shortstack{\textbf{Encoder scale 2}\\$E_2:C_2\times H_2\times W_2$\\Inverted residual feature extraction}}}}
-\put(4,140){\fcolorbox{black}{black!18}{\makebox(180,35){\shortstack{\textbf{Encoder scale 3}\\$E_3:C_3\times H_3\times W_3$}}}}
-\put(4,84){\fcolorbox{black}{black!18}{\makebox(180,35){\shortstack{\textbf{Encoder scale 4}\\$E_4:C_4\times H_4\times W_4$}}}}
-\put(122,27){\fcolorbox{black}{black!25}{\makebox(176,35){\shortstack{\textbf{Scale 5: bottleneck}\\$E_5:C_5\times H_5\times W_5$}}}}
-\put(236,84){\fcolorbox{black}{black!12}{\makebox(180,35){\shortstack{Bilinear upsample + concat $E_4$\\Double Conv2D + BN + Hardswish\\$256\times H_4\times W_4$}}}}
-\put(236,140){\fcolorbox{black}{black!12}{\makebox(180,35){\shortstack{Bilinear upsample + concat $E_3$\\Double Conv2D + BN + Hardswish\\$128\times H_3\times W_3$}}}}
-\put(236,196){\fcolorbox{black}{black!12}{\makebox(180,35){\shortstack{Bilinear upsample + concat $E_2$\\Double Conv2D + BN + Hardswish\\$64\times H_2\times W_2$}}}}
-\put(236,252){\fcolorbox{black}{black!12}{\makebox(180,35){\shortstack{Bilinear upsample + concat $E_1$\\Double Conv2D + BN + Hardswish\\$32\times H_1\times W_1$}}}}
-\put(236,304){\fcolorbox{black}{black!5}{\makebox(180,42){\shortstack{Upsample; 24-channel feature block\\$1\times1$ Conv2D; logits $1\times160\times160$\\Sigmoid; threshold 0.5; restore mask}}}}
-\put(210,13){\makebox(0,0){\scriptsize \textit{Reported trainable parameters: 6,690,633; dashed arrows: skip concatenation}}}
-\end{picture}}
-\endgroup
-\caption{Reported MobileNetV3-Large U-Net segmentation architecture. Each decoder stage contains two 3 by 3 convolutions. Encoder widths and resolutions are symbolic because the original feature-tap definitions have not been independently recovered.}
-\label{fig:mobilenetv3_unet_architecture}
-\label{fig:single_slice_segmentation_workflow}
-\end{figure}
+  \centering
+  \includegraphics[width=.90\linewidth,height=0.70\textheight,keepaspectratio]{images/architecture_05_mobilenetv3_unet.pdf}
+  \caption{Schematic MobileNetV3-U-Net slice segmentation, with multiscale skip connections and recorded training and evaluation summaries. The implementation-specific configuration is described in the text.}
+  \label{fig:mobilenetv3_unet_architecture}
+  \label{fig:single_slice_segmentation_workflow}
+\end{figure}%
 }
 
 \newcommand{\ChFourEfficientNet}{%
 \begin{figure}[htbp]
-\centering
-\begingroup
-\setlength{\unitlength}{1pt}
-\setlength{\fboxsep}{0pt}
-\setlength{\fboxrule}{0.45pt}
-\resizebox{0.98\linewidth}{!}{%
-\begin{picture}(420,373)
-\footnotesize
-\put(210,345){\line(0,-1){7}}
-\put(210,338){\line(-1,0){106}}
-\put(104,338){\vector(0,-1){8}}
-\put(210,338){\line(1,0){106}}
-\put(316,338){\vector(0,-1){8}}
-\put(104,302){\vector(0,-1){15}}
-\put(316,302){\vector(0,-1){15}}
-\put(104,255){\line(0,-1){8}}
-\put(104,247){\line(1,0){106}}
-\put(210,247){\vector(0,-1){9}}
-\put(316,255){\line(0,-1){8}}
-\put(316,247){\line(-1,0){106}}
-\put(210,210){\vector(0,-1){16}}
-\put(210,134){\vector(0,-1){16}}
-\put(210,90){\vector(0,-1){15}}
-\put(210,47){\vector(0,-1){16}}
-\put(100,345){\fcolorbox{black}{black!5}{\makebox(220,24){\shortstack{Eligible MRI slice $I_{d,s}$}}}}
-\put(5,302){\fcolorbox{black}{black!5}{\makebox(198,28){\shortstack{Reference mask (oracle crop)\\Reference-assisted localization}}}}
-\put(217,302){\fcolorbox{black}{black!5}{\makebox(198,28){\shortstack{Predicted mask (automated crop)\\Record missing crop if empty}}}}
-\put(5,255){\fcolorbox{black}{black!12}{\makebox(198,32){\shortstack{15\% margin; square crop; zero pad\\Normalize; resize $1\times224\times224$}}}}
-\put(217,255){\fcolorbox{black}{black!12}{\makebox(198,32){\shortstack{Identical crop preparation\\$1\times224\times224$ when available}}}}
-\put(68,210){\fcolorbox{black}{black!20}{\makebox(284,28){\shortstack{\textbf{Grayscale convolutional stem}\\Conv2D + BN + SiLU; standard 32 channels}}}}
-\put(68,134){\fcolorbox{black}{black!18}{\makebox(284,60){\shortstack{\textbf{EfficientNet-B0 feature extractor (standard)}\\MBConv1: 16 channels\\MBConv6: 24, 40, 80, 112, 192, 320 channels\\Expansion where used; depthwise conv; SE; projection\\Conditional residual shortcuts}}}}
-\put(68,90){\fcolorbox{black}{black!12}{\makebox(284,28){\shortstack{Feature head (standard 1280 channels)\\Global average pooling}}}}
-\put(68,47){\fcolorbox{black}{black!20}{\makebox(284,28){\shortstack{\textbf{Adapted linear classifier: 2 logits}\\Softmax $\rightarrow p_{\rm Good},p_{\rm Artifact}$}}}}
-\put(100,9){\fcolorbox{black}{black!5}{\makebox(220,22){\shortstack{Artifact score $p_{d,s}$ for decision layer}}}}
-\end{picture}}
-\endgroup
-\caption{EfficientNet-B0 with reference-assisted and predicted-mask crops. Feature-stage widths denote the standard EfficientNet-B0 family specification, not independently recovered checkpoint layer traces. The crop branches use separately trained classifiers.}
-\label{fig:oracle_vs_predicted}
-\label{fig:efficientnet_architecture}
-\end{figure}
+  \centering
+  \includegraphics[width=1.0\linewidth,height=0.70\textheight,keepaspectratio]{images/architecture_06_efficientnet_b0.pdf}
+  \caption{EfficientNet-B0 classification with reference-assisted and predicted-mask brain crops. The branches represent separately trained configurations, not an isolated comparison of mask source with identical classifier weights. Slice labels are inherited from dynamics.}
+  \label{fig:oracle_vs_predicted}
+  \label{fig:efficientnet_architecture}
+\end{figure}%
 }
 
 \newcommand{\ChFourSequential}{%
 \begin{figure}[htbp]
-\centering
-\begingroup
-\setlength{\unitlength}{1pt}
-\setlength{\fboxsep}{0pt}
-\setlength{\fboxrule}{0.45pt}
-\resizebox{0.98\linewidth}{!}{%
-\begin{picture}(420,336)
-\footnotesize
-\put(210,302){\vector(0,-1){15}}
-\put(210,257){\line(0,-1){9}}
-\put(210,248){\line(-1,0){106}}
-\put(104,248){\vector(0,-1){9}}
-\put(210,248){\line(1,0){106}}
-\put(316,248){\vector(0,-1){9}}
-\put(104,203){\line(0,-1){11}}
-\put(104,192){\line(1,0){212}}
-\put(316,192){\vector(0,-1){10}}
-\put(316,203){\line(0,-1){11}}
-\put(104,192){\vector(0,-1){10}}
-\put(104,111){\vector(0,-1){18}}
-\put(316,111){\vector(0,-1){18}}
-\put(104,59){\line(0,-1){12}}
-\put(104,47){\line(1,0){106}}
-\put(210,47){\vector(0,-1){11}}
-\put(316,59){\line(0,-1){12}}
-\put(316,47){\line(-1,0){106}}
-\put(100,302){\fcolorbox{black}{black!5}{\makebox(220,30){\shortstack{Ordered selected MRI slices\\Indices 8--25; reconstructed inputs}}}}
-\put(100,257){\fcolorbox{black}{black!18}{\makebox(220,30){\shortstack{\textbf{MobileNetV3-U-Net segmentation}\\Restore mask to source geometry}}}}
-\put(5,203){\fcolorbox{black}{black!12}{\makebox(198,36){\shortstack{Usable foreground mask\\15\% margin; square crop\\EfficientNet-B0: score $p_{d,s}$}}}}
-\put(217,203){\fcolorbox{black}{black!5}{\makebox(198,36){\shortstack{Empty / unavailable crop\\Set $f_{d,s}=1$\\No classifier score}}}}
-\put(5,111){\fcolorbox{black}{black!18}{\makebox(198,71){\shortstack{\textbf{Retrospective dynamic assessment}\\Collect valid slice scores\\Mean / median / max / top-$k$\\$A_d$: aggregate; $N_d^{\rm fail}=\sum_s f_{d,s}$\\Flag if $A_d\geq\tau$ or $N_d^{\rm fail}\geq\kappa$}}}}
-\put(217,111){\fcolorbox{black}{black!18}{\makebox(198,71){\shortstack{\textbf{Sequential simulation}\\Evaluate current slice\\$p_{d,s}\geq\tau_s$ (default 0.92)\\Optional stop on localization failure\\Continue if no enabled trigger}}}}
-\put(5,59){\fcolorbox{black}{black!5}{\makebox(198,34){\shortstack{One decision per dynamic\\Undefined score if no valid inputs}}}}
-\put(217,59){\fcolorbox{black}{black!5}{\makebox(198,34){\shortstack{First trigger position $J_d$\\Artifact / failure / no trigger}}}}
-\put(62,7){\fcolorbox{black}{black!8}{\makebox(296,29){\shortstack{Potential scanner feedback (proposed application)\\No prospective acquisition validation}}}}
-\put(104,244){\makebox(0,0){\scriptsize Mask available}}
-\put(316,244){\makebox(0,0){\scriptsize No usable mask}}
-\end{picture}}
-\endgroup
-\caption{Decision layer of the slice-wise framework. Retrospective aggregation combines valid scores and failure counts, whereas sequential assessment evaluates current-slice scores and records the first enabled trigger. An unavailable crop is not a classifier-confirmed artifact.}
-\label{fig:sequential_decision}
-\end{figure}
+  \centering
+  \includegraphics[width=.88\linewidth,height=0.70\textheight,keepaspectratio]{images/architecture_07_sequential_decision.pdf}
+  \caption{Conceptual aggregation and proposed acquisition quality-control workflow. The retrospective dynamic-level rules and sequential stopping procedure are distinguished in the accompanying text. A missing mask is not a confirmed artifact; scanner-controlled reacquisition was not demonstrated.}
+  \label{fig:sequential_decision}
+\end{figure}%
 }

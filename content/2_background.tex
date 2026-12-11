@@ -1,21 +1,21 @@
 \chapter{Theoretical Background}
 \label{chap:theoretical-background}
 
-This chapter establishes the scientific and technical foundations required for automated artifact detection in fetal diffusion MRI. It begins with the principles of magnetic resonance imaging, diffusion imaging, and acquisition-related artifacts. The subsequent sections introduce machine learning and deep learning, followed by the segmentation and classification architectures investigated in this thesis. Finally, the principles of model training, performance evaluation, and computational efficiency are presented.
+This chapter establishes the scientific and technical foundations required for automated artifact detection in fetal diffusion \ThesisAbbr{MRI}. It begins with the principles of magnetic resonance imaging, diffusion imaging, and acquisition-related artifacts. The subsequent sections introduce machine learning and deep learning, followed by the segmentation and classification architectures investigated in this thesis. Finally, the principles of model training, performance evaluation, and computational efficiency are presented.
 
 \section{Magnetic Resonance Imaging}
 \subsection{Fundamentals of MRI}
 \label{subsec:mri-fundamentals}
 
-Magnetic resonance imaging (MRI) is a non-invasive medical imaging technique that uses magnetic fields and radiofrequency (RF) pulses to generate images of internal anatomical structures. Unlike imaging techniques based on ionizing radiation, MRI exploits the magnetic properties of atomic nuclei and provides particularly useful contrast between soft tissues, making it suitable for examining structures such as the brain \autocite{plewes2012physics,mcrobbie2017mri}.
+Magnetic resonance imaging (\ThesisAbbr{MRI}) is a non-invasive medical imaging technique that uses magnetic fields and radiofrequency (\ThesisAbbr{RF}) pulses to generate images of internal anatomical structures. Unlike imaging techniques based on ionizing radiation, \ThesisAbbr{MRI} exploits the magnetic properties of atomic nuclei and provides particularly useful contrast between soft tissues, making it suitable for examining structures such as the brain \autocite{plewes2012physics,mcrobbie2017mri}.
 
-MRI primarily relies on hydrogen nuclei, which are abundant in the water and fat molecules of biological tissues. Under normal conditions, their magnetic moments are oriented in different directions. When placed within a strong external magnetic field, denoted by $B_0$, a small excess of magnetic moments aligns with the field, producing a measurable net magnetization. The magnetic moments precess around the direction of the external field at a frequency described by the Larmor equation:
+\ThesisAbbr{MRI} primarily relies on hydrogen nuclei, which are abundant in the water and fat molecules of biological tissues. Under normal conditions, their magnetic moments are oriented in different directions. When placed within a strong external magnetic field, denoted by $B_0$, a small excess of magnetic moments aligns with the field, producing a measurable net magnetization. The magnetic moments precess around the direction of the external field at a frequency described by the Larmor equation:
 \begin{equation}
 f_0=\frac{\gamma}{2\pi}B_0,
 \end{equation}
-where $f_0$ is the precession frequency and $\gamma$ is the gyromagnetic ratio. During acquisition, an RF pulse temporarily changes the orientation of the net magnetization. Following excitation, the precessing transverse magnetization induces a measurable signal in receiver coils while the magnetization returns toward equilibrium through relaxation processes \autocite{bloch1946nuclear,plewes2012physics}.
+where $f_0$ is the precession frequency and $\gamma$ is the gyromagnetic ratio. During acquisition, an \ThesisAbbr{RF} pulse temporarily changes the orientation of the net magnetization. Following excitation, the precessing transverse magnetization induces a measurable signal in receiver coils while the magnetization returns toward equilibrium through relaxation processes \autocite{bloch1946nuclear,plewes2012physics}.
 
-Longitudinal relaxation ($T_1$) describes the recovery of magnetization along the main magnetic field, whereas transverse relaxation ($T_2$) describes the decay of transverse magnetization due to the loss of phase coherence between spins. The parameter $T_2^*$ additionally incorporates signal decay associated with magnetic field inhomogeneities. Differences in these relaxation properties produce different signal intensities between tissues, enabling MRI sequences to generate contrasts such as $T_1$-weighted and $T_2$-weighted images.
+Longitudinal relaxation ($T_1$) describes the recovery of magnetization along the main magnetic field, whereas transverse relaxation ($T_2$) describes the decay of transverse magnetization due to the loss of phase coherence between spins. The parameter $T_2^*$ additionally incorporates signal decay associated with magnetic field inhomogeneities. Differences in these relaxation properties produce different signal intensities between tissues, enabling \ThesisAbbr{MRI} sequences to generate contrasts such as $T_1$-weighted and $T_2$-weighted images.
 
 \begin{figure}[htbp]
 \centering
@@ -34,11 +34,11 @@ Longitudinal relaxation ($T_1$) describes the recovery of magnetization along th
 
 Spatial information is encoded using magnetic field gradients, which introduce controlled variations in the magnetic field along different spatial directions. The acquired signals are represented in a spatial-frequency domain known as k-space. Mathematical reconstruction, typically involving Fourier transformation, converts these measurements into spatial images \autocite{lauterbur1973image,tamir2025cookbook}.
 
-The quality of a reconstructed MRI image depends on factors including spatial resolution, acquisition parameters, motion, and the signal-to-noise ratio (SNR). SNR describes the magnitude of the useful signal relative to unwanted noise and can be approximated under suitable measurement conditions as
+The quality of a reconstructed \ThesisAbbr{MRI} image depends on factors including spatial resolution, acquisition parameters, motion, and the signal-to-noise ratio (\ThesisAbbr{SNR}). \ThesisAbbr{SNR} describes the magnitude of the useful signal relative to unwanted noise and can be approximated under suitable measurement conditions as
 \begin{equation}
 \mathrm{SNR}\approx\frac{\mu_{\mathrm{signal}}}{\sigma_{\mathrm{noise}}},
 \end{equation}
-where $\mu_{\mathrm{signal}}$ represents the mean signal intensity and $\sigma_{\mathrm{noise}}$ represents the standard deviation of noise. Reduced SNR can make anatomical boundaries difficult to distinguish, affecting both visual interpretation and automated image analysis.
+where $\mu_{\mathrm{signal}}$ represents the mean signal intensity and $\sigma_{\mathrm{noise}}$ represents the standard deviation of noise. Reduced \ThesisAbbr{SNR} can make anatomical boundaries difficult to distinguish, affecting both visual interpretation and automated image analysis.
 
 \subsection{Low-Field and Fetal MRI}
 \label{subsec:low-field-mri}
@@ -49,31 +49,31 @@ where $\mu_{\mathrm{signal}}$ represents the mean signal intensity and $\sigma_{
 \label{subsec:clinical-role-fetal-mri}
 \label{subsec:fetal-mri-acquisition}
 
-MRI systems are commonly characterized by their main magnetic field strength, expressed in tesla (T). Conventional clinical systems typically operate at 1.5~T or 3~T, while recent developments have renewed interest in lower-field systems, including clinical 0.55~T scanners \autocite{lowfieldbody2023,avilesverdera2023lowfield}.
+\ThesisAbbr{MRI} systems are commonly characterized by their main magnetic field strength, expressed in tesla (T). Conventional clinical systems typically operate at 1.5~T or 3~T, while recent developments have renewed interest in lower-field systems, including clinical 0.55~T scanners \autocite{lowfieldbody2023,avilesverdera2023lowfield}.
 
-Lower magnetic field strengths can reduce susceptibility-related geometric distortions and provide favorable relaxation characteristics for certain imaging sequences. Modern low-field systems may additionally offer advantages in accessibility, installation requirements, and patient comfort. However, the reduced magnetic resonance signal presents challenges related to SNR, spatial resolution, and anatomical visibility.
+Lower magnetic field strengths can reduce susceptibility-related geometric distortions and provide favorable relaxation characteristics for certain imaging sequences. Modern low-field systems may additionally offer advantages in accessibility, installation requirements, and patient comfort. However, the reduced magnetic resonance signal presents challenges related to \ThesisAbbr{SNR}, spatial resolution, and anatomical visibility.
 
-Fetal MRI complements prenatal ultrasound when additional anatomical information is required. Although ultrasound remains the primary modality for routine antenatal assessment, MRI provides complementary soft-tissue contrast and is less dependent on acoustic access to the examined anatomy \autocite{salomon2022ultrasound,isuog2023fetalmri}. Fetal imaging nevertheless presents particular challenges because fetal anatomy changes throughout pregnancy, while spontaneous movement and maternal respiration can alter the position of anatomical structures during acquisition \autocite{malamateniou2013motion}.
+Fetal \ThesisAbbr{MRI} complements prenatal ultrasound when additional anatomical information is required. Although ultrasound remains the primary modality for routine antenatal assessment, \ThesisAbbr{MRI} provides complementary soft-tissue contrast and is less dependent on acoustic access to the examined anatomy \autocite{salomon2022ultrasound,isuog2023fetalmri}. Fetal imaging nevertheless presents particular challenges because fetal anatomy changes throughout pregnancy, while spontaneous movement and maternal respiration can alter the position of anatomical structures during acquisition \autocite{malamateniou2013motion}.
 
-These conditions are particularly relevant to diffusion MRI, where reliable analysis requires consistency between multiple measurements.
+These conditions are particularly relevant to diffusion \ThesisAbbr{MRI}, where reliable analysis requires consistency between multiple measurements.
 
 \subsection{MRI Data Representation}
 \label{subsec:mri-data-hierarchy}
 
-Following image reconstruction, MRI measurements are represented as numerical arrays containing spatially organized signal intensities. A two-dimensional image consists of pixels, each associated with a numerical intensity value. In three-dimensional imaging, the corresponding spatial element is called a voxel, which represents a finite physical region of tissue. Multiple spatially arranged slices form a three-dimensional image volume.
+Following image reconstruction, \ThesisAbbr{MRI} measurements are represented as numerical arrays containing spatially organized signal intensities. A two-dimensional image consists of pixels, each associated with a numerical intensity value. In three-dimensional imaging, the corresponding spatial element is called a voxel, which represents a finite physical region of tissue. Multiple spatially arranged slices form a three-dimensional image volume.
 
-A two-dimensional MRI slice and its corresponding volumetric representation can be expressed as
+A two-dimensional \ThesisAbbr{MRI} slice and its corresponding volumetric representation can be expressed as
 \begin{equation}
 I_s\in\mathbb{R}^{H\times W},\qquad V\in\mathbb{R}^{D\times H\times W},
 \end{equation}
 where $H$ and $W$ denote the spatial dimensions of an image, $D$ represents the number of slices, and $s$ identifies an individual slice.
 
-MRI volumes may be visualized in axial, coronal, and sagittal planes, which respectively divide the anatomy into superior and inferior, anterior and posterior, and left and right regions. In fetal MRI, the variable orientation of the fetus must be distinguished from the coordinate system of the scanner.
+\ThesisAbbr{MRI} volumes may be visualized in axial, coronal, and sagittal planes, which respectively divide the anatomy into superior and inferior, anterior and posterior, and left and right regions. In fetal \ThesisAbbr{MRI}, the variable orientation of the fetus must be distinguished from the coordinate system of the scanner.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{images/Figure 2 — MRI anatomical planes.jpg}
-\caption{Axial, coronal and sagittal slices of a T1-weighted MRI volume. Reproduced from \autocite{burgos2023neuroimaging}, Figure~4.}
+\caption{Axial, coronal and sagittal slices of a T1-weighted \ThesisAbbr{MRI} volume. Reproduced from \autocite{burgos2023neuroimaging}, Figure~4.}
 \label{fig:mri_anatomical_planes}
 \end{figure}
 
@@ -83,7 +83,7 @@ X\in\mathbb{R}^{N\times D\times H\times W},
 \end{equation}
 where $N$ represents the number of acquired dynamics.
 
-Medical images are commonly stored in the Neuroimaging Informatics Technology Initiative (NIfTI) format, which preserves image intensities together with spatial metadata such as voxel spacing and orientation \autocite{nifti1documentation}. These properties are important when associating MRI images with anatomical reference masks.
+Medical images are commonly stored in the Neuroimaging Informatics Technology Initiative (\ThesisAbbr{NIfTI}) format, which preserves image intensities together with spatial metadata such as voxel spacing and orientation \autocite{nifti1documentation}. These properties are important when associating \ThesisAbbr{MRI} images with anatomical reference masks.
 
 The distinction between two-dimensional and three-dimensional representations determines the spatial information available to image-analysis models. Volumetric processing incorporates relationships between neighboring slices, whereas slice-wise processing operates on individual image planes.
 
@@ -92,7 +92,7 @@ The distinction between two-dimensional and three-dimensional representations de
 \subsection{Principles of Diffusion Imaging}
 \label{subsec:diffusion-fundamentals}
 
-Diffusion magnetic resonance imaging (dMRI) provides information about tissue microstructure by measuring signal changes associated with the microscopic displacement of water molecules. Water molecules undergo continuous random thermal motion, commonly referred to as Brownian motion. Within biological tissues, this movement is influenced by cellular membranes, tissue density, and anatomical organization.
+Diffusion magnetic resonance imaging (\ThesisAbbr{dMRI}) provides information about tissue microstructure by measuring signal changes associated with the microscopic displacement of water molecules. Water molecules undergo continuous random thermal motion, commonly referred to as Brownian motion. Within biological tissues, this movement is influenced by cellular membranes, tissue density, and anatomical organization.
 
 Water molecules move relatively freely in unrestricted environments, whereas cellular structures may hinder or restrict their displacement. Differences in molecular mobility therefore provide information about the underlying tissue microstructure \autocite{lebihan1986ivim,jones2013diffusion}.
 
@@ -101,7 +101,7 @@ Diffusion may also exhibit directional dependence. Isotropic diffusion describes
 \subsection{Diffusion MRI Acquisition}
 \label{subsec:diffusion-acquisition}
 
-Sensitivity to molecular diffusion is introduced through magnetic field gradients applied during the MRI acquisition sequence. These gradients modify the phase of the magnetic resonance signal according to molecular displacement. When water molecules change position between gradient applications, their accumulated phases may not be completely refocused, resulting in signal attenuation that reflects diffusion properties \autocite{stejskal1965diffusion}.
+Sensitivity to molecular diffusion is introduced through magnetic field gradients applied during the \ThesisAbbr{MRI} acquisition sequence. These gradients modify the phase of the magnetic resonance signal according to molecular displacement. When water molecules change position between gradient applications, their accumulated phases may not be completely refocused, resulting in signal attenuation that reflects diffusion properties \autocite{stejskal1965diffusion}.
 
 Two important parameters characterize diffusion encoding: the b-value, which describes the strength of diffusion weighting and is commonly expressed in $\mathrm{s/mm^2}$, and the b-vector, which describes the spatial direction along which diffusion sensitivity is applied.
 
@@ -120,7 +120,7 @@ Increasing the b-value generally increases sensitivity to molecular displacement
 \label{fig:diffusion_acquisition}
 \end{figure}
 
-Another important acquisition parameter is the echo time (TE), which describes the interval between RF excitation and the corresponding signal echo. Multi-echo diffusion acquisitions obtain measurements at multiple echo times, providing complementary information about diffusion and relaxation properties \autocite{avilesverdera2025heron}.
+Another important acquisition parameter is the echo time (\ThesisAbbr{TE}), which describes the interval between \ThesisAbbr{RF} excitation and the corresponding signal echo. Multi-echo diffusion acquisitions obtain measurements at multiple echo times, providing complementary information about diffusion and relaxation properties \autocite{avilesverdera2025heron}.
 
 Consequently, diffusion measurements may exhibit different signal intensities even when the underlying anatomy remains unchanged. This distinction is essential for artifact assessment because reduced intensity may result from the intended diffusion weighting or relaxation characteristics rather than image corruption.
 
@@ -129,17 +129,17 @@ Consequently, diffusion measurements may exhibit different signal intensities ev
 \label{subsec:diffusion-tractography}
 \label{subsec:diffusion-fetal-brain}
 
-Diffusion MRI analysis combines measurements acquired under different encoding conditions to estimate quantitative tissue properties. One commonly used parameter is the apparent diffusion coefficient (ADC), which describes the apparent mobility of water molecules within tissue. Under a simplified mono-exponential diffusion model, the measured signal is expressed as
+Diffusion \ThesisAbbr{MRI} analysis combines measurements acquired under different encoding conditions to estimate quantitative tissue properties. One commonly used parameter is the apparent diffusion coefficient (\ThesisAbbr{ADC}), which describes the apparent mobility of water molecules within tissue. Under a simplified mono-exponential diffusion model, the measured signal is expressed as
 \begin{equation}
 S(b)=S_0\exp(-b\cdot ADC),
 \end{equation}
-where $S(b)$ represents the diffusion-weighted signal and $S_0$ is the corresponding reference signal. For measurements acquired at $b=0$ and a nonzero b-value, ADC can be estimated as
+where $S(b)$ represents the diffusion-weighted signal and $S_0$ is the corresponding reference signal. For measurements acquired at $b=0$ and a nonzero b-value, \ThesisAbbr{ADC} can be estimated as
 \begin{equation}
 ADC=-\frac{1}{b}\ln\left(\frac{S(b)}{S_0}\right).
 \end{equation}
 These relationships illustrate the importance of reliable signal measurements, as unintended signal attenuation can introduce errors into the estimated diffusion coefficient.
 
-More advanced approaches include diffusion tensor imaging (DTI), which characterizes directional diffusion properties, and intravoxel incoherent motion (IVIM) modeling, which attempts to distinguish molecular diffusion from microvascular perfusion contributions \autocite{basser1994tensor,lebihan2001dti,lebihan1986ivim}. Directional diffusion information can additionally support tractography, a computational technique that estimates possible white matter pathways within the brain \autocite{christiaens2019inutero,jones2013diffusion}.
+More advanced approaches include diffusion tensor imaging (\ThesisAbbr{DTI}), which characterizes directional diffusion properties, and intravoxel incoherent motion (\ThesisAbbr{IVIM}) modeling, which attempts to distinguish molecular diffusion from microvascular perfusion contributions \autocite{basser1994tensor,lebihan2001dti,lebihan1986ivim}. Directional diffusion information can additionally support tractography, a computational technique that estimates possible white matter pathways within the brain \autocite{christiaens2019inutero,jones2013diffusion}.
 
 In fetal imaging, these techniques provide opportunities to investigate developing brain tissue and white matter organization before birth. However, their reliability depends on consistency between acquired measurements, making the identification of corrupted diffusion data an important prerequisite for subsequent analysis.
 
@@ -148,19 +148,19 @@ In fetal imaging, these techniques provide opportunities to investigate developi
 \subsection{Motion and Acquisition-Related Artifacts}
 \label{subsec:motion-artifact-theory}
 
-An MRI artifact is an unintended alteration of the reconstructed image that does not faithfully represent the underlying anatomy or intended tissue contrast. Artifacts may affect anatomical visibility, signal intensity, spatial position, or geometric appearance, thereby reducing the reliability of clinical interpretation and computational analysis.
+An \ThesisAbbr{MRI} artifact is an unintended alteration of the reconstructed image that does not faithfully represent the underlying anatomy or intended tissue contrast. Artifacts may affect anatomical visibility, signal intensity, spatial position, or geometric appearance, thereby reducing the reliability of clinical interpretation and computational analysis.
 
-Fetal MRI is particularly susceptible to motion-related degradation because the fetus cannot be instructed to remain stationary during acquisition. Spontaneous fetal movement and maternal respiration can alter the position of anatomical structures while signals are being collected \autocite{malamateniou2013motion}. In diffusion imaging, macroscopic anatomical motion must be distinguished from the microscopic molecular displacement responsible for the intended diffusion contrast.
+Fetal \ThesisAbbr{MRI} is particularly susceptible to motion-related degradation because the fetus cannot be instructed to remain stationary during acquisition. Spontaneous fetal movement and maternal respiration can alter the position of anatomical structures while signals are being collected \autocite{malamateniou2013motion}. In diffusion imaging, macroscopic anatomical motion must be distinguished from the microscopic molecular displacement responsible for the intended diffusion contrast.
 
 Movement during diffusion encoding may cause incomplete signal refocusing, resulting in unintended signal attenuation or localized signal dropout. Severe signal loss can obscure anatomical structures and, in extreme cases, produce a blackout-slice appearance \autocite{snoussi2025haitch}. Movement between individual slice acquisitions can additionally introduce spatial inconsistencies within an assembled image volume, whereas movement between dynamics changes anatomical position and orientation across diffusion measurements.
 
-Other acquisition-related degradations include geometric distortion caused by magnetic field inhomogeneities, ghosting that produces repeated image structures, and blurring that reduces anatomical sharpness \autocite{buonocore1997ghost,zaitsev2015motion}. Geometric distortion is particularly relevant to echo-planar imaging (EPI), a commonly employed diffusion MRI acquisition technique.
+Other acquisition-related degradations include geometric distortion caused by magnetic field inhomogeneities, ghosting that produces repeated image structures, and blurring that reduces anatomical sharpness \autocite{buonocore1997ghost,zaitsev2015motion}. Geometric distortion is particularly relevant to echo-planar imaging (\ThesisAbbr{EPI}), a commonly employed diffusion \ThesisAbbr{MRI} acquisition technique.
 
 Representative differences in signal appearance are illustrated in Figure~\ref{fig:fetal_dmri_signal_loss}.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.85\textwidth,height=0.48\textheight,keepaspectratio]{images/fetal_dmri_signal_loss.png}
-\caption{Representative fetal diffusion MRI slices acquired at 0.55~T. The left column shows slices originating from Good-labelled dynamics, while the right column shows corresponding slice positions from Artifact-labelled dynamics. Each pair is displayed using a shared grayscale intensity range. Artifact annotations describe complete dynamics; individual slices have not been independently verified for specific artifact subtypes.}
+\caption{Representative fetal diffusion \ThesisAbbr{MRI} slices acquired at 0.55~T. The left column shows slices originating from Good-labelled dynamics, while the right column shows corresponding slice positions from Artifact-labelled dynamics. Each pair is displayed using a shared grayscale intensity range. Artifact annotations describe complete dynamics; individual slices have not been independently verified for specific artifact subtypes.}
 \label{fig:fetal_dmri_signal_loss}
 \end{figure}
 
@@ -231,7 +231,7 @@ Pooling or strided convolution reduces spatial resolution while allowing subsequ
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{images/Figure 6 — Convolutional neural network.png}
-\caption{CNN architecture and training process, including convolution, pooling, fully connected layers and forward and backward propagation. Reproduced from \autocite{yamashita2018cnn}, Figure~1.}
+\caption{\ThesisAbbr{CNN} architecture and training process, including convolution, pooling, fully connected layers and forward and backward propagation. Reproduced from \autocite{yamashita2018cnn}, Figure~1.}
 \label{fig:cnn_architecture}
 \end{figure}
 
@@ -352,7 +352,7 @@ where $W_s$ represents the projection required to make the representations compa
 
 For image classification, residual blocks progressively transform the input into hierarchical feature representations. Global average pooling summarizes the spatial information contained in the final feature maps, after which a classification head produces the output logits.
 
-Extending residual convolutions to three dimensions allows a classifier to incorporate spatial relationships within complete image volumes. This provides the architectural basis for volumetric artifact classification in fetal diffusion MRI.
+Extending residual convolutions to three dimensions allows a classifier to incorporate spatial relationships within complete image volumes. This provides the architectural basis for volumetric artifact classification in fetal diffusion \ThesisAbbr{MRI}.
 
 \subsection{EfficientNet}
 
@@ -370,7 +370,7 @@ where $d$, $w$, and $r$ represent the depth, width, and resolution scaling facto
 
 EfficientNet-B0 represents the baseline architecture from which larger EfficientNet variants are derived. Its feature extractor incorporates mobile inverted bottleneck convolutional blocks and squeeze-and-excitation mechanisms to construct hierarchical image representations while limiting computational requirements.
 
-The final feature maps are summarized using global average pooling and transformed into class logits through a classification layer. EfficientNet-B0 therefore provides a compact architectural basis for image-level classification using individual MRI slices.
+The final feature maps are summarized using global average pooling and transformed into class logits through a classification layer. EfficientNet-B0 therefore provides a compact architectural basis for image-level classification using individual \ThesisAbbr{MRI} slices.
 
 \subsection{Algorithmic Comparison of Classification Architectures}
 
@@ -441,7 +441,7 @@ The differences summarized here concern theoretical architecture characteristics
 
 Transfer learning describes the reuse of knowledge obtained during one learning task to support another \autocite{yosinski2014transfer}. In deep learning, this commonly involves initializing a network with parameters learned from a previously trained model rather than initializing all parameters randomly.
 
-Models pretrained on large natural-image datasets may provide useful representations of general image characteristics such as edges, textures, and spatial patterns. These representations can subsequently be adapted to medical images through task-specific training. Networks originally designed for three-channel RGB images may require input-layer adaptation for single-channel grayscale MRI data, while their original output layers may be replaced according to the required classification or segmentation task. The effectiveness of transfer learning remains dependent on the relationship between the pretraining domain and the target task.
+Models pretrained on large natural-image datasets may provide useful representations of general image characteristics such as edges, textures, and spatial patterns. These representations can subsequently be adapted to medical images through task-specific training. Networks originally designed for three-channel \ThesisAbbr{RGB} images may require input-layer adaptation for single-channel grayscale \ThesisAbbr{MRI} data, while their original output layers may be replaced according to the required classification or segmentation task. The effectiveness of transfer learning remains dependent on the relationship between the pretraining domain and the target task.
 
 \section{Model Training and Selection}
 \label{sec:model-training-theory}
@@ -451,7 +451,7 @@ Models pretrained on large natural-image datasets may provide useful representat
 
 Neural network training adjusts model parameters to minimize a loss function measuring disagreement between predictions and reference targets. Forward propagation generates predictions, backpropagation calculates the loss gradients, and an optimizer updates the parameters. The learning rate controls the magnitude of the updates. Training observations are processed in batches, and an epoch represents one complete pass through the training dataset \autocite{goodfellow2016deep}.
 
-For binary segmentation, binary cross-entropy (BCE) penalizes pixel-wise prediction errors, whereas soft Dice loss measures disagreement in foreground overlap \autocite{milletari2016vnet,sudre2017generalised}. These objectives can be combined:
+For binary segmentation, binary cross-entropy (\ThesisAbbr{BCE}) penalizes pixel-wise prediction errors, whereas soft Dice loss measures disagreement in foreground overlap \autocite{milletari2016vnet,sudre2017generalised}. These objectives can be combined:
 \begin{align}
 \mathcal{L}_{\mathrm{BCE}}&=-\frac{1}{N}\sum_i[y_i\log p_i+(1-y_i)\log(1-p_i)],\\
 \mathcal{L}_{\mathrm{Dice}}&=1-\frac{2\sum_i p_iy_i+\epsilon}{\sum_i p_i+\sum_i y_i+\epsilon},\\
@@ -489,7 +489,7 @@ A model checkpoint stores learned parameters at a particular stage of training. 
 \subsection{Segmentation Evaluation Metrics}
 \label{subsec:segmentation-metrics-theory}
 
-Segmentation performance is evaluated by comparing a predicted anatomical mask $A$ with its corresponding reference mask $B$. Dice similarity coefficient and intersection over union (IoU) quantify spatial overlap, while sensitivity and specificity describe foreground and background recognition, respectively \autocite{maierhein2024metrics}.
+Segmentation performance is evaluated by comparing a predicted anatomical mask $A$ with its corresponding reference mask $B$. Dice similarity coefficient and intersection over union (\ThesisAbbr{IoU}) quantify spatial overlap, while sensitivity and specificity describe foreground and background recognition, respectively \autocite{maierhein2024metrics}.
 
 \begin{table}[htbp]
 \centering
@@ -502,14 +502,14 @@ Segmentation performance is evaluated by comparing a predicted anatomical mask $
 \textbf{Metric} & \textbf{Definition} & \textbf{Interpretation}\\
 \midrule
 Dice & $\displaystyle\frac{2|A\cap B|}{|A|+|B|}$ & Anatomical overlap between predicted and reference masks.\\
-IoU & $\displaystyle\frac{|A\cap B|}{|A\cup B|}$ & Intersection relative to the combined mask region.\\
+\ThesisAbbr{IoU} & $\displaystyle\frac{|A\cap B|}{|A\cup B|}$ & Intersection relative to the combined mask region.\\
 Sensitivity & $\displaystyle\frac{TP}{TP+FN}$ & Proportion of reference foreground correctly identified.\\
 Specificity & $\displaystyle\frac{TN}{TN+FP}$ & Proportion of reference background correctly identified.\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Here, TP and TN represent correctly identified foreground and background elements, while FP and FN represent incorrectly included and omitted foreground elements. A large background region can produce high specificity despite inaccurate brain localization. Empty masks and metric aggregation therefore require explicit evaluation conventions, as defined in the experimental methodology.
+Here, \ThesisAbbr{TP} and \ThesisAbbr{TN} represent correctly identified foreground and background elements, while \ThesisAbbr{FP} and \ThesisAbbr{FN} represent incorrectly included and omitted foreground elements. A large background region can produce high specificity despite inaccurate brain localization. Empty masks and metric aggregation therefore require explicit evaluation conventions, as defined in the experimental methodology.
 
 \subsection{Classification Evaluation Metrics}
 \label{subsec:classification-metrics-theory}
@@ -527,8 +527,8 @@ Binary artifact classification treats Artifact as the positive reference class a
 \cmidrule(lr){3-4}
 & & Good & Artifact\\
 \midrule
-\multirow{2}{*}{Reference class} & Good & TN & FP\\
-& Artifact & FN & TP\\
+\multirow{2}{*}{Reference class} & Good & \ThesisAbbr{TN} & \ThesisAbbr{FP}\\
+& Artifact & \ThesisAbbr{FN} & \ThesisAbbr{TP}\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -552,7 +552,7 @@ Balanced accuracy & $\displaystyle\frac{\mathrm{Recall}+\mathrm{Specificity}}{2}
 \end{tabular}
 \end{table}
 
-Classification thresholds determine the balance between missed positive observations and incorrectly flagged negative observations. The receiver operating characteristic (ROC) curve evaluates sensitivity against the false-positive rate across thresholds, while the area under the curve (ROC-AUC) summarizes the ranking ability of the predicted scores. Precision--recall curves evaluate the relationship between precision and recall, and their area (PR-AUC) provides complementary information, particularly when the positive class is underrepresented \autocite{saito2015precisionrecall}. The precise threshold and PR-AUC calculation procedures are specified in the methodology.
+Classification thresholds determine the balance between missed positive observations and incorrectly flagged negative observations. The receiver operating characteristic (\ThesisAbbr{ROC}) curve evaluates sensitivity against the false-positive rate across thresholds, while the area under the curve (\ThesisAbbr{ROC-AUC}) summarizes the ranking ability of the predicted scores. Precision--recall curves evaluate the relationship between precision and recall, and their area (\ThesisAbbr{PR-AUC}) provides complementary information, particularly when the positive class is underrepresented \autocite{saito2015precisionrecall}. The precise threshold and \ThesisAbbr{PR-AUC} calculation procedures are specified in the methodology.
 
 \subsection{Class Imbalance and Weak Supervision}
 \label{subsec:label-uncertainty-theory}
@@ -564,7 +564,7 @@ Weak supervision concerns the correspondence between available annotations and t
 \subsection{Evaluation of Multi-Stage Processing}
 \label{subsec:pipeline-evaluation-theory}
 
-Segmentation-guided classification first identifies an anatomical region and subsequently extracts a region of interest (ROI) from the original image for classification. The reliability of the classification input therefore depends partly on the accuracy of anatomical localization. An empty predicted mask may prevent classification entirely, while a nonempty but inaccurate mask may provide an unsuitable anatomical crop.
+Segmentation-guided classification first identifies an anatomical region and subsequently extracts a region of interest (\ThesisAbbr{ROI}) from the original image for classification. The reliability of the classification input therefore depends partly on the accuracy of anatomical localization. An empty predicted mask may prevent classification entirely, while a nonempty but inaccurate mask may provide an unsuitable anatomical crop.
 
 Pipeline coverage describes the proportion of eligible observations for which the required processing output is available:
 \begin{equation}

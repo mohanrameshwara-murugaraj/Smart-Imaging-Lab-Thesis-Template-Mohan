@@ -12,7 +12,7 @@ The results follow the experimental progression described in Chapter 4: prelimin
 \subsection{Custom 3D U-Net Segmentation}
 \label{subsec:historical_3d_segmentation}
 
-Over 25 recorded epochs, training Dice increased from 0.7825 to 0.9656 and training loss decreased from 0.6177 to 0.0361 (Figure~\ref{fig:results_historical_3d_training_curves}). These measurements characterize optimization on the training partition; a verified independent test evaluation was unavailable.
+Over 25 recorded epochs, training Dice increased from 0.7825 to 0.9656 and training loss decreased from 0.6177 to 0.0361 (Figure~\ref{fig:results_historical_3d_training_curves}). The largest improvement occurred during the initial epochs, followed by smaller gains in overlap as training progressed. This indicates diminishing improvement on the training objective, rather than verified convergence on unseen data; an independent test evaluation was unavailable.
 
 \begin{figure}[htbp]
 \centering
@@ -46,7 +46,7 @@ The exploratory feature-based experiment produced four linked records. The singl
 \subsection{nnU-Net v2 Segmentation}
 \label{subsec:nnunet_segmentation_evaluation}
 
-The recovered fold-0 training log covered five epochs and a subsequent validation procedure reported mean Dice of 0.9404. Figure~\ref{fig:results_nnunet_3d_training_progress} shows the recorded optimization progress. Internal pseudo Dice is distinct from the subsequent validation measurement. The volume-entry partitions contained overlapping subjects, and complete matched test masks and metrics were unavailable; an independent-subject segmentation score cannot therefore be established.
+The recovered fold-0 training log covered five epochs and a subsequent validation procedure reported mean Dice of 0.9404. Figure~\ref{fig:results_nnunet_3d_training_progress} documents the short optimization interval. The reported validation overlap indicates substantial anatomical agreement within the recorded fold, but five logged epochs are insufficient to establish a stable validation plateau; internal pseudo Dice is distinct from the subsequent validation measurement. The volume-entry partitions contained overlapping subjects, and complete matched test masks and metrics were unavailable; an independent-subject segmentation score cannot therefore be established.
 
 \begin{figure}[htbp]
 \centering
@@ -96,7 +96,7 @@ F1-score & 82.5\% \\
 \end{tabular}
 \end{table}
 
-Figure~\ref{fig:results_3d_resnet_export_confusion_plot} visualizes the recorded classification outcomes.
+Figure~\ref{fig:results_3d_resnet_export_confusion_plot} shows that all recorded classification errors occurred in the Good-labelled group. Thus, the absence of missed Artifact targets in this export was accompanied by false alarms rather than error-free classification.
 
 \begin{figure}[htbp]
 \centering
@@ -114,7 +114,7 @@ Figure~\ref{fig:results_3d_resnet_export_confusion_plot} visualizes the recorded
 \label{fig:results_3d_resnet_export_roc_pr}
 \end{figure}
 
-The ranking curves in Figure~\ref{fig:results_3d_resnet_export_roc_pr} complement the threshold-dependent results. Retrospective partitioning of the export yielded accuracies of 93.33\% (448/480) and 94.17\% (113/120) for the reconstructed training and validation allocations, respectively (Figure~\ref{fig:results_3d_reconstructed_partition_metrics}). This plot is not an epoch-wise learning curve; the complete executed training history was unavailable.
+The \ThesisAbbr{ROC} and precision--recall curves in Figure~\ref{fig:results_3d_resnet_export_roc_pr} characterize discrimination over alternative thresholds. The complete sensitivity at the recorded threshold must be considered alongside the false-positive decisions, which reduce precision despite the absence of false negatives. Retrospective partitioning of the export yielded accuracies of 93.33\% (448/480) and 94.17\% (113/120) for the reconstructed training and validation allocations, respectively (Figure~\ref{fig:results_3d_reconstructed_partition_metrics}). The small accuracy difference and similar class-sensitive metric profiles indicate comparable recorded performance across the reconstructed allocations, but do not establish absence of overfitting. This plot is not an epoch-wise learning curve; the complete executed training history was unavailable.
 
 \begin{figure}[htbp]
 \centering
@@ -123,7 +123,7 @@ The ranking curves in Figure~\ref{fig:results_3d_resnet_export_roc_pr} complemen
 \label{fig:results_3d_reconstructed_partition_metrics}
 \end{figure}
 
-Of the 131 Artifact flags, 39 (29.8\%) disagreed with the reference labels. Verified image--mask--crop correspondence was unavailable for these errors, preventing attribution to a specific artifact or localization defect. The export contains available classifier inputs only; a candidate-to-prediction completion rate cannot be reconstructed. Figure~\ref{fig:results_3d_resnet_probability_distribution} shows the recorded score distributions relative to the decision threshold.
+Of the 131 Artifact flags, 39 (29.8\%) disagreed with the reference labels. Verified image--mask--crop correspondence was unavailable for these errors, preventing attribution to a specific artifact or localization defect. The export contains available classifier inputs only; a candidate-to-prediction completion rate cannot be reconstructed. Figure~\ref{fig:results_3d_resnet_probability_distribution} shows that Good-labelled dynamics are concentrated at lower scores and Artifact-labelled dynamics toward the upper end of the score range. The overlapping upper-score region explains why a threshold of 0.5 also flags some Good-labelled dynamics.
 
 \begin{figure}[htbp]
 \centering
@@ -140,7 +140,7 @@ Of the 131 Artifact flags, 39 (29.8\%) disagreed with the reference labels. Veri
 \label{subsec:results_2d_segmentation_test}
 \label{subsec:results_2d_segmentation_subgroups}
 
-The highest recorded validation Dice was 0.8749 at epoch 39 of 51, with validation \ThesisAbbr{IoU} of 0.8471 and loss of 0.0918. Training Dice at the selected epoch was 0.9288. At epoch 51, training Dice reached 0.9303 while validation Dice was 0.8710. Figure~\ref{fig:results_mobilenet_learning} illustrates the learning trajectories and selected checkpoint.
+The highest recorded validation Dice was 0.8749 at epoch 39 of 51, with validation \ThesisAbbr{IoU} of 0.8471 and loss of 0.0918. Training Dice at the selected epoch was 0.9288. At epoch 51, training Dice reached 0.9303 while validation Dice was 0.8710. Figure~\ref{fig:results_mobilenet_learning} illustrates the learning trajectories and selected checkpoint. The small further increase in training Dice without a corresponding validation gain indicates that later epochs did not improve the selected validation overlap, supporting selection of epoch 39 rather than the final epoch.
 
 \begin{figure}[htbp]
 \centering
@@ -181,7 +181,7 @@ Model parameters & 6.69 million \\
 \end{tabular}
 \end{table}
 
-In the restricted 1,529-slice classification population, mean Dice was lower for slices from Artifact-labelled dynamics than for those from Good-labelled dynamics, despite high medians in both groups (Table~\ref{tab:2d_segmentation_label_subgroups}). The distribution in Figure~\ref{fig:results_segmentation_dice_distribution} illustrates the lower-overlap observations. High background specificity in the full test population does not by itself establish accurate brain localization.
+In the restricted 1,529-slice classification population, mean Dice was lower for slices from Artifact-labelled dynamics than for those from Good-labelled dynamics, despite high medians in both groups (Table~\ref{tab:2d_segmentation_label_subgroups}). The distribution in Figure~\ref{fig:results_segmentation_dice_distribution} shows a lower-overlap tail among slices from Artifact-labelled dynamics. The contrast between their mean and median Dice indicates that poor localization was concentrated in a subset rather than uniformly affecting the group. High background specificity in the full test population does not by itself establish accurate brain localization.
 
 \begin{table}[htbp]
 \centering
@@ -259,7 +259,7 @@ Figure~\ref{fig:results_qualitative_crops} illustrates this distinction using ac
 \label{sec:results_2d_classification}
 \label{subsec:results_2d_classification_training}
 
-Both classifier variants exhibited decreasing training loss and increasing validation loss (Figure~\ref{fig:results_efficientnet_learning}). Oracle-crop training loss fell from 0.5571 to 0.0832 over 12 epochs, while validation loss rose from 0.6078 to 1.2013. Predicted-crop training loss fell from 0.5655 to 0.0553 over 17 epochs, while validation loss rose from 0.6168 to 1.4502. These trajectories are consistent with overfitting.
+Both classifier variants exhibited decreasing training loss and increasing validation loss (Figure~\ref{fig:results_efficientnet_learning}). Oracle-crop training loss fell from 0.5571 to 0.0832 over 12 epochs, while validation loss rose from 0.6078 to 1.2013. Predicted-crop training loss fell from 0.5655 to 0.0553 over 17 epochs, while validation loss rose from 0.6168 to 1.4502. The divergence between training and validation losses is consistent with overfitting in both variants: improved fitting of the training objective was not accompanied by lower validation loss. The different panel scales and training durations preclude judging relative overfitting severity from visual slopes alone.
 
 The oracle variant achieved maximum validation F1 of 0.2611 at epoch 10 and maximum \ThesisAbbr{ROC-AUC} of 0.7197 at epoch 1. The predicted variant achieved 0.2540 at epoch 15 and 0.7289 at epoch 12, respectively. The criteria selected different epochs; correspondence between the saved test exports and exact checkpoint-selection criteria remains unverified.
 
@@ -325,7 +325,7 @@ The matched comparison excludes 30 unavailable predicted crops, including 28 Art
 \label{subsec:results_dynamic_aggregation}
 \label{subsec:results_dynamic_thresholds}
 
-The original aggregation output achieved \ThesisAbbr{ROC-AUC} of 0.6944 and average precision of 0.3637 on 88 test dynamics (70 Good, 18 Artifact). Figure~\ref{fig:results_dynamic_scores} illustrates overlap between the recorded score distributions. At its recorded decision rule, only three of 18 Artifact-labelled dynamics were flagged.
+The original aggregation output achieved \ThesisAbbr{ROC-AUC} of 0.6944 and average precision of 0.3637 on 88 test dynamics (70 Good, 18 Artifact). Figure~\ref{fig:results_dynamic_scores} shows overlapping scores between the annotation groups, limiting their separation by a single threshold. At the recorded operating point, only three of 18 Artifact-labelled dynamics were flagged, illustrating the low sensitivity of the original decision rule despite its above-chance ranking performance.
 
 \begin{figure}[htbp]
 \centering
@@ -382,7 +382,7 @@ Ten of the 12 balanced true positives were attributed to the failed-crop criteri
 \label{subsec:results_matched_dynamic_cohort}
 \label{subsec:results_matched_pipeline_metrics}
 
-The matched cohort comprised 71 unique subject--dynamic identities from four subjects (59 Good, 12 Artifact), with both volumetric and slice-wise decisions available. Table~\ref{tab:results_matched_pipeline_performance} reports the paired outcomes. The 3D classifier correctly classified 62 dynamics, compared with 61 for the 2D failure-aware system. Despite similar accuracy, the volumetric predictions had higher recorded sensitivity and the slice-wise system higher specificity.
+The matched cohort comprised 71 unique subject--dynamic identities from four subjects (59 Good, 12 Artifact), with both volumetric and slice-wise decisions available. Table~\ref{tab:results_matched_pipeline_performance} reports the paired outcomes. The 3D classifier correctly classified 62 dynamics, compared with 61 for the 2D failure-aware system. Despite similar accuracy, Figure~\ref{fig:results_matched_3d_2d_reconstructed} shows markedly different sensitivity and specificity profiles: the volumetric predictions missed fewer Artifact targets, whereas the slice-wise system produced fewer false alarms. Overall accuracy therefore obscures the distinct error patterns relevant to quality control.
 
 \begin{table}[htbp]
 \centering

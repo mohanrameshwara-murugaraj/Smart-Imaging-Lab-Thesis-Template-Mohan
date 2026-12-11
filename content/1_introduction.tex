@@ -1,347 +1,66 @@
 \chapter{Introduction}
-\section{Motivation and Clinical Relevance}
 
-The assessment of fetal development during pregnancy is an important component of antenatal care.
+\section{Motivation}
 
-Prenatal imaging enables clinicians to monitor fetal growth, examine developing anatomical structures, and investigate suspected developmental abnormalities.
+Prenatal imaging plays an important role in assessing fetal growth and identifying developmental abnormalities. Although ultrasound remains the primary imaging modality for routine antenatal assessment, magnetic resonance imaging (MRI) provides complementary information when further anatomical evaluation is required. Its soft-tissue contrast and ability to visualize internal structures without ionizing radiation make MRI particularly valuable for examining the developing fetal brain \autocite{salomon2022ultrasound,isuog2023fetalmri}.
 
-Ultrasound is the primary imaging modality used for routine fetal assessment.
+While conventional anatomical MRI primarily describes tissue structure, diffusion magnetic resonance imaging (dMRI) provides information about the movement of water molecules within biological tissues. As this movement is influenced by tissue microstructure, dMRI offers additional opportunities for investigating fetal brain development and white matter organization \autocite{christiaens2019inutero,jones2013diffusion}. Recent developments in low-field MRI have demonstrated the feasibility of structural and functional fetal imaging at 0.55~T, although reduced signal-to-noise ratio and acquisition-related degradation remain challenges for image analysis \autocite{avilesverdera2023lowfield}.
 
-However, its ability to visualize particular anatomical structures may be limited by fetal position, acoustic access, and other imaging conditions.
+A major challenge in fetal dMRI is unpredictable fetal movement during acquisition. Unlike cooperative adult patients, fetuses cannot be instructed to remain still. Motion during diffusion encoding can cause signal loss, distorted anatomical structures, and inconsistencies between successive measurements, compromising image quality and subsequent quantitative analysis \autocite{malamateniou2013motion,snoussi2025haitch}. A diffusion dynamic, as used in this thesis, refers to a three-dimensional image volume associated with an individual diffusion measurement and composed of multiple two-dimensional slices.
 
-Magnetic resonance imaging (MRI) provides complementary anatomical information when additional assessment is clinically indicated \autocite{salomon2022ultrasound,isuog2023fetalmri}.
+Image-quality assessment performed retrospectively can identify corrupted measurements for exclusion or correction. However, severely degraded measurements may contain information that cannot be recovered through post-processing. Detecting artifacts during acquisition could enable selective reacquisition of affected measurements before the examination is completed. Figure~\ref{fig:mri_quality_comparison} illustrates representative differences in image appearance between slices originating from Good- and Artifact-labelled dynamics.
 
-MRI produces detailed images of soft tissues without using ionizing radiation, making it particularly valuable for investigating fetal brain anatomy and development.
-
-The clinical role of antenatal imaging and the relationship between ultrasound and fetal MRI are described in Section~\ref{sec:antenatal-imaging}.
-
-While conventional anatomical MRI primarily provides information about the structure and appearance of tissues, diffusion magnetic resonance imaging (dMRI) provides additional information related to the movement of water molecules within biological tissues.
-
-Since this movement is influenced by the surrounding tissue microstructure, diffusion MRI can support investigations of developing brain tissue and white matter organization.
-
-These capabilities are particularly relevant to research on fetal brain maturation \autocite{christiaens2019inutero}.
-
-The present research focuses on fetal diffusion MRI acquired using a low-field MRI scanner with a magnetic field strength of 0.55~T.
-
-Previous research has demonstrated the feasibility of obtaining structural and functional fetal MRI measurements at this field strength \autocite{avilesverdera2023lowfield}.
-
-Nevertheless, reduced signal availability and acquisition-related degradation can complicate reliable image analysis.
-
-The principles of low-field MRI and diffusion imaging are introduced in Sections~\ref{subsec:low-field-mri} and~\ref{sec:diffusion-mri-theory}.
-
-Despite its potential, obtaining reliable fetal diffusion MRI data remains challenging.
-
-Unlike cooperative adult patients, a fetus cannot be instructed to remain still during image acquisition.
-
-Spontaneous fetal movement, maternal respiration, and magnetic field inhomogeneities can introduce unintended changes in the acquired images, commonly referred to as imaging artifacts.
-
-These artifacts may appear as localized signal loss, geometric distortion, or inconsistencies between successive diffusion measurements.
-
-Diffusion MRI is particularly sensitive to movement because motion during diffusion encoding can alter the measured signal \autocite{christiaens2019inutero,malamateniou2013motion,snoussi2025haitch}.
-
-Such degradation can reduce anatomical visibility and compromise subsequent estimation of diffusion-related tissue properties.
-
-Reliable identification of unsuitable measurements is therefore important before these measurements are used for further quantitative analysis.
-
-The physical mechanisms and downstream consequences of image artifacts are described in Section~\ref{sec:artifact-theory}.
-
-Image-quality assessment can be performed after an MRI examination or during the acquisition process.
-
-Retrospective assessment identifies unsuitable measurements after the data have been acquired, allowing them to be excluded, corrected, or assigned reduced importance during subsequent analysis.
-
-However, if important diffusion measurements are severely corrupted, retrospective processing may not fully recover the missing information.
-
-Identifying degradation during an ongoing examination provides an opportunity to repeat affected measurements before the examination is completed.
-
-Selective reacquisition may avoid the need to repeat an entire diffusion sequence when only a subset of measurements is affected.
-
-The High-Efficiency Real-Time Motion Quantification and Re-Acquisition (HERON) framework demonstrates the feasibility of integrating automated quality assessment and targeted volume reacquisition into fetal diffusion MRI workflows \autocite{avilesverdera2025heron}.
-
-Subsequent research has extended this approach toward targeted reacquisition of individual corrupted slices \autocite{avilesverdera2026slicereacquisition}.
-
-These developments motivate the investigation of computationally efficient and reliable artifact-assessment methods.
-
-The existing acquisition-oriented approaches are reviewed in Section~\ref{sec:acquisition-quality-control}.
-
-Figure~\ref{fig:mri_quality_comparison} illustrates differences in signal appearance and anatomical visibility among representative fetal diffusion MRI slices.
-
-The Good and Artifact annotations describe the complete diffusion dynamics from which the illustrated slices originate.
-
-They do not necessarily establish the independently assessed artifact status of every individual slice.
-
-\captionsetup[figure]{
-    font=small,
-    labelfont=bf
-}
 \begin{figure}[htbp]
-    \centering
-    \includegraphics[width=\textwidth]{images/mri_quality_comparison}
-    \caption[Examples of fetal dMRI image quality]{
-        Representative fetal diffusion MRI slices from the
-        same subject at slice index 18. Panel (a) originates
-        from a Good-labelled dynamic, while panels (b) and
-        (c) originate from Artifact-labelled dynamics.
-    }
-    \label{fig:mri_quality_comparison}
+\centering
+\includegraphics[width=\textwidth]{images/mri_quality_comparison}
+\caption{Representative fetal diffusion MRI images. The annotations describe the source dynamics rather than independently verified slice-level artifact status.}
+\label{fig:mri_quality_comparison}
 \end{figure}
 
-Existing automated fetal MRI quality-assessment methods employ different strategies for identifying unsuitable image data.
-
-For example, FetMRQC combines predefined image-quality measurements with a Random Forest model to predict expert quality ratings in anatomical fetal MRI \autocite{sanchez2024fetmrqc}.
-
-Acquisition-oriented approaches such as HERON combine automated anatomical localization with predefined motion and intensity criteria.
-
-An alternative strategy is to investigate whether quality-related image characteristics can be learned directly from annotated MRI images using deep learning.
-
-Deep learning refers to machine learning methods that employ neural networks with multiple processing layers to learn representations of input data.
-
-In image analysis, these representations can capture spatial patterns relevant to a specified prediction task.
-
-The present research investigates this learning-based strategy for low-field fetal diffusion MRI artifact assessment.
-
-The relevant existing approaches and their limitations are discussed in Chapter~2.
-
-A diffusion MRI acquisition comprises multiple images obtained under different diffusion-encoding conditions.
-
-Within the terminology of the present thesis, a diffusion dynamic refers to a three-dimensional image volume associated with an individual diffusion measurement.
-
-Each volume consists of multiple two-dimensional image slices.
-
-The present thesis investigates two deep learning-based processing approaches.
-
-The first approach analyzes three-dimensional (3D) image volumes to estimate the quality of complete diffusion dynamics.
-
-The second approach analyzes individual two-dimensional (2D) image slices and subsequently combines the available predictions into dynamic-level quality decisions.
-
-Both approaches first identify the fetal brain within the acquired MRI images.
-
-This process, referred to as segmentation, provides an anatomical mask that supports extraction of the relevant brain region.
-
-The extracted image region is subsequently analyzed by a classification model to produce a quality-related prediction.
-
-The investigation therefore considers both anatomical localization and artifact classification as dependent components of a complete processing pipeline.
-
-The research is further motivated by the possibility of incorporating automated artifact assessment into acquisition-oriented processing workflows. As direct access to an MRI scanner was unavailable for experimental integration, the developed methods were investigated through retrospective evaluation and offline scanner-simulation experiments. This provides a basis for studying the capabilities, limitations, and computational characteristics of the proposed approaches without assuming that real-time clinical performance has been established.
+Existing approaches to automated fetal MRI quality assessment include FetMRQC, which predicts expert quality ratings using image-quality features in anatomical fetal MRI \autocite{sanchez2024fetmrqc}, and the High-Efficiency Real-Time Motion Quantification and Re-Acquisition (HERON) framework, which enables automated quality assessment and targeted reacquisition in fetal diffusion MRI \autocite{avilesverdera2025heron}. Further research has investigated targeted reacquisition of corrupted slices \autocite{avilesverdera2026slicereacquisition}. These developments motivate investigating whether artifact-related image characteristics can be learned directly from low-field fetal dMRI data using deep learning, with particular consideration of computational efficiency and the information available during acquisition.
 
 \section{Problem Statement}
 \label{sec:problem-statement}
 
-The central problem investigated in this thesis is the automatic identification of potentially unsuitable fetal diffusion MRI measurements using image-based deep learning methods.
+The central problem addressed in this thesis is the automatic identification of potentially corrupted fetal diffusion MRI measurements while minimizing the incorrect rejection of Good-labelled data. The investigation considers three interrelated challenges.
 
-The intended quality-assessment system must identify Artifact-labelled measurements while limiting the incorrect rejection of Good-labelled measurements.
+The first concerns image representation. Three-dimensional (3D) processing preserves spatial information across an entire diffusion dynamic, whereas two-dimensional (2D) processing operates on individual slices and may enable earlier quality assessment. However, artifacts that become apparent across multiple slices may be difficult to identify from an individual image. The relative capabilities and limitations of these approaches therefore require experimental investigation.
 
-Addressing this problem requires consideration of five interconnected challenges.
+The second concerns anatomical localization and reference annotations. The fetal brain must be distinguished from surrounding structures before brain-focused classification. Errors in segmentation may consequently affect the reliability of artifact assessment. Furthermore, the available quality labels describe complete dynamics rather than individual slices, introducing uncertainty when these annotations are inherited by slice-wise classifiers.
 
-\paragraph*{Image representation.}
+The third concerns dynamic-level decision-making and computational feasibility. Slice-wise predictions must be combined into an overall quality decision, including cases where segmentation fails and no classifier prediction is available. The resulting processing workflow must also be evaluated with respect to the computational requirements of acquisition-oriented quality control.
 
-Artifact-related information may be visible within individual slices or distributed across multiple image planes.
-
-Volumetric analysis preserves three-dimensional spatial context but requires the corresponding volume to be available for the implemented processing approach.
-
-Slice-wise analysis operates on individual images but may not capture degradation that becomes apparent only across multiple slices.
-
-The relative suitability of these processing configurations therefore requires empirical evaluation.
-
-\paragraph*{Anatomical localization.}
-
-The acquired MRI images contain the fetal brain together with surrounding fetal and maternal anatomical structures.
-
-Both investigated approaches use segmentation to identify the fetal brain before generating classification inputs.
-
-Incorrect localization may exclude relevant brain information, introduce unrelated anatomical structures, or prevent subsequent classification.
-
-The reliability of artifact assessment therefore depends partly on the preceding segmentation stage.
-
-\paragraph*{Availability of reference annotations.}
-
-The available quality annotations describe complete diffusion dynamics.
-
-When these annotations are assigned to individual slices, the resulting training targets are not necessarily equivalent to independently assessed slice-level artifact labels.
-
-This condition, referred to as weak supervision, introduces uncertainty into slice-wise model training and evaluation.
-
-The resulting classification measurements must therefore be interpreted in relation to the inherited reference targets.
-
-\paragraph*{Dynamic-level decision-making.}
-
-A slice-wise classifier produces predictions for individual image planes rather than a single decision for the complete diffusion dynamic.
-
-An additional decision mechanism is required to combine the available predictions into a dynamic-level quality assessment.
-
-This mechanism must also consider cases in which unsuccessful brain localization prevents classifier predictions from being generated.
-
-\paragraph*{Computational feasibility.}
-
-Acquisition-oriented artifact assessment requires reliable predictions within the timing constraints of the intended processing workflow.
-
-Computational efficiency must therefore be considered alongside segmentation and classification performance.
-
-However, low computational latency alone does not establish real-time clinical operation.
-
-The present research investigates these requirements using retrospective evaluation, computational measurements, and offline processing demonstrations.
-
-The research does not establish prospective scanner-controlled artifact detection or automated reacquisition.
-
-These interconnected challenges define the research objectives and questions presented in the following section.
-
-Their relationship to existing research is examined in Section~\ref{sec:literature-research-gap}.
+As direct scanner integration was unavailable, this thesis investigates these challenges through retrospective experiments and offline scanner simulations. Prospective clinical validation and automated scanner-controlled reacquisition are outside the demonstrated scope of the study.
 
 \section{Research Objectives and Research Questions}
 \label{sec:research-objectives}
 
-The principal objective of this thesis is to develop and experimentally evaluate deep learning-based approaches for automated artifact assessment in low-field fetal diffusion MRI.
+The principal objective of this thesis is to develop and evaluate deep learning-based approaches for automated artifact assessment in 0.55~T fetal diffusion MRI. The study investigates volumetric and slice-wise processing pipelines, both combining fetal-brain segmentation with artifact classification, and examines their suitability for acquisition-oriented quality assessment.
 
-The research investigates two complementary processing configurations: volumetric dynamic-level assessment and slice-wise assessment followed by dynamic-level decision-making.
+The following research questions guide the investigation:
 
-The evaluation considers anatomical localization, artifact classification, annotation granularity, segmentation failures, and computational performance as interconnected aspects of the quality-assessment problem.
+\textbf{RQ1:} How effectively can a 3D deep learning pipeline identify artifact-labelled fetal diffusion MRI dynamics using volumetric image information?
 
-The objective is not to establish the universal superiority of either approach, but to determine their capabilities and limitations under the available experimental conditions.
+\textbf{RQ2:} How effectively can a 2D deep learning pipeline localize the fetal brain and classify individual slices using inherited dynamic-level quality annotations?
 
-Building upon the research gaps identified in Section~\ref{sec:literature-research-gap}, the investigation addresses the following five research questions.
+\textbf{RQ3:} How do the developed volumetric and slice-wise pipelines differ in their observed dynamic-level classification performance and processing characteristics?
 
-\noindent\textbf{RQ1: How effectively can a 3D deep learning pipeline identify artifact-corrupted fetal diffusion MRI dynamics using volumetric image information?}
+\textbf{RQ4:} How do slice-prediction aggregation and segmentation-failure handling influence dynamic-level quality decisions?
 
-This question investigates the development of the nnU-Net v2 and 3D ResNet framework, including fetal-brain segmentation, volumetric region-of-interest extraction, and dynamic-level artifact classification.
-
-The evaluation examines the agreement between recorded classification predictions and the available dynamic-level quality annotations.
-
-The interpretation distinguishes demonstrated pipeline functionality from independently validated segmentation and classification performance.
-
-\noindent\textbf{RQ2: How effectively can a 2D deep learning pipeline perform fetal-brain localization and artifact classification using individual diffusion MRI slices?}
-
-This question investigates fetal-brain localization using MobileNetV3-U-Net and slice-wise quality classification using EfficientNet-B0.
-
-The evaluation examines segmentation accuracy, crop availability, and classification agreement with inherited dynamic-level quality annotations.
-
-Reference-mask-assisted and predicted-mask-based classification configurations are compared to investigate the relationship between anatomical localization and downstream classification performance.
-
-The interpretation accounts for segmentation failures, separately trained classifiers, and the absence of independently assessed slice-level artifact annotations.
-
-\noindent\textbf{RQ3: What differences can be observed between volumetric and slice-wise artifact detection in terms of classification performance and the information available for quality assessment?}
-
-This question examines differences between the developed volumetric and slice-wise processing configurations in terms of classification outcomes, spatial information, and processing requirements.
-
-Recorded dynamic-level predictions are compared on a matched population to investigate their respective classification error patterns.
-
-The interpretation considers differences in network architectures, training procedures, evaluation independence, and quality-decision mechanisms.
-
-The comparison therefore evaluates complete processing configurations rather than isolating input dimensionality as a single experimental variable.
-
-\noindent\textbf{RQ4: How do slice-level prediction aggregation and segmentation-failure handling influence artifact detection at the dynamic level?}
-
-This question investigates the aggregation of slice-level classification scores into dynamic-level quality decisions.
-
-The evaluation examines different aggregation methods, operating thresholds, and decision rules incorporating unavailable brain crops.
-
-The analysis distinguishes the performance of the combined quality-assessment policy from that of the standalone artifact classifier.
-
-Segmentation failure is considered an indicator of processing unreliability rather than independently confirmed image corruption.
-
-The interpretation accounts for the limitations of operating-threshold selection and retrospective evaluation.
-
-\noindent\textbf{RQ5: What can offline scanner-simulation experiments and computational measurements establish about the potential use of the developed approaches in acquisition-oriented quality control?}
-
-This question examines computational measurements, offline file-triggered processing, and sequential slice-wise quality assessment.
-
-The evaluation considers the computational requirements of individual processing stages and the potential for quality assessment using partial image sequences.
-
-The interpretation distinguishes model inference latency from complete pipeline processing time and acquisition-to-decision latency.
-
-Offline sequential stopping demonstrations are not interpreted as evidence of prospectively validated early detection, scanner-controlled intervention, or measured acquisition-time savings.
-
-The original research proposal additionally considered the influence of acquisition parameters, gestational age, fetal pathology, and generalization across different MRI field strengths.
-
-The completed experimental scope was determined by the available dataset, reference annotations, computational resources, and access to MRI acquisition systems.
-
-The principal experiments therefore focus on the development and evaluation of artifact-assessment pipelines using the available low-field fetal diffusion MRI data.
-
-Comprehensive subgroup validation across acquisition parameters, gestational age, and fetal pathology was not established.
-
-Cross-field generalization and prospective scanner integration similarly remain outside the demonstrated experimental scope.
-
-These boundaries define the interpretation of the five research questions throughout the thesis.
+\textbf{RQ5:} What do computational benchmarks and offline scanner simulations establish about the feasibility of acquisition-oriented artifact assessment?
 
 \section{Main Contributions}
 
-The work contributes implemented pipelines and experimental analyses addressing the research questions above. The contributions are distinguished by the processing systems and evaluations performed, rather than by claims of prospective clinical deployment.
-
-The main contributions of this work are summarized as follows:
+The main contributions of this thesis are:
 
 \begin{enumerate}
-    \item \textbf{Development and evaluation of a volumetric artifact-detection pipeline.}
-
-    A volumetric processing framework was implemented by combining nnU-Net v2 fetal-brain segmentation, brain-centered volume extraction, and 3D ResNet artifact classification.
-
-    Its development was preceded by exploratory experiments involving custom 3D U-Net segmentation, handcrafted image features, and Random Forest classification.
-
-    The recorded volumetric classification predictions were evaluated against dynamic-level quality annotations.
-
-    This contribution establishes the implemented processing framework and its observed classification behavior, while acknowledging the limitations of the recovered segmentation evaluation and classifier training provenance.
-
-    \item \textbf{Development and evaluation of a slice-wise artifact-detection pipeline.}
-
-    A complementary slice-wise processing framework was implemented using MobileNetV3-U-Net for fetal-brain segmentation and EfficientNet-B0 for artifact classification.
-
-    The framework performs anatomical localization, brain-centered crop extraction, and classification of individual diffusion MRI slices.
-
-    The segmentation component was evaluated using subject-separated experimental partitions.
-
-    The classification experiments examined agreement with inherited dynamic-level quality annotations under reference-mask and predicted-mask cropping configurations.
-
-    This contribution provides an experimental basis for assessing the capabilities and limitations of slice-wise artifact assessment.
-
-    \item \textbf{Investigation of segmentation reliability and its influence on artifact classification.}
-
-    The relationship between anatomical localization and downstream quality assessment was investigated through segmentation overlap measurements, crop-availability analysis, and comparisons of reference-mask-assisted and predicted-mask-based classification configurations.
-
-    The analysis distinguishes successful crop generation from accurate anatomical localization and identifies cases in which segmentation failure prevents classification.
-
-    The comparison additionally accounts for the separately trained classifiers and the limitations of inherited slice-level quality annotations.
-
-    This contribution establishes the importance of evaluating anatomical localization as a component of the complete quality-assessment pipeline.
-
-    \item \textbf{Evaluation of dynamic-level decision strategies and comparison of the two processing approaches.}
-
-    Dynamic-level decision strategies were implemented and evaluated using different slice-score aggregation methods, operating thresholds, and segmentation-failure indicators.
-
-    The analysis examined the contribution of unavailable brain crops to the recorded quality decisions and distinguished failure-aware system performance from standalone classifier performance.
-
-    A matched comparison of recorded volumetric and slice-wise dynamic-level predictions was additionally conducted.
-
-    The comparison characterized their respective classification outcomes and error patterns, subject to differences in experimental configuration and unresolved evaluation provenance.
-
-    This contribution provides evidence about the behavior of alternative quality-decision strategies without establishing the universal superiority of either pipeline.
-
-    \item \textbf{Investigation of computational performance through offline scanner-simulation experiments.}
-
-    Offline acquisition-workflow demonstrations were implemented for volumetric and sequential slice-wise artifact assessment.
-
-    Computational benchmarks examined the processing requirements of the implemented model components and the available segmentation-to-classification workflow.
-
-    Sequential processing additionally demonstrated configurable first-trigger stopping logic using reconstructed MRI data.
-
-    These experiments provide a technical foundation for investigating acquisition-oriented quality assessment.
-
-    However, they do not establish a controlled end-to-end computational ranking, prospective early-decision performance, direct scanner integration, or actual examination-time savings.
-
+\item \textbf{Volumetric artifact assessment:} Development of a 3D pipeline combining nnU-Net v2 fetal-brain segmentation, brain-centered volume extraction, and 3D ResNet classification, with evaluation against the available dynamic-level annotations.
+\item \textbf{Slice-wise artifact assessment:} Development and evaluation of a 2D pipeline using MobileNetV3-U-Net for fetal-brain segmentation and EfficientNet-B0 for classification using inherited dynamic-level labels.
+\item \textbf{Segmentation reliability and crop evaluation:} Investigation of segmentation failures, brain-crop availability, and classification performance under reference-mask and predicted-mask cropping configurations.
+\item \textbf{Dynamic-level evaluation:} Investigation of slice-score aggregation, operating thresholds, and segmentation-failure-aware decision strategies, together with a matched comparison of recorded 3D and 2D dynamic-level predictions.
+\item \textbf{Acquisition-oriented feasibility:} Computational benchmarking and offline scanner-simulation experiments to investigate the potential for volumetric and sequential slice-wise quality assessment, without claiming prospective real-time clinical validation.
 \end{enumerate}
-
-The experimental evidence and its limitations are reported in Chapters 5 and 6.
 
 \section{Thesis Structure}
 
-This thesis is organized into seven chapters.
-
-Chapter~1 introduces the clinical motivation, research problem, research objectives, and principal contributions.
-
-Chapter~2 reviews existing fetal MRI quality-assessment approaches, motion correction, deep learning-based segmentation and classification, and acquisition-oriented frameworks, establishing the research gap.
-
-Chapter~3 presents the theoretical foundations of antenatal imaging, MRI, diffusion imaging, image artifacts, machine learning, neural network architectures, model training, and evaluation principles.
-
-Chapter~4 describes the dataset, reference annotations, preprocessing, experimental partitioning, preliminary model development, implemented volumetric and slice-wise pipelines, dynamic-level decision strategies, and experimental evaluation protocols.
-
-Chapter~5 presents the experimental findings, including segmentation and classification performance, crop reliability, dynamic-level quality decisions, matched pipeline comparisons, and computational measurements.
-
-Chapter~6 discusses the findings, methodological limitations, and implications for automated fetal diffusion MRI quality assessment.
-
-Chapter~7 answers the research questions, summarizes the scientific and technical contributions, and outlines directions for future research.
+This thesis is organized into seven chapters. Chapter 2 reviews existing fetal MRI quality-assessment and acquisition-oriented approaches. Chapter 3 introduces the theoretical foundations of MRI, image artifacts, and deep learning. Chapter 4 describes the dataset, preprocessing, model development, and experimental methodology. Chapter 5 presents the experimental results and computational evaluation. Chapter 6 discusses the findings, methodological limitations, and implications for fetal diffusion MRI quality assessment. Chapter 7 summarizes the conclusions and outlines future research directions.

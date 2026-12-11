@@ -36,45 +36,45 @@ The reviewed literature establishes the feasibility of automated fetal-brain seg
 \begin{table}[htbp]
 \centering
 \small
-\hypersetup{colorlinks=true,citecolor=blue}
 \caption{Comparison of the surveyed MRI quality-assessment and related approaches by imaging domain, methodological task, learning strategy and acquisition capability.}
 \label{tab:literature_quality_comparison}
 \label{subsec:literature-comparison}
 \setlength{\tabcolsep}{2pt}
 \renewcommand{\arraystretch}{1.32}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll*{9}{c}@{}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll*{10}{c}@{}}
 \toprule
-& & \multicolumn{8}{c}{\textbf{Surveyed studies}} & \\
-\cmidrule(lr){3-10}
+& & \multicolumn{9}{c}{\textbf{Surveyed studies}} & \\
+\cmidrule(lr){3-11}
 & &
 \rotatebox{90}{\cite{sanchez2024fetmrqc}} &
 \rotatebox{90}{\cite{snoussi2025haitch}} &
 \rotatebox{90}{\cite{avilesverdera2025heron}} &
 \rotatebox{90}{\cite{avilesverdera2026slicereacquisition}} &
-\rotatebox{90}{\cite{payette2023feta,payette2025feta}} &
+\rotatebox{90}{\cite{payette2023feta}} &
+\rotatebox{90}{\cite{payette2025feta}} &
 \rotatebox{90}{\cite{oksuz2019cardiac}} &
 \rotatebox{90}{\cite{vakli2023motion}} &
 \rotatebox{90}{\cite{roecher2024motion}} &
 \rotatebox{90}{Present work}\\
-\textbf{Category} & \textbf{Property} & & & & & & & & & \\
+\textbf{Category} & \textbf{Property} & & & & & & & & & & \\
 \midrule
-\textbf{Imaging domain} & Fetal brain MRI & x & x & x & x & x & & & & x\\
-& Fetal diffusion MRI & & x & x & x & & & & & x\\
-& Cardiac cine MRI & & & & & & x & & & \\
-& Non-fetal brain MRI & & & & & & & x & x & \\
+\textbf{Imaging domain} & Fetal brain MRI & x & x & x & x & x & x & & & & x\\
+& Fetal diffusion MRI & & x & x & x & & & & & & x\\
+& Cardiac cine MRI & & & & & & & x & & & \\
+& Non-fetal brain MRI & & & & & & & & x & x & \\
 \midrule
-\textbf{Analysis task} & Anatomical segmentation & & & x & x & x & & & & x\\
-& Expert quality-rating prediction & x & & & & & & & & \\
-& Learned quality classification & x & & & & & x & x & x & x\\
-& Motion or distortion correction & & x & & & & & & & \\
+\textbf{Analysis task} & Anatomical segmentation & & & x & x & x & x & & & & x\\
+& Expert quality-rating prediction & x & & & & & & & & & \\
+& Learned quality classification & x & & & & & & x & x & x & x\\
+& Motion or distortion correction & & x & & & & & & & & \\
 \midrule
-\textbf{Learning strategy} & Handcrafted features + ML & x & & & & & & x & & x\\
-& Deep learning classification & & & & & & x & x & x & x\\
-& Predefined quantitative criteria & & & x & x & & & & & \\
+\textbf{Learning strategy} & Handcrafted features + ML & x & & & & & & & x & & x\\
+& Deep learning classification & & & & & & & x & x & x & x\\
+& Predefined quantitative criteria & & & x & x & & & & & & \\
 \midrule
-\textbf{Decision scope} & Volumetric fetal dMRI assessment & & & x & & & & & & x\\
-& Slice-wise fetal dMRI assessment & & & & x & & & & & x\\
-& Scanner-controlled reacquisition & & & x & x & & & & & \\
+\textbf{Decision scope} & Volumetric fetal dMRI assessment & & & x & & & & & & & x\\
+& Slice-wise fetal dMRI assessment & & & & x & & & & & & x\\
+& Scanner-controlled reacquisition & & & x & x & & & & & & \\
 \bottomrule
 \end{tabular*}
 
@@ -82,6 +82,6 @@ The reviewed literature establishes the feasibility of automated fetal-brain seg
 \begin{minipage}{\linewidth}
 \raggedright
 \footnotesize
-An x denotes a property established in the reviewed description or in the present work; a blank denotes that the property is not established by this comparison, rather than proof of its absence. The FeTA challenges are grouped in one column. The comparison concerns methodological characteristics rather than relative predictive performance. The present work investigates acquisition-oriented assessment through retrospective and offline experiments, not scanner-controlled reacquisition.
+An x denotes a property established in the reviewed description or in the present work; a blank denotes that the property is not established by this comparison, rather than proof of its absence. The comparison concerns methodological characteristics rather than relative predictive performance. The present work investigates acquisition-oriented assessment through retrospective and offline experiments, not scanner-controlled reacquisition.
 \end{minipage}
 \end{table}

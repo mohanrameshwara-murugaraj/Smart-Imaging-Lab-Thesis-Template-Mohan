@@ -1,7 +1,7 @@
 \chapter{Supplementary Experimental Results}
 \label{app:supplementary_results}
 
-The following tables and figures preserve historical and supplementary experimental records referred to in Chapter 5. Exploratory measurements with unresolved annotation correspondence or training exposure do not constitute independent test estimates.
+The following tables preserve historical and supplementary experimental records referred to in Chapter 5. Exploratory measurements with unresolved annotation correspondence or training exposure do not constitute independent test estimates.
 
 \begin{table}[htbp]
 \centering
@@ -108,27 +108,6 @@ F1-score & 0.667 \\
 \bottomrule
 \end{tabular}
 \end{table}
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.86\textwidth]{images/02_partition_metrics.png}
-\caption{Accuracy, Artifact precision, recall and F1-score computed retrospectively from the 600 recorded ResNet predictions divided according to the training script's reconstructed 480/120 dynamic-level partition. Subject-level independence and exact checkpoint exposure are not verified; these are not independently held-out test results.}
-\label{fig:results_3d_reconstructed_partition_metrics}
-\end{figure}
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.70\textwidth]{images/01_confusion_matrix.png}
-\caption{Confusion matrix for all 600 dynamics in the recovered 3D ResNet prediction export (469 true Good, 39 false Artifact, no missed Artifact, and 92 correctly predicted Artifact dynamics). The export includes records matching the reconstructed training and validation partitions; these are not independent test predictions.}
-\label{fig:results_3d_resnet_export_confusion_plot}
-\end{figure}
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.84\textwidth]{images/05_probability_distribution.png}
-\caption{Distribution of exported 3D ResNet Artifact probabilities by recorded dynamic-level quality label, with the classification threshold at 0.5. The 600 recorded dynamics include reconstructed training and validation records, and the score distributions should not be interpreted as calibration or generalization on unseen fetuses.}
-\label{fig:results_3d_resnet_probability_distribution}
-\end{figure}
 
 \begin{table}[htbp]
 \centering

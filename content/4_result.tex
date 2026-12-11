@@ -299,6 +299,7 @@ Table~\ref{tab:results_matched_oracle_predicted} consolidates the full oracle ev
 Metric & Oracle (full) & Oracle (matched) & Predicted (matched) \\
 \midrule
 Slices & 1,529 & 1,499 & 1,499 \\
+Classification threshold & 0.94 & 0.94 & 0.92 \\
 TN & 1,144 & 1,142 & 1,122 \\
 FP & 114 & 114 & 134 \\
 FN & 200 & 196 & 186 \\
@@ -316,7 +317,16 @@ Average precision & 0.3632 & 0.2656 & 0.2593 \\
 
 Both variants performed below the always-Good accuracy baseline of 83.8\% on the matched population (82.3\% for the full oracle population). Nevertheless, their ranking metrics exceeded the random-ranking references of 0.5 for \ThesisAbbr{ROC-AUC} and the respective positive prevalences for average precision (17.7\% full; 16.2\% matched). The observed discrimination remained limited.
 
-The matched comparison excludes 30 unavailable predicted crops, including 28 Artifact-labelled slices. The results are conditional on successful cropping and compare separately trained classifiers rather than an isolated change in mask source. Errors refer to inherited labels; without independent slice annotation, a missed Artifact target need not correspond to visible corruption. No paired uncertainty estimate was established.
+The matched comparison excludes 30 unavailable predicted crops, including 28 Artifact-labelled slices. It therefore compares separately trained classifiers conditional on successful cropping, rather than isolating the effect of mask source. No paired uncertainty estimate was established.
+
+Figure~\ref{fig:results_predicted_classification_examples} illustrates four predicted-crop classification outcomes. The false-positive and false-negative examples had high segmentation Dice scores of 0.9747 and 0.9669, despite artifact scores of 0.9478 and 0.1045 on opposite sides of the 0.92 decision threshold. Thus, high segmentation overlap does not guarantee agreement with the inherited quality label. Without independent slice annotation, a missed Artifact target need not correspond to visible corruption.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\textwidth,height=0.60\textheight,keepaspectratio]{images/predicted_classification_examples.pdf}
+\caption{Illustrative test-slice classification outcomes using pretrained EfficientNet-B0 and predicted brain crops: true negative (TN), false positive (FP), false negative (FN), and true positive (TP). Each panel shows the original MRI, predicted brain crop, inherited reference label, prediction, artifact score and segmentation Dice. Examples were manually selected for illustration; outcomes are relative to parent-dynamic labels, not independently verified slice annotations. The threshold was 0.92, and only successful crops are represented.}
+\label{fig:results_predicted_classification_examples}
+\end{figure}
 
 \section{Dynamic-Level Quality Assessment}
 \label{sec:results_dynamic_decisions}

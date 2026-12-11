@@ -1,627 +1,73 @@
 \chapter{State of the Art}
-\section{Image Quality Assessment in Fetal MRI}
+\label{sec:state-of-art}
 
-Image quality assessment (IQA) concerns whether acquired fetal MRI images contain sufficient anatomical and signal information for their intended interpretation or analysis. Expert assessment provides an important reference, but manual review can be time-consuming and may vary between observers \autocite{malamateniou2013motion}.
+Automated artifact detection in fetal diffusion magnetic resonance imaging (dMRI) draws on two principal areas of research. The first concerns image-quality assessment and motion-related degradation in fetal MRI, including approaches for identifying and reacquiring corrupted measurements. The second concerns deep learning for medical image analysis, which provides the segmentation and classification architectures used to localize the fetal brain and identify artifact-related image characteristics. This chapter reviews both areas and positions the present work with respect to existing feature-based, reconstruction-based, and learning-based approaches.
 
-Traditionally, experienced observers have assessed anatomical visibility and imaging degradation by visual inspection. Automated IQA methods seek more reproducible, scalable estimates of image usability; their definitions of quality and evaluation protocols nevertheless depend on the imaging task.
+Motion-related degradation remains a major challenge in fetal MRI \autocite{malamateniou2013motion}. Sanchez et al. introduced FetMRQC, a framework that combines predefined image-quality metrics with Random Forest classification to predict expert-assigned quality ratings \autocite{sanchez2024fetmrqc}. Its evaluation on more than 1,600 manually rated fetal brain T2-weighted images from four clinical centers demonstrated the potential of automated quality assessment across heterogeneous acquisition conditions. In diffusion MRI, Snoussi et al. developed HAITCH, which incorporates motion correction, distortion correction, and outlier handling to improve fetal diffusion image reconstruction \autocite{snoussi2025haitch}. While FetMRQC addresses quality-rating prediction in anatomical MRI and HAITCH focuses on retrospective reconstruction, neither directly addresses the learned binary artifact-classification task investigated in the present work.
 
-An important development in this area is FetMRQC, introduced by Sanchez et al. \autocite{sanchez2024fetmrqc}. FetMRQC is an open-source framework that combines predefined image-quality metrics derived from unprocessed fetal brain MRI images with supervised machine learning.
-
-Image-derived descriptors provide numerical representations of different quality characteristics, while a Random Forest model learns their relationship with expert-assigned quality ratings.
-
-The approach therefore combines explicitly designed feature representations with learned quality prediction rather than learning image representations directly through convolutional neural networks \autocite{sanchez2024fetmrqc}.
-
-This distinction is relevant to the preliminary feature-based classification approach investigated in the present research, although the implemented features, imaging modality, and prediction targets differ substantially from those of FetMRQC.
-
-The authors evaluated FetMRQC using more than 1,600 manually rated fetal brain T2-weighted images collected from four clinical centers and 13 MRI scanners. This multi-center evaluation was designed to investigate the robustness of quality predictions under heterogeneous acquisition conditions. The study demonstrated the potential of combining interpretable image-derived features with machine learning to support automated quality assessment across different clinical environments \autocite{sanchez2024fetmrqc}.
-
-However, the applicability of such methods depends on the imaging modality and the quality characteristics being assessed. FetMRQC was developed and evaluated using anatomical T2-weighted fetal brain MRI. Diffusion MRI presents additional challenges because diffusion encoding introduces sensitivity to motion-related signal variations that may not be adequately represented by quality metrics developed for anatomical images. Consequently, the demonstrated performance of FetMRQC cannot be assumed to transfer directly to fetal diffusion MRI without further evaluation.
-
-The multi-center evaluation of FetMRQC provides evidence for quality assessment under heterogeneous anatomical MRI acquisition conditions.
-
-However, prediction of expert-assigned anatomical image-quality ratings is not equivalent to detecting diffusion-specific signal corruption or identifying measurements requiring immediate reacquisition.
-
-FetMRQC therefore provides a relevant methodological example of feature-based fetal MRI quality assessment, rather than a directly comparable performance benchmark for the present artifact-classification experiments.
-
-A different application is acquisition-oriented quality control, exemplified by HERON \autocite{avilesverdera2025heron}. Unlike prediction of an overall expert quality rating, its objective is to identify diffusion measurements for potential reacquisition. Its scanner-integrated workflow and decision criteria are examined in Section~\ref{sec:acquisition-quality-control}.
-
-FetMRQC and HERON therefore address different quality-assessment objectives: retrospective expert-rating prediction and acquisition-oriented decisions, respectively. Neither result directly establishes the performance of a learned image-based classifier on the fetal diffusion data considered in this thesis.
-
-\section{Motion and Artifact Detection in Diffusion MRI}
-
-Motion affects diffusion MRI at different stages of acquisition: displacement during diffusion encoding can modify the measured signal, while displacement between acquisitions changes anatomical correspondence \autocite{malamateniou2013motion,snoussi2025haitch}. The distinction between these effects is important when evaluating motion-correction and artifact-identification methods.
-
-These disturbances can create both signal inconsistencies and spatial misalignment across diffusion measurements, complicating downstream quantitative analysis \autocite{snoussi2025haitch,avilesverdera2025heron}. Their physical mechanisms are described in Section~\ref{subsec:motion-artifact-theory}; here the focus is on published correction and assessment approaches.
-
-In addition to motion, diffusion MRI is affected by spatial distortions associated with magnetic field inhomogeneities and the characteristics of echo-planar imaging. Susceptibility differences between tissues and surrounding air can contribute to geometric distortions, while fetal movement may alter the relationship between anatomy and the underlying distortion field. These effects complicate fetal diffusion MRI reconstruction because the acquired images may differ both in anatomical position and spatial geometry. Distinguishing motion-related degradation from other acquisition-related variations is therefore an important consideration when designing automated artifact-assessment methods \autocite{snoussi2025haitch}.
-
-Several approaches have been developed to reduce the effects of motion and image distortion during fetal diffusion MRI processing. Retrospective motion-correction methods generally attempt to align acquired images and reconstruct a consistent representation of the fetal brain. Depending on the acquisition and reconstruction strategy, correction may operate at the volume, slice, or voxel level. However, motion correction alone does not guarantee recovery of information affected by severe signal loss. This motivates the incorporation of outlier detection and data-rejection strategies alongside image registration and reconstruction \autocite{malamateniou2013motion,snoussi2025haitch}.
-
-A relevant example of reconstruction-oriented artifact handling is the High Angular resolution diffusion Imaging reconsTruction and Correction approacH (HAITCH), introduced by Snoussi et al. \autocite{snoussi2025haitch}.
-
-HAITCH combines acquisition and reconstruction strategies to address fetal movement, geometric distortion, and interactions between these sources of image degradation.
-
-Its acquisition strategy uses blip-reversed dual-echo diffusion imaging to support estimation and correction of geometric distortions.
-
-The reconstruction procedure incorporates motion estimation, spatial alignment, outlier detection, and adaptive weighting of diffusion measurements.
-
-Rather than assigning an independent binary quality label to every acquired image, the framework reduces the contribution of unreliable measurements during reconstruction.
-
-The published evaluation demonstrates improvements in reconstructed fetal diffusion images and diffusion-derived tissue representations \autocite{snoussi2025haitch}.
-
-The principal output of HAITCH is a corrected and reconstructed diffusion dataset intended for subsequent analysis.
-
-Its quality-assessment operations support this reconstruction objective and are not directly equivalent to the Good-versus-Artifact classification investigated in the present thesis.
-
-HAITCH therefore illustrates how unreliable measurements can be handled retrospectively, whereas acquisition-oriented quality assessment investigates whether degraded measurements can be identified and potentially repeated during the examination.
-
-These approaches are complementary rather than necessarily competing alternatives.
-
-Prospective reacquisition is a complementary strategy to retrospective reconstruction: rather than compensating for corrupted information after acquisition, it seeks to identify measurements while they may still be repeated. HERON provides an example of this strategy; the implementation and validation are reviewed in Section~\ref{sec:acquisition-quality-control} \autocite{avilesverdera2025heron}.
-
-These methods solve related but distinct tasks; their implications for the research gap are summarized in Section~\ref{sec:literature-research-gap}.
-
-\section{Deep Learning-Based Fetal Brain Segmentation}
-
-Automatic fetal-brain segmentation is an important component of medical image analysis, enabling the identification of relevant anatomical regions for subsequent processing and quantitative evaluation. In fetal MRI, segmentation presents additional challenges because of variations in fetal position, brain development, image contrast, and acquisition-related artifacts. These difficulties are particularly relevant when processing images affected by motion or low signal-to-noise ratio. Deep learning-based segmentation methods have been increasingly investigated to address these challenges and reduce the dependence on manual annotation \autocite{payette2023feta,payette2025feta}.
-
-Ronneberger et al. introduced U-Net as a convolutional encoder--decoder architecture for biomedical image segmentation \autocite{ronneberger2015unet}.
-
-The original study demonstrated the potential of combining contextual feature extraction, spatial information recovery, and data augmentation for segmentation tasks with limited annotated training data.
-
-Subsequently, \c{C}i\c{c}ek et al. extended the U-Net architecture to three-dimensional biomedical images, enabling volumetric segmentation through three-dimensional convolutional operations \autocite{cicek2016unet}.
-
-These developments provide a methodological foundation for investigating both slice-wise and volumetric segmentation.
-
-In fetal diffusion MRI, volumetric segmentation can incorporate anatomical information across neighboring slices, whereas slice-wise segmentation supports processing of individual image planes.
-
-However, neither architectural representation can be assumed superior without considering the acquisition characteristics, segmentation targets, and computational requirements.
-
-The architectural principles of both approaches are developed in Section~\ref{subsec:unet-theory}.
-
-The Fetal Tissue Annotation (FeTA) Challenge 2021, reported by Payette et al., established an international benchmark for automatic segmentation of fetal-brain tissues from reconstructed MRI volumes \autocite{payette2023feta}.
-
-The challenge considered seven anatomical tissue categories, including external cerebrospinal fluid, gray matter, white matter, ventricles, cerebellum, brainstem, and deep gray matter.
-
-Twenty international teams participated, submitting 21 segmentation algorithms.
-
-U-Net-based architectures were widely represented among the submitted methods, with differences in preprocessing, network design, training, and post-processing strategies.
-
-The highest-performing submission employed an asymmetrical U-Net architecture and demonstrated significantly better performance than the other evaluated submissions.
-
-These findings establish the relevance of encoder--decoder architectures for fetal-brain segmentation while emphasizing that performance depends on the complete segmentation methodology, rather than solely on the choice of network family.
-
-The multi-center FeTA Challenge 2022 extended this evaluation toward the generalization of fetal-brain tissue segmentation across different acquisition environments \autocite{payette2025feta}.
-
-Training data comprised reconstructed fetal MRI images and corresponding manual tissue annotations from two imaging centers.
-
-The test population included images from these centers and two additional centers not represented in the training data.
-
-Sixteen teams participated, and 17 segmentation algorithms were evaluated.
-
-The multi-center evaluation incorporated differences in MRI scanners, acquisition parameters, and fetal-brain super-resolution reconstruction methods.
-
-This experimental design examined whether segmentation approaches remained effective under acquisition and reconstruction conditions different from those encountered during training.
-
-The study highlights the importance of evaluating segmentation generalization beyond the development population.
-
-For the present research, subject-independent evaluation provides an important assessment of generalization within the available dataset.
-
-However, separation of subjects does not independently establish generalization across different scanners, imaging centers, or diffusion acquisition protocols.
-
-Isensee et al. introduced nnU-Net as a self-configuring framework for biomedical image segmentation \autocite{isensee2021nnunet}.
-
-Rather than introducing a fundamentally different neural network architecture, the framework systematically configures the segmentation pipeline according to dataset characteristics and available computational resources.
-
-Its evaluation across 23 public biomedical segmentation datasets demonstrated that systematically configured U-Net-based approaches could outperform many existing task-specific segmentation methods.
-
-The findings emphasize that segmentation performance depends not only on architectural complexity but also on preprocessing, network configuration, optimization, and inference procedures.
-
-The application of nnU-Net to fetal diffusion MRI is additionally supported by its use for brain localization within the HERON framework \autocite{avilesverdera2025heron}.
-
-These developments provide a methodological basis for investigating nnU-Net v2 as the volumetric segmentation component of the present research.
-
-Nevertheless, automated configuration does not independently guarantee accurate brain localization in artifact-corrupted images or computational suitability for acquisition-oriented quality assessment.
-
-The implemented volumetric configuration is described in Section~\ref{subsec:3d_nnunet_architecture}, while the theoretical principles are presented in Section~\ref{subsec:unet-theory}.
-
-Howard et al. introduced MobileNetV3 as a family of computationally efficient neural networks designed with consideration of hardware-specific execution constraints \autocite{howard2019mobilenetv3}.
-
-The original study evaluated MobileNetV3 architectures for image classification, object detection, and semantic segmentation.
-
-The authors additionally introduced the Lite Reduced Atrous Spatial Pyramid Pooling (LR-ASPP) decoder and demonstrated favorable accuracy--latency trade-offs on natural-image segmentation benchmarks.
-
-These findings motivate the investigation of MobileNetV3 as an efficient feature-extraction backbone for applications requiring spatially resolved predictions.
-
-In the present research, MobileNetV3-Large was combined with a custom U-Net-based decoder for slice-wise fetal brain segmentation.
-
-This configuration differs from the original MobileNetV3-Large LR-ASPP segmentation architecture.
-
-The published natural-image segmentation results therefore provide architectural motivation rather than direct evidence of performance on fetal diffusion MRI.
-
-Furthermore, the computational efficiency of the original backbone does not independently establish the latency of the complete adapted segmentation network.
-
-The lightweight architectural principles are described in Section~\ref{subsec:lightweight-theory}, and the implemented segmentation network is specified in Section~\ref{subsec:2d_mobilenet_architecture}.
-
-A further distinction concerns the segmentation objective. Many fetal MRI segmentation studies focus on identifying individual brain tissues from reconstructed anatomical images. In contrast, fetal-brain localization for diffusion image analysis may require only a binary mask that separates the brain from surrounding anatomy. This task differs from multi-tissue segmentation in its output representation, anatomical detail, and evaluation requirements. Furthermore, low-resolution diffusion-weighted images may contain intensity variations and motion-related degradation that complicate the identification of reliable brain boundaries.
-
-The distinction between multi-class tissue segmentation and binary brain localization affects the interpretation of published segmentation performance.
-
-Multi-class tissue segmentation requires the identification of anatomical boundaries between individual tissue categories.
-
-Binary brain localization instead focuses on identifying the overall anatomical region required for downstream processing.
-
-In the present research, the segmentation mask supports extraction of a brain-centered region of interest for artifact classification.
-
-Consequently, segmentation performance must be considered not only in terms of anatomical overlap but also in terms of the reliability of the resulting classification inputs.
-
-A predicted mask may provide sufficient foreground for crop generation while still exhibiting poor anatomical agreement with the reference mask.
-
-Conversely, an empty predicted mask may prevent downstream classification entirely.
-
-The FeTA challenge results therefore provide relevant evidence regarding fetal-brain segmentation methodology, but their reported tissue-level performance cannot be directly compared with the binary segmentation measurements obtained in this thesis.
-
-Overall, existing research establishes U-Net-based architectures as important foundations for fetal-brain segmentation, nnU-Net as a systematic framework for configuring biomedical segmentation models, and MobileNetV3 as an approach to efficient convolutional feature extraction. These developments motivate the investigation of volumetric and slice-wise segmentation strategies for fetal diffusion MRI. Their suitability for downstream artifact detection must nevertheless be evaluated using the specific imaging data and processing requirements of the intended application.
-
-\section{Deep Learning Approaches for MRI Artifact Classification}
-
-Deep learning has increasingly been investigated for automated magnetic resonance image-quality assessment, particularly for the identification of motion-related artifacts. Unlike conventional approaches that rely on predefined image-quality metrics, convolutional neural networks (CNNs) can learn discriminative image features directly from training data. This enables the development of classification models that estimate image quality or identify artifact-corrupted acquisitions without explicitly defining every visual characteristic associated with image degradation. However, the effectiveness of these approaches depends on the available training annotations, imaging modality, and characteristics of the artifacts under investigation \autocite{oksuz2019cardiac,vakli2023motion}.
-
-Oksuz et al. investigated automated detection of motion artifacts in cardiac cine MRI \autocite{oksuz2019cardiac}.
-
-The study compared a three-dimensional CNN with a long-term recurrent convolutional network (LRCN), which combines convolutional feature extraction with sequential information processing.
-
-Synthetic motion corruption was introduced in k-space to increase the availability of artifact-containing training observations.
-
-Curriculum learning was additionally employed to organize training according to artifact severity.
-
-The LRCN outperformed the investigated 3D CNN, and the study reported an overall ROC-AUC of 0.89.
-
-However, cardiac cine MRI contains temporal information associated with cardiac motion, whereas fetal diffusion dynamics represent measurements acquired under different diffusion-encoding conditions.
-
-The reported findings therefore motivate the investigation of contextual image representations but do not establish the relative effectiveness of volumetric and slice-wise classification in fetal diffusion MRI.
-
-Vakli et al. compared end-to-end deep learning with conventional feature-based machine learning for detecting head-motion-related degradation in brain MRI \autocite{vakli2023motion}.
-
-The study included 2,072 MRI scans assessed by neuroradiologists according to their clinical usability.
-
-On a test population of 411 scans, the lightweight three-dimensional CNN achieved 94.41\% balanced accuracy, while a support vector machine trained on predefined image-quality metrics achieved 88.44\%.
-
-Despite the numerical difference, the authors did not establish a statistically significant overall advantage of the deep learning approach.
-
-These findings demonstrate that learned spatial representations can support volumetric quality classification, while also emphasizing that deep learning does not necessarily outperform conventional feature-based methods.
-
-The reported results concern clinical usability assessment in brain MRI and cannot be directly transferred to low-field fetal diffusion MRI.
-
-Another investigation was conducted by Roecher et al. \autocite{roecher2024motion}, who applied CNN-based classification to motion artifacts in T1-weighted brain MRI. Their study used 420 whole-brain MRI volumes that were assigned artifact-severity categories by human experts. The authors evaluated a two-stage classification approach, initially distinguishing images with pronounced artifacts and subsequently investigating more detailed quality categories. The model achieved 95\% accuracy for identifying pronounced artifact loads, whereas classification involving an intermediate artifact-severity category achieved 76\% accuracy. The results suggest that distinguishing substantially corrupted images may be easier than differentiating more subtle levels of image degradation.
-
-The difference between these reported classification outcomes illustrates the importance of defining the intended quality-assessment categories.
-
-Distinguishing substantially degraded images from other observations is not equivalent to separating multiple adjacent artifact-severity categories.
-
-For fetal diffusion MRI, the available Good and Artifact annotations similarly represent an operational quality distinction rather than a complete description of artifact severity, spatial extent, or physical mechanism.
-
-Consequently, model performance must be interpreted with respect to the available annotation scheme and the intended quality-control objective.
-
-These studies also illustrate the importance of label definitions when evaluating artifact classifiers. Motion-related image degradation is not necessarily a binary phenomenon, and the distinction between acceptable and unacceptable quality depends on the intended clinical or research application. Models trained using different annotation criteria may therefore learn different classification boundaries. Furthermore, results obtained from simulated artifacts or structural MRI cannot be directly compared with those obtained from naturally occurring artifacts in fetal diffusion-weighted images.
-
-He et al. introduced residual learning to address optimization difficulties associated with increasing neural network depth \autocite{he2016resnet}.
-
-The original ResNet study demonstrated that residual architectures could support the successful optimization of substantially deeper image-recognition networks.
-
-Its findings provide a methodological foundation for constructing convolutional classifiers that learn hierarchical spatial representations.
-
-In the present research, residual-learning principles were adapted to three-dimensional convolutional processing of brain-centered fetal diffusion MRI volumes.
-
-This approach enables the classifier to incorporate spatial information across neighboring image slices when estimating dynamic-level quality.
-
-Unlike the preliminary handcrafted feature representation, volumetric convolution retains access to spatial relationships within the supplied image crop.
-
-However, the original ResNet findings do not establish that a three-dimensional residual classifier necessarily outperforms feature-based or slice-wise approaches on fetal diffusion MRI.
-
-Its suitability must instead be assessed through task-specific evaluation.
-
-The theoretical principles of residual learning are described in Section~\ref{subsec:resnet-theory}, while the implemented classifier is specified in Section~\ref{subsec:3d_resnet_architecture}.
-
-Tan and Le introduced EfficientNet as a family of convolutional neural networks designed to improve the balance between classification accuracy and computational requirements \autocite{tan2019efficientnet}.
-
-Their study investigated coordinated scaling of network depth, channel width, and input resolution.
-
-EfficientNet-B0 was introduced as the baseline architecture from which larger members of the model family were developed.
-
-The published results demonstrate the potential of systematically designed convolutional architectures to achieve favorable accuracy--efficiency trade-offs on image-classification benchmarks.
-
-These findings motivate the investigation of EfficientNet-B0 as a compact classifier for individual brain-centered fetal diffusion MRI slices.
-
-However, natural-image classification differs from fetal diffusion MRI artifact assessment in image characteristics, reference targets, and available contextual information.
-
-The smaller input representation also restricts the classifier's access to information distributed across multiple image slices.
-
-The selection of EfficientNet-B0 therefore represents an architectural choice aligned with computationally efficient slice-wise processing, rather than evidence of optimal classification performance.
-
-The compound-scaling principles are described in Section~\ref{subsec:lightweight-theory}, while the implemented classification architecture is specified in Section~\ref{subsec:2d_efficientnet_architecture}.
-
-Prior classification studies employ differing image representations and annotation criteria, limiting direct comparisons between their reported outcomes. The architectural distinction between two- and three-dimensional convolutions is defined in Section~\ref{subsec:cnn-theory}.
-
-Annotation schemes also differ between published MRI studies, limiting the direct transfer of performance findings to slice classifiers trained from dynamic-level quality labels. The statistical implications of such weak targets are addressed in Section~\ref{subsec:label-uncertainty-theory}.
-
-\paragraph*{Architectural implications for fetal diffusion MRI quality assessment.}
-
-The reviewed segmentation and classification studies provide complementary foundations for the two-stage processing approach investigated in this thesis.
-
-U-Net and nnU-Net establish methodological foundations for anatomical segmentation, while residual networks provide a basis for learned volumetric classification.
-
-MobileNetV3 and EfficientNet introduce architectural strategies intended to balance feature representation and computational requirements.
-
-Combining these developments motivates two distinct processing configurations: volumetric brain localization followed by three-dimensional classification, and slice-wise brain localization followed by two-dimensional classification.
-
-The former preserves volumetric context, whereas the latter allows quality-related processing to operate on smaller input units.
-
-The literature does not establish which configuration is superior for the specific fetal diffusion MRI dataset, annotation scheme, and processing requirements considered in this research.
-
-Moreover, the comparison involves both different input representations and different network architectures.
-
-Any observed performance difference cannot therefore be attributed exclusively to the distinction between two-dimensional and three-dimensional processing.
-
-The implemented configurations and their experimental evaluation are described in Chapters~4 and~5.
-
-Overall, existing research demonstrates that CNN-based methods can support automated MRI artifact classification using both individual images and complete volumes. Nevertheless, classification performance varies according to artifact characteristics, annotation criteria, imaging modality, and evaluation methodology. The literature motivates the investigation of both volumetric and slice-wise classification architectures for fetal diffusion MRI, while emphasizing the need to evaluate their performance on the specific target data rather than transferring conclusions directly from other MRI applications.
-
-\section{Automated and Real-Time MRI Quality Control}
+\phantomsection
 \label{sec:acquisition-quality-control}
-
-Automated quality control during magnetic resonance imaging aims to identify acquisition-related problems while additional measurements can still be obtained. Unlike retrospective image-quality assessment, which is generally performed after an examination, acquisition-time approaches evaluate incoming data and may support corrective actions before the scan is completed. Such strategies are particularly relevant to fetal diffusion MRI, where unpredictable fetal motion can corrupt individual measurements and where repeating an entire acquisition may increase examination duration. The integration of automatic quality assessment with reacquisition therefore represents an important direction in improving the reliability and efficiency of fetal MRI \autocite{avilesverdera2025heron}.
-
-\subsection{The HERON Framework}
 \label{subsec:heron-framework}
-
-The High-Efficiency Real-Time Motion Quantification and Re-Acquisition (HERON) framework, introduced by Aviles Verdera et al., represents an acquisition-oriented approach to automated fetal diffusion MRI quality assessment \autocite{avilesverdera2025heron}.
-
-The principal objective of HERON is to identify motion-affected diffusion measurements during an ongoing MRI examination and selectively repeat measurements when necessary.
-
-Unlike retrospective quality assessment, which evaluates previously acquired images, HERON connects automated image analysis with the scanner acquisition workflow.
-
-The framework was implemented on a clinical 0.55~T MRI system and combines automated anatomical localization, fetal-brain segmentation, quantitative quality assessment, and prioritized reacquisition.
-
-Its relevance to the present research arises from both its application to low-field fetal diffusion MRI and its use of brain localization as a prerequisite for image-quality assessment.
-
-\subsection{Acquisition and Processing Workflow}
 \label{subsec:heron-workflow}
-
-The HERON framework integrates three principal stages within the fetal diffusion MRI acquisition workflow:
-
-\begin{enumerate}
-    \item \textbf{Automated scan planning:} anatomical landmarks are identified to support positioning and planning of the diffusion acquisition.
-    \item \textbf{Diffusion MRI acquisition:} diffusion-weighted volumes are acquired according to the prescribed imaging protocol, with measurements obtained under different diffusion weightings and directions.
-    \item \textbf{Quality assessment and reacquisition:} acquired volumes undergo automated brain segmentation and quantitative quality assessment. Measurements identified as corrupted are prioritized for repetition, and the corresponding acquisition requirements are communicated to the scanner.
-\end{enumerate}
-
-This integration enables quality-assessment results to influence subsequent acquisition decisions within the same examination \autocite{avilesverdera2025heron}.
-
-The approach differs from conventional retrospective processing because the identification of corrupted measurements can lead to the acquisition of additional data rather than relying exclusively on correction or rejection of existing measurements.
-
-\subsection{Brain Localization and Quality Assessment}
 \label{subsec:heron-quality-assessment}
-
-HERON uses a three-dimensional nnU-Net-based segmentation model to identify the fetal brain within each acquired diffusion volume.
-
-The segmentation masks provide an anatomical reference for calculating quality-related measurements within the brain region rather than across the entire acquired field of view.
-
-The quality-assessment approach distinguishes between changes in brain position across volumes and degradation occurring within individual volumes.
-
-\paragraph*{Inter-volume motion assessment.}
-
-Changes in fetal-brain position are assessed using the center of mass of the segmented brain region.
-
-Differences between brain positions across successive diffusion measurements provide information about fetal displacement.
-
-Such displacement measurements indicate changes in anatomical position but do not necessarily establish that every displaced volume contains severe signal corruption.
-
-\paragraph*{Intra-volume artifact assessment.}
-
-HERON additionally examines signal-intensity variations and changes in segmented brain volume to identify potentially degraded measurements.
-
-Localized signal loss may affect individual slices even when other regions of the same volume retain interpretable anatomical information.
-
-Segmentation-derived volume measurements provide additional information about changes in the detected brain region.
-
-These measurements depend on the reliability of the underlying brain segmentation \autocite{avilesverdera2025heron}.
-
-\paragraph*{Intensity-based signal-loss detection.}
-
-The intensity-based quality-assessment criterion compares the mean signal intensity of an individual brain-containing slice with the mean signal intensity of the segmented brain volume.
-
-Let $\mu_s$ denote the mean intensity of slice $s$ within the brain region and $\mu_V$ denote the corresponding volumetric brain intensity.
-
-The intensity reference associated with the reported 35\% reduction criterion is
-
-\begin{equation}
-\mu_{\mathrm{threshold}}=(1-0.35)\mu_V=0.65\mu_V.
-\end{equation}
-
-The slice mean $\mu_s$ is compared with this reference to identify potential signal loss \autocite{avilesverdera2025heron}. This expression describes the reported threshold magnitude without specifying how equality at the boundary is handled.
-
-The threshold represents an explicitly defined quality-assessment rule rather than a probability estimated by a trained artifact classifier.
-
-Changes in segmented brain volume are additionally evaluated using thresholds that account for diffusion weighting and expected signal-dependent segmentation variability.
-
-The resulting quality indicators contribute to the selection of diffusion measurements for reacquisition.
-
-\subsection{Published Performance and Limitations}
 \label{subsec:heron-performance}
-
-HERON was prospectively applied in 20 fetal MRI examinations. Nine cases used an earlier fixed volume-change threshold; the updated dynamic threshold was applied retrospectively to those cases.
-
-The authors reported 96.3\% agreement between manual and automated intra-volume quality assessment, with sensitivity of 92\% and specificity of 97\% \autocite{avilesverdera2025heron}.
-
-These measurements describe agreement with the quality-assessment reference used in the published HERON study.
-
-They do not represent the performance of an independently trained convolutional artifact classifier on the dataset evaluated in the present thesis.
-
-Reacquisition successfully corrected degraded measurements in several examinations. However, some examinations retained corrupted measurements despite repeated acquisition, while substantial fetal movement or inadequate brain coverage limited successful processing in other cases.
-
-The authors additionally investigated changes in diffusion-derived measurements following reacquisition.
-
-These findings demonstrate the potential value of identifying and replacing degraded diffusion measurements, while also illustrating that reacquisition does not guarantee complete artifact removal.
-
-An important characteristic of HERON is its combination of learned anatomical localization with explicitly defined quality-assessment criteria. Although neural networks are used for brain localization and segmentation, the described artifact-detection stage primarily relies on motion- and intensity-derived measurements and associated thresholds. The authors reported false-positive detections associated with oblique views of the longitudinal fissure and noted that automatic identification of geometric distortion and B1 inhomogeneity was outside the implemented system. They proposed investigating a unified deep learning-based artifact detector once sufficient training data become available \autocite{avilesverdera2025heron}.
-
-\subsection{Extension to Targeted Slice Reacquisition}
 \label{subsec:heron-slice-reacquisition}
-
-More recently, Aviles Verdera et al. extended acquisition-time quality assessment toward targeted slice-level reacquisition \autocite{avilesverdera2026slicereacquisition}. Their approach modifies the diffusion-weighted acquisition sequence to permit independent diffusion preparation for individual slices. An updated nnU-Net segmentation model, together with intensity-based artifact detection and segmentation-derived volume-change criteria, is used to identify corrupted slices and determine whether slice-level or complete-volume repetition is appropriate.
-
-The distinction between the original HERON framework and the targeted slice-reacquisition approach concerns the spatial unit of corrective acquisition.
-
-In the original framework, localized slice corruption could lead to repetition of the complete diffusion volume.
-
-The subsequent approach allows selected slice positions to receive independently specified diffusion preparations within a reacquisition block.
-
-This modification enables replacement of individual degraded slices without necessarily repeating all measurements belonging to their original volume \autocite{avilesverdera2026slicereacquisition}.
-
-The proposed reacquisition strategy differentiates between localized corruption and more extensive degradation. When fewer than six slices are identified as corrupted and the volume-change criterion is not exceeded, targeted slice-level repetition can be performed. More extensively corrupted volumes are selected for complete-volume reacquisition. This provides a mechanism for reducing redundant measurements by repeating only the affected image information when feasible \autocite{avilesverdera2026slicereacquisition}.
-
-The method was evaluated retrospectively on 60 cases from three cohorts and prospectively in 14 examinations across two clinical sites using 0.55 T and 1.5 T scanners. The authors reported a mean F1-score of $0.81 \pm 0.29$ for blackout-slice detection at the selected intensity threshold and demonstrated the technical feasibility of scanner-integrated slice-level reacquisition. These results represent an important extension of automated fetal diffusion MRI quality control from complete-volume repetition toward more targeted correction of individual images \autocite{avilesverdera2026slicereacquisition}.
-
-\subsection{Relevance to the Present Research}
 \label{subsec:heron-thesis-relevance}
+Acquisition-oriented quality assessment was demonstrated by Aviles Verdera et al. through the High-Efficiency Real-Time Motion Quantification and Re-Acquisition (HERON) framework \autocite{avilesverdera2025heron}. Implemented on a clinical 0.55~T MRI system, HERON combines automated fetal-brain segmentation with intensity- and volume-based quality criteria to identify corrupted diffusion dynamics for selective reacquisition. Prospective evaluation in 20 fetal MRI examinations reported 96.3\% agreement with manual intra-volume quality assessment, with sensitivity and specificity of 92\% and 97\%, respectively. Subsequent work extended this approach toward targeted reacquisition of individual corrupted slices \autocite{avilesverdera2026slicereacquisition}. These studies establish the relevance of automated quality assessment at both the volumetric and slice levels. However, their artifact-detection strategies rely primarily on predefined quantitative criteria, motivating the investigation of learned image representations as an alternative.
 
-HERON and its subsequent slice-level extension provide an important methodological foundation for acquisition-oriented fetal diffusion MRI quality assessment.
+Automated anatomical localization forms an important component of brain-focused image-quality assessment. Ronneberger et al. introduced U-Net for biomedical image segmentation \autocite{ronneberger2015unet}, while Çiçek et al. extended the architecture to three-dimensional medical images \autocite{cicek2016unet}. The Fetal Tissue Annotation (FeTA) Challenges further demonstrated the relevance of U-Net-based approaches for fetal-brain tissue segmentation and investigated their generalization across different acquisition and reconstruction environments \autocite{payette2023feta,payette2025feta}. Together, these works provide a methodological foundation for automated fetal-brain segmentation, although segmentation of reconstructed anatomical images differs from brain localization in artifact-affected diffusion MRI.
 
-Both approaches employ deep learning for anatomical segmentation, while artifact-related quality decisions rely substantially on explicitly defined intensity and anatomical-change criteria \autocite{avilesverdera2025heron,avilesverdera2026slicereacquisition}.
+Isensee et al. introduced nnU-Net, a self-configuring framework that demonstrated competitive segmentation performance across 23 public biomedical datasets \autocite{isensee2021nnunet}. Its adaptability to dataset-specific requirements and its use within HERON motivate the selection of nnU-Net v2 for volumetric brain segmentation. For computationally efficient slice-wise processing, Howard et al. introduced MobileNetV3, demonstrating favorable accuracy--efficiency trade-offs in image-processing tasks \autocite{howard2019mobilenetv3}. Its lightweight design motivates its adoption as the feature-extraction backbone of the two-dimensional segmentation network evaluated in this work.
 
-The present research investigates whether quality-related image features can instead be learned directly through supervised classification of brain-centered diffusion MRI images.
+Deep learning has also been investigated directly for MRI artifact classification. Oksuz et al. compared three-dimensional convolutional and recurrent convolutional networks for motion artifact detection in cardiac cine MRI, reporting an overall ROC-AUC of 0.89 \autocite{oksuz2019cardiac}. Vakli et al. compared convolutional classification with feature-based machine learning for assessing motion-related degradation in brain MRI, reporting balanced accuracies of 94.41\% and 88.44\%, respectively, although an overall statistically significant advantage was not established \autocite{vakli2023motion}. Roecher et al. investigated convolutional classification of motion artifacts in T1-weighted brain MRI, demonstrating that classification performance varies with artifact severity \autocite{roecher2024motion}. These studies support the investigation of learned image features for quality assessment, while their differing imaging modalities and annotation schemes limit direct comparison with fetal dMRI.
 
-The investigated volumetric approach combines nnU-Net-based segmentation with a three-dimensional residual convolutional classifier.
+Two convolutional architectures are of particular relevance to the classification task considered here. The residual learning framework introduced by He et al. provides the foundation for the three-dimensional ResNet classifier \autocite{he2016resnet}, which is adopted to investigate artifact detection using volumetric image information. Tan and Le introduced EfficientNet to improve the balance between classification accuracy and computational requirements \autocite{tan2019efficientnet}. EfficientNet-B0 is therefore adopted for slice-wise artifact classification. Since volumetric and slice-wise processing provide different amounts of spatial information, neither configuration is presumed superior but is evaluated under the available experimental conditions.
 
-The developed slice-wise approach combines MobileNetV3-Large U-Net segmentation with EfficientNet-B0 classification, followed by dynamic-level quality assessment.
-
-These approaches investigate learned quality classification as a potential component of an acquisition-oriented processing workflow.
-
-Nevertheless, the available artifact annotations, segmentation dependencies, and computational evaluation conditions introduce limitations that must be considered when interpreting their performance.
-
-Unlike the published HERON frameworks, the present research does not demonstrate direct scanner communication or prospective automated reacquisition.
-
-Its experimental contribution concerns the development and retrospective evaluation of learned volumetric and slice-wise quality assessment, together with offline sequential processing demonstrations.
-
-The results therefore cannot establish superiority over HERON without a controlled comparison using equivalent datasets, reference annotations, and evaluation conditions.
-
-\subsection{Comparative Analysis of Existing Quality-Assessment Approaches}
-\label{subsec:literature-comparison}
-
-The reviewed literature demonstrates several distinct strategies for addressing image degradation in MRI.
-
-These strategies differ in their intended outputs, the information used for quality assessment, and the stage at which corrective decisions are made.
-
-Feature-based approaches such as FetMRQC combine predefined image characteristics with learned prediction models.
-
-End-to-end convolutional approaches learn quality-related feature representations directly from image inputs.
-
-Reconstruction-oriented approaches such as HAITCH incorporate unreliable-measurement identification into motion correction and diffusion reconstruction.
-
-Acquisition-oriented frameworks such as HERON combine anatomical segmentation and explicitly defined quality criteria to support corrective measurements during the MRI examination.
-
-Table~\ref{tab:literature_quality_comparison} summarizes these methodological differences.
+\phantomsection
+\label{sec:literature-research-gap}
+\label{subsec:gap-image-representation}
+\label{subsec:gap-segmentation-dependency}
+\label{subsec:gap-annotation-granularity}
+\label{subsec:gap-dynamic-decisions}
+\label{subsec:gap-computational-performance}
+\label{subsec:research-positioning}
+The reviewed literature establishes the feasibility of automated fetal-brain segmentation, MRI artifact classification, and acquisition-oriented quality control. However, the behavior of segmentation-guided learned artifact classifiers in low-field fetal diffusion MRI remains dependent on the available spatial information, reference annotations, and computational requirements. In particular, the use of dynamic-level annotations for individual slice classification introduces a form of inexact supervision \autocite{zhou2018weak}. These considerations motivate the comparative investigation of volumetric and slice-wise artifact-assessment pipelines undertaken in this thesis, including their segmentation dependency, dynamic-level decision strategies, and computational feasibility under retrospective and offline experimental conditions. Table~\ref{tab:literature_quality_comparison} summarizes the reviewed studies according to their principal methodological characteristics.
 
 \begin{table}[htbp]
 \centering
 \small
-\caption{Comparison of selected MRI quality-assessment and artifact-handling approaches.}
+\caption{Comparison of the reviewed MRI quality-assessment approaches by imaging modality and methodological capability.}
 \label{tab:literature_quality_comparison}
-\setlength{\tabcolsep}{3pt}
+\label{subsec:literature-comparison}
+\setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.2}
-\begin{tabular}{
-@{}
->{\raggedright\arraybackslash}p{0.19\textwidth}
->{\raggedright\arraybackslash}p{0.20\textwidth}
->{\raggedright\arraybackslash}p{0.25\textwidth}
->{\raggedright\arraybackslash}p{0.23\textwidth}
-@{}}
+\begin{tabular}{@{}p{0.36\textwidth}ccccccc@{}}
 \toprule
-\textbf{Study} & \textbf{Imaging data} & \textbf{Method} & \textbf{Primary output}\\
+Study &
+\rotatebox{90}{Fetal MRI} &
+\rotatebox{90}{Diffusion MRI} &
+\rotatebox{90}{Segmentation} &
+\rotatebox{90}{Feature-based classification} &
+\rotatebox{90}{Deep learning classification} &
+\rotatebox{90}{Motion correction} &
+\rotatebox{90}{Scanner reacquisition}\\
 \midrule
-FetMRQC \autocite{sanchez2024fetmrqc} &
-Fetal T2-weighted MRI &
-Image-quality metrics and Random Forest &
-Predicted expert quality ratings \\
-
-HAITCH \autocite{snoussi2025haitch} &
-Fetal multi-shell diffusion MRI &
-Motion and distortion correction, outlier weighting &
-Corrected diffusion dataset \\
-
-HERON \autocite{avilesverdera2025heron} &
-Low-field fetal diffusion MRI &
-Brain segmentation and quantitative quality criteria &
-Prioritized volume reacquisition \\
-
-Targeted slice reacquisition \autocite{avilesverdera2026slicereacquisition} &
-Fetal diffusion MRI &
-Segmentation, intensity criteria, modified acquisition sequence &
-Slice or volume reacquisition \\
-
-Oksuz et al. \autocite{oksuz2019cardiac} &
-Cardiac cine MRI &
-CNN and recurrent convolutional classification &
-Motion-artifact prediction \\
-
-Vakli et al. \autocite{vakli2023motion} &
-Brain MRI &
-3D CNN and feature-based support vector machine &
-Clinical usability classification \\
-
-Roecher et al. \autocite{roecher2024motion} &
-T1-weighted brain MRI &
-CNN-based classification &
-Artifact-severity categories \\
-
-Present research &
-Low-field fetal diffusion MRI &
-Segmentation-guided 3D and 2D convolutional classification &
-Retrospective quality predictions and dynamic-level decisions \\
+FetMRQC \autocite{sanchez2024fetmrqc} & \checkmark & -- & -- & \checkmark & -- & -- & --\\
+HAITCH \autocite{snoussi2025haitch} & \checkmark & \checkmark & -- & -- & -- & \checkmark & --\\
+HERON \autocite{avilesverdera2025heron} & \checkmark & \checkmark & \checkmark & -- & -- & -- & \checkmark\\
+Targeted slice reacquisition \autocite{avilesverdera2026slicereacquisition} & \checkmark & \checkmark & \checkmark & -- & -- & -- & \checkmark\\
+FeTA Challenges \autocite{payette2023feta,payette2025feta} & \checkmark & -- & \checkmark & -- & -- & -- & --\\
+Oksuz et al. \autocite{oksuz2019cardiac} & -- & -- & -- & -- & \checkmark & -- & --\\
+Vakli et al. \autocite{vakli2023motion} & -- & -- & -- & \checkmark & \checkmark & -- & --\\
+Roecher et al. \autocite{roecher2024motion} & -- & -- & -- & -- & \checkmark & -- & --\\
+\midrule
+Present research & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & -- & --\\
 \bottomrule
 \end{tabular}
+
+\par\smallskip
+\begin{minipage}{0.95\textwidth}
+\footnotesize
+\checkmark{} indicates a methodological capability addressed in the reviewed work. A dash indicates that the capability is not established in the reviewed description. The comparison concerns methodological characteristics rather than relative predictive performance.
+\end{minipage}
 \end{table}
-
-The comparison highlights that reconstruction quality, expert-rating prediction, artifact classification, and successful reacquisition represent different evaluation objectives.
-
-Numerical performance measurements reported across these studies should therefore not be interpreted as a common ranking of competing models.
-
-Even when studies report identically named metrics, such as sensitivity or accuracy, their interpretation depends on the reference annotations, prediction units, population characteristics, and evaluation independence.
-
-The most directly relevant acquisition-oriented research is represented by HERON and its slice-reacquisition extension because both address fetal diffusion MRI quality assessment.
-
-However, their predefined quality-assessment criteria differ from the learned classification strategies investigated in the present research.
-
-The existing CNN-based classification studies provide architectural and methodological motivation, while their differing imaging domains limit direct empirical comparison.
-
-\section{Limitations of Existing Approaches and Research Gap}
-\label{sec:literature-research-gap}
-
-The reviewed literature establishes automated image-quality assessment, fetal-brain segmentation, motion correction, and acquisition-oriented reacquisition as important areas of fetal MRI research.
-
-However, these approaches address different prediction objectives and operate under different experimental and clinical conditions.
-
-FetMRQC investigates expert-rating prediction in anatomical fetal MRI, whereas HAITCH incorporates unreliable-measurement handling into diffusion MRI reconstruction \autocite{sanchez2024fetmrqc,snoussi2025haitch}.
-
-HERON and its subsequent targeted slice-reacquisition extension demonstrate the feasibility of acquisition-oriented fetal diffusion MRI quality assessment \autocite{avilesverdera2025heron,avilesverdera2026slicereacquisition}.
-
-Existing convolutional artifact-classification studies additionally demonstrate the potential of learned image representations in cardiac and structural brain MRI \autocite{oksuz2019cardiac,vakli2023motion,roecher2024motion}.
-
-Nevertheless, the reviewed studies do not directly establish how segmentation-guided volumetric and slice-wise learned artifact classification behave under the specific imaging conditions, annotation scheme, and computational requirements of the low-field fetal diffusion MRI data investigated in this thesis.
-
-The research gap therefore concerns the task-specific development and evaluation of learned artifact-assessment pipelines, rather than the absence of existing automated fetal MRI quality-control methods.
-
-\subsection{Image Representation and Classification Performance}
-\label{subsec:gap-image-representation}
-
-Volumetric image analysis provides access to spatial relationships across neighboring slices, potentially supporting recognition of degradation distributed throughout a diffusion dynamic.
-
-Slice-wise analysis instead evaluates individual image planes, allowing quality assessment to operate on smaller input units while limiting access to inter-slice context.
-
-The relative suitability of these representations depends on the spatial distribution of artifact-related information, the available reference annotations, and the processing requirements.
-
-The present research investigates this question through the development and evaluation of two segmentation-guided classification pipelines.
-
-The comparison involves different network architectures, training procedures, input representations, and decision mechanisms.
-
-Consequently, observed performance differences characterize the evaluated pipeline configurations rather than isolating dimensionality as a single experimental variable.
-
-The investigation addresses the volumetric and slice-wise classification objectives defined in RQ1--RQ3.
-
-\subsection{Segmentation Dependency and Downstream Reliability}
-\label{subsec:gap-segmentation-dependency}
-
-Existing fetal-brain segmentation studies provide evidence for automated anatomical localization and tissue delineation \autocite{payette2023feta,payette2025feta,isensee2021nnunet}.
-
-However, segmentation accuracy alone does not establish the reliability of a subsequent artifact-classification stage.
-
-In a segmentation-guided classification pipeline, inaccurate brain localization may exclude relevant image information or introduce surrounding anatomical structures into the classifier input.
-
-An unsuccessful segmentation may additionally prevent classification altogether.
-
-The present research investigates this dependency through analysis of reference-mask and predicted-mask crops, anatomical overlap, crop availability, and downstream classification outcomes.
-
-Since the oracle-crop and predicted-crop classifiers were trained separately, their comparison evaluates complete processing configurations rather than isolating the causal effect of segmentation accuracy.
-
-This investigation forms an important component of RQ2 and RQ4.
-
-\subsection{Annotation Granularity and Weak Supervision}
-\label{subsec:gap-annotation-granularity}
-
-The available quality annotations in the present dataset describe complete diffusion dynamics rather than independently assessed individual slices.
-
-The development of a slice-wise classifier therefore requires the use of reference targets whose spatial granularity differs from that of the model inputs.
-
-This represents a form of inexact supervision \autocite{zhou2018weak}, as described in Section~\ref{subsec:label-uncertainty-theory}.
-
-A slice originating from an Artifact-labelled dynamic may not independently contain visible degradation.
-
-Furthermore, some quality-related information may become apparent only when multiple images are considered together.
-
-The research therefore investigates the extent to which slice-wise classification can reproduce inherited quality targets and support subsequent dynamic-level decisions.
-
-Without independent slice-level artifact annotations, the evaluation cannot establish the accuracy of detecting visually confirmed corruption in individual slices.
-
-This limitation is particularly relevant to the interpretation of RQ2 and RQ3.
-
-\subsection{Dynamic-Level Decision Strategies}
-\label{subsec:gap-dynamic-decisions}
-
-Slice-wise artifact classification produces quality-related predictions for individual image planes, whereas the available reference annotations describe complete diffusion dynamics.
-
-A decision mechanism is therefore required to combine the available slice-level evidence into a dynamic-level quality assessment.
-
-The selection of an aggregation method and operating threshold influences the balance between missed Artifact-labelled observations and incorrectly flagged Good-labelled observations.
-
-An additional challenge arises when segmentation or crop-generation failures prevent the production of individual classifier predictions.
-
-The present research investigates whether information about unsuccessful brain localization can complement available classifier scores within a combined quality-assessment policy.
-
-This investigation does not assume that segmentation failure independently establishes physical image corruption.
-
-Instead, localization failure is treated as an additional indicator of processing unreliability whose contribution to dynamic-level quality assessment requires empirical evaluation.
-
-These considerations form the principal motivation for RQ4.
-
-\subsection{Computational and Acquisition-Oriented Requirements}
-\label{subsec:gap-computational-performance}
-
-The HERON framework and its targeted slice-reacquisition extension demonstrate that automated quality assessment can be integrated into fetal diffusion MRI acquisition workflows \autocite{avilesverdera2025heron,avilesverdera2026slicereacquisition}.
-
-However, incorporating learned artifact classification into such workflows requires consideration of both predictive reliability and computational performance.
-
-Volumetric processing depends on the availability of the required three-dimensional input, whereas slice-wise processing can operate on individual image planes.
-
-The latter representation provides an opportunity to investigate quality decisions using partial image sequences.
-
-Nevertheless, earlier computation does not necessarily establish an earlier reliable dynamic-level decision.
-
-The present research examines computational latency, offline file-triggered processing, and sequential decision mechanisms as components of acquisition-oriented quality assessment.
-
-These experiments investigate computational feasibility and processing behavior rather than demonstrating prospective scanner integration.
-
-Direct scanner communication, acquisition-time intervention, and measured reductions in actual examination duration remain outside the demonstrated experimental scope.
-
-This distinction defines the evaluation boundary of RQ5.
-
-\subsection{Positioning of the Present Research}
-\label{subsec:research-positioning}
-
-The scientific contribution of the present research concerns the integration and evaluation of established deep learning architectures within the specific problem of low-field fetal diffusion MRI artifact assessment.
-
-Rather than introducing a fundamentally new neural network architecture, the thesis investigates the adaptation of existing segmentation and classification methods to this application.
-
-The research develops complementary volumetric and slice-wise processing configurations and examines their behavior with respect to anatomical localization, inherited quality annotations, classification performance, dynamic-level decisions, and computational requirements.
-
-The investigation additionally considers how unsuccessful intermediate processing stages affect downstream quality decisions.
-
-This distinguishes evaluation of the complete processing pipeline from evaluation of individual neural network components.
-
-The contribution is therefore methodological and experimental, with conclusions restricted to the available dataset, implemented configurations, and documented evaluation conditions.
-
-The study does not claim the first application of deep learning to fetal MRI quality assessment, the first use of slice-wise artifact detection, or demonstrated superiority over existing acquisition-oriented frameworks.
-
-The research questions and principal contributions are defined in Chapter~1.
-
-The implemented methodology, experimental results, and interpretation of the resulting evidence are presented in Chapters~4--6.

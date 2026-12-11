@@ -13,22 +13,17 @@ Magnetic resonance imaging (\ThesisAbbr{MRI}) is a non-invasive medical imaging 
 \begin{equation}
 f_0=\frac{\gamma}{2\pi}B_0,
 \end{equation}
-where $f_0$ is the precession frequency and $\gamma$ is the gyromagnetic ratio. During acquisition, an \ThesisAbbr{RF} pulse temporarily changes the orientation of the net magnetization. Following excitation, the precessing transverse magnetization induces a measurable signal in receiver coils while the magnetization returns toward equilibrium through relaxation processes \autocite{bloch1946nuclear,plewes2012physics}.
+where $f_0$ is the precession frequency and $\gamma$ is the gyromagnetic ratio. During acquisition, a radiofrequency (\ThesisAbbr{RF}) pulse changes the orientation of the net magnetization relative to the main magnetic field. The angular displacement produced by this excitation is known as the flip angle. As illustrated in Figure~\ref{fig:mri_rf_pulses}, a $90^\circ$ pulse rotates equilibrium magnetization into the transverse plane, where its precession induces a measurable signal in receiver coils. A $180^\circ$ pulse can refocus dephasing spins to generate a spin echo or invert longitudinal magnetization, depending on the acquisition sequence \autocite{bloch1946nuclear,plewes2012physics,ridgway2010cmr}.
 
-Longitudinal relaxation ($T_1$) describes the recovery of magnetization along the main magnetic field, whereas transverse relaxation ($T_2$) describes the decay of transverse magnetization due to the loss of phase coherence between spins. The parameter $T_2^*$ additionally incorporates signal decay associated with magnetic field inhomogeneities. Differences in these relaxation properties produce different signal intensities between tissues, enabling \ThesisAbbr{MRI} sequences to generate contrasts such as $T_1$-weighted and $T_2$-weighted images.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.83\textwidth]{images/Figure 1 — MRI signal generation and relaxation.jpg}
-\caption{Excitation of magnetization and its representation in a rotating reference frame. Reproduced from \autocite{plewes2012physics}, Figure~3.}
-\label{fig:mri_signal_generation}
-\end{figure}
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.9\textwidth]{images/MRI physics.jpg}
 \caption{Effects of radiofrequency pulses on net magnetization, including excitation, refocusing and inversion. Reproduced from \autocite{ridgway2010cmr}, Figure~2.}
 \label{fig:mri_rf_pulses}
 \end{figure}
+
+Longitudinal relaxation ($T_1$) describes the recovery of magnetization along the main magnetic field, whereas transverse relaxation ($T_2$) describes the decay of transverse magnetization due to the loss of phase coherence between spins. The parameter $T_2^*$ additionally incorporates signal decay associated with magnetic field inhomogeneities. Differences in these relaxation properties produce different signal intensities between tissues, enabling \ThesisAbbr{MRI} sequences to generate contrasts such as $T_1$-weighted and $T_2$-weighted images.
+
 % The uploaded MRI signal formation.jpeg is a cropped fragment;
 % original source and completeness not established. Do not reproduce without verification.
 
@@ -69,6 +64,8 @@ I_s\in\mathbb{R}^{H\times W},\qquad V\in\mathbb{R}^{D\times H\times W},
 where $H$ and $W$ denote the spatial dimensions of an image, $D$ represents the number of slices, and $s$ identifies an individual slice.
 
 \ThesisAbbr{MRI} volumes may be visualized in axial, coronal, and sagittal planes, which respectively divide the anatomy into superior and inferior, anterior and posterior, and left and right regions. In fetal \ThesisAbbr{MRI}, the variable orientation of the fetus must be distinguished from the coordinate system of the scanner.
+
+Figure~\ref{fig:mri_anatomical_planes} illustrates how the same three-dimensional anatomy can be viewed in different imaging planes, each providing a distinct two-dimensional representation.
 
 \begin{figure}[htbp]
 \centering
@@ -113,6 +110,8 @@ where $G$ is the gradient amplitude, $\delta$ is the gradient duration, $\Delta$
 
 Increasing the b-value generally increases sensitivity to molecular displacement and reduces the measured signal, particularly in tissues with greater apparent diffusivity. A measurement acquired at $b=0$ has no intentional diffusion weighting and provides a reference for interpreting diffusion-weighted measurements.
 
+Figure~\ref{fig:diffusion_acquisition} compares spin-echo acquisition with diffusion-weighted acquisition, illustrating how molecular displacement between gradient pulses reduces signal coherence and attenuates the measured echo.
+
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.85\textwidth,height=0.58\textheight,keepaspectratio]{images/Figure 3 — Diffusion-weighted MRI acquisition.jpg}
@@ -156,7 +155,7 @@ Movement during diffusion encoding may cause incomplete signal refocusing, resul
 
 Other acquisition-related degradations include geometric distortion caused by magnetic field inhomogeneities, ghosting that produces repeated image structures, and blurring that reduces anatomical sharpness \autocite{buonocore1997ghost,zaitsev2015motion}. Geometric distortion is particularly relevant to echo-planar imaging (\ThesisAbbr{EPI}), a commonly employed diffusion \ThesisAbbr{MRI} acquisition technique.
 
-Representative differences in signal appearance are illustrated in Figure~\ref{fig:fetal_dmri_signal_loss}.
+Figure~\ref{fig:fetal_dmri_signal_loss} compares corresponding slice positions from Good- and Artifact-labelled dynamics under a shared intensity range. These examples illustrate differences in signal appearance without establishing independently verified slice-level artifact labels.
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.85\textwidth,height=0.48\textheight,keepaspectratio]{images/fetal_dmri_signal_loss.png}
@@ -196,6 +195,8 @@ where $x_i$ represents an input value, $w_i$ denotes its associated weight, $b$ 
 
 A neural network typically consists of an input layer, one or more hidden layers, and an output layer. The input layer receives numerical observations, hidden layers transform their representation, and the output layer produces the required prediction. Deep learning extends this principle through networks containing multiple successive processing layers, where earlier layers may identify simple patterns and deeper layers combine these patterns into more complex representations \autocite{lecun2015deeplearning,goodfellow2016deep}.
 
+Figure~\ref{fig:artificial_neural_network} connects the operation of an individual weighted neuron with nonlinear activation functions and the arrangement of neurons into successive network layers.
+
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{images/Figure 5 — Artificial neural network.jpg}
@@ -228,6 +229,8 @@ Different filters learn to respond to different image characteristics, such as b
 \end{equation}
 Pooling or strided convolution reduces spatial resolution while allowing subsequent layers to represent information from larger image regions. Normalization operations, including batch normalization, can support training stability \autocite{ioffe2015batchnorm}.
 
+Figure~\ref{fig:cnn_architecture} illustrates how convolution and pooling extract features before classification, while backpropagation uses prediction errors to update the learnable parameters during training.
+
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{images/Figure 6 — Convolutional neural network.png}
@@ -244,6 +247,8 @@ CNNs may process two-dimensional or three-dimensional image representations. Whi
 U-Net is an encoder--decoder architecture introduced for biomedical image segmentation \autocite{ronneberger2015unet}. Unlike classification, which assigns a category to an entire input, segmentation requires an output that preserves the spatial location of anatomical structures.
 
 The encoder progressively extracts hierarchical image features while reducing spatial resolution. At the deepest stage, the bottleneck contains a spatially compressed representation of the input. The decoder then restores spatial resolution to produce a segmentation prediction. Skip connections transfer features from corresponding encoder stages to decoder stages, preserving anatomical details that may otherwise be lost during downsampling.
+
+Figure~\ref{fig:unet_architecture} illustrates how the contracting and expanding paths are connected at corresponding spatial resolutions, allowing the decoder to recover anatomical detail for segmentation.
 
 \begin{figure}[htbp]
 \centering
@@ -278,6 +283,8 @@ ignoring bias parameters and assuming a depthwise channel multiplier of one. Sep
 
 MobileNetV3 additionally incorporates inverted residual blocks, which expand an input representation, perform efficient spatial processing, and project the representation into a lower-dimensional space. Selected blocks contain squeeze-and-excitation mechanisms that adaptively emphasize informative feature channels. Computationally efficient activation functions, including hard-swish, are also employed.
 
+Figure~\ref{fig:mobilenetv3_block} illustrates the lightweight building-block principle used for feature extraction, combining efficient spatial convolution with channel-wise transformations.
+
 \begin{figure}[htbp]
 \centering
 \includesvg[width=\textwidth,inkscapelatex=false]{images/Figure 9 — MobileNetV3 block}
@@ -291,7 +298,7 @@ Although MobileNetV3 was originally developed as an efficient feature-extraction
 
 The principal difference between nnU-Net and MobileNetV3-U-Net lies in their processing dimensionality, network configuration, and feature extraction strategy. The volumetric nnU-Net configuration incorporates three-dimensional spatial information and determines processing configurations according to dataset characteristics. In contrast, MobileNetV3-U-Net combines a predefined lightweight two-dimensional encoder with a segmentation decoder.
 
-Figure~\ref{fig:segmentation_algorithm_comparison} summarizes the conceptual inference procedures of the two selected segmentation approaches.
+Figure~\ref{fig:segmentation_algorithm_comparison} contrasts the patch-based volumetric inference of nnU-Net v2 with the slice-wise encoder--decoder processing of MobileNetV3-U-Net, showing how each produces a brain mask.
 
 \begin{figure}[htbp]
 \centering
@@ -343,6 +350,8 @@ y=\mathcal{F}(x)+W_sx,
 \end{equation}
 where $W_s$ represents the projection required to make the representations compatible. Residual connections provide a direct pathway for information and gradients, supporting the optimization of deeper architectures.
 
+Figure~\ref{fig:resnet_residual_block} illustrates the identity shortcut, through which the original input is added to the learned transformation before the output activation.
+
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.55\textwidth]{images/Figure 8 — ResNet residual block.png}
@@ -376,7 +385,7 @@ The final feature maps are summarized using global average pooling and transform
 
 The selected classification architectures differ principally in their input representation and convolutional processing strategy. The 3D residual network operates on a volumetric input and extracts spatial information through three-dimensional residual blocks. EfficientNet-B0 instead operates on individual two-dimensional images using computationally efficient feature-extraction blocks.
 
-Figure~\ref{fig:classification_algorithm_comparison} summarizes their conceptual forward inference procedures.
+Figure~\ref{fig:classification_algorithm_comparison} contrasts the residual transformations of 3D ResNet with the mobile inverted bottleneck operations of EfficientNet-B0, showing how both produce class probabilities from their respective inputs.
 
 \begin{figure}[htbp]
 \centering

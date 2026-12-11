@@ -577,6 +577,8 @@ Class imbalance occurs when reference categories are represented by substantiall
 
 Weak supervision concerns the correspondence between available annotations and the intended prediction task \autocite{zhou2018weak}. Inexact supervision arises when annotations are assigned to complete image volumes rather than independently assessed individual slices. An Artifact-labelled diffusion dynamic may therefore contain slices without independently visible image corruption. Classification measurements obtained from inherited slice labels describe agreement with the available reference targets rather than independently verified slice-level artifact detection.
 
+The sample standard deviation (SD) describes variability around the mean; the interquartile range (IQR), the difference between the 75th and 25th percentiles, describes the spread of the central half of the observations. Because slices and dynamics from one fetus are correlated, paired comparisons use identical observations, and subject-exclusion analysis recomputes metrics after removing one subject at a time to describe dependence on individual subjects without retraining.
+
 \subsection{Evaluation of Multi-Stage Processing}
 \label{subsec:pipeline-evaluation-theory}
 

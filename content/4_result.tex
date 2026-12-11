@@ -158,7 +158,7 @@ The highest recorded validation Dice was 0.8749 at epoch 39 of 51, with validati
 \label{fig:results_mobilenet_learning}
 \end{figure}
 
-On 3,168 test slices from four subjects, the model achieved the reported Dice of 0.8620 (Table~\ref{tab:2d_segmentation_test_metrics}). The population included 1,902 brain-present and 1,266 background-only slices. In the brain-present subset, mean and median Dice were 0.9106 and 0.9700, respectively, and 48 predicted masks were empty. The jointly empty-mask convention of the original evaluator remains unverified; aggregate overlap metrics are retained as recorded.
+On 3,168 test slices from four subjects, the model achieved the reported Dice of 0.8620 (Table~\ref{tab:2d_segmentation_test_metrics}). The population included 1,902 brain-present and 1,266 background-only slices. In the brain-present subset, mean and median Dice were 0.9106 and 0.9700, respectively, and 48 predicted masks were empty. The recovered per-slice evaluator uses a smoothing constant of $10^{-7}$ in both numerator and denominator, assigning Dice and IoU of one to jointly empty masks. Reporting brain-present slices separately therefore remains important. The full-test Dice SD and IQR were 0.2941 and 0.0594; the brain-present values were 0.1888 and 0.0371.
 
 \begin{table}[htbp]
 \centering
@@ -190,14 +190,14 @@ In the restricted 1,529-slice classification population, mean Dice was lower for
 \setlength{\tabcolsep}{4pt}
 \caption{Per-slice segmentation overlap and predicted-crop availability in the restricted classifier test population, grouped by parent dynamic quality annotation.}
 \label{tab:2d_segmentation_label_subgroups}
-\begin{tabular}{lrrrr}
+\begin{tabular}{lrrrrrr}
 \toprule
-Parent dynamic label & Slices & Mean Dice & Median Dice & Crops unavailable \\
+Parent label & Slices & Mean & SD & Median & IQR & Failed crops \\
 \midrule
-Good & 1,258 & 0.9511 & 0.9746 & 2 \\
-Artifact-positive & 271 & 0.8081 & 0.9562 & 28 \\
+Good & 1,258 & 0.9511 & 0.0982 & 0.9746 & 0.0174 & 2 \\
+Artifact-positive & 271 & 0.8081 & 0.3253 & 0.9562 & 0.0779 & 28 \\
 \midrule
-Total & 1,529 & 0.9258 & 0.9728 & 30 \\
+Total & 1,529 & 0.9258 & 0.1721 & 0.9728 & 0.0236 & 30 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -216,6 +216,15 @@ Total & 1,529 & 0.9258 & 0.9728 & 30 \\
 \label{subsec:results_crop_qualitative}
 
 Automatic cropping produced 8,951 of 9,113 selected classifier inputs (98.2\%), compared with complete availability of reference-assisted crops. In the test partition, all 30 unavailable predicted crops resulted from empty masks. Crop-failure frequency was 0.16\% (2/1,258) for Good-labelled slices and 10.33\% (28/271) for Artifact-labelled slices (Figure~\ref{fig:results_crop_failure_rates_reconstructed}). The failures occurred in 12 subject--dynamic combinations from two subjects, with 22 and eight failed slices respectively; the association is descriptive and not evidence of independent slice-level artifact status.
+
+The corresponding subject-specific failure rates were 22/391 (5.63\%) and 8/350 (2.29\%), while the other subjects had no failures (0/396 and 0/392; Figure~\ref{fig:evidence_crop_subject}). Pooled crop availability therefore conceals subject-level heterogeneity.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.70\textwidth,height=0.27\textheight,keepaspectratio]{images/F07_crop_failure_by_subject.pdf}
+\caption{Unavailable predicted crops by test subject in the 1,529-slice classification population. Subject labels S1--S4 denote the four held-out subjects.}
+\label{fig:evidence_crop_subject}
+\end{figure}
 
 \begin{table}[htbp]
 \centering
@@ -261,7 +270,7 @@ Figure~\ref{fig:results_qualitative_crops} illustrates this distinction using ac
 
 Both classifier variants exhibited decreasing training loss and increasing validation loss (Figure~\ref{fig:results_efficientnet_learning}). Oracle-crop training loss fell from 0.5571 to 0.0832 over 12 epochs, while validation loss rose from 0.6078 to 1.2013. Predicted-crop training loss fell from 0.5655 to 0.0553 over 17 epochs, while validation loss rose from 0.6168 to 1.4502. The divergence between training and validation losses is consistent with overfitting in both variants: improved fitting of the training objective was not accompanied by lower validation loss. The different panel scales and training durations preclude judging relative overfitting severity from visual slopes alone.
 
-The oracle variant achieved maximum validation F1 of 0.2611 at epoch 10 and maximum \ThesisAbbr{ROC-AUC} of 0.7197 at epoch 1. The predicted variant achieved 0.2540 at epoch 15 and 0.7289 at epoch 12, respectively. The criteria selected different epochs; correspondence between the saved test exports and exact checkpoint-selection criteria remains unverified.
+The oracle variant achieved maximum validation F1 of 0.2611 at epoch 10 and maximum \ThesisAbbr{ROC-AUC} of 0.7197 at epoch 1. The predicted variant achieved 0.2540 at epoch 15 and 0.7289 at epoch 12, respectively. The saved test-metric records identify AP-selected epochs 4 and 9 for the oracle and predicted variants, respectively, with corresponding validation AP of 0.2664 and 0.1916. The AP-selected epochs differ from the maxima of ROC-AUC and F1.
 
 \begin{figure}[htbp]
 \centering
@@ -275,7 +284,7 @@ The oracle variant achieved maximum validation F1 of 0.2611 at epoch 10 and maxi
 \includegraphics[width=\linewidth]{images/efficientnet_predicted_loss_history.pdf}
 \caption{Predicted-crop classifier}
 \end{subfigure}
-\caption{Recorded EfficientNet-B0 training and validation loss for the separately trained oracle-crop (12 epochs) and predicted-crop (17 epochs) classifiers. In both experiments, training loss decreased while validation loss increased, consistent with overfitting. The panels have different axis ranges and do not establish the checkpoints used for subsequent test prediction exports.}
+\caption{Recorded EfficientNet-B0 training and validation loss for the separately trained oracle-crop (12 epochs) and predicted-crop (17 epochs) classifiers. In both experiments, training loss decreased while validation loss increased, consistent with overfitting. The panels have different axis ranges; selected checkpoint epochs are established by the recovered test-metric records.}
 \label{fig:results_efficientnet_learning}
 \end{figure}
 
@@ -318,6 +327,32 @@ Average precision & 0.3632 & 0.2656 & 0.2593 \\
 Both variants performed below the always-Good accuracy baseline of 83.8\% on the matched population (82.3\% for the full oracle population). Nevertheless, their ranking metrics exceeded the random-ranking references of 0.5 for \ThesisAbbr{ROC-AUC} and the respective positive prevalences for average precision (17.7\% full; 16.2\% matched). The observed discrimination remained limited.
 
 The matched comparison excludes 30 unavailable predicted crops, including 28 Artifact-labelled slices. It therefore compares separately trained classifiers conditional on successful cropping, rather than isolating the effect of mask source. No paired uncertainty estimate was established.
+
+Figures~\ref{fig:evidence_slice_curves} and~\ref{fig:evidence_dice_classification} visualize the matched classification errors, ranking performance and dependence on segmentation overlap. In the highest Dice group ($\mathrm{Dice}\geq0.95$), 147 of 1,185 slices had inherited Artifact labels; the predicted-crop classifier flagged only 22 (15.0\%). Group composition and uncertain slice labels limit causal interpretation.
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[t]{0.94\textwidth}
+\centering
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{images/F01_matched_confusion_matrices.pdf}
+\caption{Confusion matrices at the recorded thresholds.}
+\end{subfigure}
+\par\medskip
+\begin{subfigure}[t]{0.94\textwidth}
+\centering
+\includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{images/F02_F03_roc_precision_recall.pdf}
+\caption{ROC and precision--recall curves.}
+\end{subfigure}
+\caption{Matched oracle- and predicted-crop classification on 1,499 successful crops. The classifiers were trained separately; reference classes are inherited dynamic labels. AP denotes average precision.}
+\label{fig:evidence_slice_curves}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.88\textwidth,height=0.42\textheight,keepaspectratio]{images/F08_classification_by_dice_group.pdf}
+\caption{Classification performance by predicted segmentation Dice among matched successful crops. Associations are descriptive, not causal.}
+\label{fig:evidence_dice_classification}
+\end{figure}
 
 Figure~\ref{fig:results_predicted_classification_examples} illustrates four predicted-crop classification outcomes. The false-positive and false-negative examples had high segmentation Dice scores of 0.9747 and 0.9669, despite artifact scores of 0.9478 and 0.1045 on opposite sides of the 0.92 decision threshold. Thus, high segmentation overlap does not guarantee agreement with the inherited quality label. Without independent slice annotation, a missed Artifact target need not correspond to visible corruption.
 
@@ -386,7 +421,16 @@ F1-score & 24.0\% & 70.6\% & 60.0\% \\
 
 Ten of the 12 balanced true positives were attributed to the failed-crop criterion and two to the classifier criterion; each criterion accounted for two false positives. The improved recorded performance therefore primarily reflected use of additional localization-failure information, not improvement in standalone slice-classifier sensitivity. Figure~\ref{fig:results_dynamic_policies_reconstructed} illustrates the resulting trade-off. The balanced configuration achieved the highest recorded F1 among the three policies, but the four-subject test population and limited validation positives do not establish clinical optimality.
 
-\section{Matched Comparison of 3D and 2D Pipelines}
+Holding the balanced operating configuration fixed, the classifier flag alone detected 2/18 positive dynamics and the crop-failure flag alone detected 10/18; each flagged two negative dynamics, with no overlapping flags. Their union detected 12/18 positives and flagged four negatives (Figure~\ref{fig:evidence_balanced_flags}). The individual flags were not independently optimized.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\textwidth,height=0.28\textheight,keepaspectratio]{images/F10c_decision_contribution.pdf}
+\caption{Contribution of the recorded balanced-policy flags on 88 test dynamics. Classifier-only and crop-failure-only counts are two and two for Good, and two and ten for Artifact; neither flag was set for 66 Good and six Artifact dynamics.}
+\label{fig:evidence_balanced_flags}
+\end{figure}
+
+\section{Retrospective Matched Comparison of 3D and 2D Pipelines}
 \label{sec:results_3d_vs_2d}
 
 \subsection{Comparative Performance}
@@ -400,7 +444,7 @@ The matched cohort comprised 71 unique subject--dynamic identities from four sub
 \small
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.1}
-\caption{Recorded classification results on 71 common dynamics from four subjects. Independence of 3D predictions from training remains unverified.}
+\caption{Retrospective classification results on 71 common dynamics from four subjects. Reconstructed 3D training exposure prevents interpreting the cohort as an equivalent independent test of both approaches.}
 \label{tab:results_matched_pipeline_confusion}
 \label{tab:results_matched_pipeline_performance}
 \begin{tabular}{lrr}
@@ -423,11 +467,13 @@ F1-score & 72.7\% & 54.5\% \\
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.90\textwidth,height=0.38\textheight,keepaspectratio]{images/figure24_matched_3d_vs_2d_comparison.pdf}
-\caption{Recorded Artifact sensitivity and specificity of the volumetric ResNet and failure-aware slice-wise system on identical 71-dynamic observations (59 Good, 12 Artifact) from four subjects. Values are reconstructed from the documented confusion matrices. The 3D classifier's independence from model training is not established; these results are exploratory and do not isolate the effect of image dimensionality.}
+\caption{Recorded Artifact sensitivity and specificity of the volumetric ResNet and failure-aware slice-wise system on identical 71-dynamic observations (59 Good, 12 Artifact) from four subjects. Values are reconstructed from the documented confusion matrices. The reconstructed 3D split assigns 53 observations to training and 18 to validation; exact historical membership remains uncertain. These results are retrospective and do not isolate image dimensionality.}
 \label{fig:results_matched_3d_2d_reconstructed}
 \end{figure}
 
-The 3D predictions corresponded to entries in the larger historical export, whose training exposure is unresolved. The matched 2D operating-rule provenance is also incompletely verified. Consequently, this comparison describes recorded decisions on common observations, rather than a controlled comparison of dimensionality or independently established generalization. The 71-dynamic cohort is distinct from the 88-dynamic evaluation above.
+Of the 88 2D test dynamics, 17 (11 Good and six Artifact) were absent from the recovered 3D classifier inventory and prediction export, with no input, mask or crop at the expected 3D paths during the audit. All had available reference labels and correct 2D decisions. Historical reasons for unavailability remain unknown; they are not confirmed segmentation failures. The 2D decision coverage was 88/88, versus available 3D predictions for 71/88, not a controlled deployment-reliability comparison.
+
+The reconstructed classifier split assigned 53 matched dynamics to training and 18 to validation; exact historical checkpoint membership remains unverified. Even the reconstructed validation subset contained only three Artifact dynamics and was not subject-independent for 3D (Table~\ref{tab:evidence_reconstructed_validation}). Consequently, the comparison describes retrospective decisions on common inputs, not an equivalent independent assessment of generalization or dimensionality. The matched 2D operating-rule provenance is also incompletely verified.
 
 \subsection{Classification Errors and Trigger Attribution}
 \label{subsec:results_matched_pipeline_errors}
@@ -486,17 +532,26 @@ Separate 3D workflow & 17--20 s/volume & Full-volume report \\
 3D ResNet & 5.901 ms/volume & Prepared crop only \\
 2D segmentation, run 1 & 2.759 ms/slice & Batch-one inference \\
 2D segmentation, run 2 & 2.748 ms/slice & Batch-one inference \\
-Segmentation preprocessing & 0.472 ms/slice & 2D stage benchmark \\
-Segmentation inference & 2.302 ms/slice & 2D stage benchmark \\
-Crop preprocessing & 0.312 ms/slice & 2D stage benchmark \\
-EfficientNet-B0 inference & 2.148 ms/slice & 2D stage benchmark \\
+Segmentation preprocessing & 0.472 ms/slice & Successful-crop stage benchmark \\
+Segmentation inference & 2.302 ms/slice & Successful-crop stage benchmark \\
+Crop preprocessing & 0.317 ms/slice & Successful-crop stage benchmark \\
+EfficientNet-B0 inference & 2.148 ms/slice & Successful-crop stage benchmark \\
 Successful-slice total & 5.239 ms/slice & Reported stage total \\
 Dynamic aggregation & 0.048 ms & Separate decision stage \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The four reported stage means sum to 5.234\,ms, compared with the recorded successful-slice total of 5.239\,ms and a separate historical total of 5.257\,ms. The latter difference cannot be reconciled from the available timing records. The stage-specific segmentation time and the dedicated benchmark were separate measurements. Historical 3D workflow reports identify segmentation as a major computational cost, while the 5.901\,ms ResNet measurement excludes segmentation and crop preparation. Distinct hardware records, input units and measurement boundaries prevent a direct end-to-end speedup calculation.
+The earlier 5.234\,ms sum mixed stage populations. Restricting all stages to the 1,499 successful crops gives 0.4720, 2.3018, 0.3170 and 2.1484\,ms, summing to the recorded mean of 5.2392\,ms. The historical 5.257\,ms total remains unlinked to a specific statistic, although the recovered successful-crop P95 rounds to that value. The stage-specific segmentation time and the dedicated benchmark were separate measurements. Historical 3D workflow reports identify segmentation as a major computational cost, while the 5.901\,ms ResNet measurement excludes segmentation and crop preparation. Distinct hardware records, input units and measurement boundaries prevent a direct end-to-end speedup calculation.
+
+For successful crops, median latency was 5.197\,ms, P95 was 5.257\,ms, P99 was 5.293\,ms and the maximum was 60.522\,ms. The 30 failed crops terminated before classification (mean 2.829\,ms, P95 2.893\,ms). Figure~\ref{fig:evidence_latency} shows the distributions; scanner communication and disk I/O are excluded.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.90\textwidth,height=0.28\textheight,keepaspectratio]{images/F12a_end_to_end_latency.pdf}
+\caption{Offline batch-size-one computational latency for successful and failed predicted crops. Failed crops have no classification stage; disk I/O and scanner communication are excluded.}
+\label{fig:evidence_latency}
+\end{figure}
 
 \subsection{Volumetric Offline Simulation}
 \label{sec:results_3d_end_to_end}
@@ -512,6 +567,18 @@ The folder-triggered workflow and Streamlit interface demonstrated processing of
 The sequential application demonstrated ordered processing of reconstructed slices and stopping when an enabled classifier or localization-failure trigger occurred. The default slice threshold of 0.92 was distinct from the retrospective aggregation thresholds. No verified first-trigger distribution, sequential detection rate or measured early-stopping savings were available.
 
 Arithmetic projections from the successful-slice mean of 5.239\,ms yield approximately 94.3\,ms for 18 slices and 167.6\,ms for 32 slices, excluding additional overhead. These are not measured acquisition or stopping times. The recorded demonstrations establish offline processing feasibility; neither establishes scanner-streamed inference, automatic reacquisition or reduced examination duration.
+
+\section{Subject-Level Variability and Robustness}
+\label{sec:evidence_subject_robustness}
+
+After excluding each of the four test subjects in turn, balanced dynamic-policy sensitivity ranged from 50.0\% to 78.6\% and specificity from 91.7\% to 96.4\%; matched 2D sensitivity ranged from 28.6\% to 62.5\%. The variation highlights dependence on individual subjects (Figure~\ref{fig:evidence_subject_exclusion}). These are descriptive recalculations, not confidence intervals or independent validation folds.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.80\textwidth,height=0.30\textheight,keepaspectratio]{images/F15_subject_exclusion_analysis.pdf}
+\caption{Descriptive variation in recorded metrics after omitting one held-out subject at a time, without model retraining or threshold changes.}
+\label{fig:evidence_subject_exclusion}
+\end{figure}
 
 \section{Summary of Principal Findings}
 \label{sec:results_summary}

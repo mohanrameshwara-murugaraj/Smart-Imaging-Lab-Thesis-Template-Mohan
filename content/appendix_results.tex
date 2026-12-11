@@ -154,12 +154,12 @@ Recall-oriented & Top-five mean & 0.98 & 1 \\
 \label{tab:results_matched_subject_counts}
 \begin{tabular}{lrrr}
 \toprule
-Subject identifier & Good & Artifact & Total \\
+Subject code & Good & Artifact & Total \\
 \midrule
-\texttt{fetus9\_nz} & 19 & 0 & 19 \\
-\texttt{fm0317\_nz} & 15 & 4 & 19 \\
-\texttt{mibirth013901\_nz} & 12 & 5 & 17 \\
-\texttt{mibirth014701\_nz} & 13 & 3 & 16 \\
+S1 & 19 & 0 & 19 \\
+S2 & 15 & 4 & 19 \\
+S3 & 12 & 5 & 17 \\
+S4 & 13 & 3 & 16 \\
 \midrule
 Total & 59 & 12 & 71 \\
 \bottomrule
@@ -199,15 +199,49 @@ Total & 71 \\
 Experiment & Principal observation & Population or limitation \\
 \midrule
 Custom 3D U-Net & Training Dice 0.9656 & Training only; no verified independent test \\
-3D ResNet & Accuracy 93.5\% & 600 exported dynamics; training overlap unresolved \\
+3D ResNet & Accuracy 93.5\% & 600 exported dynamics; reconstructed training overlap \\
 2D segmentation & Test Dice 0.8620 & 3,168 slices; brain localization \\
 Predicted crop availability & 98.2\% & 8,951 of 9,113 selected slices; technical availability only \\
 Oracle 2D classification & Artifact recall 26.2\% & 1,529 test slices; inherited labels \\
 Predicted 2D classification & Artifact recall 23.5\% & 1,499 usable test slices; inherited labels \\
 Balanced failure-aware \ThesisAbbr{QC} & Artifact recall 66.7\% & 88 test dynamics; missing-crop signal included \\
-Matched 3D versus 2D & Accuracy 87.3\% vs.\ 85.9\% & 71 dynamics; 3D evaluation exposure unresolved \\
+Matched 3D versus 2D & Accuracy 87.3\% vs.\ 85.9\% & 71 dynamics; reconstructed 3D training overlap \\
 2D successful-slice timing & 5.239\,ms/slice & Reported offline stage benchmark \\
 \bottomrule
 \end{tabular}
 \end{table}
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{4pt}
+\caption{Retrospective comparison on the 18 reconstructed 3D validation dynamics (15 Good, three Artifact). Historical checkpoint membership is not independently verified and subjects overlap with reconstructed training.}
+\label{tab:evidence_reconstructed_validation}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Model & TN & FP & FN & TP & Accuracy & Sensitivity & Specificity \\
+\midrule
+3D ResNet & 14 & 1 & 0 & 3 & 94.4\% & 100.0\% & 93.3\% \\
+2D failure-aware & 13 & 2 & 2 & 1 & 77.8\% & 33.3\% & 86.7\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[t]{0.90\textwidth}
+\centering
+\includegraphics[width=\linewidth,height=0.27\textheight,keepaspectratio]{images/F05b_per_subject_dice.pdf}
+\caption{Per-subject Dice distributions.}
+\end{subfigure}
+\par\medskip
+\begin{subfigure}[t]{0.90\textwidth}
+\centering
+\includegraphics[width=\linewidth,height=0.27\textheight,keepaspectratio]{images/F10d_subject_dynamic_metrics.pdf}
+\caption{Per-subject dynamic-level sensitivity and specificity.}
+\end{subfigure}
+\caption{Supplementary subject-level variability in segmentation and dynamic quality assessment. S1 has no positive reference dynamics, so its sensitivity is undefined.}
+\label{fig:evidence_subject_detail}
+\end{figure}
+
 \clearpage

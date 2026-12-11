@@ -137,6 +137,8 @@ Slices with no finite intensities were represented by zeros; the degenerate-boun
 
 The volumetric experiments used dynamic-entry partitions, whereas the later 2D framework grouped observations by subject. The preliminary custom 3D U-Net used a randomized 80:20 split of 770 image--mask entries (seed 42). nnU-Net preparation allocated 600 of 770 entries to training and 170 to nominal testing, from 35 subject identifiers; its fold-0 training allocation was further divided into training and validation. The volumetric classification inventory comprised 600 eligible dynamics (508 Good, 92 Artifact); its recorded stratified 80:20 configuration used seed 42. The reconstructed partitions are summarized in Table~\ref{tab:method_3d_partitions}. Subject overlap across historical volume-entry partitions prevents their interpretation as independent-subject testing.
 
+Reconstruction of the 3D classifier's stratified split from the recovered ordered inventory and available crops yielded 480 training and 120 validation dynamics, with all 35 subjects represented in both allocations. Exact historical checkpoint-specific membership remains unverified.
+
 \begin{table}[htbp]
 \centering
 \small
@@ -340,6 +342,8 @@ b_k=\min(D_k,\max(\Omega_k)+m),\qquad m=2,
 \end{equation}
 where $\Omega_k$ denotes foreground coordinates and $D_k$ the image dimension. Exact upper endpoint handling is implementation-dependent. The rectangular intensity crop was clipped at its 1st and 99th percentiles, normalized to $[0,1]$ as in Equation~\ref{eq:method_percentile_norm}, and converted to float32. An empty mask prevented ordinary crop generation; historical versions differed in their failure handling.
 
+The recovered dataset builder iterated over available predicted masks, skipped missing or unmatched labels, missing source images and feature-computation errors, and retained empty masks with undefined intensity features and zero volume. Subsequent cropping rejected empty masks and centrally padded or cropped usable volumes to $40\times96\times96$. These are possible exclusion mechanisms, not verified historical causes for particular missing dynamics.
+
 \subsection{3D ResNet Artifact Classification}
 \label{subsec:3d_resnet_architecture}
 \label{subsec:3d_dynamic_prediction}
@@ -380,6 +384,8 @@ For a usable crop, the output logits were converted to scores $p_{d,k}$ using so
 \label{subsec:3d_training_model_selection}
 
 The volumetric classifier was trained according to the recovered configuration in Table~\ref{tab:method_resnet_arch}, using the partition described in Section~\ref{sec:data-preparation}. Classification did not require slice-score aggregation; however, the availability of the prediction depended on successful localization and crop preparation. The archived export did not establish the complete end-to-end processing denominator. An offline file-triggered workflow was also investigated, as described in Section~\ref{subsec:3d_offline_workflow}.
+
+The recovered inference script applied a class-1 softmax threshold of 0.5 to all available cropped volumes, not a held-out validation subset. The 600 exported predictions therefore do not constitute an independent test set.
 
 \section{Slice-Wise Artifact-Detection Pipeline}
 \label{sec:developed_2d_pipeline}
@@ -488,7 +494,7 @@ EfficientNet-B0 \autocite{tan2019efficientnet}, implemented through torchvision,
 \label{subsec:2d_classifier_training}
 \label{subsec:2d_slice_probability}
 
-The early oracle-crop baseline used the training configuration in Table~\ref{tab:method_eff_config}. The class-weight ratio reflects the training-set class imbalance. Later pretrained-named oracle and predicted-crop variants were trained separately; their complete optimization and checkpoint-selection settings were unavailable and are not inferred from the early baseline.
+The early oracle-crop baseline used the training configuration in Table~\ref{tab:method_eff_config}. The class-weight ratio reflects the training-set class imbalance. The later pretrained oracle and predicted-crop variants were trained separately. Their recovered implementation selected checkpoints using maximum validation average precision (AP), calculated with the average-precision estimator, then maximized validation F1 over thresholds from 0.05 to 0.95 in steps of 0.01. The selected thresholds were 0.94 and 0.92, respectively. All 6,032 saved validation and test predictions agreed with the respective score-threshold decisions; this verifies output consistency, not the complete historical execution history.
 
 \begin{table}[htbp]
 \centering
@@ -544,6 +550,8 @@ D_d&=\mathbf 1\!\left[A_d\geq\tau\ \lor\ N_d^{\mathrm{fail}}\geq\kappa\right],
 where $\kappa$ is the configured failure-count threshold and $\mathbf 1$ denotes the indicator function. Either criterion can flag the dynamic; with no valid scores, only the failure criterion can establish a flag under this formulation, otherwise the decision remains undefined. The expression describes the documented policy family rather than confirming every archived edge-case implementation.
 
 An unavailable crop is a localization failure, not a confirmed artifact. Conversely, a nonempty but anatomically inaccurate mask can provide a misleading crop without activating the failure indicator; reference-mask Dice is not available as an acquisition-time trigger. The recorded validation search considered aggregation, probability thresholds and failure counts, and produced the operating configurations in Table~\ref{tab:method_dynamic_configs}. The original recorded baseline was retained without attributing an unverified exact aggregation rule to it. Figure~\ref{fig:sequential_decision} summarizes the decision framework.
+
+The recovered validation search ranked the balanced candidates by F1, recall, specificity and precision, in descending order. The exploratory recall-oriented search required validation specificity of at least 0.85 and prioritized recall, F1, specificity and precision. Exact historical ordering of exploratory test inspections remains uncertain.
 
 \ChFourSequential
 
@@ -652,6 +660,8 @@ The matched slice-level comparison retained eligible observations for which usab
 \label{subsec:matched-3d-2d-evaluation}
 
 Retrospective dynamic evaluation grouped scores and crop-failure records by subject and dynamic, producing one reference label and decision per configuration. Validation and test inventories for operating-point assessment are distinguished in Table~\ref{tab:method_dynamic_populations}. The timing of final operating-rule selection relative to test inspection remains uncertain. The matched comparison evaluated recorded 3D and 2D decisions on the common dynamic population from four subjects (Table~\ref{tab:method_dynamic_populations}). This compares a volumetric classifier with a combined slice-wise decision policy, not architecture or dimensionality alone. Subject-level clustering limits inference from these matched predictions; formal paired significance testing and subject-clustered uncertainty intervals were not established.
+
+Additional descriptive analyses summarized Dice using the mean, sample SD, median and IQR. The matched successful crops were grouped by predicted-mask Dice to compare class-specific metrics; this does not isolate a causal crop effect. Subject-exclusion analysis recomputed existing metrics after omitting each test subject without changing thresholds or retraining. Metrics without observations of the relevant class were undefined; the resulting ranges are not confidence intervals.
 
 \begin{table}[htbp]
 \centering

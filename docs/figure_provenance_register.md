@@ -45,3 +45,20 @@ The repository has no compiled thesis PDF and the Actions artifact list was empt
 ## Methodology diagram remediation
 
 Five original conceptual diagrams were redrawn from the existing SVGs and Methods descriptions using consistent Helvetica-family typography and vector geometry. SVG and PDF versions share drawing primitives. Active Methods inclusions now use PDF. PDF object offsets and source consistency checked; rendered-page verification remains open. Experimental image files were not changed. The editable SVG source is retained for every diagram.
+
+
+## Evidence integration, 2026-12-11
+
+The new evidence was calculated from archived predictions and source records without retraining. All figures below were already uploaded as PDFs to `images/`. Existing plots and numerical tables are retained; only nonduplicative figures are incorporated. The uploaded originals are not the subsequently corrected figure variants.
+
+| Asset | Evidence / scope |
+|---|---|
+| F07_crop_failure_by_subject.pdf | 1,529 relevant slices; 30 crop failures across four subjects |
+| F01_matched_confusion_matrices.pdf / F02_F03_roc_precision_recall.pdf | Matched 1,499 successful slices; inherited reference labels; separately trained classifiers |
+| F08_classification_by_dice_group.pdf | Matched successful crops, stratified by predicted-mask Dice; descriptive |
+| F10c_decision_contribution.pdf | 88 dynamics, balanced policy; exact small counts clarified in caption |
+| F12a_end_to_end_latency.pdf | Offline computation for 1,499 successful and 30 failed crops; not scanner latency |
+| F15_subject_exclusion_analysis.pdf | Descriptive omission of individual subjects, no retraining |
+| F05b_per_subject_dice.pdf / F10d_subject_dynamic_metrics.pdf | Supplementary subject-level variability; undefined class-specific rates retained |
+
+Source: MRI_Thesis_Final_Results_Package, 2026-12-11, particularly segmentation_descriptive_statistics.csv, classification_by_dice_group.csv, decision_flag_contribution.csv, latency_descriptive_statistics.csv, subject_exclusion_metric_ranges.csv, reconstructed_3d_partition_comparison.csv, and final_3d_2d_provenance_audit.md. Recovered code and JSON records document AP-selected checkpoints and thresholds. Exact historical 3D checkpoint membership and causes of unavailable 3D inputs remain unverified. No case-level source records, MRI images or new identifiers are uploaded by this integration commit. Existing MRI figures with outdated annotations are not newly referenced. F06_per_subject_classification.pdf was absent from the repository. The extra uploaded plots are retained as assets but not included in the thesis to limit repetition and page count. Existing subject names in the appendix are replaced with consistent S1--S4 codes; this does not remove identifiers from historical commits or establish anonymization.

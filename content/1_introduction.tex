@@ -2,27 +2,27 @@
 
 \section{Motivation}
 
-Prenatal imaging plays an important role in assessing fetal growth and identifying developmental abnormalities. Although ultrasound remains the primary imaging modality for routine antenatal assessment, magnetic resonance imaging (MRI) provides complementary information when further anatomical evaluation is required. Its soft-tissue contrast and ability to visualize internal structures without ionizing radiation make MRI particularly valuable for examining the developing fetal brain \autocite{salomon2022ultrasound,isuog2023fetalmri}.
+Prenatal imaging plays an important role in assessing fetal growth and identifying developmental abnormalities. Although ultrasound remains the primary imaging modality for routine antenatal assessment, magnetic resonance imaging (\ThesisAbbr{MRI}) provides complementary information when further anatomical evaluation is required. Its soft-tissue contrast and ability to visualize internal structures without ionizing radiation make \ThesisAbbr{MRI} particularly valuable for examining the developing fetal brain \autocite{salomon2022ultrasound,isuog2023fetalmri}.
 
-While conventional anatomical MRI primarily describes tissue structure, diffusion magnetic resonance imaging (dMRI) provides information about the movement of water molecules within biological tissues. As this movement is influenced by tissue microstructure, dMRI offers additional opportunities for investigating fetal brain development and white matter organization \autocite{christiaens2019inutero,jones2013diffusion}. Recent developments in low-field MRI have demonstrated the feasibility of structural and functional fetal imaging at 0.55~T, although reduced signal-to-noise ratio and acquisition-related degradation remain challenges for image analysis \autocite{avilesverdera2023lowfield}.
+While conventional anatomical \ThesisAbbr{MRI} primarily describes tissue structure, diffusion magnetic resonance imaging (\ThesisAbbr{dMRI}) provides information about the movement of water molecules within biological tissues. As this movement is influenced by tissue microstructure, \ThesisAbbr{dMRI} offers additional opportunities for investigating fetal brain development and white matter organization \autocite{christiaens2019inutero,jones2013diffusion}. Recent developments in low-field \ThesisAbbr{MRI} have demonstrated the feasibility of structural and functional fetal imaging at 0.55~T, although reduced signal-to-noise ratio and acquisition-related degradation remain challenges for image analysis \autocite{avilesverdera2023lowfield}.
 
-A major challenge in fetal dMRI is unpredictable fetal movement during acquisition. Unlike cooperative adult patients, fetuses cannot be instructed to remain still. Motion during diffusion encoding can cause signal loss, distorted anatomical structures, and inconsistencies between successive measurements, compromising image quality and subsequent quantitative analysis \autocite{malamateniou2013motion,snoussi2025haitch}. A diffusion dynamic, as used in this thesis, refers to a three-dimensional image volume associated with an individual diffusion measurement and composed of multiple two-dimensional slices.
+A major challenge in fetal \ThesisAbbr{dMRI} is unpredictable fetal movement during acquisition. Unlike cooperative adult patients, fetuses cannot be instructed to remain still. Motion during diffusion encoding can cause signal loss, distorted anatomical structures, and inconsistencies between successive measurements, compromising image quality and subsequent quantitative analysis \autocite{malamateniou2013motion,snoussi2025haitch}. A diffusion dynamic, as used in this thesis, refers to a three-dimensional image volume associated with an individual diffusion measurement and composed of multiple two-dimensional slices.
 
 Image-quality assessment performed retrospectively can identify corrupted measurements for exclusion or correction. However, severely degraded measurements may contain information that cannot be recovered through post-processing. Detecting artifacts during acquisition could enable selective reacquisition of affected measurements before the examination is completed. Figure~\ref{fig:mri_quality_comparison} illustrates representative differences in image appearance between slices originating from Good- and Artifact-labelled dynamics.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{images/mri_quality_comparison}
-\caption{Representative fetal diffusion MRI images. The annotations describe the source dynamics rather than independently verified slice-level artifact status.}
+\caption{Representative fetal diffusion \ThesisAbbr{MRI} images. The annotations describe the source dynamics rather than independently verified slice-level artifact status.}
 \label{fig:mri_quality_comparison}
 \end{figure}
 
-Existing approaches to automated fetal MRI quality assessment include FetMRQC, which predicts expert quality ratings using image-quality features in anatomical fetal MRI \autocite{sanchez2024fetmrqc}, and the High-Efficiency Real-Time Motion Quantification and Re-Acquisition (HERON) framework, which enables automated quality assessment and targeted reacquisition in fetal diffusion MRI \autocite{avilesverdera2025heron}. Further research has investigated targeted reacquisition of corrupted slices \autocite{avilesverdera2026slicereacquisition}. These developments motivate investigating whether artifact-related image characteristics can be learned directly from low-field fetal dMRI data using deep learning, with particular consideration of computational efficiency and the information available during acquisition.
+Existing approaches to automated fetal \ThesisAbbr{MRI} quality assessment include FetMRQC, which predicts expert quality ratings using image-quality features in anatomical fetal \ThesisAbbr{MRI} \autocite{sanchez2024fetmrqc}, and the High-Efficiency Real-Time Motion Quantification and Re-Acquisition (\ThesisAbbr{HERON}) framework, which enables automated quality assessment and targeted reacquisition in fetal diffusion \ThesisAbbr{MRI} \autocite{avilesverdera2025heron}. Further research has investigated targeted reacquisition of corrupted slices \autocite{avilesverdera2026slicereacquisition}. These developments motivate investigating whether artifact-related image characteristics can be learned directly from low-field fetal \ThesisAbbr{dMRI} data using deep learning, with particular consideration of computational efficiency and the information available during acquisition.
 
 \section{Problem Statement}
 \label{sec:problem-statement}
 
-The central problem addressed in this thesis is the automatic identification of potentially corrupted fetal diffusion MRI measurements while minimizing the incorrect rejection of Good-labelled data. The investigation considers three interrelated challenges.
+The central problem addressed in this thesis is the automatic identification of potentially corrupted fetal diffusion \ThesisAbbr{MRI} measurements while minimizing the incorrect rejection of Good-labelled data. The investigation considers three interrelated challenges.
 
 The first concerns image representation. Three-dimensional (3D) processing preserves spatial information across an entire diffusion dynamic, whereas two-dimensional (2D) processing operates on individual slices and may enable earlier quality assessment. However, artifacts that become apparent across multiple slices may be difficult to identify from an individual image. The relative capabilities and limitations of these approaches therefore require experimental investigation.
 
@@ -35,11 +35,11 @@ As direct scanner integration was unavailable, this thesis investigates these ch
 \section{Research Objectives and Research Questions}
 \label{sec:research-objectives}
 
-The principal objective of this thesis is to develop and evaluate deep learning-based approaches for automated artifact assessment in 0.55~T fetal diffusion MRI. The study investigates volumetric and slice-wise processing pipelines, both combining fetal-brain segmentation with artifact classification, and examines their suitability for acquisition-oriented quality assessment.
+The principal objective of this thesis is to develop and evaluate deep learning-based approaches for automated artifact assessment in 0.55~T fetal diffusion \ThesisAbbr{MRI}. The study investigates volumetric and slice-wise processing pipelines, both combining fetal-brain segmentation with artifact classification, and examines their suitability for acquisition-oriented quality assessment.
 
 The following research questions guide the investigation:
 
-\textbf{RQ1:} How effectively can a 3D deep learning pipeline identify artifact-labelled fetal diffusion MRI dynamics using volumetric image information?
+\textbf{RQ1:} How effectively can a 3D deep learning pipeline identify artifact-labelled fetal diffusion \ThesisAbbr{MRI} dynamics using volumetric image information?
 
 \textbf{RQ2:} How effectively can a 2D deep learning pipeline localize the fetal brain and classify individual slices using inherited dynamic-level quality annotations?
 
@@ -63,4 +63,4 @@ The main contributions of this thesis are:
 
 \section{Thesis Structure}
 
-This thesis is organized into seven chapters. Chapter 2 reviews existing fetal MRI quality-assessment and acquisition-oriented approaches. Chapter 3 introduces the theoretical foundations of MRI, image artifacts, and deep learning. Chapter 4 describes the dataset, preprocessing, model development, and experimental methodology. Chapter 5 presents the experimental results and computational evaluation. Chapter 6 discusses the findings, methodological limitations, and implications for fetal diffusion MRI quality assessment. Chapter 7 summarizes the conclusions and outlines future research directions.
+This thesis is organized into seven chapters. Chapter 2 reviews existing fetal \ThesisAbbr{MRI} quality-assessment and acquisition-oriented approaches. Chapter 3 introduces the theoretical foundations of \ThesisAbbr{MRI}, image artifacts, and deep learning. Chapter 4 describes the dataset, preprocessing, model development, and experimental methodology. Chapter 5 presents the experimental results and computational evaluation. Chapter 6 discusses the findings, methodological limitations, and implications for fetal diffusion \ThesisAbbr{MRI} quality assessment. Chapter 7 summarizes the conclusions and outlines future research directions.

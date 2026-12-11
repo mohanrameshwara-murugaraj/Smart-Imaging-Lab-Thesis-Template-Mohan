@@ -134,6 +134,43 @@ Uncertain annotations were excluded when preparing binary artifact-classificatio
 
 The quality annotations describe complete dynamics, so they do not independently establish artifact visibility in each constituent slice. The 2D experiments used inherited labels, referred to as \emph{weak slice-level supervision}; their precise target assignment and implications for class imbalance are specified in Section~\ref{sec:data-preparation}.
 
+Figure~\ref{fig:fetal_dmri_signal_loss} illustrates differences in signal appearance between corresponding slice positions from Good- and Artifact-labelled dynamics. These examples do not constitute independent slice-level artifact annotations.
+
+\begin{figure}[htbp]
+\centering
+\begingroup
+\small
+\setlength{\tabcolsep}{2pt}
+% Crop the existing composite without resampling or changing pixel intensities.
+% Crop coordinates are proportional to the original image dimensions.
+\setbox0=\hbox{\includegraphics{images/fetal_dmri_signal_loss.png}}
+\dimen0=\wd0
+\dimen2=\ht0
+\newcommand{\SignalLossPanel}[4]{%
+  \edef\SignalLossOptions{trim={%
+    \the\dimexpr\dimen0/1280*#1\relax\space
+    \the\dimexpr\dimen2/1913*#2\relax\space
+    \the\dimexpr\dimen0/1280*#3\relax\space
+    \the\dimexpr\dimen2/1913*#4\relax},clip,width=0.245\linewidth}%
+  \expandafter\includegraphics\expandafter[\SignalLossOptions]{images/fetal_dmri_signal_loss.png}%
+}
+\begin{tabular}{@{}c c c c@{}}
+& \textbf{Pair 1} & \textbf{Pair 2} & \textbf{Pair 3}\\[2pt]
+\shortstack[l]{Good-labelled\\dynamic} &
+\SignalLossPanel{10}{1252}{672}{64} &
+\SignalLossPanel{10}{631}{672}{684} &
+\SignalLossPanel{10}{10}{672}{1305}\\[3pt]
+\shortstack[l]{Artifact-labelled\\dynamic} &
+\SignalLossPanel{672}{1252}{10}{64} &
+\SignalLossPanel{672}{631}{10}{684} &
+\SignalLossPanel{672}{10}{10}{1305}\\
+\end{tabular}
+\endgroup
+\caption{Representative fetal diffusion \ThesisAbbr{MRI} slices acquired at 0.55~T from Good- and Artifact-labelled dynamics. Corresponding slice positions are displayed using a shared grayscale intensity range. Quality annotations apply to complete dynamics.}
+\label{fig:fetal_dmri_signal_loss}
+\end{figure}
+
+
 Association of image-quality annotations with \ThesisAbbr{MRI} volumes requires preservation of the corresponding case or subject identity, acquisition sequence, and dynamic index.
 
 The dynamic index alone is insufficient because the same index may occur in multiple acquisition records.

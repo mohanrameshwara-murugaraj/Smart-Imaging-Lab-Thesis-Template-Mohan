@@ -303,7 +303,7 @@ Figure~\ref{fig:segmentation_algorithm_comparison} compares the inference proced
 \setlength{\tabcolsep}{3pt}
 \renewcommand{\arraystretch}{1.10}
 \resizebox{0.72\textwidth}{!}{%
-\begin{tabular}{@{}rl@{\hspace{1.2em}}rl@{}}
+\begin{tabular}{@{}rl@{\hspace{3em}}rl@{}}
 \cmidrule(lr){1-2}\cmidrule(lr){3-4}
 \multicolumn{2}{l}{\textbf{Algorithm 1: nnU-Net v2 (3D)}} & \multicolumn{2}{l}{\textbf{Algorithm 2: MobileNetV3-U-Net}}\\
 \cmidrule(lr){1-2}\cmidrule(lr){3-4}
@@ -392,7 +392,7 @@ Figure~\ref{fig:classification_algorithm_comparison} compares the forward infere
 \setlength{\tabcolsep}{3pt}
 \renewcommand{\arraystretch}{1.10}
 \resizebox{0.72\textwidth}{!}{%
-\begin{tabular}{@{}rl@{\hspace{1.2em}}rl@{}}
+\begin{tabular}{@{}rl@{\hspace{3em}}rl@{}}
 \cmidrule(lr){1-2}\cmidrule(lr){3-4}
 \multicolumn{2}{l}{\textbf{Algorithm 3: 3D ResNet}} & \multicolumn{2}{l}{\textbf{Algorithm 4: EfficientNet-B0}}\\
 \cmidrule(lr){1-2}\cmidrule(lr){3-4}
@@ -525,13 +525,15 @@ Here, \ThesisAbbr{TP} and \ThesisAbbr{TN} represent correctly identified foregro
 
 Binary artifact classification treats Artifact as the positive reference class and Good as the negative reference class. Predictions are summarized using a confusion matrix, from which the principal classification metrics are derived.
 
-\begin{table}[htbp]
+\par\medskip
+\noindent\begin{minipage}{\linewidth}
 \centering
+\begingroup
 \small
-\caption{Confusion matrix for binary artifact classification.}
+\captionof{table}{Confusion matrix for binary artifact classification.}
 \label{tab:artifact-confusion-matrix-theory}
 \setlength{\tabcolsep}{12pt}
-\renewcommand{\arraystretch}{1.4}
+\renewcommand{\arraystretch}{1.25}
 \begin{tabular}{@{}llcc@{}}
 \toprule
 & & \multicolumn{2}{c}{\textbf{Predicted class}}\\
@@ -542,27 +544,35 @@ Binary artifact classification treats Artifact as the positive reference class a
 & Artifact & \ThesisAbbr{FN} & \ThesisAbbr{TP}\\
 \bottomrule
 \end{tabular}
-\end{table}
-\begin{table}[htbp]
-\centering
+\endgroup
+
+\par\medskip
+\begingroup
 \small
-\caption{Principal binary classification metrics.}
+\captionof{table}{Principal binary classification metrics.}
 \label{tab:classification-metrics-theory}
-\setlength{\tabcolsep}{5pt}
-\renewcommand{\arraystretch}{1.8}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}m{0.21\linewidth}>{\centering\arraybackslash}m{0.29\linewidth}>{\raggedright\arraybackslash}m{0.44\linewidth}@{}}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}m{0.21\linewidth}>{\centering\arraybackslash}m{0.32\linewidth}>{\raggedright\arraybackslash}m{\dimexpr0.47\linewidth-4\tabcolsep\relax}@{}}
 \toprule
 \textbf{Metric} & \textbf{Definition} & \textbf{Interpretation}\\
 \midrule
-Accuracy & $\displaystyle\frac{TP+TN}{TP+TN+FP+FN}$ & Proportion of correct predictions.\\[4pt]
-Precision & $\displaystyle\frac{TP}{TP+FP}$ & Proportion of positive predictions that are correct.\\[4pt]
-Recall & $\displaystyle\frac{TP}{TP+FN}$ & Proportion of Artifact-labelled observations correctly identified.\\[4pt]
-Specificity & $\displaystyle\frac{TN}{TN+FP}$ & Proportion of Good-labelled observations correctly identified.\\[4pt]
-F1-score & $\displaystyle\frac{2TP}{2TP+FP+FN}$ & Harmonic mean of precision and recall.\\[4pt]
+Accuracy & $\displaystyle\frac{TP+TN}{TP+TN+FP+FN}$ & Proportion of correct predictions.\\
+\addlinespace[8pt]
+Precision & $\displaystyle\frac{TP}{TP+FP}$ & Proportion of positive predictions that are correct.\\
+\addlinespace[8pt]
+Recall & $\displaystyle\frac{TP}{TP+FN}$ & Proportion of Artifact-labelled observations correctly identified.\\
+\addlinespace[8pt]
+Specificity & $\displaystyle\frac{TN}{TN+FP}$ & Proportion of Good-labelled observations correctly identified.\\
+\addlinespace[8pt]
+F1-score & $\displaystyle\frac{2TP}{2TP+FP+FN}$ & Harmonic mean of precision and recall.\\
+\addlinespace[8pt]
 Balanced accuracy & $\displaystyle\frac{\mathrm{Recall}+\mathrm{Specificity}}{2}$ & Mean recall across both classes.\\
 \bottomrule
 \end{tabular}
-\end{table}
+\endgroup
+\end{minipage}
+\par\medskip
 
 Classification thresholds determine the balance between missed positive observations and incorrectly flagged negative observations. The receiver operating characteristic (\ThesisAbbr{ROC}) curve evaluates sensitivity against the false-positive rate across thresholds, while the area under the curve (\ThesisAbbr{ROC-AUC}) summarizes the ranking ability of the predicted scores. Precision--recall curves evaluate the relationship between precision and recall, and their area (\ThesisAbbr{PR-AUC}) provides complementary information, particularly when the positive class is underrepresented \autocite{saito2015precisionrecall}. The precise threshold and \ThesisAbbr{PR-AUC} calculation procedures are specified in the methodology.
 

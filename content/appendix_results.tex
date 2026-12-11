@@ -1,0 +1,234 @@
+\chapter{Supplementary Experimental Results}
+\label{app:supplementary_results}
+
+The following tables and figures preserve historical and supplementary experimental records referred to in Chapter 5. Exploratory measurements with unresolved annotation correspondence or training exposure do not constitute independent test estimates.
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{4pt}
+\caption{Principal experimental datasets and evaluation populations. Numbers refer to distinct analysis units and are not pooled across experiments.}
+\label{tab:results_cohorts}
+\begin{tabular}{p{0.56\textwidth}rl}
+\toprule
+Evaluation component & Population & Unit \\
+\midrule
+Preliminary custom 3D U-Net test allocation & 154 & Volume entry \\
+nnU-Net segmentation test allocation & 170 & Volume entry \\
+Recovered 3D ResNet prediction export & 600 & Dynamic \\
+2D segmentation test & 3,168 & Slice \\
+2D classification test & 1,529 & Slice \\
+Matched oracle/predicted classification & 1,499 & Slice \\
+Dynamic-level threshold validation & 86 & Dynamic \\
+2D dynamic-level test evaluation & 88 & Dynamic \\
+Matched 3D versus 2D comparison & 71 & Dynamic \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{4pt}
+\caption{Selected historical custom 3D U-Net training checkpoints. Values are training metrics and do not establish independent test performance.}
+\label{tab:historical_unet_training}
+\begin{tabular}{rrr}
+\toprule
+Epoch & Training loss & Training Dice \\
+\midrule
+1 & 0.6177 & 0.7825 \\
+5 & 0.1192 & 0.9334 \\
+10 & 0.0650 & 0.9444 \\
+15 & 0.0550 & 0.9490 \\
+20 & 0.0415 & 0.9607 \\
+25 & 0.0361 & 0.9656 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{4pt}
+\caption{Exploratory custom 3D U-Net mask and crop availability among five inspected volumes.}
+\label{tab:historical_unet_crop_inspection}
+\begin{tabular}{llp{0.32\textwidth}}
+\toprule
+Subject identifier & Dynamic & Result \\
+\midrule
+\texttt{mibirth013801\_nz} & 19 & No brain detected \\
+\texttt{mibirth014001\_nz} & 14 & Mask and crop generated \\
+\texttt{fetus17\_nz} & 10 & Mask and crop generated \\
+\texttt{fetus6\_nz} & 19 & No brain detected \\
+\texttt{fetus17\_nz} & 1 & Mask and crop generated \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{4pt}
+\caption{Exploratory custom 3D U-Net overlap measurements with incompletely verified subject-to-reference-mask matching.}
+\label{tab:historical_unet_overlap}
+\begin{tabular}{lrr}
+\toprule
+Dynamic & Dice & \ThesisAbbr{IoU} \\
+\midrule
+\texttt{dyn10} & 0.7708 & 0.6271 \\
+\texttt{dyn14} & 0.7183 & 0.5604 \\
+\texttt{dyn19} & 0.3379 & 0.2033 \\
+\texttt{dyn1} & 0.7527 & 0.6034 \\
+\midrule
+Reported mean & 0.6449 & 0.4986 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{4pt}
+\caption{Historical Random Forest metrics over four development records, not independent held-out predictions.}
+\label{tab:historical_rf_metrics}
+\begin{tabular}{lr}
+\toprule
+Metric & Value \\
+\midrule
+Accuracy & 0.750 \\
+Precision & 1.000 \\
+Recall & 0.500 \\
+F1-score & 0.667 \\
+\ThesisAbbr{ROC-AUC} & 0.750 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.86\textwidth]{images/02_partition_metrics.png}
+\caption{Accuracy, Artifact precision, recall and F1-score computed retrospectively from the 600 recorded ResNet predictions divided according to the training script's reconstructed 480/120 dynamic-level partition. Subject-level independence and exact checkpoint exposure are not verified; these are not independently held-out test results.}
+\label{fig:results_3d_reconstructed_partition_metrics}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.70\textwidth]{images/01_confusion_matrix.png}
+\caption{Confusion matrix for all 600 dynamics in the recovered 3D ResNet prediction export (469 true Good, 39 false Artifact, no missed Artifact, and 92 correctly predicted Artifact dynamics). The export includes records matching the reconstructed training and validation partitions; these are not independent test predictions.}
+\label{fig:results_3d_resnet_export_confusion_plot}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.84\textwidth]{images/05_probability_distribution.png}
+\caption{Distribution of exported 3D ResNet Artifact probabilities by recorded dynamic-level quality label, with the classification threshold at 0.5. The 600 recorded dynamics include reconstructed training and validation records, and the score distributions should not be interpreted as calibration or generalization on unseen fetuses.}
+\label{fig:results_3d_resnet_probability_distribution}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{4pt}
+\caption{Relationship between predicted-crop availability and low segmentation overlap in the 1,529-slice test population. The low-Dice groups are subdivisions of the total, not additional observations.}
+\label{tab:roi_low_dice}
+\begin{tabular}{lr}
+\toprule
+Outcome & Slices \\
+\midrule
+Predicted crop successfully generated & 1,499 \\
+Predicted crop unavailable (empty mask) & 30 \\
+Successful crop with Dice below 0.5 & 21 \\
+All test slices with Dice below 0.5 & 51 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{4pt}
+\caption{Selected validation-based dynamic-level operating configurations. The thresholds apply to aggregated dynamic-level scores, not individual slice scores.}
+\label{tab:results_threshold_configs}
+\begin{tabular}{lrrr}
+\toprule
+Policy & Aggregation & Probability threshold & Failure threshold \\
+\midrule
+Balanced & Median & 0.93 & 1 \\
+Recall-oriented & Top-five mean & 0.98 & 1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{4pt}
+\caption{Subjects and reference quality labels in the 71-dynamic matched 3D--2D evaluation cohort.}
+\label{tab:results_matched_subject_counts}
+\begin{tabular}{lrrr}
+\toprule
+Subject identifier & Good & Artifact & Total \\
+\midrule
+\texttt{fetus9\_nz} & 19 & 0 & 19 \\
+\texttt{fm0317\_nz} & 15 & 4 & 19 \\
+\texttt{mibirth013901\_nz} & 12 & 5 & 17 \\
+\texttt{mibirth014701\_nz} & 13 & 3 & 16 \\
+\midrule
+Total & 59 & 12 & 71 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{4pt}
+\caption{Agreement in correctness of the paired 3D and 2D decisions in the 71-dynamic cohort.}
+\label{tab:results_matched_correctness_agreement}
+\begin{tabular}{lr}
+\toprule
+Outcome & Dynamics \\
+\midrule
+Both correct & 52 \\
+Only 3D correct & 10 \\
+Only 2D correct & 9 \\
+Both incorrect & 0 \\
+\midrule
+Total & 71 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{4pt}
+\caption{Principal experimental results and their evaluation populations. Values with unresolved evaluation independence are not presented as held-out generalization estimates.}
+\label{tab:results_summary_overview}
+\begin{tabular}{p{0.28\textwidth}p{0.28\textwidth}p{0.30\textwidth}}
+\toprule
+Experiment & Principal observation & Population or limitation \\
+\midrule
+Custom 3D U-Net & Training Dice 0.9656 & Training only; no verified independent test \\
+3D ResNet & Accuracy 93.5\% & 600 exported dynamics; training overlap unresolved \\
+2D segmentation & Test Dice 0.8620 & 3,168 slices; brain localization \\
+Predicted crop availability & 98.2\% & 8,951 of 9,113 selected slices; technical availability only \\
+Oracle 2D classification & Artifact recall 26.2\% & 1,529 test slices; inherited labels \\
+Predicted 2D classification & Artifact recall 23.5\% & 1,499 usable test slices; inherited labels \\
+Balanced failure-aware \ThesisAbbr{QC} & Artifact recall 66.7\% & 88 test dynamics; missing-crop signal included \\
+Matched 3D versus 2D & Accuracy 87.3\% vs.\ 85.9\% & 71 dynamics; 3D evaluation exposure unresolved \\
+2D successful-slice timing & 5.239\,ms/slice & Reported offline stage benchmark \\
+\bottomrule
+\end{tabular}
+\end{table}
+\clearpage

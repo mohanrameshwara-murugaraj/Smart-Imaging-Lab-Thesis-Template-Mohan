@@ -1,106 +1,18 @@
 \chapter{Results}
-
-\section{Experimental Dataset Characteristics}
 \label{sec:results_evaluation_framework}
-
-The experimental evaluation used several populations derived from the available fetal diffusion magnetic resonance imaging (\ThesisAbbr{dMRI}) data. These populations differed in their prediction units, inclusion criteria, quality annotations, and experimental partitions. The preliminary and developed 3D approaches operated on complete diffusion dynamics, whereas the 2D approach processed individual image slices, requiring distinct populations for segmentation, artifact classification, cropping, and dynamic-level decisions. This section reports the observed dataset composition and evaluation denominators without treating the different populations as interchangeable. In practical terms, the annotation inventory counts quality labels, the volumetric inventories count prepared image entries, and the slice-wise inventories count individual images. Segmentation includes background-only images, classification restricts the population to brain-containing selected slices, and predicted crop failures further reduce the available classifier inputs. These are task-specific populations, not a single continuous filtering chain with verified record-by-record correspondence.
-
-\subsection{Dataset Composition and Quality-Label Distribution}
 \label{subsec:results_annotations}
-
-The source quality-annotation inventory comprised 38 case--sequence records, with 22 dynamic annotation positions per record. The resulting 836 entries were categorized as Good (0), Artifact (1), or Uncertain ($-1$). Table~\ref{tab:original_dynamic_annotation_counts} presents their distribution.
-
-Good-quality entries predominated, while Artifact represented a minority of annotations. Exclusion of 66 Uncertain entries left 770 known-label annotation entries potentially eligible for binary artifact-classification targets. This label count does not independently establish the availability of 770 matched \ThesisAbbr{MRI} volumes and brain masks, since later experiments additionally required usable image files, mask correspondence, and task-specific eligibility.
-
-The original labels were assigned to complete diffusion dynamics rather than individual slices. The 2D classification targets were consequently inherited from the parent dynamics, constituting weak slice-level labels. Such labels quantify agreement with acquisition-quality annotations, not independently verified visible artifacts in each individual slice. The imbalance of the available labels provides context for the class-sensitive classification results reported later in this chapter.
-
-\subsection{Training, Validation, and Test Populations}
 \label{subsec:results_dataset_splits}
-
-\paragraph{Three-dimensional experimental populations.}
-The preliminary custom 3D U-Net experiment used 770 prepared image--mask entries, partitioned into 616 training and 154 test entries. The later nnU-Net segmentation experiment used a separate allocation of 600 training and 170 test entries from a prepared 770-entry dataset. The nnU-Net manifest represented 35 subject identifiers, with some subjects present in both partitions. Thus, its test allocation was not independent at the subject level.
-
-The recovered downstream 3D ResNet classifier dataset contained 600 dynamic-level records from 35 subjects: 508 Good and 92 Artifact. An export of 600 classification predictions was recovered, but the relationship between these observations and executed classifier training and checkpoint selection was not completely established. The export is therefore described as a recovered prediction population rather than an independently verified held-out test set.
-
-\paragraph{Two-dimensional segmentation population.}
-The developed 2D framework used a recorded subject-level allocation of 24 groups: 16 for training, four for validation, and four for testing. The segmentation population included both brain-present and background-only slices. Table~\ref{tab:method_2d_segmentation_inventory} summarizes the prepared inventories.
-
-The segmentation test population consequently included 3,168 slices from four held-out subjects, comprising 1,902 images with reference fetal-brain foreground and 1,266 images without reference foreground. This distinction is important when interpreting segmentation overlap and empty-mask outcomes.
-
-\paragraph{Two-dimensional artifact-classification population.}
-The classification dataset applied additional brain-content and slice-index selection, resulting in 9,113 selected slices from the 24 subject groups. Table~\ref{tab:method_2d_classification_inventory} gives the recorded class composition and subject allocations.
-
-The proportion of Artifact-labelled slices was approximately 17.8\% in training, 6.7\% in validation, and 17.7\% in testing. These differing prevalences are relevant when interpreting precision, F1-score, average precision, and other prevalence-sensitive measures. For example, at the same sensitivity and specificity, a lower Artifact prevalence can reduce the fraction of Artifact flags that are correct. The recovered classification metadata confirmed disjoint subject identifiers across the three partitions, although the original split-generation procedure and complete identifier mapping were not independently verified in every historical record.
-
-The full 2D segmentation test population of 3,168 slices and the restricted classification test population of 1,529 slices therefore describe different denominators and were not used interchangeably.
-
-\subsection{Evaluation Cohorts and Experimental Comparability}
 \label{subsec:results_evaluation_cohorts}
 
-Different evaluation cohorts were available for segmentation, classifier-only analysis, cropping reliability, dynamic-level decisions, and matched 3D--2D comparison. Table~\ref{tab:results_cohorts} summarizes their principal sizes and observation units.
+The results follow the experimental progression described in Chapter~\ref{sec:mri-dataset-ground-truth}: preliminary volumetric experiments, developed volumetric and slice-wise pipelines, dynamic-level decisions, and computational evaluation. Evaluation populations are specified with each result; their composition and partitioning are reported in Section~\ref{sec:data-preparation}. Slice-level quality targets are inherited from parent dynamics rather than independently annotated visible artifacts.
 
-\begin{table}[htbp]
-\centering
-\caption{Principal experimental datasets and evaluation populations. Numbers refer to distinct analysis units and are not pooled across experiments.}
-\label{tab:results_cohorts}
-\begin{tabular}{p{0.56\textwidth}rl}
-\hline
-Evaluation component & Population & Unit \\
-\hline
-Preliminary custom 3D U-Net test allocation & 154 & Volume entry \\
-nnU-Net segmentation test allocation & 170 & Volume entry \\
-Recovered 3D ResNet prediction export & 600 & Dynamic \\
-2D segmentation test & 3,168 & Slice \\
-2D classification test & 1,529 & Slice \\
-Matched oracle/predicted classification & 1,499 & Slice \\
-Dynamic-level threshold validation & 86 & Dynamic \\
-2D dynamic-level test evaluation & 88 & Dynamic \\
-Matched 3D versus 2D comparison & 71 & Dynamic \\
-\hline
-\end{tabular}
-\end{table}
-
-\paragraph{Segmentation and slice-classification cohorts.}
-The MobileNetV3-U-Net test evaluation included 3,168 segmentation slices, with additional brain-present and label-defined subgroup analyses. The oracle-crop classifier had usable reference-mask crops for all 1,529 selected classification test slices. Predicted segmentation yielded usable crops for 1,499 of those observations; the remaining 30 had no valid predicted crop. The common 1,499-slice population supported a matched comparison of the separately trained oracle and predicted-crop classifier variants. Since model parameters differed between variants, any performance difference cannot be attributed solely to the crop source.
-
-\paragraph{Dynamic-level evaluation cohorts.}
-A retrospective 2D dynamic-level test evaluation contained 88 dynamics from four held-out subjects: 70 Good and 18 Artifact. A separate validation-based aggregation search comprised 86 dynamics, including 80 Good and six Artifact observations. These populations were not pooled and were distinguished from the slice-based test datasets.
-
-\paragraph{Matched 3D--2D cohort.}
-A direct comparison used 71 dynamics from four subjects with recorded quality decisions from both pipelines: 59 Good and 12 Artifact. Evaluating the same dynamic identities avoided differences arising solely from sample composition. However, the training exposure of the 3D classifier to these dynamics could not be conclusively excluded, and the original provenance of some comparison artifacts remains uncertain. The matched results were therefore interpreted as an exploratory comparison of recorded predictions rather than proof of independent-subject generalization.
-
-\paragraph{Interpretation of comparability.}
-Segmentation overlap, slice classification, and dynamic-level quality assessment differed in their targets, prediction units, and denominators. Further, slices within a dynamic and multiple dynamics from one fetus were not independent biological observations. The 2D subject-separated experiment and the earlier volume-entry-based 3D evaluations therefore supported different degrees of generalization inference. Subsequent results retain the population size, target provenance, and independence limitations relevant to each comparison.
-
-\section{Preliminary 3D Experimental Results}
+\section{Preliminary Experimental Results}
 \label{sec:results_3d_segmentation}
 
-The preliminary experimental phase combined custom 3D U-Net fetal-brain segmentation, segmentation-guided volumetric cropping, handcrafted feature extraction, and Random Forest artifact classification. The recovered measurements characterize training, a small inference inspection, and exploratory classification rather than independently validated model performance. The documented limitations included incomplete subject independence, empty predicted masks, and erroneous correspondence between cropped \ThesisAbbr{MRI} inputs and quality annotations.
-
-\subsection{Custom 3D U-Net Segmentation Results}
+\subsection{Custom 3D U-Net Segmentation}
 \label{subsec:historical_3d_segmentation}
 
-The custom 3D U-Net used 770 prepared \ThesisAbbr{MRI}--mask pairs, divided randomly at the volume-entry level into 616 training and 154 test entries. Its recorded training history comprised 25 epochs. Table~\ref{tab:historical_unet_training} summarizes the available checkpoint measurements.
-
-\begin{table}[htbp]
-\centering
-\caption{Selected historical custom 3D U-Net training checkpoints. Values are training metrics and do not establish independent test performance.}
-\label{tab:historical_unet_training}
-\begin{tabular}{rrr}
-\hline
-Epoch & Training loss & Training Dice \\
-\hline
-1 & 0.6177 & 0.7825 \\
-5 & 0.1192 & 0.9334 \\
-10 & 0.0650 & 0.9444 \\
-15 & 0.0550 & 0.9490 \\
-20 & 0.0415 & 0.9607 \\
-25 & 0.0361 & 0.9656 \\
-\hline
-\end{tabular}
-\end{table}
-
-Training Dice increased from 0.7825 to 0.9656 while loss decreased from 0.6177 to 0.0361. Increasing Dice indicates greater spatial agreement between predicted and reference brain regions in the training population, while decreasing loss indicates improvement according to the training objective. Figure~\ref{fig:results_historical_3d_training_curves} shows the recovered epoch-wise histories.
+Over 25 recorded epochs, training Dice increased from 0.7825 to 0.9656 and training loss decreased from 0.6177 to 0.0361 (Figure~\ref{fig:results_historical_3d_training_curves}). These measurements characterize optimization on the training partition; a verified independent test evaluation was unavailable.
 
 \begin{figure}[htbp]
 \centering
@@ -110,54 +22,10 @@ Training Dice increased from 0.7825 to 0.9656 while loss decreased from 0.6177 t
 \caption{Recovered training loss (left) and training Dice (right) across 25 epochs of the preliminary custom 3D U-Net. Both curves describe the training partition only; neither establishes validation convergence or held-out segmentation quality.}
 \label{fig:results_historical_3d_training_curves}
 \end{figure}
- Improvement was strongest in the initial epochs and then progressed more gradually. No complete executed validation history or independently selected best-validation checkpoint was established. Thus, the final training Dice cannot be interpreted as held-out segmentation performance. The historical training objective also included Dice calculated after hard thresholding, meaning that the \ThesisAbbr{BCE} component provided the effective differentiable optimization signal, as explained in Section~\ref{subsec:initial_3d_unet}.
 
-\paragraph{Limited inference inspection.}
-A five-volume inspection produced nonempty predicted masks and brain crops for three volumes; the remaining two yielded no brain foreground. Table~\ref{tab:historical_unet_crop_inspection} lists the recorded cases.
+In a five-volume inference inspection, three volumes yielded brain masks and crops, whereas two produced empty predicted masks. The observed three-of-five success rate describes this limited inspection only. Additional historical overlap calculations used incompletely verified subject-to-mask correspondence and are retained as supplementary records rather than valid test metrics (Table~\ref{tab:historical_unet_overlap}).
 
-\begin{table}[htbp]
-\centering
-\caption{Exploratory custom 3D U-Net mask and crop availability among five inspected volumes.}
-\label{tab:historical_unet_crop_inspection}
-\begin{tabular}{llp{0.32\textwidth}}
-\hline
-Subject identifier & Dynamic & Result \\
-\hline
-\texttt{mibirth013801\_nz} & 19 & No brain detected \\
-\texttt{mibirth014001\_nz} & 14 & Mask and crop generated \\
-\texttt{fetus17\_nz} & 10 & Mask and crop generated \\
-\texttt{fetus6\_nz} & 19 & No brain detected \\
-\texttt{fetus17\_nz} & 1 & Mask and crop generated \\
-\hline
-\end{tabular}
-\end{table}
-
-The observed three-of-five (60\%) crop success rate pertains only to this small inspection and is not an estimate of dataset-wide segmentation reliability. The two empty-mask cases demonstrate failure of the normal segmentation-to-crop pathway. Thus, high training overlap did not guarantee successful localization and provision of a classifier input in the inspected volumes.
-
-\paragraph{Exploratory overlap measurements.}
-An additional historical notebook evaluation recorded four Dice/\ThesisAbbr{IoU} pairs (Table~\ref{tab:historical_unet_overlap}).
-
-\begin{table}[htbp]
-\centering
-\caption{Exploratory custom 3D U-Net overlap measurements with incompletely verified subject-to-reference-mask matching.}
-\label{tab:historical_unet_overlap}
-\begin{tabular}{lrr}
-\hline
-Dynamic & Dice & \ThesisAbbr{IoU} \\
-\hline
-\texttt{dyn10} & 0.7708 & 0.6271 \\
-\texttt{dyn14} & 0.7183 & 0.5604 \\
-\texttt{dyn19} & 0.3379 & 0.2033 \\
-\texttt{dyn1} & 0.7527 & 0.6034 \\
-\hline
-Reported mean & 0.6449 & 0.4986 \\
-\hline
-\end{tabular}
-\end{table}
-
-The archived evaluation retrieved reference masks using incomplete subject-specific linkage; dynamic numbers alone were insufficient to establish correct prediction--reference correspondence. These scores were therefore retained as historical observations, not accepted as valid held-out segmentation results. Their exact relationship to the separate five-volume inference inspection was not conclusively established.
-
-A subsequent recovery of the original \ThesisAbbr{MRI}, reference masks, predicted masks and saved crops verified correspondence for three historical examples by matching the volume geometry and reproducing the stored crops. Figure~\ref{fig:results_preliminary_3d_verified} shows the highest- and lowest-Dice examples among these three recovered cases. Their corrected volume Dice values were 0.9909 and 0.9760, respectively, with \ThesisAbbr{IoU} values of 0.9820 and 0.9531. Both demonstrate substantial overlap; neither is an example of segmentation failure. These selected observations do not replace the missing independent test evaluation or validate the earlier aggregate overlap values.
+Recovery of original images, reference masks, predictions and saved crops subsequently established correspondence for three selected cases. Figure~\ref{fig:results_preliminary_3d_verified} illustrates the highest- and lowest-Dice examples among these cases, with volume Dice values of 0.9909 and 0.9760 and corresponding \ThesisAbbr{IoU} values of 0.9820 and 0.9531. Both examples show substantial overlap and do not represent segmentation failures. The selected examples do not establish population-wide performance.
 
 \begin{figure}[htbp]
 \centering
@@ -165,63 +33,20 @@ A subsequent recovery of the original \ThesisAbbr{MRI}, reference masks, predict
 \caption{Selected historical custom 3D U-Net outputs with verified \ThesisAbbr{MRI}--mask and saved-crop correspondence. Each row shows the original \ThesisAbbr{MRI}, reference contour (green), predicted contour (orange), and extracted brain \ThesisAbbr{ROI}. The displayed Dice and \ThesisAbbr{IoU} values refer to complete volumes, not the illustrated slices. The examples represent the extrema among three recovered cases and do not establish independent test performance.}
 \label{fig:results_preliminary_3d_verified}
 \end{figure}
-\FloatBarrier
 
-\subsection{Handcrafted Feature and Random Forest Experiments}
+\subsection{Handcrafted Feature Classification}
 \label{subsec:historical_rf_results}
-
-The exploratory classification approach extracted five descriptors from nonempty brain-centered intensity crops: mean positive intensity, positive-voxel standard deviation, rectangular crop volume, positive-intensity voxel count, and a stabilized mean-to-standard-deviation ratio identified as \texttt{uniformity} in the implementation. The resulting feature table contained four records and eight columns: the five numerical descriptors, quality label, subject identifier, and dynamic identifier.
-
-The source notebook joined crops to quality annotations by dynamic number alone and selected the first matching annotation without reliably checking the subject or case. Different subjects could share a dynamic number, so the resulting binary targets were not verified as correctly matched to their \ThesisAbbr{MRI} inputs. This defect invalidated any generalization claim based on the recorded classifier metrics.
-
-\paragraph{One-record held-out evaluation.}
-The Random Forest used 200 trees, maximum depth ten, balanced class weights, and seed 42. Three records were used for fitting and one withheld for evaluation. The sole withheld observation was labelled Artifact but predicted Good, giving one false negative and reported accuracy, precision, recall, and F1-score of 0.0. A single observation with unreliable annotation linkage cannot support an estimate of generalization performance.
-
-\paragraph{Four-record development-set evaluation.}
-A separate notebook cell evaluated predictions over all four feature records, including fitted training observations. The recorded metrics were those shown in Table~\ref{tab:historical_rf_metrics}.
-
-\begin{table}[htbp]
-\centering
-\caption{Historical Random Forest metrics over four development records, not independent held-out predictions.}
-\label{tab:historical_rf_metrics}
-\begin{tabular}{lr}
-\hline
-Metric & Value \\
-\hline
-Accuracy & 0.750 \\
-Precision & 1.000 \\
-Recall & 0.500 \\
-F1-score & 0.667 \\
-\ThesisAbbr{ROC-AUC} & 0.750 \\
-\hline
-\end{tabular}
-\end{table}
-
-The four-record results differ from the one-record result because the evaluation populations differ. The reported \ThesisAbbr{ROC-AUC} used binary predicted labels rather than continuous artifact scores and therefore was not a conventional probability-score ranking analysis. Because the predictions included development observations and the labels lacked reliable subject correspondence, neither metric set was retained as a valid comparison benchmark.
-
-\paragraph{Additional exploratory grouping.}
-An exploratory pathology grouping for \texttt{large HC} recorded a mean predicted binary value of 0.25. Such an average describes the fraction of positive binary predictions, not a calibrated artifact probability. With only four unreliable records, the grouping did not support any conclusion about pathology and artifact occurrence.
-
-\subsection{Findings from Preliminary Model Development}
 \label{subsec:historical_3d_findings}
 
-The preliminary experiments established a functioning segmentation--crop--feature--classification workflow but did not demonstrate validated artifact-detection performance. The custom U-Net achieved training Dice 0.9656, yet did not have independently verified validation or test performance. In the limited five-volume inspection, two empty masks prevented cropping; additional overlap calculations were affected by incomplete subject--reference matching.
+The exploratory feature-based experiment produced four linked records. The single withheld observation was labelled Artifact but predicted Good; the four-record development evaluation yielded 75.0\% accuracy and 50.0\% recall (Table~\ref{tab:historical_rf_metrics}). Because the annotation join did not reliably distinguish subjects, neither evaluation provides a valid classification benchmark. The exploratory pathology grouping was likewise inconclusive. The preliminary experiments demonstrated the processing workflow but motivated the subsequent use of systematic brain localization and learned spatial features.
 
-The feature extractor summarized global image intensity and crop dimensions without directly encoding localized spatial artifact patterns. The Random Forest experiment contained only four records and used an incorrect crop-to-quality-label join, making its apparent classification scores unsuitable for generalization claims.
-
-These observations motivated adoption of nnU-Net v2 brain localization and a 3D residual classifier capable of learning spatial image representations. The transition addressed the need for a more systematic localization workflow and learned spatial features rather than global handcrafted descriptors. This was a development decision, not statistically verified superiority over the preliminary segmentation model or the invalid Random Forest benchmark. Results from the developed volumetric pipeline follow in Section 5.3.
-
-\section{Developed 3D Pipeline Results}
+\section{Volumetric Pipeline Results}
 \label{sec:results_3d_pipeline}
 
-The developed volumetric framework combined nnU-Net v2 brain segmentation, segmentation-guided brain-centered cropping, and a custom 3D ResNet classifier. The recovered evidence included nnU-Net dataset configuration, classifier training code, and a 600-dynamic export containing artifact probabilities and quality predictions. Classification outcomes could be reconstructed, whereas independent segmentation test results and the provenance of the exported classifier predictions could not be fully verified.
-
-\subsection{nnU-Net Segmentation Evaluation}
+\subsection{nnU-Net v2 Segmentation}
 \label{subsec:nnunet_segmentation_evaluation}
 
-The nnU-Net v2 segmentation dataset contained 770 volumetric entries, allocated as 600 training and 170 test entries from 35 subjects. Some subject identities occurred in both partitions. The recorded model used a 3D full-resolution configuration with target voxel spacing of $3\times3\times3$\,mm$^3$, patch size $40\times160\times160$, and inference from fold 0.
-
-Predicted brain masks were used for subsequent volumetric cropping. The downstream classifier export provided 600 eligible input records, but their availability does not measure nnU-Net segmentation overlap or demonstrate that every candidate dynamic was processed successfully. Complete cohort-wide matched prediction, reference-mask, and test-metric records were not recovered. A separate recovered fold-0 training log documents five completed epochs on 480 training and 120 validation volume entries, with a reported mean validation Dice of 0.9404 from a subsequent validation procedure. The 600/170 allocation mentioned above and this 480/120 training/validation partition refer to different recorded partitions and should not be combined into a single independent test design. Neither split establishes independence at the fetus level. Figure~\ref{fig:results_nnunet_3d_training_progress} presents the logged training progress; the reported validation Dice does not replace an independent test evaluation. The internal pseudo Dice shown in the training-progress figure is a monitoring quantity during optimization and should not be equated with the mean Dice reported by the subsequent validation procedure.
+The recovered fold-0 training log covered five epochs and a subsequent validation procedure reported mean Dice of 0.9404. Figure~\ref{fig:results_nnunet_3d_training_progress} shows the recorded optimization progress. Internal pseudo Dice is distinct from the subsequent validation measurement. The volume-entry partitions contained overlapping subjects, and complete matched test masks and metrics were unavailable; an independent-subject segmentation score cannot therefore be established.
 
 \begin{figure}[htbp]
 \centering
@@ -230,9 +55,7 @@ Predicted brain masks were used for subsequent volumetric cropping. The downstre
 \label{fig:results_nnunet_3d_training_progress}
 \end{figure}
 
-Thus, nnU-Net test Dice, \ThesisAbbr{IoU}, sensitivity, specificity, and their per-volume distributions cannot be reported. The observed subject overlap in the dataset partition also prevents claims of independent-subject test performance.
-
-Figure~\ref{fig:results_nnunet_roi} illustrates a recovered example from the prepared training allocation, showing the original volume, reference and predicted brain contours, and saved \ThesisAbbr{ROI} in two orthogonal voxel-array planes. The saved crop was reproduced from a recovered predicted mask; this illustration is not an independent test result.
+Figure~\ref{fig:results_nnunet_roi} shows a recovered example from the training allocation, in which the saved crop was reproduced using the predicted mask. The two orthogonal views illustrate localization and brain-region extraction rather than independent test performance.
 
 \begin{figure}[htbp]
 \centering
@@ -240,77 +63,38 @@ Figure~\ref{fig:results_nnunet_roi} illustrates a recovered example from the pre
 \caption{Qualitative example of the developed nnU-Net v2 volumetric segmentation and \ThesisAbbr{ROI} extraction. Two orthogonal voxel-array views show the \ThesisAbbr{MRI}, reference contour (green), predicted contour (yellow), projected crop bounding box (dashed cyan), and extracted \ThesisAbbr{ROI}. The crop is enlarged for display. This selected example originates from the training allocation and does not establish cohort-wide segmentation accuracy or physical-space crop registration.}
 \label{fig:results_nnunet_roi}
 \end{figure}
-\FloatBarrier
 
-\subsection{3D ResNet Training and Classification Results}
+\subsection{3D ResNet Artifact Classification}
 \label{subsec:results_3d_model_selection}
 \label{sec:results_3d_classification}
-
-The recovered classifier population comprised 600 brain-centered volumetric records from 35 subjects, with 508 Good and 92 Artifact annotations (15.3\% Artifact). The recorded training implementation specified 40 epochs, class-weighted sampling, focal loss, and checkpoint selection by Artifact-class F1-score. The stratified dynamic-level partition did not explicitly group subjects, allowing dynamics from one fetus to occur in different partitions.
-
-The complete executed training history, selected checkpoint epoch, and correspondence of the exported predictions with the data used to train and select that checkpoint were not established. A reliable training-convergence plot or independent validation score therefore could not be reconstructed. Earlier presentations described approximately 94\% volumetric classification accuracy, but shared checkpoint identity and evaluation population with the available export were not verified.
-
-The archived 600-prediction export was additionally partitioned retrospectively using the stratified 80/20 split specified in the recovered training script (seed 42). This assigns 480 dynamics to the reconstructed training partition and 120 to the reconstructed validation partition. Accuracy against the recorded labels was 93.33\% (448/480) and 94.17\% (113/120), respectively. Figure~\ref{fig:results_3d_reconstructed_partition_metrics} displays the associated classification metrics. These are \emph{post hoc} summaries of the saved predictions, not independently documented epoch-specific training/validation results or an unseen-subject evaluation. Matching the reconstructed split does not prove that the historical checkpoint was selected using precisely that frozen partition. Unlike epoch-wise learning curves, these summaries do not show how performance changed during training and cannot establish convergence, the onset of overfitting, or performance at original checkpoint selection.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.86\textwidth]{images/02_partition_metrics.png}
-\caption{Accuracy, Artifact precision, recall and F1-score computed retrospectively from the 600 recorded ResNet predictions divided according to the training script's reconstructed 480/120 dynamic-level partition. Subject-level independence and exact checkpoint exposure are not verified; these are not independently held-out test results.}
-\label{fig:results_3d_reconstructed_partition_metrics}
-\end{figure}
-
-
-\subsection{Dynamic-Level Classification Performance}
 \label{subsec:results_3d_classification_metrics}
+\label{subsec:results_3d_classification_errors}
+\label{subsec:results_3d_pipeline_completion}
 
-The exported predictions could be matched to the recorded dynamic-quality labels. Among 508 Good-labelled dynamics, 469 were predicted Good and 39 Artifact. All 92 Artifact-labelled dynamics were predicted Artifact. Table~\ref{tab:3d_resnet_full_export_confusion} gives the reconstructed confusion matrix.
+The historical prediction export contained 600 dynamics from 35 subjects, including 508 Good and 92 Artifact. Table~\ref{tab:3d_resnet_full_export_metrics} reports the reconstructed outcomes. The classifier correctly flagged all 92 Artifact-labelled dynamics and generated 39 false positives. Accuracy exceeded the always-Good baseline of 84.7\% by 8.8 percentage points. These are descriptive export results, not independently verified test performance, because checkpoint-specific training exposure remains unresolved.
 
 \begin{table}[htbp]
 \centering
-\caption{Recorded 3D ResNet prediction outcomes for all 600 exported dynamics; independence from model development is unverified.}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.1}
+\caption{Classification outcomes of the 600-dynamic historical ResNet export; training exposure is unresolved.}
 \label{tab:3d_resnet_full_export_confusion}
-\begin{tabular}{lrrr}
-\hline
-Reference & Predicted Good & Predicted Artifact & Total \\
-\hline
-Good & 469 & 39 & 508 \\
-Artifact & 0 & 92 & 92 \\
-\hline
-Total & 469 & 131 & 600 \\
-\hline
-\end{tabular}
-\end{table}
-
-The confusion matrix contained $TN=469$, $FP=39$, $FN=0$, and $TP=92$. Accordingly, accuracy was 93.5\%, Artifact sensitivity 100.0\%, specificity 92.3\%, Artifact precision 70.2\%, and Artifact F1-score 82.5\% (Table~\ref{tab:3d_resnet_full_export_metrics}).
-
-\begin{table}[htbp]
-\centering
-\caption{Classification metrics reconstructed from the complete 3D ResNet prediction export, not verified as independent test estimates.}
 \label{tab:3d_resnet_full_export_metrics}
 \begin{tabular}{lr}
-\hline
-Metric & Recorded-export result \\
-\hline
-Dynamics & 600 \\
+\toprule
+Metric & Recorded result \\
+\midrule
+TN / FP & 469 / 39 \\
+FN / TP & 0 / 92 \\
 Accuracy & 93.5\% \\
 Artifact sensitivity & 100.0\% \\
 Specificity & 92.3\% \\
-Artifact precision & 70.2\% \\
-Artifact F1-score & 82.5\% \\
-\hline
+Precision & 70.2\% \\
+F1-score & 82.5\% \\
+\bottomrule
 \end{tabular}
 \end{table}
-
-For context, a majority-class baseline assigning every dynamic to the Good class would correctly classify 508 of the 600 exported observations, corresponding to an accuracy of 84.7\%. The recorded ResNet accuracy of 93.5\% exceeded this baseline by approximately 8.8 percentage points, while identifying all 92 Artifact-labelled dynamics in the export. The 100\% Artifact sensitivity applies only to the stored prediction population and does not establish performance on independently held-out subjects. The corresponding visualization is shown in Figure~\ref{fig:results_3d_resnet_export_confusion_plot}.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.70\textwidth]{images/01_confusion_matrix.png}
-\caption{Confusion matrix for all 600 dynamics in the recovered 3D ResNet prediction export (469 true Good, 39 false Artifact, no missed Artifact, and 92 correctly predicted Artifact dynamics). The export includes records matching the reconstructed training and validation partitions; these are not independent test predictions.}
-\label{fig:results_3d_resnet_export_confusion_plot}
-\end{figure}
- Because the export does not establish each observation's training exposure or an independent test partition, these metrics cannot be interpreted as generalization to unseen fetuses. A separate 71-dynamic matched 3D--2D comparison is reported in Section~\ref{sec:results_3d_vs_2d}.
-Figure~\ref{fig:results_3d_resnet_export_roc_pr} supplements the thresholded confusion matrix by showing the probability-score ranking behaviour in the same recorded population.
 
 \begin{figure}[htbp]
 \centering
@@ -321,80 +105,19 @@ Figure~\ref{fig:results_3d_resnet_export_roc_pr} supplements the thresholded con
 \label{fig:results_3d_resnet_export_roc_pr}
 \end{figure}
 
+The ranking curves in Figure~\ref{fig:results_3d_resnet_export_roc_pr} complement the threshold-dependent results. Retrospective partitioning of the export yielded accuracies of 93.33\% (448/480) and 94.17\% (113/120) for the reconstructed training and validation allocations, respectively; the supplementary plot is not an epoch-wise learning curve. The complete executed training history was unavailable.
 
-\subsection{Classification Errors and Failure Cases}
-\label{subsec:results_3d_classification_errors}
+Of the 131 Artifact flags, 39 (29.8\%) disagreed with the reference labels. Verified image--mask--crop correspondence was unavailable for these errors, preventing attribution to a specific artifact or localization defect. The export contains available classifier inputs only; a candidate-to-prediction completion rate cannot be reconstructed.
 
-The export contained 39 classification errors, all false-positive Artifact decisions for Good-labelled dynamics. No false-negative Artifact decision was present. Of the 131 recorded Artifact predictions, 92 agreed with Artifact annotations and 39 were associated with Good-labelled dynamics. Thus, approximately 29.8\% of the Artifact flags were false positives relative to the reference labels. In a quality-control application, these flags could lead to unnecessary image review or reacquisition requests if acted upon directly; such consequences were not measured in the offline evaluation. The false-positive scores included both borderline and higher Artifact scores, and the errors affected multiple subjects and dynamics rather than a single recorded case. A high score should not be equated with a calibrated probability of artifact occurrence without separate calibration evidence. Figure~\ref{fig:results_3d_resnet_probability_distribution} visualizes the score distributions by recorded class.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.84\textwidth]{images/05_probability_distribution.png}
-\caption{Distribution of exported 3D ResNet Artifact probabilities by recorded dynamic-level quality label, with the classification threshold at 0.5. The 600 recorded dynamics include reconstructed training and validation records, and the score distributions should not be interpreted as calibration or generalization on unseen fetuses.}
-\label{fig:results_3d_resnet_probability_distribution}
-\end{figure}
-
-
-The export did not provide a verified case-by-case linkage between errors and the corresponding original \ThesisAbbr{MRI}, final nnU-Net mask, and brain crop. These predictions therefore cannot be assigned conclusively to image motion, signal intensity, segmentation inaccuracies, or other particular causes.
-
-An empty predicted mask could prevent normal crop generation, but no complete candidate-to-crop-to-classification log was available for the developed nnU-Net pipeline. The two unsuccessful localizations described in Section~\ref{subsec:historical_3d_segmentation} were from the earlier custom 3D U-Net and do not quantify nnU-Net failures. The possibility of subject overlap in classifier training and evaluation additionally limits interpretation of the exported error rates.
-
-\subsection{End-to-End 3D Processing Results}
-\label{subsec:results_3d_pipeline_completion}
-
-The recovered implementation linked nnU-Net inference, brain-centered volume extraction, intensity normalization, and 3D ResNet quality classification. The 600 exported classifier records demonstrate that prepared downstream inputs could receive binary quality decisions.
-
-The export, however, contains only available classifier records, not every originally considered acquisition. An end-to-end completion rate would require a unified accounting of candidate dynamics, missing images, empty segmentations, failed crops, and successful classifications. Such a record was not recovered. Therefore, 600 available predictions do not represent a verified 100\% pipeline completion rate, and the 93.5\% exported classification accuracy cannot be interpreted as full-pipeline accuracy.
-
-Furthermore, the volumetric design required a complete dynamic before segmentation and classification. The separate offline acquisition-workflow simulation and its operational observations are presented in Section~\ref{sec:results_3d_end_to_end}.
-
-\section{3D Acquisition-Workflow Simulation}
-\label{sec:results_3d_end_to_end}
-
-An offline acquisition-workflow simulation investigated automated analysis of newly available diffusion \ThesisAbbr{MRI} volumes using nnU-Net fetal-brain segmentation, volumetric region extraction, and 3D ResNet artifact classification. The evidence consisted of historical supervisor presentations, implementation descriptions, and processing-time reports. These records establish an offline demonstration, not prospective scanner-integrated quality control.
-
-\subsection{Offline Workflow Implementation}
-\label{subsec:results_3d_offline_simulation}
-
-The offline workflow demonstration used a folder-monitoring process to detect newly saved \ThesisAbbr{NIfTI} files and trigger loading, segmentation, brain-centered cropping, 3D classification, and prediction logging. Historical descriptions identified file arrival, processing start and end, and resulting quality category as intended log fields. A Streamlit upload-and-predict interface provided a separate interactive demonstration.
-
-Both interfaces accepted complete files already available for processing. Neither received data directly from the scanner during ongoing acquisition. Moreover, a complete execution-linked log covering every incoming file and every model-stage outcome was not recovered. The 600-record classifier prediction export described eligible downstream classifier records, not 600 independently verified folder-triggered workflow events.
-
-\subsection{Processing-Time Evaluation}
-\label{subsec:results_3d_workflow_timing}
-
-Historical development reports identified volumetric segmentation as a major contributor to processing time. One historical report described approximately 15--25 seconds per scan for an offline volumetric workflow; a separate full-volume report described approximately 17--20 seconds per volume. A prepared-crop classifier benchmark reported 5.901 milliseconds per volume for prepared-crop 3D ResNet classification, excluding nnU-Net segmentation and original brain cropping. Table~\ref{tab:results_3d_timing} preserves their different measurement scopes.
-
-The time difference illustrates why prepared-crop classifier inference cannot represent complete volumetric processing latency. Nevertheless, the historical reports did not establish identical hardware, model versions, input dimensions, or timing boundaries. Their values were not pooled into a final end-to-end estimate. A full event-level distribution would require consistent measurement from file availability through loading, segmentation, crop extraction, classification, and output logging, which was not recovered. Further computational analysis is presented in Section~\ref{sec:results_computational_performance}.
-
-\subsection{Operational Observations and Limitations}
-\label{subsec:results_3d_pipeline_failures}
-
-The workflow demonstrated automatic coordination of post-acquisition stages but required a complete volume before nnU-Net processing and final classification. It could not produce a prediction from an individual slice using the developed volumetric models.
-
-A usable brain mask was necessary for ordinary crop construction. Empty masks could prevent classification, while inaccurate nonempty masks could generate inappropriate crops. The complete failure frequency of the developed nnU-Net stage was not established. The two unsuccessful localizations during the preliminary custom U-Net inspection were from a separate model (Section~\ref{subsec:historical_3d_segmentation}).
-
-The exported 3D ResNet population contained 39 false-positive Artifact decisions and no false negatives, conditional on eligible prepared classifier inputs (Section~\ref{subsec:results_3d_classification_errors}). The available evidence did not link these errors with verified case-specific brain masks or crops, so their causes could not be conclusively attributed. The absence of a complete candidate-to-prediction processing log additionally prevented calculation of an end-to-end workflow completion rate.
-
-The offline folder watcher did not communicate with the scanner controller, interrupt active scanning, or perform automatic reacquisition. The observed segmentation cost and complete-volume dependency motivated the later slice-wise approach, whose results are reported in Section~\ref{sec:results_2d_segmentation}. The offline demonstration must not be described as prospective real-time scanner quality control.
-
-\section{Developed 2D Pipeline Results}
+\section{Slice-Wise Pipeline Results}
 \label{sec:results_2d_segmentation}
 
-The developed 2D pipeline combined MobileNetV3-Large U-Net fetal-brain segmentation and EfficientNet-B0 quality classification using brain-centered slice crops. The evaluations measure different targets: anatomical mask agreement for segmentation and agreement with dynamic-inherited quality labels for classification. The separately trained oracle and predicted-crop variants and their different available test populations must be distinguished. Detailed matched crop analysis is presented in Section~\ref{sec:results_roi_reliability}.
-
-\subsection{MobileNetV3-U-Net Training and Validation}
+\subsection{MobileNetV3-U-Net Segmentation}
 \label{subsec:results_2d_segmentation_training}
+\label{subsec:results_2d_segmentation_test}
+\label{subsec:results_2d_segmentation_subgroups}
 
-The MobileNetV3-U-Net segmentation experiment was recorded over 51 training epochs. The training history showed a progressive reduction in training loss and an increase in training Dice, while validation performance exhibited greater variation between epochs.
-
-During the first epoch, training Dice was 0.6612 and validation Dice was 0.0244. By epoch 5, these values had increased to 0.8829 and 0.8194, respectively. Improvements continued during subsequent training, although the validation Dice did not increase monotonically.
-
-The highest recorded validation Dice of 0.8749 was achieved at epoch 39, with a corresponding validation \ThesisAbbr{IoU} of 0.8471 and validation loss of 0.0918. At this epoch, training Dice was 0.9288. By the final recorded epoch, training Dice had increased slightly to 0.9303, whereas validation Dice was 0.8710. Further optimization on the training population did not produce a corresponding improvement in validation overlap. The epoch 39 checkpoint was therefore selected according to validation Dice rather than training Dice or the final epoch.
-
-Figure~\ref{fig:results_mobilenet_learning} presents the recovered training and validation histories across the 51 recorded epochs.
-
-The training and validation loss curves provide complementary evidence: declining training loss reflects improvement on the optimization objective, whereas fluctuating validation loss indicates that equivalent improvements were not consistently reproduced on the validation population. The relatively small difference between selected and final validation Dice does not by itself establish severe overfitting.
+The highest recorded validation Dice was 0.8749 at epoch 39 of 51, with validation \ThesisAbbr{IoU} of 0.8471 and loss of 0.0918. Training Dice at the selected epoch was 0.9288. At epoch 51, training Dice reached 0.9303 while validation Dice was 0.8710. Figure~\ref{fig:results_mobilenet_learning} illustrates the learning trajectories and selected checkpoint.
 
 \begin{figure}[htbp]
 \centering
@@ -411,67 +134,50 @@ The training and validation loss curves provide complementary evidence: declinin
 \caption{Recorded MobileNetV3-U-Net training and validation histories across 51 epochs. The dotted marker in (a) indicates epoch 39, at which the highest recorded validation Dice of 0.8749 was achieved. The loss curves in (b) illustrate the corresponding optimization trajectory.}
 \label{fig:results_mobilenet_learning}
 \end{figure}
-\FloatBarrier
 
-\subsection{Segmentation Performance on the Test Set}
-\label{subsec:results_2d_segmentation_test}
-
-The recorded segmentation test evaluation comprised 3,168 two-dimensional \ThesisAbbr{MRI} slices, including 1,902 slices containing reference fetal-brain regions and 1,266 slices without reference brain content.
-
-The test evaluation reported a Dice coefficient of 0.8620 and an intersection over union (\ThesisAbbr{IoU}) of 0.8339. Brain-region sensitivity was 0.9063 and specificity was 0.9989. The recorded test loss was 0.1006. The segmentation model contained approximately 6.69 million trainable parameters.
+On 3,168 test slices from four subjects, the model achieved the reported Dice of 0.8620 (Table~\ref{tab:2d_segmentation_test_metrics}). The population included 1,902 brain-present and 1,266 background-only slices. In the brain-present subset, mean and median Dice were 0.9106 and 0.9700, respectively, and 48 predicted masks were empty. The jointly empty-mask convention of the original evaluator remains unverified; aggregate overlap metrics are retained as recorded.
 
 \begin{table}[htbp]
 \centering
+\small
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{4pt}
 \caption{Reported segmentation performance of MobileNetV3-U-Net on the 3,168-slice test population.}
 \label{tab:2d_segmentation_test_metrics}
 \begin{tabular}{lr}
-\hline
+\toprule
 Metric & Value \\
-\hline
+\midrule
 Dice coefficient & 0.8620 \\
 Intersection over union & 0.8339 \\
 Sensitivity & 0.9063 \\
 Specificity & 0.9989 \\
 Test loss & 0.1006 \\
 Model parameters & 6.69 million \\
-\hline
+\bottomrule
 \end{tabular}
 \end{table}
 
-The high reported specificity indicates that the model generally recognized background pixels. However, the background occupies much of the image, and approximately 40\% of the test slices contain no reference brain foreground. High specificity alone therefore does not establish reliable brain localization. Segmentation is an intermediate localization task: high spatial overlap supports subsequent brain-centered cropping, but neither anatomically correct cropping in every case nor reliable artifact classification follows automatically from an aggregate overlap score.
-
-The separate brain-present-slice evaluation previously reported a mean Dice of 0.9106 and a median Dice of 0.9700 across 1,902 slices. The difference between these values indicates that the distribution included a subset of substantially poorer segmentation outcomes despite high overlap in many individual images. The recorded validation analysis also identified 48 completely empty predicted masks in this brain-present subset. Restricting the population for classification did not eliminate localization failures, as shown in the next subsection.
-
-The metric values in Table~\ref{tab:2d_segmentation_test_metrics} were taken from the recorded test evaluation. The precise averaging implementation, including its treatment of empty reference masks, remains relevant when comparing these aggregate measurements against the per-slice Dice distributions. The mathematical relationship between Dice and \ThesisAbbr{IoU} for an individual mask pair need not hold between separately averaged dataset-level metrics. Similarly, the reported sensitivity should not automatically be interpreted as the fraction of all pooled reference brain pixels detected. The original evaluator and its conventions remain to be verified; the recorded values are retained without recalculation.
-
-\subsection{Segmentation Performance Across Quality Conditions}
-\label{subsec:results_2d_segmentation_subgroups}
-
-To investigate segmentation behavior under different acquisition-quality conditions, per-slice overlap measurements were examined for the restricted set of 1,529 brain-present slices subsequently considered for artifact-classification cropping. These slices belonged to the held-out classifier test partition and were stratified according to the original quality annotation of their parent dynamic.
-
-Among 1,258 slices from good-labelled dynamics, mean Dice was 0.9511 and median Dice was 0.9746. In contrast, the 271 slices from artifact-positive dynamics had a mean Dice of 0.8081 and median Dice of 0.9562.
+In the restricted 1,529-slice classification population, mean Dice was lower for slices from Artifact-labelled dynamics than for those from Good-labelled dynamics, despite high medians in both groups (Table~\ref{tab:2d_segmentation_label_subgroups}). The distribution in Figure~\ref{fig:results_segmentation_dice_distribution} illustrates the lower-overlap observations. High background specificity in the full test population does not by itself establish accurate brain localization.
 
 \begin{table}[htbp]
 \centering
+\small
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{4pt}
 \caption{Per-slice segmentation overlap and predicted-crop availability in the restricted classifier test population, grouped by parent dynamic quality annotation.}
 \label{tab:2d_segmentation_label_subgroups}
 \begin{tabular}{lrrrr}
-\hline
+\toprule
 Parent dynamic label & Slices & Mean Dice & Median Dice & Crops unavailable \\
-\hline
+\midrule
 Good & 1,258 & 0.9511 & 0.9746 & 2 \\
 Artifact-positive & 271 & 0.8081 & 0.9562 & 28 \\
-\hline
+\midrule
 Total & 1,529 & 0.9258 & 0.9728 & 30 \\
-\hline
+\bottomrule
 \end{tabular}
 \end{table}
-
-Although both annotation groups achieved high median Dice values, the Artifact-labelled group exhibited a substantially lower mean. This difference is consistent with a subset of poor segmentation outcomes reducing the average despite substantial overlap in many other observations. This finding is particularly relevant to quality assessment because unsuccessful brain localization can prevent the classifier from receiving an input in observations for which artifact detection may be important.
-
-The difference was also evident in predicted-mask availability. Among good-labelled slices, two of 1,258 (0.16\%) failed to produce a usable predicted crop, compared with 28 of 271 (10.33\%) artifact-labelled slices. These outcomes were associated with empty or unusable predicted masks.
-
-Figure~\ref{fig:results_segmentation_dice_distribution} shows the recovered distribution of per-slice Dice scores for this restricted classifier test population. Because the two annotation groups have different sample counts, the histogram displays absolute frequencies rather than normalized proportions.
 
 \begin{figure}[htbp]
 \centering
@@ -479,25 +185,60 @@ Figure~\ref{fig:results_segmentation_dice_distribution} shows the recovered dist
 \caption{Per-slice segmentation Dice by inherited parent-dynamic annotation in the restricted 1,529-slice classifier test population (1,258 Good-labelled and 271 Artifact-labelled slices), not the full 3,168-slice segmentation test set. Histogram heights are absolute slice counts. Dynamic-level annotations do not independently confirm visible artifacts in individual slices.}
 \label{fig:results_segmentation_dice_distribution}
 \end{figure}
-\FloatBarrier
 
-These subgroup results are based on inherited dynamic-level quality labels. They therefore indicate an association between the parent dynamic's quality category and segmentation reliability, rather than proving that every individual slice in the artifact-positive group visibly contains an artifact. The association also does not establish that visible artifacts caused every localization failure.
+\subsection{Brain-Crop Reliability and Failure Analysis}
+\label{sec:results_roi_reliability}
+\label{subsec:results_crop_success}
+\label{subsec:results_crop_quality}
+\label{subsec:results_crop_qualitative}
+
+Automatic cropping produced 8,951 of 9,113 selected classifier inputs (98.2\%), compared with complete availability of reference-assisted crops. In the test partition, all 30 unavailable predicted crops resulted from empty masks. Crop-failure frequency was 0.16\% (2/1,258) for Good-labelled slices and 10.33\% (28/271) for Artifact-labelled slices (Figure~\ref{fig:results_crop_failure_rates_reconstructed}). The failures occurred in 12 subject--dynamic combinations from two subjects, with 22 and eight failed slices respectively; the association is descriptive and not evidence of independent slice-level artifact status.
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{4pt}
+\caption{Oracle- and predicted-crop availability across the subject-based classification partitions.}
+\label{tab:roi_crop_availability}
+\begin{tabular}{lrrrr}
+\toprule
+Partition & Selected slices & Oracle crops & Predicted crops & Failed crops \\
+\midrule
+Training & 6,078 & 6,078 & 5,954 & 124 \\
+Validation & 1,506 & 1,506 & 1,498 & 8 \\
+Test & 1,529 & 1,529 & 1,499 & 30 \\
+\midrule
+Total & 9,113 & 9,113 & 8,951 & 162 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.82\textwidth,height=0.34\textheight,keepaspectratio]{images/figure20_crop_failure_by_label.pdf}
+\caption{Unavailable predicted brain crops among selected test slices, stratified by inherited dynamic-quality annotation. Values are reconstructed from the recorded counts: 2 of 1,258 Good-labelled slices and 28 of 271 Artifact-labelled slices. The plot is descriptive and does not establish that each failed slice contains a visible artifact.}
+\label{fig:results_crop_failure_rates_reconstructed}
+\end{figure}
+
+Of the 1,499 successful test crops, 21 had Dice below 0.5. Together with the 30 empty-mask failures, these constituted 51 low-overlap observations among 1,529 selected slices. Thus, technical crop availability did not guarantee anatomical localization. Mean Dice among successful crops was 0.9631, 0.9609 and 0.9443 for training, validation and test, respectively.
+
+Figure~\ref{fig:results_qualitative_crops} illustrates this distinction using actual test examples. The first two cases achieved Dice of 0.9913 and 0.8996, whereas the third yielded a crop despite near-zero overlap and the fourth produced no crop. The examples demonstrate distinct failure modes without attributing them to independently verified artifact subtypes.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{images/qualitative_segmentation_crops.pdf}
+\caption{Four selected test-slice examples showing original \ThesisAbbr{MRI}, reference contour (green), predicted contour (orange), oracle crop and predicted crop. Rows illustrate high overlap, successful localization with lower overlap, incorrect localization despite crop generation, and unavailable predicted crop. Dice values near zero are rounded to four decimal places. Each displayed image is independently normalized using its 1st and 99th intensity percentiles; absolute signal intensities cannot be compared across panels. Parent-dynamic annotations are inherited labels, not verified slice-level artifact annotations.}
+\label{fig:results_qualitative_crops}
+\end{figure}
 
 \subsection{EfficientNet-B0 Training and Validation}
 \label{sec:results_2d_classification}
 \label{subsec:results_2d_classification_training}
 
-The recovered EfficientNet-B0 training histories contained 12 recorded epochs for the oracle-crop classifier and 17 epochs for the predicted-crop classifier. Both experiments showed decreasing training losses over their recorded optimization periods, while validation losses increased after the initial epochs.
+Both classifier variants exhibited decreasing training loss and increasing validation loss (Figure~\ref{fig:results_efficientnet_learning}). Oracle-crop training loss fell from 0.5571 to 0.0832 over 12 epochs, while validation loss rose from 0.6078 to 1.2013. Predicted-crop training loss fell from 0.5655 to 0.0553 over 17 epochs, while validation loss rose from 0.6168 to 1.4502. These trajectories are consistent with overfitting.
 
-For the oracle-crop classifier, training loss decreased from 0.5571 in the first epoch to 0.0832 at epoch 12. Over the same interval, validation loss increased from 0.6078 to 1.2013. The highest recorded validation F1-score was 0.2611 at epoch 10, whereas the highest validation \ThesisAbbr{ROC-AUC} of 0.7197 occurred at epoch 1.
-
-Similarly, the predicted-crop classifier's training loss decreased from 0.5655 to 0.0553 over 17 epochs, while validation loss increased from 0.6168 to 1.4502. The highest recorded validation F1-score was 0.2540 at epoch 15, and the highest validation \ThesisAbbr{ROC-AUC} was 0.7289 at epoch 12.
-
-The differences between the epochs achieving the highest validation F1-score and \ThesisAbbr{ROC-AUC} show that the two performance criteria did not identify the same operating point. Although the training histories are available, the recovered evidence does not conclusively establish the exact checkpoint-selection criterion associated with every subsequent test prediction export.
-
-The decreasing training losses indicate that both classifiers progressively fitted their training objectives, whereas increasing validation losses show that this improvement was not reproduced according to the validation loss. This divergence contrasts with the relatively stable later validation Dice of the segmentation network and illustrates why successful anatomical localization alone did not establish reliable artifact classification. The histories are consistent with limited generalization and possible overfitting, but do not independently establish its precise causes.
-
-The recovered learning curves in Figure~\ref{fig:results_efficientnet_learning} illustrate this divergence for both classifier variants.
+The oracle variant achieved maximum validation F1 of 0.2611 at epoch 10 and maximum \ThesisAbbr{ROC-AUC} of 0.7197 at epoch 1. The predicted variant achieved 0.2540 at epoch 15 and 0.7289 at epoch 12, respectively. The criteria selected different epochs; correspondence between the saved test exports and exact checkpoint-selection criteria remains unverified.
 
 \begin{figure}[htbp]
 \centering
@@ -514,229 +255,54 @@ The recovered learning curves in Figure~\ref{fig:results_efficientnet_learning} 
 \caption{Recorded EfficientNet-B0 training and validation loss for the separately trained oracle-crop (12 epochs) and predicted-crop (17 epochs) classifiers. In both experiments, training loss decreased while validation loss increased, consistent with overfitting. The panels have different axis ranges and do not establish the checkpoints used for subsequent test prediction exports.}
 \label{fig:results_efficientnet_learning}
 \end{figure}
-\FloatBarrier
 
-\subsection{Slice-Level Artifact Classification Performance}
-
-The oracle-crop classifier used reference-mask-assisted input crops for all 1,529 selected test slices. The predicted-crop classifier processed the 1,499 slices for which automatic brain cropping succeeded. Their aggregate test results are presented below on their respective available cohorts; they do not constitute a matched comparison because 30 predicted crops were unavailable.
-
-\paragraph{Oracle-crop test results.}
+\subsection{Slice Classification and Matched Crop Comparison}
 \label{subsec:results_oracle_classification}
-
-The oracle-crop classifier was evaluated on 1,529 slices from four held-out subjects. The population contained 1,258 good-labelled slices and 271 artifact-labelled slices, with all labels inherited from the corresponding diffusion dynamics.
-
-The recovered test predictions contained 1,144 true negatives, 114 false positives, 200 false negatives, and 71 true positives. This corresponded to an accuracy of 79.5\%, artifact sensitivity of 26.2\%, specificity of 90.9\%, precision of 38.4\%, and F1-score of 31.1\%. The \ThesisAbbr{ROC-AUC} was 0.6742 and average precision was 0.3632.
-
-The classifier therefore correctly identified most slices inherited from good-quality dynamics but missed 200 of the 271 slices inherited from artifact-positive dynamics. Despite using brain crops defined by reference segmentation masks, artifact sensitivity remained low at the recorded decision threshold: the classifier flagged only approximately one quarter of the observations carrying inherited Artifact labels. Reference-assisted localization alone was therefore insufficient to resolve the classification problem.
-
-The weak-label formulation is relevant to this result, as discussed in the following error analysis. The observed errors cannot be assigned exclusively to weak supervision, model limitations, or particular image properties without further case-specific evidence.
-
-\paragraph{Predicted-crop test results.}
 \label{subsec:results_predicted_crop_classification}
-
-The predicted-crop classifier was evaluated on the 1,499 slices for which automatic segmentation produced usable brain crops. This population contained 1,256 good-labelled and 243 artifact-labelled slices.
-
-Within this population, the classifier produced 1,122 true negatives, 134 false positives, 186 false negatives, and 57 true positives. The corresponding accuracy was 78.7\%, artifact sensitivity was 23.5\%, specificity was 89.3\%, precision was 29.8\%, and F1-score was 26.3\%. The \ThesisAbbr{ROC-AUC} was 0.6335 and average precision was 0.2593.
-
-These results were obtained on a subset of the original 1,529-slice test population. The missing 30 predicted crops were excluded from the classification prediction file, including 28 slices originating from artifact-positive dynamics and two from good-quality dynamics. Consequently, the predicted-crop classifier metrics are conditional on successful crop generation.
-
-This distinction prevents the classification accuracy from being interpreted as end-to-end performance across all eligible slices. Furthermore, the oracle- and predicted-crop classifiers were trained separately, so differences in their results cannot be attributed exclusively to segmentation errors.
-
-\begin{table}[htbp]
-\centering
-\caption{EfficientNet-B0 classification performance on the available complete oracle-crop and successful predicted-crop test populations.}
-\label{tab:results_2d_slice_classification}
-\begin{tabular}{lrr}
-\hline
-Metric & Oracle crops & Predicted crops \\
-\hline
-Evaluated slices & 1,529 & 1,499 \\
-True negatives & 1,144 & 1,122 \\
-False positives & 114 & 134 \\
-False negatives & 200 & 186 \\
-True positives & 71 & 57 \\
-Accuracy & 79.5\% & 78.7\% \\
-Artifact sensitivity & 26.2\% & 23.5\% \\
-Specificity & 90.9\% & 89.3\% \\
-Precision & 38.4\% & 29.8\% \\
-F1-score & 31.1\% & 26.3\% \\
-\ThesisAbbr{ROC-AUC} & 0.6742 & 0.6335 \\
-Average precision & 0.3632 & 0.2593 \\
-\hline
-\end{tabular}
-\end{table}
-
-\paragraph{Comparison with the majority-class baseline.}
-An always-Good classifier would achieve an accuracy of 82.3\% (1,258 of 1,529) on the complete oracle-crop test population and 83.8\% (1,256 of 1,499) on the successful predicted-crop population. Both trained EfficientNet-B0 variants achieved lower overall accuracy than their respective majority-class baselines. Nevertheless, the baseline would have zero Artifact sensitivity because it would not flag any observation as Artifact. The trained classifiers identified some Artifact-labelled observations, but their low sensitivity demonstrates that reliable recognition of the inherited Artifact targets remained unresolved at the recorded decision thresholds. Overall accuracy alone is therefore insufficient for evaluating this imbalanced classification problem.
-
-\paragraph{Discrimination across thresholds.}
-The reported \ThesisAbbr{ROC-AUC} values exceed the random-ranking reference of 0.5, indicating some discrimination between the inherited quality categories, although the discrimination remained limited. Average precision should also be interpreted in relation to Artifact prevalence, which was approximately 17.7\% and 16.2\% in the respective evaluation populations. The reported average precision values exceed these prevalence-based random-ranking reference levels. Together, the threshold-dependent and ranking-based metrics indicate some quality-related discrimination, but not reliable identification of the inherited Artifact targets. These subject-separated slice-level test results and the recovered 3D dynamic-level prediction export differ in observation unit, target interpretation, and verified evaluation independence; their accuracies should not be treated as directly comparable estimates of generalization.
-
-\subsection{Classification Errors and Failure Cases}
-
-The dominant recorded error was failure to flag slices from Artifact-labelled dynamics: 200 of 271 in the oracle-crop test and 186 of 243 among predicted-crop classifier inputs. Conversely, the models flagged 114 and 134 Good-labelled slices as Artifact, respectively. These errors are defined relative to inherited dynamic-level targets, not independent slice-level expert annotations. In particular, a false negative against an inherited label need not correspond to a visibly corrupted slice being missed. For example, an Artifact-labelled dynamic may contain eligible slices with substantially different degrees of visible degradation. A slice without visible corruption can still receive an Artifact target under the inherited-label procedure; a Good prediction for that slice would then count as a false negative against the experimental target. This hypothetical example illustrates a potential disagreement between the target and the visual information available to the classifier, not an observed case. The number of recorded errors attributable to this mechanism could not be established without independently verified slice-level artifact annotations.
-
-The two complete classifier test populations differed because predicted crops were missing for 30 originally eligible slices. A missing classifier input is not a Good prediction and should not be counted as a conventional classifier false negative. Conversely, a technically successful but anatomically inaccurate crop may still yield a classifier prediction; such localization errors must be distinguished from unavailable inputs. The unavailable predicted crops were disproportionately associated with Artifact-labelled dynamics. Consequently, numerical differences between the complete oracle and successful predicted-crop metrics cannot be attributed only to mask localization, especially since the classifier variants were trained separately.
-
-The available confusion matrices and model outputs did not establish case-specific image causes for the observed errors. Matched image, reference mask, predicted mask, and crop inspection is required to investigate localization contributions. Crop failures and the controlled-by-population comparison are analyzed in Section~\ref{sec:results_roi_reliability}; dynamic-level aggregation is examined in Section~\ref{sec:results_dynamic_decisions}.
-
-\section{Brain Region Extraction and Crop Reliability}
-\label{sec:results_roi_reliability}
-
-The reliability of the two-dimensional region-of-interest (\ThesisAbbr{ROI}) extraction stage was evaluated by examining whether predicted brain masks produced usable crops and whether those crops corresponded spatially to the reference fetal-brain regions. In practical terms, the evaluation asked two different questions: could the system produce an image for the classifier, and did that image actually focus on the fetal brain? The first concerns technical crop availability; the second concerns anatomical localization. The analysis used the saved crop metadata for the training, validation, and test partitions, with detailed error analysis performed on the 1,529-slice test population.
-
-\subsection{Predicted Brain-Crop Generation Success}
-\label{subsec:results_crop_success}
-
-Reference-mask-based oracle crops were available for all 9,113 selected classification slices. In contrast, predicted-mask-based cropping successfully produced 8,951 crops, while 162 slices did not yield a usable predicted crop. The overall predicted-crop availability was therefore 98.2\%. This percentage measures the availability of classifier inputs, not the proportion of anatomically correct crops.
-
-The training partition contained 5,954 successful predicted crops from 6,078 selected slices, corresponding to 98.0\% availability. The validation partition produced 1,498 crops from 1,506 slices (99.5\%), and the test partition produced 1,499 crops from 1,529 slices (98.0\%). These results are summarized in Table~\ref{tab:roi_crop_availability}.
-
-\begin{table}[htbp]
-\centering
-\caption{Oracle- and predicted-crop availability across the subject-based classification partitions.}
-\label{tab:roi_crop_availability}
-\begin{tabular}{lrrrr}
-\hline
-Partition & Selected slices & Oracle crops & Predicted crops & Failed crops \\
-\hline
-Training & 6,078 & 6,078 & 5,954 & 124 \\
-Validation & 1,506 & 1,506 & 1,498 & 8 \\
-Test & 1,529 & 1,529 & 1,499 & 30 \\
-\hline
-Total & 9,113 & 9,113 & 8,951 & 162 \\
-\hline
-\end{tabular}
-\end{table}
-
-All 30 failed predicted crops in the test metadata were associated with empty predicted segmentation masks. No failed test crops were recorded with a non-empty predicted mask. Thus, the recorded failures occurred at the mask-generation stage rather than because a crop could not be extracted from a non-empty mask.
-
-Crop failure was concentrated among slices from artifact-positive dynamics. The exact subgroup counts and rates are reported in Table~\ref{tab:2d_segmentation_label_subgroups}; crop availability was lower in the artifact-positive subgroup. Figure~\ref{fig:results_crop_failure_rates_reconstructed} shows why an overall availability rate alone can conceal failures in the group that quality control is intended to identify.
-
-% Reconstructed directly from 2/1258 and 28/271 unavailable predicted crops in Table~\ref{tab:2d_segmentation_label_subgroups}; not an original experiment-exported plot.
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.82\textwidth,height=0.34\textheight,keepaspectratio]{images/figure20_crop_failure_by_label.pdf}
-\caption{Unavailable predicted brain crops among selected test slices, stratified by inherited dynamic-quality annotation. Values are reconstructed from the recorded counts: 2 of 1,258 Good-labelled slices and 28 of 271 Artifact-labelled slices. The plot is descriptive and does not establish that each failed slice contains a visible artifact.}
-\label{fig:results_crop_failure_rates_reconstructed}
-\end{figure}
-
-The 30 failed test slices originated from two subjects: 22 from \texttt{mibirth013901\_nz} and eight from \texttt{mibirth014701\_nz}. These failures occurred across 12 distinct subject--dynamic combinations. Consequently, the failures were clustered within a limited number of subjects and dynamics, rather than representing 30 independent fetal observations.
-
-The substantially greater crop-failure frequency in artifact-positive dynamics is relevant to downstream artifact classification. Because predicted-crop classifier evaluation required a usable crop, the 28 failed slices from artifact-positive dynamics were excluded from its 1,499-slice test population. This exclusion altered the evaluated class distribution and means that classification metrics conditional on successful crop generation do not describe every selected test slice.
-
-\subsection{Segmentation Quality and Cropping Errors}
-\label{subsec:results_crop_quality}
-
-Technical crop-generation success was not equivalent to accurate fetal-brain localization. To examine this distinction, segmentation Dice scores were evaluated alongside predicted-crop availability.
-
-The parent-dynamic subgroup Dice distributions are reported in Table~\ref{tab:2d_segmentation_label_subgroups}. Here, the relevant distinction is between anatomical overlap and the binary ability to produce a crop; a nonempty prediction is not necessarily an accurate one.
-
-Among the 1,499 successfully generated predicted crops, 21 had segmentation Dice values below 0.5. These observations represented approximately 1.4\% of the successfully cropped test population. Although a crop was available in each case, its underlying predicted mask had poor spatial agreement with the reference brain region.
-
-Combining these observations with the 30 empty-mask failures, 51 of the 1,529 test slices had Dice values below 0.5. Of these, 30 had no predicted crop, whereas 21 had a technically successful crop despite poor localization. The corresponding outcome counts are summarized in Table~\ref{tab:roi_low_dice}.
-
-\begin{table}[htbp]
-\centering
-\caption{Relationship between predicted-crop availability and low segmentation overlap in the 1,529-slice test population. The low-Dice groups are subdivisions of the total, not additional observations.}
-\label{tab:roi_low_dice}
-\begin{tabular}{lr}
-\hline
-Outcome & Slices \\
-\hline
-Predicted crop successfully generated & 1,499 \\
-Predicted crop unavailable (empty mask) & 30 \\
-Successful crop with Dice below 0.5 & 21 \\
-All test slices with Dice below 0.5 & 51 \\
-\hline
-\end{tabular}
-\end{table}
-
-The distinction is relevant because crop availability alone would classify the 21 low-overlap examples as successful. An empty mask prevents classification through the crop-based pathway, whereas an inaccurate nonempty mask may allow the classifier to process the wrong anatomical region. A crop-success indicator therefore captures whether a classifier input can be produced, but not whether that input contains the intended anatomical region.
-
-The crop metadata also showed a difference between training, validation, and test populations. Mean Dice among successfully generated predicted crops was approximately 0.9631 for training, 0.9609 for validation, and 0.9443 for testing. These descriptive values suggest greater localization variability in the test population, although differences between the partition compositions prevent a direct causal interpretation.
-
-These findings demonstrate that \ThesisAbbr{ROI} reliability requires assessment of both mask availability and segmentation overlap. A non-empty mask may allow the pipeline to continue while still producing a crop that poorly represents the fetal brain.
-
-\subsection{Oracle Versus Predicted Crop Classification}
 \label{subsec:results_matched_crops}
 
-The complete oracle and predicted-crop evaluations used different numbers of slices because automatic cropping sometimes failed. To make the comparison less dependent on this difference, both classifiers were evaluated on the same available observations. To compare the two classifier variants under identical sample availability, the recovered matched evaluation file was used to restrict the analysis to 1,499 common slices. This subset comprised 1,256 good-labelled and 243 artifact-labelled slices.
-
-On this matched population, the oracle-crop classifier produced 1,142 true negatives, 114 false positives, 196 false negatives, and 47 true positives. The predicted-crop classifier produced 1,122 true negatives, 134 false positives, 186 false negatives, and 57 true positives. Table~\ref{tab:results_matched_oracle_predicted} summarizes the paired results.
+Table~\ref{tab:results_matched_oracle_predicted} consolidates the full oracle evaluation and the matched 1,499-slice comparison. The full oracle classifier identified 71 of 271 Artifact-labelled slices. On the common population of 1,256 Good and 243 Artifact slices, predicted-crop classification identified ten more Artifact-labelled slices than the oracle variant, but produced 20 additional false positives. The oracle variant had higher specificity, accuracy and ranking metrics; the predicted variant had higher sensitivity and F1.
 
 \begin{table}[htbp]
 \centering
-\caption{Classification performance of the oracle- and predicted-crop EfficientNet-B0 models on the same 1,499 test slices. Positive targets are inherited from dynamic-level quality labels. Average precision summarizes the precision--recall curve and is distinct from trapezoidal \ThesisAbbr{PR-AUC}.}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.1}
+\caption{EfficientNet-B0 test results on the full oracle population and the common successful-crop population. Targets are inherited dynamic labels; models were trained separately.}
+\label{tab:results_2d_slice_classification}
 \label{tab:results_matched_oracle_predicted}
-\begin{tabular}{lrr}
-\hline
-Metric & Oracle crop & Predicted crop \\
-\hline
-Evaluated slices & 1,499 & 1,499 \\
-True negatives & 1,142 & 1,122 \\
-False positives & 114 & 134 \\
-False negatives & 196 & 186 \\
-True positives & 47 & 57 \\
-Accuracy & 79.3\% & 78.7\% \\
-Artifact sensitivity & 19.3\% & 23.5\% \\
-Specificity & 90.9\% & 89.3\% \\
-Precision & 29.2\% & 29.8\% \\
-F1-score & 23.3\% & 26.3\% \\
-\ThesisAbbr{ROC-AUC} & 0.6440 & 0.6335 \\
-Average precision & 0.2656 & 0.2593 \\
-\hline
+\begin{tabular}{lrrr}
+\toprule
+Metric & Oracle (full) & Oracle (matched) & Predicted (matched) \\
+\midrule
+Slices & 1,529 & 1,499 & 1,499 \\
+TN & 1,144 & 1,142 & 1,122 \\
+FP & 114 & 114 & 134 \\
+FN & 200 & 196 & 186 \\
+TP & 71 & 47 & 57 \\
+Accuracy & 79.5\% & 79.3\% & 78.7\% \\
+Artifact sensitivity & 26.2\% & 19.3\% & 23.5\% \\
+Specificity & 90.9\% & 90.9\% & 89.3\% \\
+Precision & 38.4\% & 29.2\% & 29.8\% \\
+F1-score & 31.1\% & 23.3\% & 26.3\% \\
+\ThesisAbbr{ROC-AUC} & 0.6742 & 0.6440 & 0.6335 \\
+Average precision & 0.3632 & 0.2656 & 0.2593 \\
+\bottomrule
 \end{tabular}
 \end{table}
 
-The oracle-crop classifier achieved slightly higher accuracy, specificity, \ThesisAbbr{ROC-AUC}, and average precision. In contrast, the predicted-crop classifier identified ten additional artifact-labelled slices, increasing sensitivity from 19.3\% to 23.5\%, but also generated 20 additional false-positive classifications.
+Both variants performed below the always-Good accuracy baseline of 83.8\% on the matched population (82.3\% for the full oracle population). Nevertheless, their ranking metrics exceeded the random-ranking references of 0.5 for \ThesisAbbr{ROC-AUC} and the respective positive prevalences for average precision (17.7\% full; 16.2\% matched). The observed discrimination remained limited.
 
-The matched results therefore did not establish uniform superiority of either crop strategy across all evaluation measures. In practical terms, the predicted-crop classifier flagged more positively labelled slices but also incorrectly flagged more negatively labelled slices. Both variants achieved lower overall accuracy than the common always-Good baseline of 83.8\%. The additional correct Artifact flags from the predicted-crop classifier were accompanied by a larger increase in false alerts, illustrating a trade-off between sensitivity and specificity. Matching the observations controlled differences in evaluation population but did not isolate the effect of crop localization, because the two classifier variants were trained separately.
+The matched comparison excludes 30 unavailable predicted crops, including 28 Artifact-labelled slices. The results are conditional on successful cropping and compare separately trained classifiers rather than an isolated change in mask source. Errors refer to inherited labels; without independent slice annotation, a missed Artifact target need not correspond to visible corruption. No paired uncertainty estimate was established.
 
-The \ThesisAbbr{ROC-AUC} values of 0.6440 and 0.6335 indicate limited discrimination against the inherited slice-level targets. No statistical significance or confidence interval for the paired difference was established from the reported analysis, and the modest numerical difference should not be interpreted as a demonstrated advantage.
-
-Importantly, both classifiers were evaluated against weak labels derived from dynamic-level annotations. Furthermore, the matched analysis excluded the 30 slices for which automatic cropping failed. The missing-crop and low-overlap cases are described in Sections~\ref{subsec:results_crop_success} and~\ref{subsec:results_crop_quality}.
-
-\subsection{Qualitative Analysis of Incorrect Crops}
-\label{subsec:results_crop_qualitative}
-
-The selected \ThesisAbbr{MRI} examples in Figure~\ref{fig:results_qualitative_crops} provide visual evidence of the distinction between successful segmentation, inaccurate localization, and complete crop failure. The anonymized examples retain links to their original evaluation metadata in the private research records.
-
-Examples (a) and (b), from Good-labelled dynamics, achieved Dice coefficients of 0.9913 and 0.8996, respectively, and both yielded predicted crops. Example (c), from an Artifact-labelled dynamic, had a Dice coefficient close to zero yet generated a predicted crop, demonstrating how a nonempty but anatomically inaccurate mask can pass the technical crop-generation condition. Example (d), also from an Artifact-labelled dynamic, had near-zero Dice and no usable predicted crop. The labels describe the parent dynamics, not independently confirmed slice-level artifacts.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.96\textwidth]{images/qualitative_segmentation_crops.pdf}
-\caption{Four selected test-slice examples showing original \ThesisAbbr{MRI}, reference contour (green), predicted contour (orange), oracle crop and predicted crop. Rows illustrate high overlap, successful localization with lower overlap, incorrect localization despite crop generation, and unavailable predicted crop. Dice values near zero are rounded to four decimal places. Each displayed image is independently normalized using its 1st and 99th intensity percentiles; absolute signal intensities cannot be compared across panels. Parent-dynamic annotations are inherited labels, not verified slice-level artifact annotations.}
-\label{fig:results_qualitative_crops}
-\end{figure}
-\FloatBarrier
-
-Reading the figure from the original image through the contours to the crops reveals whether a technically available classifier input corresponds to the intended brain region. These cases establish two separate outcomes: missing crops after empty-mask predictions, and crops generated from masks with poor anatomical agreement. The recovered data do not quantify the causal effect of individual segmentation errors on classification predictions; moreover, the oracle- and predicted-crop classifiers were trained separately, so their performance differences cannot be attributed solely to predicted-mask accuracy.
-
-\section{Dynamic-Level and Sequential Decision Results}
+\section{Dynamic-Level Quality Assessment}
 \label{sec:results_dynamic_decisions}
 
-The two-dimensional artifact-classification framework generated predictions for individual \ThesisAbbr{MRI} slices, whereas the original quality annotations were assigned to complete diffusion dynamics. A subsequent evaluation therefore examined the aggregation of slice-level probabilities into dynamic-level quality decisions. Aggregation converts multiple slice scores into a single assessment of the parent acquisition, allowing comparison with its original quality annotation. In addition to the original aggregation output, two failure-aware policies were evaluated to determine how unsuccessful brain segmentation and crop generation affected the final decisions.
-
-The recovered results included individual predictions for 88 test dynamics and a separate validation-based search over aggregation methods and decision thresholds. These experiments are presented separately from the matched 71-dynamic 3D-versus-2D comparison described in Section~\ref{sec:results_3d_vs_2d}.
-
-\subsection{Slice-Probability Aggregation Results}
+\subsection{Aggregation and Threshold Evaluation}
 \label{subsec:results_dynamic_aggregation}
+\label{subsec:results_dynamic_thresholds}
 
-The dynamic-level test evaluation comprised 88 diffusion dynamics from four held-out subjects. Of these, 70 were annotated as good quality and 18 as artifact-positive. Slice-level artifact probabilities were combined to obtain one score or decision per dynamic.
-
-The original recorded dynamic-level decision rule correctly classified 66 of the 70 good-quality dynamics and three of the 18 artifact-positive dynamics. The remaining predictions comprised four false positives and 15 false negatives. The resulting accuracy was 78.4\%, artifact sensitivity was 16.7\%, specificity was 94.3\%, precision was 42.9\%, and F1-score was 24.0\%.
-
-The original decision is retained as the baseline column of the consolidated three-policy confusion matrix and metric comparison (Table~\ref{tab:results_failure_aware_policies}).
-
-The original aggregation achieved relatively high specificity but failed to identify most artifact-positive dynamics. Consequently, its overall accuracy substantially exceeded its artifact sensitivity. This difference demonstrates the limitations of evaluating dynamic-level artifact detection using accuracy alone in a population containing considerably more good-quality than artifact-positive acquisitions. A system can correctly accept many Good-labelled acquisitions while still missing most acquisitions labelled Artifact.
-
-The recovered scores yielded a \ThesisAbbr{ROC-AUC} of 0.6944 and an average precision of 0.3637. These measures describe discrimination across score thresholds; they do not imply that the recorded binary decision threshold achieved comparable artifact sensitivity.
-
-An additional validation-based threshold search examined mean, median, maximum, and top-$k$ aggregation strategies. The recorded search included top-two, top-three, and top-five probability averages, combined with different binary thresholds and optional segmentation-failure criteria. These experiments demonstrated that the final classification outcomes depended on both the aggregation operator and its selected operating threshold. Mean and median aggregation summarize the available scores, whereas maximum and top-$k$ aggregation emphasize the strongest slice-level evidence. The threshold then determines when the resulting score is sufficient to flag the dynamic.
-
-Figure~\ref{fig:results_dynamic_scores} illustrates the overlap between the recovered aggregation scores of the two annotation groups, providing context for the limited discrimination and the sensitivity--specificity trade-off.
+The original aggregation output achieved \ThesisAbbr{ROC-AUC} of 0.6944 and average precision of 0.3637 on 88 test dynamics (70 Good, 18 Artifact). Figure~\ref{fig:results_dynamic_scores} illustrates overlap between the recorded score distributions. At its recorded decision rule, only three of 18 Artifact-labelled dynamics were flagged.
 
 \begin{figure}[htbp]
 \centering
@@ -744,54 +310,26 @@ Figure~\ref{fig:results_dynamic_scores} illustrates the overlap between the reco
 \caption{Recovered baseline dynamic-level artifact aggregation scores for 88 test dynamics (70 Good and 18 Artifact). Scores are sorted independently within each annotation group; horizontal position denotes within-group rank, not acquisition order or matched dynamic identity. Overlapping score ranges illustrate the difficulty of separating the two groups with a single threshold.}
 \label{fig:results_dynamic_scores}
 \end{figure}
-\FloatBarrier
 
-\subsection{Classification Threshold Evaluation}
-\label{subsec:results_dynamic_thresholds}
+The validation search used 86 dynamics (80 Good, six Artifact). The balanced configuration selected median aggregation at 0.93, whereas the recall-oriented configuration selected the recorded top-five mean at 0.98; both used a one-failed-crop trigger. The balanced validation outcomes were TN=78, FP=2, FN=2 and TP=4, giving 95.3\% accuracy, 66.7\% sensitivity, 97.5\% specificity and 66.7\% F1. With only six positive validation dynamics, one detection changes sensitivity by 16.7 percentage points. The selection protocol is described in Chapter 4; complete independence from subsequent test inspection remains unverified.
 
-The recovered validation-based search comprised 86 dynamics, including 80 Good and six Artifact labels. Candidate operating rules combined slice-score aggregation, probability thresholding, and optional failed-crop criteria. The selected balanced setting used median aggregation, threshold 0.93, and a trigger of at least one unavailable crop. Thus, even when the aggregated classifier score remained below its threshold, a missing crop could independently trigger a positive quality-control decision. A second recall-oriented setting used a mean of the five highest available slice scores, threshold 0.98, and the same one-crop trigger.
-
-\begin{table}[htbp]
-\centering
-\caption{Selected validation-based dynamic-level operating configurations. The thresholds apply to aggregated dynamic-level scores, not individual slice scores.}
-\label{tab:results_threshold_configs}
-\begin{tabular}{lrrr}
-\hline
-Policy & Aggregation & Probability threshold & Failure threshold \\
-\hline
-Balanced & Median & 0.93 & 1 \\
-Recall-oriented & Top-five mean & 0.98 & 1 \\
-\hline
-\end{tabular}
-\end{table}
-
-The balanced configuration was selected by maximizing validation F1-score, with recall, specificity, and precision as tie-breakers. The recall-oriented configuration prioritized validation recall among settings satisfying minimum specificity 0.85. In the 86-dynamic validation population, the balanced policy produced $TN=78$, $FP=2$, $FN=2$, and $TP=4$, corresponding to 95.3\% accuracy, 66.7\% Artifact sensitivity, 97.5\% specificity, 66.7\% precision, and 66.7\% F1-score.
-
-These values are sensitive to the small validation positive class: one of six Artifact observations corresponds to 16.7 percentage points of recall. The search was documented as validation based, but the recovered history did not independently establish that every later test output was generated without repeated test inspection or manual rule adjustment. Thus, the thresholds are recorded experimental operating points, not proven optimal policies for independent future acquisitions.
-
-\subsection{Segmentation-Failure-Aware Decision Results}
+\subsection{Segmentation-Failure-Aware Decisions}
 \label{subsec:results_failure_aware_policies}
+\label{subsec:results_dynamic_tradeoffs}
 
-To incorporate failures occurring before classification, an additional decision framework combined the aggregated artifact score with the number of slices for which a predicted crop was unavailable.
-
-The recovered implementation assigned an artifact-positive dynamic decision if either the aggregated classifier score met or exceeded its configured threshold or the number of failed slice crops reached a specified failure threshold. The failure indicator was based on crop or classifier availability, rather than on segmentation Dice, which would require reference brain masks unavailable during deployment.
-
-Two configurations were retained in the experiment: a balanced configuration and a recall-oriented configuration.
-
-When evaluated on the separate 88-dynamic test population, the balanced configuration correctly identified 12 of the 18 artifact-positive dynamics and 66 of the 70 good-quality dynamics. The corresponding sensitivity was 66.7\%, specificity was 94.3\%, precision was 75.0\%, F1-score was 70.6\%, and accuracy was 88.6\%.
-
-The recall-oriented configuration also identified 12 artifact-positive dynamics but generated ten false-positive decisions. Its sensitivity was therefore likewise 66.7\%, while specificity decreased to 85.7\%, precision to 54.5\%, and F1-score to 60.0\%.
-
-The results are summarized in Table~\ref{tab:results_failure_aware_policies}.
+On the 88-dynamic test population, the balanced configuration detected nine additional Artifact-labelled dynamics compared with the original rule without increasing false positives (Table~\ref{tab:results_failure_aware_policies}). Sensitivity increased from 16.7\% to 66.7\%, while specificity remained at 94.3\%. The recall-oriented configuration yielded the same sensitivity but six additional false positives.
 
 \begin{table}[htbp]
 \centering
+\small
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{4pt}
 \caption{Comparison of recorded 2D dynamic-level decision policies on the same 88 test dynamics. The failure-aware rules use missing predicted crops, not reference-mask Dice scores, as an additional decision signal.}
 \label{tab:results_failure_aware_policies}
 \begin{tabular}{lrrr}
-\hline
+\toprule
 Metric & Original rule & Balanced & Recall-oriented \\
-\hline
+\midrule
 True positives & 3 & 12 & 12 \\
 False negatives & 15 & 6 & 6 \\
 False positives & 4 & 4 & 10 \\
@@ -801,12 +339,9 @@ Artifact sensitivity & 16.7\% & 66.7\% & 66.7\% \\
 Specificity & 94.3\% & 94.3\% & 85.7\% \\
 Precision & 42.9\% & 75.0\% & 54.5\% \\
 F1-score & 24.0\% & 70.6\% & 60.0\% \\
-\hline
+\bottomrule
 \end{tabular}
 \end{table}
-
-% Reconstructed directly from the 88-dynamic confusion matrices in Table~\ref{tab:results_failure_aware_policies}; not an original experiment-exported plot.
-Figure~\ref{fig:results_dynamic_policies_reconstructed} illustrates the sensitivity--specificity trade-off among the evaluated dynamic-level decision policies.
 
 \begin{figure}[htbp]
 \centering
@@ -815,116 +350,41 @@ Figure~\ref{fig:results_dynamic_policies_reconstructed} illustrates the sensitiv
 \label{fig:results_dynamic_policies_reconstructed}
 \end{figure}
 
-Relative to the original decision rule, the balanced configuration identified nine additional artifact-positive dynamics without increasing the total number of false-positive decisions in the recorded test population. This increased artifact sensitivity from 16.7\% to 66.7\% and F1-score from 24.0\% to 70.6\%.
-
-Examination of the balanced policy's individual predictions showed that ten of its 12 true-positive decisions were triggered by the segmentation-failure criterion, while two were triggered by the classifier-score criterion. Of the four false-positive decisions, two were associated with segmentation failure and two with the classifier threshold. The two decision criteria therefore contributed differently to artifact detection and false alarms. The improvement was primarily associated with the additional localization-failure signal, rather than evidence that the standalone slice classifier had learned to recognize more artifacts.
-
-The recall-oriented policy identified the same number of artifact-positive dynamics but produced six additional false positives compared with the balanced policy. Although it was designed to prioritize sensitivity, no additional true-positive detections were observed on this test population.
-
-These findings demonstrate that incorporating crop-generation failure materially changed the recorded dynamic-level classification outcomes. However, they do not establish that segmentation failure is itself a reliable artifact detector in a broader population. A failed brain crop may be associated with poor image quality, but it may also arise from model limitations unrelated to a clinically relevant artifact.
-
-The recovered script documents a validation-based parameter search followed by application of selected configurations to the test set. Nevertheless, the available evidence does not independently establish that every recorded output was generated without later manual adjustment or that the same test population was never consulted during development. Furthermore, the validation population contained only six artifact-positive dynamics, limiting confidence in the stability of the selected operating thresholds.
-
-The balanced policy therefore represents the strongest recorded operating point among the three evaluated decision rules on this test population, but the observed improvement should not be interpreted as definitive evidence of generalization to independent future acquisitions.
-
-\subsection{Sequential Quality-Control Experiments}
-\label{subsec:results_sequential_status}
-
-The broader research objective considered the possibility of examining slices sequentially and identifying artifact-positive dynamics before all slices had been processed. Such an approach would require an ordered sequence of slice-level inference results, a defined stopping condition, and a measurable first-decision position.
-
-The recovered implementation also demonstrated sequential processing of ordered slices from reconstructed \ThesisAbbr{NIfTI} inputs. Its documented default examined slice indices 8--25, inclusive, with a slice-level score threshold initialized at 0.92 and optional stopping on segmentation or crop failure. This slice-level stopping threshold was distinct from the retrospective dynamic-level thresholds. The retrospective results were obtained after grouping available slice outputs; the sequential demonstration did not establish equivalent prospective decision performance. In practical terms, this implementation could stop processing the stored sequence once a configured condition was met, but this is not equivalent to stopping \ThesisAbbr{MRI} acquisition itself. However, the available evidence did not provide a verified experiment documenting first-trigger slice indices, decisions made using only the preceding slices, or measured processing time saved through early stopping.
-
-Consequently, no quantitative sequential detection rate, number of processed slices before stopping, or latency reduction attributable to an early-decision rule can be reported from the available evidence.
-
-The recorded dynamic-level results therefore characterize retrospective quality decisions rather than verified prospective or acquisition-time early stopping. The computational implications of processing individual slices are examined separately in Section~\ref{sec:results_computational_performance}, without assuming that retrospective aggregation demonstrates scanner-integrated real-time intervention.
-
-\subsection{Sensitivity and Specificity Trade-offs}
-\label{subsec:results_dynamic_tradeoffs}
-
-On the common 88-dynamic test cohort, the original rule achieved 16.7\% Artifact sensitivity and 94.3\% specificity. The balanced failure-aware policy increased sensitivity to 66.7\% while retaining specificity of 94.3\%, detecting nine additional Artifact-labelled dynamics with no additional false-positive decisions. The recall-oriented policy produced the same 66.7\% sensitivity but reduced specificity to 85.7\%, generating six more false positives than the balanced policy.
-
-The balanced policy was the strongest of these three recorded operating points under the reported metrics. Nevertheless, ten of its 12 true-positive outcomes were attributed to failed-crop triggers rather than a classifier-score threshold, so the improvement cannot be described as improved standalone EfficientNet-B0 Artifact sensitivity. A failure signal indicates missing anatomical localization, not independently verified visible corruption.
-
-The evaluation involved only four test subjects and an operating-point search with six positive validation dynamics; acquisitions within subjects were not independent biological observations. No subject-clustered interval, independently frozen threshold protocol, or prospective validation was established. False positives may cause unnecessary review or future reacquisition, while false negatives may permit unsuitable acquisitions to pass. The preferable balance depends on the consequences of these errors in the intended workflow, not solely on the percentage of correct decisions. Without quantified operational costs and independent validation, the balanced setting is a favorable observed retrospective configuration, not an established clinically optimal policy.
-
-The sequential demo supports logical first-trigger stopping on completed files only; it does not substantiate earlier scanner-time quality detection or measured latency savings. The distinct matched 71-dynamic 3D--2D comparison is reported in Section~\ref{sec:results_3d_vs_2d}.
+Ten of the 12 balanced true positives were attributed to the failed-crop criterion and two to the classifier criterion; each criterion accounted for two false positives. The improved recorded performance therefore primarily reflected use of additional localization-failure information, not improvement in standalone slice-classifier sensitivity. Figure~\ref{fig:results_dynamic_policies_reconstructed} illustrates the resulting trade-off. The balanced configuration achieved the highest recorded F1 among the three policies, but the four-subject test population and limited validation positives do not establish clinical optimality.
 
 \section{Matched Comparison of 3D and 2D Pipelines}
 \label{sec:results_3d_vs_2d}
 
-The developed 3D and 2D artifact-detection pipelines were compared on a common set of diffusion dynamics, with one reference quality annotation and one binary prediction from each approach per acquisition. The 3D ResNet classified prepared volumetric brain crops directly, while the 2D pipeline combined slice-wise evidence and segmentation-failure indicators into a dynamic-level decision. If the pipelines had been evaluated on different acquisitions, differences in image quality or subject composition could have affected their reported performance. Matching the observations permitted comparison of recorded classification outcomes without differences in the test sample, but did not independently establish the training--evaluation independence of the 3D model.
-
-\subsection{Matched Evaluation Dataset}
+\subsection{Comparative Performance}
 \label{subsec:results_matched_dynamic_cohort}
-
-The matched evaluation contained 71 diffusion dynamics from four subjects, comprising 59 Good-labelled and 12 Artifact-labelled acquisitions. Each subject--dynamic identifier was unique. Thus, each comparison pairs the predictions for the same acquisition against the same reference annotation. Table~\ref{tab:results_matched_subject_counts} shows the recorded distribution.
-
-\begin{table}[htbp]
-\centering
-\caption{Subjects and reference quality labels in the 71-dynamic matched 3D--2D evaluation cohort.}
-\label{tab:results_matched_subject_counts}
-\begin{tabular}{lrrr}
-\hline
-Subject identifier & Good & Artifact & Total \\
-\hline
-\texttt{fetus9\_nz} & 19 & 0 & 19 \\
-\texttt{fm0317\_nz} & 15 & 4 & 19 \\
-\texttt{mibirth013901\_nz} & 12 & 5 & 17 \\
-\texttt{mibirth014701\_nz} & 13 & 3 & 16 \\
-\hline
-Total & 59 & 12 & 71 \\
-\hline
-\end{tabular}
-\end{table}
-
-The recovered comparison data contained 3D binary decisions and 2D aggregated scores, classifier triggers, segmentation-failure indicators, and final quality decisions. The reconstructed confusion matrices agreed with the recorded matched-comparison presentation, and the 3D predictions matched the corresponding entries in the broader 600-dynamic ResNet export. These checks establish consistency of the recovered decisions, but not the original execution provenance or exclusion of the matched observations from ResNet training. This cohort is also distinct from the separate 88-dynamic dynamic-level test population in Section~\ref{sec:results_dynamic_decisions}.
-
-\subsection{Dynamic-Level Classification Comparison}
 \label{subsec:results_matched_pipeline_metrics}
 
-The 3D classifier correctly identified all 12 Artifact-labelled dynamics and 50 of the 59 Good-labelled dynamics. Its resulting confusion matrix comprised $TN=50$, $FP=9$, $FN=0$, and $TP=12$. The 2D failure-aware decision system identified six Artifact-labelled dynamics and 55 Good-labelled dynamics, yielding $TN=55$, $FP=4$, $FN=6$, and $TP=6$. Table~\ref{tab:results_matched_pipeline_confusion} reports these observations on identical dynamic identities.
+The matched cohort comprised 71 unique subject--dynamic identities from four subjects (59 Good, 12 Artifact), with both volumetric and slice-wise decisions available. Table~\ref{tab:results_matched_pipeline_performance} reports the paired outcomes. The 3D classifier correctly classified 62 dynamics, compared with 61 for the 2D failure-aware system. Despite similar accuracy, the volumetric predictions had higher recorded sensitivity and the slice-wise system higher specificity.
 
 \begin{table}[htbp]
 \centering
-\caption{Recorded classification outcomes for the matched 71-dynamic population.}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.1}
+\caption{Recorded classification results on 71 common dynamics from four subjects. Independence of 3D predictions from training remains unverified.}
 \label{tab:results_matched_pipeline_confusion}
-\begin{tabular}{lrr}
-\hline
-Outcome & 3D ResNet & 2D failure-aware \ThesisAbbr{QC} \\
-\hline
-True negatives & 50 & 55 \\
-False positives & 9 & 4 \\
-False negatives & 0 & 6 \\
-True positives & 12 & 6 \\
-\hline
-Evaluated dynamics & 71 & 71 \\
-\hline
-\end{tabular}
-\end{table}
-
-The 3D pipeline correctly classified 62 dynamics (87.3\% accuracy), compared with 61 (85.9\%) for the 2D approach. However, 3D Artifact sensitivity was 100.0\% within the recorded cohort, compared with 50.0\% for the 2D approach. The relationship reversed for specificity: 84.7\% for 3D versus 93.2\% for 2D. Table~\ref{tab:results_matched_pipeline_performance} summarizes the corresponding class-sensitive metrics.
-
-\begin{table}[htbp]
-\centering
-\caption{Reconstructed 3D and 2D performance on the same 71 dynamics; independence of the 3D predictions from classifier training is not established.}
 \label{tab:results_matched_pipeline_performance}
 \begin{tabular}{lrr}
-\hline
-Metric & 3D ResNet & 2D failure-aware \ThesisAbbr{QC} \\
-\hline
+\toprule
+Metric & 3D ResNet & 2D failure-aware \\
+\midrule
+TN & 50 & 55 \\
+FP & 9 & 4 \\
+FN & 0 & 6 \\
+TP & 12 & 6 \\
 Accuracy & 87.3\% & 85.9\% \\
 Artifact sensitivity & 100.0\% & 50.0\% \\
 Specificity & 84.7\% & 93.2\% \\
-Artifact precision & 57.1\% & 60.0\% \\
-Artifact F1-score & 72.7\% & 54.5\% \\
-\hline
+Precision & 57.1\% & 60.0\% \\
+F1-score & 72.7\% & 54.5\% \\
+\bottomrule
 \end{tabular}
 \end{table}
-
-The 3D model's higher recorded Artifact sensitivity was accompanied by five more false-positive decisions. Conversely, the 2D pipeline classified more Good-labelled dynamics correctly but missed six positive dynamics. The total accuracy difference therefore amounted to only one additional correct observation for 3D, despite substantially different sensitivities. In practical terms, similar overall accuracy concealed a different balance between missed Artifact-labelled acquisitions and false alarms on Good-labelled acquisitions. The observed 100\% 3D sensitivity must not be interpreted as independently verified generalization because its checkpoint's training exposure to the matched cohort could not be excluded. The 50\% 2D sensitivity is specific to this matched configuration and is not the 66.7\% sensitivity recorded for the balanced policy on the separate 88-dynamic cohort.
-
-% Figure reconstructed directly from matched 71-dynamic confusion matrices in Table~\ref{tab:results_matched_pipeline_confusion}.
-Figure~\ref{fig:results_matched_3d_2d_reconstructed} summarizes the different sensitivity and specificity profiles observed in the matched evaluation.
 
 \begin{figure}[htbp]
 \centering
@@ -933,202 +393,93 @@ Figure~\ref{fig:results_matched_3d_2d_reconstructed} summarizes the different se
 \label{fig:results_matched_3d_2d_reconstructed}
 \end{figure}
 
-\subsection{False-Positive and False-Negative Analysis}
+The 3D predictions corresponded to entries in the larger historical export, whose training exposure is unresolved. The matched 2D operating-rule provenance is also incompletely verified. Consequently, this comparison describes recorded decisions on common observations, rather than a controlled comparison of dimensionality or independently established generalization. The 71-dynamic cohort is distinct from the 88-dynamic evaluation above.
+
+\subsection{Classification Errors and Trigger Attribution}
 \label{subsec:results_matched_pipeline_errors}
+\label{subsec:results_matched_pipeline_limitations}
 
-The 3D approach generated no false-negative decisions among the 12 Artifact-labelled dynamics, compared with six for the 2D approach. In contrast, the 3D approach produced nine false positives among 59 Good-labelled dynamics, compared with four for 2D, corresponding to false-positive rates of approximately 15.3\% and 6.8\%.
-
-The recovered paired predictions also permitted analysis of correctness agreement. Both approaches classified 52 dynamics correctly. The 3D prediction alone was correct for ten, while the 2D prediction alone was correct for nine; no dynamic was classified incorrectly by both in the recovered matched records (Table~\ref{tab:results_matched_correctness_agreement}).
-
-\begin{table}[htbp]
-\centering
-\caption{Agreement in correctness of the paired 3D and 2D decisions in the 71-dynamic cohort.}
-\label{tab:results_matched_correctness_agreement}
-\begin{tabular}{lr}
-\hline
-Outcome & Dynamics \\
-\hline
-Both correct & 52 \\
-Only 3D correct & 10 \\
-Only 2D correct & 9 \\
-Both incorrect & 0 \\
-\hline
-Total & 71 \\
-\hline
-\end{tabular}
-\end{table}
-
-The absence of jointly incorrect predictions illustrates different recorded error patterns, not a validated opportunity for an error-free ensemble. Correctness agreement is determined retrospectively using the reference labels; during deployment, these labels would not be available to decide which prediction to trust. No prospective combination rule was tested.
-
-The 2D records additionally attributed ten Artifact-positive final decisions to either the classifier flag or the segmentation-failure flag. Three were classifier-triggered (one true positive and two false positives), and seven failure-triggered (five true positives and two false positives), as shown in Table~\ref{tab:results_matched_2d_triggers}.
+Both approaches correctly classified 52 dynamics; ten were correct only for 3D and nine only for 2D. No jointly incorrect prediction was recorded. This retrospective agreement does not establish a deployable error-free ensemble.
 
 \begin{table}[htbp]
 \centering
+\small
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{4pt}
 \caption{Recorded trigger attribution among the ten 2D Artifact-positive decisions in the matched cohort.}
 \label{tab:results_matched_2d_triggers}
 \begin{tabular}{lrrr}
-\hline
+\toprule
 Attributed trigger & Artifact reference & Good reference & Flagged total \\
-\hline
+\midrule
 Classifier criterion & 1 & 2 & 3 \\
 Segmentation-failure criterion & 5 & 2 & 7 \\
-\hline
+\midrule
 Total & 6 & 4 & 10 \\
-\hline
+\bottomrule
 \end{tabular}
 \end{table}
 
-Thus, segmentation failure contributed to five of the six true-positive 2D dynamic decisions in the recovered comparison. However, failed brain localization does not independently establish that image corruption was visible. The prediction records alone do not identify the causal image characteristics responsible for each pipeline's errors. Furthermore, differing model architectures, training procedures, input representations, and decision policies preclude attributing the observed differences solely to 2D versus 3D processing.
+Five of six 2D true-positive decisions were attributed to the localization-failure criterion (Table~\ref{tab:results_matched_2d_triggers}). The volumetric classifier missed none of the 12 Artifact-labelled dynamics but produced five more false positives than the slice-wise system. Each positive observation represents 8.3 percentage points of sensitivity; subject-clustered uncertainty intervals and formal paired significance tests were not established.
 
-\subsection{Limitations of the Comparison}
-\label{subsec:results_matched_pipeline_limitations}
-
-The evaluation comprised only 71 dynamics from four subjects, including 12 Artifact-positive acquisitions. Each additional correctly identified positive would change sensitivity by approximately 8.3 percentage points, while observations from one fetus are not independent biological samples. No subject-clustered confidence interval or formal paired significance analysis was established.
-
-More importantly, the 71 recovered 3D predictions belonged to the wider 600-record ResNet export, without a complete executed training split or checkpoint-specific evaluation history. Training--evaluation overlap therefore cannot be excluded. If an evaluation acquisition or related subject had contributed to training, its prediction would not provide an independent estimate of performance on an unseen fetus. Agreement with the recorded comparison presentation and larger prediction export supports internal consistency, not independent-subject validation. The source matched CSV was also recovered as a candidate reconstruction without fully verified original execution provenance.
-
-The exact operating-rule selection and threshold provenance for the 2D matched decisions were not independently verified as frozen without inspection of this evaluation population. Matching the evaluation observations addresses population differences but does not make the models otherwise identical. The comparison additionally involved different architectures and failure treatment: the 3D results were conditional on eligible prepared volume crops, whereas the 2D decision incorporated missing-crop flags.
-
-Accordingly, the matched study documents different recorded sensitivities, specificities, and error patterns on a common population. It does not establish a definitive generalization ranking or that a combination of the models would perform perfectly on new acquisitions. A stronger comparison would require independently held-out subjects, verified checkpoints and thresholds, comparable processing denominators, and uncertainty estimates that respect subject clustering. Computational results are considered separately in Section~\ref{sec:results_computational_performance}.
-
-\section{Computational Performance}
+\section{Computational Performance and Offline Simulation}
 \label{sec:results_computational_performance}
 
-Computational measurements investigated the practical cost of volumetric and slice-wise artifact-quality assessment. Available evidence included historical 3D workflow reports, a prepared-volume 3D ResNet benchmark, dedicated MobileNetV3-U-Net inference measurements, and stage-specific 2D processing observations. A measurement boundary specifies where timing begins and ends in a workflow. For example, timing a classifier on an already prepared crop does not include the work required to locate and extract that crop. Because execution conditions and measurement boundaries differed, these reports were interpreted according to the included processing operations rather than pooled into a common end-to-end speed estimate.
-
-\subsection{3D Segmentation and Classification Timing}
+\subsection{Processing-Time Evaluation}
 \label{subsec:results_3d_latency}
-
-The recorded 3D timing evidence covered two distinct scopes: historical processing of complete diffusion \ThesisAbbr{MRI} volumes and classification of already prepared brain-centered volumetric crops.
-
-An earlier offline-workflow report described approximately 15--25 seconds per scan for an earlier offline volume-processing workflow, identifying nnU-Net segmentation as a principal computational bottleneck. A separate full-volume processing report referred to approximately 17--20 seconds per volume for historical complete-volume processing. The exact hardware, model versions, image dimensions, and measurement boundaries were not conclusively verified as identical across these reports.
-
-A separate prepared-crop classifier benchmark measured a mean time of 5.901\,ms per volume for the prepared-crop 3D ResNet classification path. This number excluded nnU-Net segmentation and extraction of the original brain-centered crop. It must therefore not be interpreted as complete segmentation-to-classification latency. The historical workflow timings and the prepared-crop benchmark answer different questions: the former concern processing an available volume, whereas the latter concerns classification after brain localization and crop preparation.
-
-\begin{table}[htbp]
-\centering
-\caption{Historical volumetric processing measurements with distinct scopes and incomplete common-environment verification.}
-\label{tab:results_3d_timing}
-\begin{tabular}{p{0.35\textwidth}p{0.20\textwidth}p{0.31\textwidth}}
-\hline
-Experiment & Reported time & Processing boundary \\
-\hline
-Offline volumetric workflow report & Approx.\ 15--25\,s/scan & Historical complete-volume processing \\
-Separate full-volume workflow report & Approx.\ 17--20\,s/volume & Historical full-pipeline report \\
-Prepared-crop 3D ResNet benchmark & 5.901\,ms/volume & Prepared-crop classification; nnU-Net excluded \\
-\hline
-\end{tabular}
-\end{table}
-
-The historical differences indicate why millisecond-scale classification inference cannot serve as a proxy for full 3D processing time. However, the original reports did not provide a unified stage-by-stage execution table recording volumetric loading, nnU-Net segmentation, crop construction, normalization, and classification. A reproducible mean or percentile latency for the final full 3D pipeline could not be reconstructed. The separate offline demonstration is described in Section~\ref{sec:results_3d_end_to_end}.
-
-\subsection{2D Segmentation and Classification Timing}
 \label{subsec:results_2d_latency}
-
-A recovered batch-size-one MobileNetV3-U-Net inference benchmark used an NVIDIA RTX PRO 6000 Blackwell Server Edition \ThesisAbbr{GPU} partition (MIG 1g.24gb), automatic mixed precision, 50 warm-up iterations, and 200 measured iterations. Two runs reported segmentation-inference mean times of 2.759 and 2.748\,ms per slice, medians of 2.758 and 2.747\,ms, and 95th percentiles of 2.776 and 2.758\,ms, respectively (Table~\ref{tab:results_2d_inference_benchmark}). These values exclude loading, crop generation, EfficientNet-B0 inference, and dynamic-level decision logic. Processing a batch containing a single slice measures inference without averaging the cost over a group of simultaneously processed slices.
-
-\begin{table}[htbp]
-\centering
-\caption{Recovered MobileNetV3-U-Net batch-size-one segmentation-inference benchmarks.}
-\label{tab:results_2d_inference_benchmark}
-\begin{tabular}{lrr}
-\hline
-Statistic & Run 1 & Run 2 \\
-\hline
-Mean & 2.759\,ms & 2.748\,ms \\
-Median & 2.758\,ms & 2.747\,ms \\
-95th percentile & 2.776\,ms & 2.758\,ms \\
-\hline
-\end{tabular}
-\end{table}
-
-The stage-specific 2D benchmark separately reported mean times of 0.472\,ms for segmentation preprocessing, 2.302\,ms for segmentation inference, 0.312\,ms for crop preprocessing, and 2.148\,ms for EfficientNet-B0 inference. The reported successful-slice processing time was 5.239\,ms, with a further 0.048\,ms for dynamic aggregation (Table~\ref{tab:results_2d_stage_latency}).
-
-\begin{table}[htbp]
-\centering
-\caption{Reported 2D processing timings. The complete measured per-slice outputs were unavailable for independent reconstruction of the displayed total.}
-\label{tab:results_2d_stage_latency}
-\begin{tabular}{lr}
-\hline
-Processing stage & Reported mean \\
-\hline
-Segmentation preprocessing & 0.472\,ms \\
-MobileNetV3-U-Net inference & 2.302\,ms \\
-Crop preprocessing & 0.312\,ms \\
-EfficientNet-B0 inference & 2.148\,ms \\
-Successful-slice processing & 5.239\,ms \\
-Dynamic aggregation & 0.048\,ms \\
-\hline
-\end{tabular}
-\end{table}
-
-The component timings show that neural-network inference for segmentation and classification accounts for most of the reported processing cost, whereas the preprocessing stages contribute smaller amounts. The four component means sum to 5.234\,ms, slightly different from the displayed 5.239\,ms successful-slice result. The presentation also reported a separate total of 5.257\,ms, which was not independently reconcilable with the recovered component measurements. These figures are retained as recorded rather than silently corrected. The stage-specific segmentation-inference component of 2.302\,ms also differs from the approximately 2.75\,ms dedicated benchmark; identical experimental conditions were not established.
-
-Throughput describes how much work can be completed in a given time, whereas latency describes how long a particular input takes to process. An earlier batch-size-32 throughput benchmark yielded 0.541\,ms per slice as an average throughput-derived cost. This is not equivalent to the latency of processing an isolated arriving slice and was therefore not used as the principal sequential inference estimate. All successful-slice measurements were conditional on obtaining the necessary classifier crop; their timing summaries did not establish complete behavior for unsuccessful segmentation or cropping cases.
-
-\subsection{Processing-Time Comparison}
 \label{subsec:results_latency_comparison}
-
-Table~\ref{tab:results_runtime_scope} summarizes the available measurements with their processing units and boundaries.
-
-\begin{table}[htbp]
-\centering
-\caption{Available 3D and 2D computational results. Differing units and measurement boundaries do not support a direct end-to-end speed ranking.}
-\label{tab:results_runtime_scope}
-\begin{tabular}{p{0.31\textwidth}p{0.21\textwidth}p{0.33\textwidth}}
-\hline
-Experiment & Reported time & Measurement scope \\
-\hline
-2D batch-size-one segmentation & 2.748--2.759\,ms/slice & Segmentation inference only \\
-2D successful-slice pipeline & 5.239\,ms/slice & Preprocessing, segmentation, crop and classification \\
-3D prepared-crop classifier & 5.901\,ms/volume & ResNet classification; nnU-Net excluded \\
-3D offline workflow report & Approx.\ 15--25\,s/scan & Historical complete-volume processing \\
-3D separate full-volume report & Approx.\ 17--20\,s/volume & Historical full-volume report \\
-\hline
-\end{tabular}
-\end{table}
-
-Comparing 5.239\,ms for successful 2D slice processing with 5.901\,ms for 3D prepared-volume classification would be misleading: the former covers multiple model and preprocessing stages for one slice, whereas the latter excludes 3D segmentation and crop construction. Likewise, historical seconds-per-volume results cannot establish an exact speedup over milliseconds-per-slice measurements without identical processing boundaries and execution conditions.
-
-The 3D approach required a completed dynamic before segmentation and quality classification. The 2D approach could process individual slices, but a full dynamic decision would require the selected number of slice evaluations, handling of crop failures, aggregation or a defined stopping rule, and any data-loading or acquisition overhead. The potential advantage of slice-wise processing is therefore earlier availability of individual quality observations, provided that reconstructed slices can be delivered during acquisition. A complete scanner-to-decision timing benchmark under matched conditions was not recovered.
-
-The stage-specific timing report included arithmetic illustrations based on the reported 5.239\,ms average successful-slice time: 18 slices correspond to approximately 94.3\,ms and 32 slices to approximately 167.6\,ms. These products assume the average time applies to every slice and omit additional system overhead. They are not measured early-stopping latencies or acquisition-time savings. A fast computation on an available image does not establish how soon that image becomes available from the scanner or whether an acquisition controller can act on its result. Accordingly, the evidence suggests computationally inexpensive offline 2D inference, but does not establish a reproducible complete-pipeline 3D-to-2D speedup factor.
-
-\subsection{Implications for Acquisition-Time Quality Assessment}
 \label{subsec:results_acquisition_time_implications}
 
-The 2D model benchmarks demonstrate millisecond-scale segmentation and classification processing for eligible individual slices under the recorded conditions. This supports the computational motivation for slice-wise assessment and, in principle, permits analysis of partial slice sequences rather than requiring an already completed volumetric input.
-
-However, inference cost alone is not sufficient to establish useful acquisition-time quality control. The standalone slice classifier exhibited limited Artifact sensitivity, while the improved retrospective dynamic-level policies relied heavily on segmentation-failure signals (Section~\ref{sec:results_dynamic_decisions}). Missing crops and anatomically poor but technically valid crops also introduce behaviors not fully described by successful-slice timing measurements (Section~\ref{sec:results_roi_reliability}).
-
-The sequential demonstration supported ordered processing and a first-trigger stopping mechanism on reconstructed \ThesisAbbr{NIfTI} data, but the recovered evidence did not establish first-trigger distributions, measured time savings, or quality decisions made from scanner-streamed slices. Neither the 2D nor the 3D workflow demonstrated direct \ThesisAbbr{MRI} scanner-controller integration, automatic acquisition interruption, or reacquisition of a corrupted dynamic.
-
-Therefore, the findings support low computational cost for offline successful-slice processing and identify historical volumetric segmentation as a computational constraint. They do not demonstrate prospective real-time artifact detection or reduced actual acquisition time. A controlled end-to-end comparison would require common hardware, identical timing boundaries, verified streaming inputs, measured decision latency, and independently validated quality-control outcomes. The experimental evidence is summarized in Section~\ref{sec:results_summary}.
-
-\section{Summary of Experimental Findings}
-\label{sec:results_summary}
-
-The principal findings are consolidated in Table~\ref{tab:results_summary_overview}, which reports the appropriate observation unit and major evidential qualification for each experiment. In particular, the preliminary 3D measurements cannot support independent generalization claims, the later 3D export has unresolved training exposure, and the 2D classification and quality-control evaluations used different populations. The table follows the research progression from preliminary volumetric segmentation and classification to slice-wise localization, crop preparation, classification, dynamic-level quality decisions and computational evaluation. The balance of sensitivity and specificity is discussed in Section~\ref{sec:discussion_main_findings}.
+Table~\ref{tab:results_runtime_scope} summarizes the recovered timing measurements. The dedicated batch-one segmentation benchmark yielded means of 2.759 and 2.748\,ms per slice, medians of 2.758 and 2.747\,ms, and 95th percentiles of 2.776 and 2.758\,ms. The earlier batch-32 throughput-derived cost of 0.541\,ms per slice is not isolated-slice latency.
 
 \begin{table}[htbp]
 \centering
-\caption{Principal experimental results and their evaluation populations. Values with unresolved evaluation independence are not presented as held-out generalization estimates.}
-\label{tab:results_summary_overview}
-\begin{tabular}{p{0.28\textwidth}p{0.28\textwidth}p{0.30\textwidth}}
-\hline
-Experiment & Principal observation & Population or limitation \\
-\hline
-Custom 3D U-Net & Training Dice 0.9656 & Training only; no verified independent test \\
-3D ResNet & Accuracy 93.5\% & 600 exported dynamics; training overlap unresolved \\
-2D segmentation & Test Dice 0.8620 & 3,168 slices; brain localization \\
-Predicted crop availability & 98.2\% & 8,951 of 9,113 selected slices; technical availability only \\
-Oracle 2D classification & Artifact recall 26.2\% & 1,529 test slices; inherited labels \\
-Predicted 2D classification & Artifact recall 23.5\% & 1,499 usable test slices; inherited labels \\
-Balanced failure-aware \ThesisAbbr{QC} & Artifact recall 66.7\% & 88 test dynamics; missing-crop signal included \\
-Matched 3D versus 2D & Accuracy 87.3\% vs.\ 85.9\% & 71 dynamics; 3D evaluation exposure unresolved \\
-2D successful-slice timing & 5.239\,ms/slice & Reported offline stage benchmark \\
-\hline
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.1}
+\caption{Recorded computational measurements with distinct input units and timing boundaries.}
+\label{tab:results_runtime_scope}
+\label{tab:results_3d_timing}
+\label{tab:results_2d_stage_latency}
+\label{tab:results_2d_inference_benchmark}
+\begin{tabular}{@{}p{0.32\linewidth}p{0.24\linewidth}p{0.34\linewidth}@{}}
+\toprule
+Measurement & Reported time & Scope \\
+\midrule
+Historical 3D workflow & 15--25 s/scan & Complete-volume report \\
+Separate 3D workflow & 17--20 s/volume & Full-volume report \\
+3D ResNet & 5.901 ms/volume & Prepared crop only \\
+2D segmentation, run 1 & 2.759 ms/slice & Batch-one inference \\
+2D segmentation, run 2 & 2.748 ms/slice & Batch-one inference \\
+Segmentation preprocessing & 0.472 ms/slice & 2D stage benchmark \\
+Segmentation inference & 2.302 ms/slice & 2D stage benchmark \\
+Crop preprocessing & 0.312 ms/slice & 2D stage benchmark \\
+EfficientNet-B0 inference & 2.148 ms/slice & 2D stage benchmark \\
+Successful-slice total & 5.239 ms/slice & Reported stage total \\
+Dynamic aggregation & 0.048 ms & Separate decision stage \\
+\bottomrule
 \end{tabular}
 \end{table}
 
-The principal observations can be separated into four aspects: the volumetric classifier showed higher recorded Artifact sensitivity in the matched comparison, with unresolved evaluation independence; slice-wise segmentation provided brain localization but retained important failure cases; failure-aware decisions improved retrospective Artifact detection relative to the original slice-aggregation rule; and the offline successful-slice processing measurements supported further investigation of acquisition-oriented quality assessment. Overall, the experiments establish implemented volumetric and slice-wise fetal \ThesisAbbr{dMRI} quality-assessment workflows, substantial subject-separated 2D segmentation performance, limited slice-level agreement with dynamic-inherited artifact labels, and materially different retrospective dynamic decisions when segmentation failures are included. They do not establish independent-subject generalization for the recovered 3D export, a controlled complete 3D--2D speed ranking, or scanner-integrated real-time artifact detection. These evidential boundaries provide the basis for the interpretation and limitations discussed in the next chapter.
+The four reported stage means sum to 5.234\,ms, compared with the recorded successful-slice total of 5.239\,ms and a separate historical total of 5.257\,ms. The latter difference cannot be reconciled from the available timing records. The stage-specific segmentation time and the dedicated benchmark were separate measurements. Historical 3D workflow reports identify segmentation as a major computational cost, while the 5.901\,ms ResNet measurement excludes segmentation and crop preparation. Distinct hardware records, input units and measurement boundaries prevent a direct end-to-end speedup calculation.
+
+\subsection{Volumetric Offline Simulation}
+\label{sec:results_3d_end_to_end}
+\label{subsec:results_3d_offline_simulation}
+\label{subsec:results_3d_workflow_timing}
+\label{subsec:results_3d_pipeline_failures}
+
+The folder-triggered workflow and Streamlit interface demonstrated processing of available reconstructed volumes, from localization to quality prediction. Historical reports described file arrival, processing start and completion, and prediction logging. A complete execution-linked event log was unavailable; the 600 classifier predictions cannot be interpreted as 600 verified workflow events. The volumetric demonstration required a complete dynamic before processing and did not interact with the scanner controller.
+
+\subsection{Slice-Wise Sequential Simulation}
+\label{subsec:results_sequential_status}
+
+The sequential application demonstrated ordered processing of reconstructed slices and stopping when an enabled classifier or localization-failure trigger occurred. The default slice threshold of 0.92 was distinct from the retrospective aggregation thresholds. No verified first-trigger distribution, sequential detection rate or measured early-stopping savings were available.
+
+Arithmetic projections from the successful-slice mean of 5.239\,ms yield approximately 94.3\,ms for 18 slices and 167.6\,ms for 32 slices, excluding additional overhead. These are not measured acquisition or stopping times. The recorded demonstrations establish offline processing feasibility; neither establishes scanner-streamed inference, automatic reacquisition or reduced examination duration.
+
+\section{Summary of Principal Findings}
+\label{sec:results_summary}
+
+The volumetric experiments demonstrated the segmentation-guided processing workflow and yielded promising recorded classification outcomes, subject to unresolved evaluation independence. The subject-separated slice-wise evaluation demonstrated effective anatomical segmentation but limited classification sensitivity against inherited targets. Crop failures were disproportionately associated with Artifact-labelled dynamics, motivating the failure-aware policy, which improved recorded dynamic-level sensitivity without additional false positives relative to the original rule. The matched comparison revealed distinct sensitivity and specificity profiles, while computational measurements established millisecond-scale offline slice processing. Chapter 6 interprets these findings and their implications for acquisition-oriented quality assessment.

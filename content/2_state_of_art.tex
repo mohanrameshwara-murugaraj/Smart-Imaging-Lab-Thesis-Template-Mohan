@@ -36,38 +36,50 @@ The reviewed literature establishes the feasibility of automated fetal-brain seg
 \begin{table}[htbp]
 \centering
 \small
-\caption{Comparison of the reviewed MRI quality-assessment approaches by imaging modality and methodological capability.}
+\caption{Comparison of the surveyed MRI quality-assessment and related approaches by imaging domain, methodological task, learning strategy and acquisition capability.}
 \label{tab:literature_quality_comparison}
 \label{subsec:literature-comparison}
-\setlength{\tabcolsep}{4pt}
+\setlength{\tabcolsep}{3pt}
 \renewcommand{\arraystretch}{1.2}
-\begin{tabular}{@{}p{0.36\textwidth}ccccccc@{}}
+\begin{tabular}{@{}p{0.20\textwidth}p{0.34\textwidth}*{9}{c}@{}}
 \toprule
-Study &
-\rotatebox{90}{Fetal MRI} &
-\rotatebox{90}{Diffusion MRI} &
-\rotatebox{90}{Segmentation} &
-\rotatebox{90}{Feature-based classification} &
-\rotatebox{90}{Deep learning classification} &
-\rotatebox{90}{Motion correction} &
-\rotatebox{90}{Scanner reacquisition}\\
+& & \multicolumn{8}{c}{\textbf{Surveyed studies}} & \\
+\cmidrule(lr){3-10}
+& &
+\rotatebox{90}{\cite{sanchez2024fetmrqc}} &
+\rotatebox{90}{\cite{snoussi2025haitch}} &
+\rotatebox{90}{\cite{avilesverdera2025heron}} &
+\rotatebox{90}{\cite{avilesverdera2026slicereacquisition}} &
+\rotatebox{90}{\cite{payette2023feta,payette2025feta}} &
+\rotatebox{90}{\cite{oksuz2019cardiac}} &
+\rotatebox{90}{\cite{vakli2023motion}} &
+\rotatebox{90}{\cite{roecher2024motion}} &
+\rotatebox{90}{Present work}\\
+\textbf{Category} & \textbf{Property} & & & & & & & & & \\
 \midrule
-FetMRQC \autocite{sanchez2024fetmrqc} & \checkmark & -- & -- & \checkmark & -- & -- & --\\
-HAITCH \autocite{snoussi2025haitch} & \checkmark & \checkmark & -- & -- & -- & \checkmark & --\\
-HERON \autocite{avilesverdera2025heron} & \checkmark & \checkmark & \checkmark & -- & -- & -- & \checkmark\\
-Targeted slice reacquisition \autocite{avilesverdera2026slicereacquisition} & \checkmark & \checkmark & \checkmark & -- & -- & -- & \checkmark\\
-FeTA Challenges \autocite{payette2023feta,payette2025feta} & \checkmark & -- & \checkmark & -- & -- & -- & --\\
-Oksuz et al. \autocite{oksuz2019cardiac} & -- & -- & -- & -- & \checkmark & -- & --\\
-Vakli et al. \autocite{vakli2023motion} & -- & -- & -- & \checkmark & \checkmark & -- & --\\
-Roecher et al. \autocite{roecher2024motion} & -- & -- & -- & -- & \checkmark & -- & --\\
+\textbf{Imaging domain} & Fetal brain MRI & x & x & x & x & x & & & & x\\
+& Fetal diffusion MRI & & x & x & x & & & & & x\\
+& Cardiac cine MRI & & & & & & x & & & \\
+& Non-fetal brain MRI & & & & & & & x & x & \\
 \midrule
-Present research & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark & -- & --\\
+\textbf{Analysis task} & Anatomical segmentation & & & x & x & x & & & & x\\
+& Expert quality-rating prediction & x & & & & & & & & \\
+& Learned image-quality classification & x & & & & & x & x & x & x\\
+& Motion or distortion correction & & x & & & & & & & \\
+\midrule
+\textbf{Learning strategy} & Handcrafted features with machine learning & x & & & & & & x & & x\\
+& Deep learning-based classification & & & & & & x & x & x & x\\
+& Predefined quantitative quality criteria & & & x & x & & & & & \\
+\midrule
+\textbf{Decision scope} & Volumetric fetal dMRI quality assessment & & & x & & & & & & x\\
+& Slice-wise fetal dMRI quality assessment & & & & x & & & & & x\\
+& Targeted scanner-controlled reacquisition & & & x & x & & & & & \\
 \bottomrule
 \end{tabular}
 
 \par\smallskip
 \begin{minipage}{0.95\textwidth}
 \footnotesize
-\checkmark{} indicates a methodological capability addressed in the reviewed work. A dash indicates that the capability is not established in the reviewed description. The comparison concerns methodological characteristics rather than relative predictive performance.
+An x denotes a property established in the reviewed description or in the present work; a blank denotes that the property is not established by this comparison, rather than proof of its absence. The FeTA challenges are grouped in one column. The comparison concerns methodological characteristics rather than relative predictive performance. The present work investigates acquisition-oriented assessment through retrospective and offline experiments, not scanner-controlled reacquisition.
 \end{minipage}
 \end{table}

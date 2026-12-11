@@ -86,7 +86,7 @@ Total & 836 & 100.0\% \\
     \the\dimexpr\dimen0/1280*#1\relax\space
     \the\dimexpr\dimen2/1913*#2\relax\space
     \the\dimexpr\dimen0/1280*#3\relax\space
-    \the\dimexpr\dimen2/1913*#4\relax},clip,width=0.245\linewidth}%
+    \the\dimexpr\dimen2/1913*#4\relax},clip,width=0.215\linewidth}%
   \expandafter\includegraphics\expandafter[\SignalLossOptions]{images/fetal_dmri_signal_loss.png}%
 }
 \begin{tabular}{@{}c c c c@{}}
@@ -218,9 +218,8 @@ For selected slice $s$ of dynamic $d$, the quality target was inherited as $y_{d
 \subsection{Custom 3D U-Net Segmentation}
 \label{subsec:initial_3d_unet}
 
-The initial model followed the volumetric U-Net principle \autocite{ronneberger2015unet,cicek2016unet}. As illustrated in Figure~\ref{fig:preliminary_unet}, it employed encoder channels of 16, 32 and 64 followed by a 128-channel bottleneck. Each block used two $3\times3\times3$ convolutions (padding one), batch normalization and ReLU. Factor-two max pooling reduced spatial resolution; transposed convolutions and skip concatenations restored it. The final $1\times1\times1$ convolution and sigmoid produced foreground probabilities, thresholded strictly above 0.5. The added padding was removed before crop extraction.
+The initial model followed the volumetric U-Net principle \autocite{ronneberger2015unet,cicek2016unet}. As illustrated in the supplementary architecture (Figure~\ref{fig:preliminary_unet}), it employed encoder channels of 16, 32 and 64 followed by a 128-channel bottleneck. Each block used two $3\times3\times3$ convolutions (padding one), batch normalization and ReLU. Factor-two max pooling reduced spatial resolution; transposed convolutions and skip concatenations restored it. The final $1\times1\times1$ convolution and sigmoid produced foreground probabilities, thresholded strictly above 0.5. The added padding was removed before crop extraction.
 
-\ChFourPreliminaryUNet
 
 \begin{table}[htbp]
 \centering
@@ -250,9 +249,8 @@ The segmentation objective combined binary cross-entropy with a Dice term calcul
 \label{subsec:preliminary_3d_features}
 \label{subsec:preliminary_random_forest}
 
-The predicted mask defined a rectangular 3D bounding box expanded by eight voxels along each dimension, clipped to image boundaries. This retained normalized intensities inside the entire crop rather than masking individual foreground voxels. Empty masks were skipped. Saved predicted masks retained the source affine, while exploratory crops used an identity affine and were treated as intensity arrays, not spatially registered images. Figure~\ref{fig:preliminary_rf} summarizes the feature-based workflow.
+The predicted mask defined a rectangular 3D bounding box expanded by eight voxels along each dimension, clipped to image boundaries. This retained normalized intensities inside the entire crop rather than masking individual foreground voxels. Empty masks were skipped. Saved predicted masks retained the source affine, while exploratory crops used an identity affine and were treated as intensity arrays, not spatially registered images. The supplementary Figure~\ref{fig:preliminary_rf} summarizes the feature-based workflow.
 
-\ChFourRandomForest
 
 Let $C$ denote the crop, $C_i>0$ its positive-intensity voxels, $N_+$ their count and $D_k$ the crop dimensions. The five features supplied to the Random Forest \autocite{breiman2001random} are defined in Table~\ref{tab:method_handcrafted_features}. The implementation returned five zeros when no positive-intensity voxels were present. The descriptor labelled uniformity was a stabilized mean-to-standard-deviation ratio, not a standardized texture measure; crop voxel count was not physical brain volume.
 
@@ -291,7 +289,9 @@ The exploratory workflow established the processing sequence but not reliable cl
 \subsection{Overall Pipeline}
 \label{subsec:overall_3d_pipeline}
 
-The developed volumetric framework combined nnU-Net v2 fetal-brain segmentation, brain-centered volume extraction and residual-network classification (Figure~\ref{fig:research_workflow}). Each complete dynamic supplied one quality prediction when a usable classifier input was generated. The classifier received the rectangular \ThesisAbbr{MRI} intensity region rather than the segmentation mask or a vector of predefined features.
+The developed volumetric framework combined nnU-Net v2 fetal-brain segmentation, brain-centered volume extraction and residual-network classification (Figure~\ref{fig:pipeline_3d}). Each complete dynamic supplied one quality prediction when a usable classifier input was generated. The classifier received the rectangular \ThesisAbbr{MRI} intensity region rather than the segmentation mask or a vector of predefined features.
+
+\ChFourPipelineThree
 
 \subsection{nnU-Net v2 Fetal-Brain Segmentation}
 \label{subsec:3d_nnunet_architecture}
@@ -312,7 +312,7 @@ The volumetric segmentation stage used nnU-Net v2, based on the self-configuring
 \textbf{Parameter} & \textbf{Configuration} \\
 \midrule
 Configuration / fold & \texttt{3d\_fullres} / 0 \\
-Target spacing & $3\times3\times3$ mm$^3$ \\
+Target spacing & $3\times3\times3$ mm \\
 Patch dimensions & $40\times160\times160$ \\
 Batch size & 2 \\
 Encoder stages / channels & Six; 32, 64, 128, 256, 320, 320 \\
@@ -344,7 +344,9 @@ where $\Omega_k$ denotes foreground coordinates and $D_k$ the image dimension. E
 \label{subsec:3d_resnet_architecture}
 \label{subsec:3d_dynamic_prediction}
 
-ResNetSmall3D extended residual learning \autocite{he2016resnet} to the volumetric classification task. The reported network used a single-channel convolutional stem, successive residual stages, adaptive average pooling and a binary classification head. Figure~\ref{fig:resnet3d_architecture} illustrates the residual operation, while Table~\ref{tab:method_resnet_arch} records the historically reported implementation. \ChFourResNet
+ResNetSmall3D extended residual learning \autocite{he2016resnet} to the volumetric classification task. The reported network used a single-channel convolutional stem, successive residual stages, adaptive average pooling and a binary classification head. Figure~\ref{fig:resnet3d_architecture} illustrates the residual operation, while Table~\ref{tab:method_resnet_arch} records the historically reported implementation.
+
+\ChFourResNet
 
 \begin{table}[htbp]
 \centering
@@ -389,7 +391,9 @@ The volumetric classifier was trained according to the recovered configuration i
 \label{subsec:2d_design_requirements}
 \label{subsec:2d_overall_architecture}
 
-The implemented volumetric pipeline required the complete reconstructed dynamic before processing. To investigate earlier quality assessment, the 2D pipeline combined MobileNetV3-Large U-Net segmentation with EfficientNet-B0 classification of individual brain-centered slices. The approach trades volumetric spatial context for the potential to process slices sequentially. The selected research direction reflects this potential rather than demonstrated superior artifact-classification accuracy. Slice preparation followed Section~\ref{sec:data-preparation}; unavailable crops were recorded for the decision layer.
+The implemented volumetric pipeline required the complete reconstructed dynamic before processing. To investigate earlier quality assessment, the 2D pipeline combined MobileNetV3-Large U-Net segmentation with EfficientNet-B0 classification of individual brain-centered slices. The approach trades volumetric spatial context for the potential to process slices sequentially. The selected research direction reflects this potential rather than demonstrated superior artifact-classification accuracy. Slice preparation followed Section~\ref{sec:data-preparation}; unavailable crops were recorded for the decision layer. Figure~\ref{fig:pipeline_2d} summarizes the complete slice-wise workflow and its two crop configurations.
+
+\ChFourPipelineTwo
 
 \subsection{MobileNetV3-U-Net Fetal-Brain Segmentation}
 \label{subsec:2d_mobilenet_architecture}
@@ -539,7 +543,9 @@ D_d&=\mathbf 1\!\left[A_d\geq\tau\ \lor\ N_d^{\mathrm{fail}}\geq\kappa\right],
 \end{align}
 where $\kappa$ is the configured failure-count threshold and $\mathbf 1$ denotes the indicator function. Either criterion can flag the dynamic; with no valid scores, only the failure criterion can establish a flag under this formulation, otherwise the decision remains undefined. The expression describes the documented policy family rather than confirming every archived edge-case implementation.
 
-An unavailable crop is a localization failure, not a confirmed artifact. Conversely, a nonempty but anatomically inaccurate mask can provide a misleading crop without activating the failure indicator; reference-mask Dice is not available as an acquisition-time trigger. The recorded validation search considered aggregation, probability thresholds and failure counts, and produced the operating configurations in Table~\ref{tab:method_dynamic_configs}. The original recorded baseline was retained without attributing an unverified exact aggregation rule to it.
+An unavailable crop is a localization failure, not a confirmed artifact. Conversely, a nonempty but anatomically inaccurate mask can provide a misleading crop without activating the failure indicator; reference-mask Dice is not available as an acquisition-time trigger. The recorded validation search considered aggregation, probability thresholds and failure counts, and produced the operating configurations in Table~\ref{tab:method_dynamic_configs}. The original recorded baseline was retained without attributing an unverified exact aggregation rule to it. Figure~\ref{fig:sequential_decision} summarizes the decision framework.
+
+\ChFourSequential
 
 \begin{table}[htbp]
 \centering
@@ -583,9 +589,9 @@ where $T_{d,s}^{\mathrm{artifact}}=\mathbf 1[p_{d,s}\geq\tau_s]$ for an availabl
 \begin{equation}
 J_d=\min\{j:T_{d,s_j}=1\}.
 \end{equation}
-This counts examined slices rather than absolute slice indices. If no trigger occurred, processing reached the end of the selected range. Figure~\ref{fig:sequential_decision} distinguishes the retrospective dynamic decision from sequential stopping and the two types of trigger.
+This counts examined slices rather than absolute slice indices. If no trigger occurred, processing reached the end of the selected range. Figure~\ref{fig:offline_scanner_simulation} compares the two offline workflows and their decision timing.
 
-\ChFourSequential
+\ChFourOfflineSimulation
 
 Both simulations used previously reconstructed data. They did not demonstrate prospective scanner communication, clinically validated early detection, or scanner-controlled reacquisition.
 

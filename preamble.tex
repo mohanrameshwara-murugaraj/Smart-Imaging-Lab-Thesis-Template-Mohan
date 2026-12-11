@@ -61,12 +61,13 @@
 % ##################################################
 % PDF SETTINGS
 % ##################################################
+\definecolor{ThesisLinkBlue}{RGB}{0,70,140}
 \usepackage[
-    colorlinks=false,
+    colorlinks=true,
    	linkcolor=black,
-   	citecolor=black,
+   	citecolor=ThesisLinkBlue,
   	filecolor=black,
-	urlcolor=black,
+	urlcolor=ThesisLinkBlue,
     bookmarks=true,
     bookmarksopen=true,
     bookmarksopenlevel=3,
@@ -244,7 +245,10 @@
 % ##################################################
 % ABBREVIATIONS
 % ##################################################
-\usepackage[nohyperlinks]{acronym} % Curated list; avoid unresolved links for literal acronym usage.
+\usepackage[nohyperlinks]{acronym} % Keep the curated list; use explicit links to its entries.
+\DeclareRobustCommand{\ThesisAbbr}[1]{%
+    \texorpdfstring{\hyperlink{thesis-abbr-#1}{\textcolor{ThesisLinkBlue}{#1}}}{#1}%
+}
 
 
 % ##################################################

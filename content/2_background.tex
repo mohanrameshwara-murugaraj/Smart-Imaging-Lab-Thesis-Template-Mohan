@@ -248,14 +248,18 @@ U-Net is an encoder--decoder architecture introduced for biomedical image segmen
 
 The encoder progressively extracts hierarchical image features while reducing spatial resolution. At the deepest stage, the bottleneck contains a spatially compressed representation of the input. The decoder then restores spatial resolution to produce a segmentation prediction. Skip connections transfer features from corresponding encoder stages to decoder stages, preserving anatomical details that may otherwise be lost during downsampling.
 
+\FloatBarrier
+\noindent\begin{minipage}{\linewidth}
 Figure~\ref{fig:unet_architecture} illustrates how the contracting and expanding paths are connected at corresponding spatial resolutions, allowing the decoder to recover anatomical detail for segmentation.
 
-\begin{figure}[htbp]
-\centering
+\par\medskip
+{\centering
 \includegraphics[width=\textwidth]{images/Figure 7 — U-Net architecture.png}
-\caption{Original U-Net architecture illustrating the contracting encoder, expanding decoder and skip connections. Reproduced from \autocite{ronneberger2015unet}, Figure~1.}
+\captionof{figure}{Original U-Net architecture illustrating the contracting encoder, expanding decoder and skip connections. Reproduced from \autocite{ronneberger2015unet}, Figure~1.}
 \label{fig:unet_architecture}
-\end{figure}
+\par}
+\end{minipage}
+\par
 
 The original U-Net operates on two-dimensional images, while subsequent extensions introduced three-dimensional convolutions for volumetric segmentation \autocite{cicek2016unet}. A 3D U-Net follows the same encoder--decoder principle but processes volumetric feature maps, allowing anatomical relationships across neighboring slices to contribute to the segmentation.
 
@@ -333,6 +337,8 @@ Figure~\ref{fig:segmentation_algorithm_comparison} contrasts the patch-based vol
 \endgroup
 \caption{Side-by-side comparison of the conceptual inference algorithms of nnU-Net v2 and MobileNetV3-U-Net. Author-derived pseudocode based on the architectural principles described in \autocite{isensee2021nnunet,howard2019mobilenetv3,ronneberger2015unet}.}
 \label{fig:segmentation_algorithm_comparison}
+\addcontentsline{loa}{algocf}{\protect\numberline{1}nnU-Net v2 (3D)}
+\addcontentsline{loa}{algocf}{\protect\numberline{2}MobileNetV3-U-Net}
 \end{figure}
 
 The three-dimensional approach preserves spatial context across neighboring slices, whereas the two-dimensional approach operates on individual images and uses computationally efficient encoder operations. These differences motivate their investigation under different processing requirements. However, architectural characteristics alone do not establish which model produces more accurate segmentation or lower end-to-end processing latency.
@@ -419,6 +425,8 @@ Figure~\ref{fig:classification_algorithm_comparison} contrasts the residual tran
 \endgroup
 \caption{Side-by-side comparison of the forward inference algorithms of 3D ResNet and EfficientNet-B0. Author-derived pseudocode based on the architectural principles described in \autocite{he2016resnet,tan2019efficientnet}, considering the architectural adaptations investigated in this thesis.}
 \label{fig:classification_algorithm_comparison}
+\addcontentsline{loa}{algocf}{\protect\numberline{3}3D ResNet}
+\addcontentsline{loa}{algocf}{\protect\numberline{4}EfficientNet-B0}
 \end{figure}
 
 The 3D residual classifier can incorporate anatomical relationships across neighboring slices, whereas EfficientNet-B0 derives its prediction from the spatial information available within an individual image. Consequently, the latter requires a separate decision procedure when multiple slice predictions must be combined to assess a complete diffusion dynamic.

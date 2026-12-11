@@ -523,12 +523,10 @@ Here, \ThesisAbbr{TP} and \ThesisAbbr{TN} represent correctly identified foregro
 
 Binary artifact classification treats Artifact as the positive reference class and Good as the negative reference class. Table~\ref{tab:artifact-confusion-matrix-theory} summarizes predictions; Table~\ref{tab:classification-metrics-theory} defines the resulting metrics.
 
-\par\medskip
-\noindent\begin{minipage}{\linewidth}
+\begin{table}[htbp]
 \centering
-\begingroup
 \small
-\captionof{table}{Confusion matrix for binary artifact classification.}
+\caption{Confusion matrix for binary artifact classification.}
 \label{tab:artifact-confusion-matrix-theory}
 \setlength{\tabcolsep}{12pt}
 \renewcommand{\arraystretch}{1.25}
@@ -542,12 +540,12 @@ Binary artifact classification treats Artifact as the positive reference class a
 & Artifact & \ThesisAbbr{FN} & \ThesisAbbr{TP}\\
 \bottomrule
 \end{tabular}
-\endgroup
+\end{table}
 
-\par\medskip
-\begingroup
+\begin{table}[htbp]
+\centering
 \small
-\captionof{table}{Principal binary classification metrics.}
+\caption{Principal binary classification metrics.}
 \label{tab:classification-metrics-theory}
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.2}
@@ -568,9 +566,7 @@ F1-score & $\displaystyle\frac{2TP}{2TP+FP+FN}$ & Harmonic mean of precision and
 Balanced accuracy & $\displaystyle\frac{\mathrm{Recall}+\mathrm{Specificity}}{2}$ & Mean recall across both classes.\\
 \bottomrule
 \end{tabular}
-\endgroup
-\end{minipage}
-\par\medskip
+\end{table}
 
 Classification thresholds determine the balance between missed positive observations and incorrectly flagged negative observations. The receiver operating characteristic (\ThesisAbbr{ROC}) curve evaluates sensitivity against the false-positive rate across thresholds, while the area under the curve (\ThesisAbbr{ROC-AUC}) summarizes the ranking ability of the predicted scores. Precision--recall curves evaluate the relationship between precision and recall, and their area (\ThesisAbbr{PR-AUC}) provides complementary information, particularly when the positive class is underrepresented \autocite{saito2015precisionrecall}. Average precision and trapezoidal PR-AUC are distinct summaries; the methodology specifies which estimator and thresholds are used.
 

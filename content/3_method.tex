@@ -1,7 +1,7 @@
 \chapter{Materials and Methods}
 \input{images/ch4_architectures.tex}
 
-This chapter describes the development and evaluation of automated artifact assessment in low-field fetal diffusion \ThesisAbbr{MRI}. The research progressed from exploratory volumetric segmentation and feature-based classification to a developed three-dimensional (3D) deep learning pipeline and a two-dimensional (2D) slice-wise framework. Figure~\ref{fig:research_workflow} summarizes this progression. The latter approach investigates sequential quality assessment, while the volumetric approach provides a comparison using complete diffusion dynamics.
+This chapter describes the development and evaluation of automated artifact assessment in low-field fetal diffusion \ThesisAbbr{MRI}. The investigation progressed from exploratory feature-based classification to integrated three-dimensional (3D) and two-dimensional (2D) segmentation-guided artifact assessment. Figure~\ref{fig:research_workflow} summarizes the development, including the comparison of volumetric and slice-wise processing, anatomical localization and acquisition-oriented decision strategies.
 
 \ChFourWorkflow
 
@@ -10,7 +10,7 @@ This chapter describes the development and evaluation of automated artifact asse
 
 \subsection{Dataset Source and MRI Acquisition}
 
-The Smart Imaging Lab supplied previously acquired fetal diffusion \ThesisAbbr{MRI}, anatomical masks and dynamic-level quality annotations for retrospective analysis. The associated HERON study reports ethics approvals from Harrow (23/LO/0685) and Dulwich (21/LO/0742) \autocite{avilesverdera2025heron}; dataset-specific consent and secondary-use coverage were not independently verified. No new examinations were performed. The documented scanner was a clinical 0.55\,T MAGNETOM Free.Max (Siemens Healthineers, Forchheim, Germany). Table~\ref{tab:method_acquisition} summarizes the associated published \ThesisAbbr{HERON} protocol \autocite{avilesverdera2025heron} and recorded data characteristics. The subsequent targeted slice-reacquisition study reported a 36-slice configuration \autocite{avilesverdera2026slicereacquisition}, consistent with the expected through-plane dimension in the image-processing records. The original \ThesisAbbr{HERON} protocol reported 35 slices; protocol parameters have not been independently confirmed for every supplied volume.
+The Smart Imaging Lab supplied previously acquired fetal diffusion \ThesisAbbr{MRI}, anatomical masks and dynamic-level quality annotations for retrospective analysis. The associated \ThesisAbbr{HERON} study reports ethics approvals from Harrow (23/LO/0685) and Dulwich (21/LO/0742) \autocite{avilesverdera2025heron}. No new examinations were performed; dataset-specific consent and secondary-use authorization were not independently verified. The documented scanner was a clinical 0.55\,T MAGNETOM Free.Max (Siemens Healthineers, Forchheim, Germany). Table~\ref{tab:method_acquisition} summarizes the associated published \ThesisAbbr{HERON} protocol \autocite{avilesverdera2025heron} and recorded data characteristics. The subsequent targeted slice-reacquisition study reported a 36-slice configuration \autocite{avilesverdera2026slicereacquisition}, consistent with the expected through-plane dimension in the image-processing records. The original \ThesisAbbr{HERON} protocol reported 35 slices; protocol parameters have not been independently confirmed for every supplied volume.
 
 \begin{table}[htbp]
 \centering
@@ -48,7 +48,7 @@ The \ThesisAbbr{NIfTI} images were arranged in subject-specific directories. A d
 
 \subsection{Artifact Quality Annotations}
 
-The lab supplied the quality labels; HERON describes expert visual identification of corrupted volumes \autocite{avilesverdera2025heron}, although the exact annotator and rating protocol for these labels were not documented. The supplied \texttt{labels.csv} contained 38 distinct case--sequence records with 22 annotated dynamic positions per record (836 entries); no duplicate case--sequence pairs or missing annotation values were identified. These identifiers do not independently establish the number of participants. The labels were Good (0), Artifact (1) and Uncertain ($-1$), as summarized in Table~\ref{tab:original_dynamic_annotation_counts}. Excluding uncertain labels left 770 known-label entries for potential binary classification. Figure~\ref{fig:fetal_dmri_signal_loss} illustrates corresponding slices from differently labelled dynamics; the labels apply to the entire volume, not independently annotated slices.
+The Smart Imaging Lab supplied the quality labels. The associated \ThesisAbbr{HERON} study describes expert visual assessment of corrupted volumes \autocite{avilesverdera2025heron}; the specific raters and grading criteria for the supplied annotations were not documented. The \texttt{labels.csv} file contained 38 distinct case--sequence records with 22 annotated dynamic positions per record (836 entries); no duplicate case--sequence pairs or missing annotation values were identified. These identifiers do not independently establish the number of participants. The labels were Good (0), Artifact (1) and Uncertain ($-1$), as summarized in Table~\ref{tab:original_dynamic_annotation_counts}. Excluding uncertain labels left 770 known-label entries for potential binary classification. Figure~\ref{fig:fetal_dmri_signal_loss} illustrates corresponding slices from differently labelled dynamics; the labels apply to the entire volume, not independently annotated slices.
 
 \begin{table}[htbp]
 \centering
@@ -218,7 +218,7 @@ For selected slice $s$ of dynamic $d$, the quality target was inherited as $y_{d
 \subsection{Custom 3D U-Net Segmentation}
 \label{subsec:initial_3d_unet}
 
-The initial model followed the volumetric U-Net principle \autocite{ronneberger2015unet,cicek2016unet}. As illustrated in the supplementary architecture (Figure~\ref{fig:preliminary_unet}), it employed encoder channels of 16, 32 and 64 followed by a 128-channel bottleneck. Each block used two $3\times3\times3$ convolutions (padding one), batch normalization and ReLU. Factor-two max pooling reduced spatial resolution; transposed convolutions and skip concatenations restored it. The final $1\times1\times1$ convolution and sigmoid produced foreground probabilities, thresholded strictly above 0.5. The added padding was removed before crop extraction.
+To establish a segmentation-guided classification workflow, a custom volumetric U-Net was implemented following the principles in Section~\ref{subsec:unet-theory}. As illustrated in the supplementary architecture (Figure~\ref{fig:preliminary_unet}), it employed encoder channels of 16, 32 and 64 followed by a 128-channel bottleneck. Each block used two $3\times3\times3$ convolutions (padding one), batch normalization and ReLU. Factor-two max pooling reduced spatial resolution; transposed convolutions and skip concatenations restored it. The final $1\times1\times1$ convolution and sigmoid produced foreground probabilities, thresholded strictly above 0.5. The added padding was removed before crop extraction.
 
 
 \begin{table}[htbp]
@@ -289,7 +289,7 @@ The exploratory workflow established the processing sequence but not reliable cl
 \subsection{Overall Pipeline}
 \label{subsec:overall_3d_pipeline}
 
-The developed volumetric framework combined nnU-Net v2 fetal-brain segmentation, brain-centered volume extraction and residual-network classification (Figure~\ref{fig:pipeline_3d}). Each complete dynamic supplied one quality prediction when a usable classifier input was generated. The classifier received the rectangular \ThesisAbbr{MRI} intensity region rather than the segmentation mask or a vector of predefined features.
+The volumetric framework integrated nnU-Net v2 segmentation, brain-centered volume extraction and residual-network classification (Figure~\ref{fig:pipeline_3d}). Anatomical localization restricted the classifier input to the fetal-brain region while retaining volumetric intensity information. In contrast to the preliminary feature-based approach, the classifier learned directly from the cropped image and generated one quality prediction per usable dynamic.
 
 \ChFourPipelineThree
 
@@ -391,7 +391,7 @@ The volumetric classifier was trained according to the recovered configuration i
 \label{subsec:2d_design_requirements}
 \label{subsec:2d_overall_architecture}
 
-The implemented volumetric pipeline required the complete reconstructed dynamic before processing. To investigate earlier quality assessment, the 2D pipeline combined MobileNetV3-Large U-Net segmentation with EfficientNet-B0 classification of individual brain-centered slices. The approach trades volumetric spatial context for the potential to process slices sequentially. The selected research direction reflects this potential rather than demonstrated superior artifact-classification accuracy. Slice preparation followed Section~\ref{sec:data-preparation}; unavailable crops were recorded for the decision layer. Figure~\ref{fig:pipeline_2d} summarizes the complete slice-wise workflow and its two crop configurations.
+The implemented volumetric pipeline required the complete reconstructed dynamic before processing. To investigate quality assessment before complete-volume processing, a slice-wise pipeline was constructed by integrating MobileNetV3-U-Net segmentation and EfficientNet-B0 classification. This design trades volumetric context for sequential processing potential, rather than assuming superior artifact-classification accuracy. Slice preparation followed Section~\ref{sec:data-preparation}; unavailable crops were recorded for the decision layer. Figure~\ref{fig:pipeline_2d} summarizes the complete slice-wise workflow and its two crop configurations.
 
 \ChFourPipelineTwo
 
@@ -399,7 +399,7 @@ The implemented volumetric pipeline required the complete reconstructed dynamic 
 \label{subsec:2d_mobilenet_architecture}
 \label{subsec:2d_segmentation_training}
 
-The developed network combined an ImageNet-pretrained MobileNetV3-Large encoder \autocite{howard2019mobilenetv3} with a custom U-Net decoder. Its original classification head was removed, and the first convolution was adapted to grayscale input by averaging pretrained \ThesisAbbr{RGB} weights across input channels. Five encoder feature scales supplied the bottleneck and four skip connections (Figure~\ref{fig:mobilenetv3_unet_architecture}, Table~\ref{tab:method_mobile_config}). Each decoder stage used bilinear upsampling, feature concatenation and two $3\times3$ convolutions with batch normalization and Hardswish activation. A final upsampling and 24-channel feature block restored the input spatial resolution, followed by a one-channel $1\times1$ output convolution.
+For computationally efficient slice-wise brain localization, a segmentation network was constructed from an ImageNet-pretrained MobileNetV3-Large encoder \autocite{howard2019mobilenetv3} and a custom U-Net decoder. The classification head was removed and the first convolution adapted to grayscale input by averaging pretrained \ThesisAbbr{RGB} weights. Five encoder feature scales supported multiscale anatomical reconstruction through four skip connections; the custom decoder and single-channel output are specified in Figure~\ref{fig:mobilenetv3_unet_architecture} and Table~\ref{tab:method_mobile_config}. Each decoder block used two $3\times3$ convolutions.
 
 \ChFourMobileNet
 
@@ -471,7 +471,7 @@ The checkpoint maximizing validation Dice was selected for inference and crop ge
 \label{subsubsec:roi-cropping}
 \label{subsec:2d_oracle_predicted_crops}
 
-Brain-centered crops were generated from either the reference mask (oracle condition) or the predicted segmentation (automated condition). For a nonempty foreground bounding box with height $h$ and width $w$, margins were defined as
+To investigate classification under reference-assisted localization and automated segmentation, two crop configurations were constructed using reference masks (oracle) and predicted masks, respectively. For a nonempty foreground bounding box with height $h$ and width $w$, margins were defined as
 \begin{equation}
 m_y=\lceil0.15h\rceil,\qquad m_x=\lceil0.15w\rceil .
 \end{equation}
@@ -480,7 +480,7 @@ The expanded box was converted to a square centered on the region with side leng
 \subsection{EfficientNet-B0 Artifact Classification}
 \label{subsec:2d_efficientnet_architecture}
 
-EfficientNet-B0 \autocite{tan2019efficientnet}, implemented through torchvision, was adapted to single-channel input and binary quality prediction. Where pretrained initialization was requested, the first convolution was initialized by averaging \ThesisAbbr{RGB} weights. The remaining feature-extraction backbone was retained and the final linear layer replaced with two output units. Figure~\ref{fig:efficientnet_architecture} illustrates the two crop-based experiment branches. The backbone uses mobile inverted bottleneck convolution, squeeze-and-excitation and residual connections where applicable; the general architectural principles were introduced in Chapter 3.
+EfficientNet-B0 \autocite{tan2019efficientnet}, implemented through torchvision, was adapted to single-channel input and binary quality prediction. Where pretrained initialization was requested, the first convolution was initialized by averaging \ThesisAbbr{RGB} weights. The remaining feature-extraction backbone was retained and the final linear layer replaced with two output units. Figure~\ref{fig:efficientnet_architecture} illustrates the two crop-based experiment branches. The backbone follows the EfficientNet principles described in Chapter 3.
 
 \ChFourEfficientNet
 
@@ -523,7 +523,7 @@ At inference, crops were checked for expected dimensions, nonfinite values sanit
 \subsection{Aggregation of Slice Predictions}
 \label{subsec:2d_dynamic_aggregation}
 
-Let $\mathcal S_d$ denote selected slice positions and $\mathcal S_d^{\mathrm{valid}}$ the subset with successful segmentation, cropping and classification. The available indexed scores are $\mathcal P_d=(p_{d,s})_{s\in\mathcal S_d^{\mathrm{valid}}}$, with $n_d=|\mathcal S_d^{\mathrm{valid}}|$. For $n_d>0$, the investigated arithmetic mean, median and maximum aggregation operators were
+To relate slice-wise predictions to the original dynamic-level annotations, aggregation operators were investigated. Let $\mathcal S_d$ denote selected slice positions and $\mathcal S_d^{\mathrm{valid}}$ the subset with successful segmentation, cropping and classification. The available indexed scores are $\mathcal P_d=(p_{d,s})_{s\in\mathcal S_d^{\mathrm{valid}}}$, with $n_d=|\mathcal S_d^{\mathrm{valid}}|$. For $n_d>0$, the investigated arithmetic mean, median and maximum aggregation operators were
 \begin{align}
 A_d^{\mathrm{mean}}&=\frac{1}{n_d}\sum_{s\in\mathcal S_d^{\mathrm{valid}}}p_{d,s},\\
 A_d^{\mathrm{median}}&=\operatorname{median}(\mathcal P_d),\\
@@ -536,7 +536,7 @@ Mean aggregation may dilute isolated high scores, median reduces the influence o
 \label{subsec:2d_failure_aware_rules}
 \label{subsec:2d_final_dynamic_decisions}
 
-An aggregate classifier score $A_d$ was flagged when $A_d\geq\tau$, where $\tau$ is the operating threshold. To account for unavailable classifier inputs, define $f_{d,s}=1$ if no usable crop is generated and zero otherwise. The count of failed crops and the failure-aware policy are
+A failure-aware decision strategy was investigated to account for the dependence of classification on anatomical localization. A dynamic was flagged by the classifier criterion when $A_d\geq\tau$. To incorporate unavailable crops, define $f_{d,s}=1$ if no usable crop is generated and zero otherwise. The count of failed crops and the failure-aware policy are
 \begin{align}
 N_d^{\mathrm{fail}}&=\sum_{s\in\mathcal S_d} f_{d,s},\\
 D_d&=\mathbf 1\!\left[A_d\geq\tau\ \lor\ N_d^{\mathrm{fail}}\geq\kappa\right],
@@ -576,7 +576,7 @@ Constraint / tie-breakers & Recall, specificity, precision & Specificity at leas
 \label{subsec:3d_offline_workflow}
 \label{subsec:2d_sequential_stopping}
 
-The volumetric demonstration monitored a folder for newly available reconstructed \ThesisAbbr{NIfTI} volumes, initiating segmentation, crop extraction, classification and output logging. Historical reports recorded file arrival, processing start and completion, and predicted quality; a Streamlit upload-and-predict interface provided an interactive demonstration.
+To investigate acquisition-oriented operation beyond isolated model inference, an offline volumetric workflow was implemented to monitor reconstructed \ThesisAbbr{NIfTI} files and trigger segmentation, cropping, classification and logging. Recorded file arrival, processing start and completion, and quality predictions supported workflow assessment; a Streamlit interface enabled interactive demonstration.
 
 The slice-wise application accepted reconstructed 3D or 4D \ThesisAbbr{NIfTI} inputs, selected a dynamic when necessary, and processed an ordered slice range (default third image axis, indices 8--25, without additional in-plane transformation). Model checkpoints were cached. For each slice, the application recorded segmentation, crop availability, classifier score where available, and component timings. Unlike retrospective aggregation, the sequential demonstration compared the current slice score with an adjustable slice-level threshold $\tau_s$ (initial value 0.92; range 0.50--0.99). With optional stop-on-failure enabled by $\eta=1$, its combined trigger was
 \begin{equation}
@@ -601,7 +601,7 @@ Both simulations used previously reconstructed data. They did not demonstrate pr
 \subsection{Experimental Configurations}
 \label{subsec:experimental-configurations}
 
-The experiments evaluated anatomical segmentation, classifier performance, crop reliability, dynamic decisions and processing latency. Table~\ref{tab:method_experiments} summarizes the evaluation objectives. The identifiers E1--E12 are editorial labels for the experimental configurations described here, not historical run identifiers.
+The experimental design addressed the research questions through volumetric and slice-wise assessment (RQ1--RQ3), aggregation and failure-aware decisions (RQ4), and computational benchmarks and offline simulations (RQ5). Table~\ref{tab:method_experiments} summarizes the evaluation objectives. The identifiers E1--E12 are editorial labels for the experimental configurations described here, not historical run identifiers.
 
 \begin{table}[htbp]
 \centering

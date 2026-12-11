@@ -6,7 +6,7 @@ Prenatal imaging plays an important role in assessing fetal growth and identifyi
 
 While conventional anatomical \ThesisAbbr{MRI} primarily describes tissue structure, diffusion magnetic resonance imaging (\ThesisAbbr{dMRI}) provides information about the movement of water molecules within biological tissues. As this movement is influenced by tissue microstructure, \ThesisAbbr{dMRI} offers additional opportunities for investigating fetal brain development and white matter organization \autocite{christiaens2019inutero,jones2013diffusion}. Recent developments in low-field \ThesisAbbr{MRI} have demonstrated the feasibility of structural and functional fetal imaging at 0.55~T, although reduced signal-to-noise ratio and acquisition-related degradation remain challenges for image analysis \autocite{avilesverdera2023lowfield}.
 
-A major challenge in fetal \ThesisAbbr{dMRI} is unpredictable fetal movement during acquisition. Unlike cooperative adult patients, fetuses cannot be instructed to remain still. Motion during diffusion encoding can cause signal loss, distorted anatomical structures, and inconsistencies between successive measurements, compromising image quality and subsequent quantitative analysis \autocite{malamateniou2013motion,snoussi2025haitch}. A diffusion dynamic, as used in this thesis, refers to a three-dimensional image volume associated with an individual diffusion measurement and composed of multiple two-dimensional slices.
+A major challenge in fetal \ThesisAbbr{dMRI} is unpredictable fetal movement during acquisition. Unlike cooperative adult patients, fetuses cannot be instructed to remain still. Motion during diffusion encoding can cause signal loss and spatial inconsistencies, reducing usable measurements and potentially biasing estimates of tissue microstructure \autocite{malamateniou2013motion,snoussi2025haitch}. A diffusion dynamic, as used in this thesis, refers to a three-dimensional image volume associated with an individual diffusion measurement and composed of multiple two-dimensional slices.
 
 Image-quality assessment performed retrospectively can identify corrupted measurements for exclusion or correction. However, severely degraded measurements may contain information that cannot be recovered through post-processing. Detecting artifacts during acquisition could enable selective reacquisition of affected measurements before the examination is completed. Figure~\ref{fig:mri_quality_comparison} illustrates representative differences in image appearance between slices originating from Good- and Artifact-labelled dynamics.
 
@@ -17,7 +17,7 @@ Image-quality assessment performed retrospectively can identify corrupted measur
 \label{fig:mri_quality_comparison}
 \end{figure}
 
-Existing approaches to automated fetal \ThesisAbbr{MRI} quality assessment include FetMRQC, which predicts expert quality ratings using image-quality features in anatomical fetal \ThesisAbbr{MRI} \autocite{sanchez2024fetmrqc}, and the High-Efficiency Real-Time Motion Quantification and Re-Acquisition (\ThesisAbbr{HERON}) framework, which enables automated quality assessment and targeted reacquisition in fetal diffusion \ThesisAbbr{MRI} \autocite{avilesverdera2025heron}. Further research has investigated targeted reacquisition of corrupted slices \autocite{avilesverdera2026slicereacquisition}. These developments motivate investigating whether artifact-related image characteristics can be learned directly from low-field fetal \ThesisAbbr{dMRI} data using deep learning, with particular consideration of computational efficiency and the information available during acquisition.
+Existing approaches to automated fetal \ThesisAbbr{MRI} quality assessment include FetMRQC, which predicts expert quality ratings using image-quality features in anatomical fetal \ThesisAbbr{MRI} \autocite{sanchez2024fetmrqc}, and the High-Efficiency Real-Time Motion Quantification and Re-Acquisition (\ThesisAbbr{HERON}) framework, which enables automated quality assessment and targeted reacquisition in fetal diffusion \ThesisAbbr{MRI} \autocite{avilesverdera2025heron}. Further research has investigated targeted reacquisition of corrupted slices \autocite{avilesverdera2026slicereacquisition}. These developments motivate investigating learned image features as an alternative to predefined quality criteria, and whether individual slices provide sufficient evidence for earlier quality assessment. Superiority over \ThesisAbbr{HERON} is not assumed.
 
 \section{Problem Statement}
 \label{sec:problem-statement}
@@ -26,7 +26,7 @@ The central problem addressed in this thesis is the automatic identification of 
 
 The first concerns image representation. Three-dimensional (3D) processing preserves spatial information across an entire diffusion dynamic, whereas two-dimensional (2D) processing operates on individual slices and may enable earlier quality assessment. However, artifacts that become apparent across multiple slices may be difficult to identify from an individual image. The relative capabilities and limitations of these approaches therefore require experimental investigation.
 
-The second concerns anatomical localization and reference annotations. The fetal brain must be distinguished from surrounding structures before brain-focused classification. Errors in segmentation may consequently affect the reliability of artifact assessment. Furthermore, the available quality labels describe complete dynamics rather than individual slices, introducing uncertainty when these annotations are inherited by slice-wise classifiers.
+The second concerns anatomical localization and reference annotations. The proposed brain-focused pipeline localizes the fetal brain before classification. Errors in segmentation may consequently affect the reliability of artifact assessment. Furthermore, the available quality labels describe complete dynamics rather than individual slices, introducing uncertainty when these annotations are inherited by slice-wise classifiers.
 
 The third concerns dynamic-level decision-making and computational feasibility. Slice-wise predictions must be combined into an overall quality decision, including cases where segmentation fails and no classifier prediction is available. The resulting processing workflow must also be evaluated with respect to the computational requirements of acquisition-oriented quality control.
 
@@ -43,7 +43,7 @@ The following research questions guide the investigation:
 
 \textbf{RQ2:} How effectively can a 2D deep learning pipeline localize the fetal brain and classify individual slices using inherited dynamic-level quality annotations?
 
-\textbf{RQ3:} How do the developed volumetric and slice-wise pipelines differ in their observed dynamic-level classification performance and processing characteristics?
+\textbf{RQ3:} How do volumetric and slice-wise pipelines differ in observed dynamic-level performance and processing characteristics under the available experimental conditions?
 
 \textbf{RQ4:} How do slice-prediction aggregation and segmentation-failure handling influence dynamic-level quality decisions?
 

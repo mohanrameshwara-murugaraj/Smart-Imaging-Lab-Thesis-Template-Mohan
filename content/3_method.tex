@@ -10,7 +10,7 @@ This chapter describes the development and evaluation of automated artifact asse
 
 \subsection{Dataset Source and MRI Acquisition}
 
-The imaging material was provided through the research activities of the Smart Imaging Lab. The study used previously acquired fetal diffusion \ThesisAbbr{MRI}, anatomical reference masks and dynamic-level quality annotations; no new prospective examinations were performed for this thesis. The documented scanner was a clinical 0.55\,T MAGNETOM Free.Max (Siemens Healthineers, Forchheim, Germany). Table~\ref{tab:method_acquisition} summarizes the associated published \ThesisAbbr{HERON} protocol \autocite{avilesverdera2025heron} and recorded data characteristics. The subsequent targeted slice-reacquisition study reported a 36-slice configuration \autocite{avilesverdera2026slicereacquisition}, consistent with the expected through-plane dimension in the image-processing records. The original \ThesisAbbr{HERON} protocol reported 35 slices; protocol parameters have not been independently confirmed for every supplied volume.
+The Smart Imaging Lab supplied previously acquired fetal diffusion \ThesisAbbr{MRI}, anatomical masks and dynamic-level quality annotations for retrospective analysis. The associated HERON study reports ethics approvals from Harrow (23/LO/0685) and Dulwich (21/LO/0742) \autocite{avilesverdera2025heron}; dataset-specific consent and secondary-use coverage were not independently verified. No new examinations were performed. The documented scanner was a clinical 0.55\,T MAGNETOM Free.Max (Siemens Healthineers, Forchheim, Germany). Table~\ref{tab:method_acquisition} summarizes the associated published \ThesisAbbr{HERON} protocol \autocite{avilesverdera2025heron} and recorded data characteristics. The subsequent targeted slice-reacquisition study reported a 36-slice configuration \autocite{avilesverdera2026slicereacquisition}, consistent with the expected through-plane dimension in the image-processing records. The original \ThesisAbbr{HERON} protocol reported 35 slices; protocol parameters have not been independently confirmed for every supplied volume.
 
 \begin{table}[htbp]
 \centering
@@ -48,7 +48,7 @@ The \ThesisAbbr{NIfTI} images were arranged in subject-specific directories. A d
 
 \subsection{Artifact Quality Annotations}
 
-The supplied \texttt{labels.csv} contained 38 distinct case--sequence records with 22 annotated dynamic positions per record (836 entries); no duplicate case--sequence pairs or missing annotation values were identified. These identifiers do not independently establish the number of participants. The labels were Good (0), Artifact (1) and Uncertain ($-1$), as summarized in Table~\ref{tab:original_dynamic_annotation_counts}. Excluding uncertain labels left 770 known-label entries for potential binary classification. Figure~\ref{fig:fetal_dmri_signal_loss} illustrates corresponding slices from differently labelled dynamics; the labels apply to the entire volume, not independently annotated slices.
+The lab supplied the quality labels; HERON describes expert visual identification of corrupted volumes \autocite{avilesverdera2025heron}, although the exact annotator and rating protocol for these labels were not documented. The supplied \texttt{labels.csv} contained 38 distinct case--sequence records with 22 annotated dynamic positions per record (836 entries); no duplicate case--sequence pairs or missing annotation values were identified. These identifiers do not independently establish the number of participants. The labels were Good (0), Artifact (1) and Uncertain ($-1$), as summarized in Table~\ref{tab:original_dynamic_annotation_counts}. Excluding uncertain labels left 770 known-label entries for potential binary classification. Figure~\ref{fig:fetal_dmri_signal_loss} illustrates corresponding slices from differently labelled dynamics; the labels apply to the entire volume, not independently annotated slices.
 
 \begin{table}[htbp]
 \centering
@@ -184,7 +184,7 @@ Total & 24 & 12,029 & 3,571 & 15,600 \\
 \end{table}
 
 
-For artifact classification, eligibility required known binary quality labels, sufficient reference-mask foreground relative to the maximum foreground area within the dynamic, and slice indices 8--25 inclusive. The exact executed foreground-area threshold was not recovered. Table~\ref{tab:method_2d_classification_inventory} summarizes the resulting reference-assisted classification population.
+For artifact classification, eligibility required known binary quality labels, sufficient reference-mask foreground relative to the maximum foreground area within the dynamic, and slice indices 8--25 inclusive. The numerical foreground-area cutoff was unavailable. Table~\ref{tab:method_2d_classification_inventory} summarizes the resulting reference-assisted classification population.
 
 \begin{table}[htbp]
 \centering
@@ -369,7 +369,7 @@ Configured epochs / checkpoint & 40; Artifact-class F1-score \\
 \end{tabular}
 \par\smallskip
 \begin{minipage}{0.96\linewidth}
-\footnotesize\raggedright The original model definition and training records do not establish the exact stage configuration, head, focal-loss coefficients or completed epochs.
+\footnotesize\raggedright Exact stage configuration, head, focal-loss coefficients and completed epochs remain unverified.
 \end{minipage}
 \end{table}
 
@@ -430,7 +430,7 @@ Checkpoint / precision & Maximum validation Dice; mixed precision on compatible 
 \end{tabular}
 \par\smallskip
 \begin{minipage}{0.96\linewidth}
-\footnotesize\raggedright Encoder feature-map widths and exact correspondence to all saved checkpoints require the original model definition.
+\footnotesize\raggedright Encoder feature-map widths and checkpoint correspondence remain unverified.
 \end{minipage}
 \end{table}
 
@@ -475,7 +475,7 @@ Brain-centered crops were generated from either the reference mask (oracle condi
 \begin{equation}
 m_y=\lceil0.15h\rceil,\qquad m_x=\lceil0.15w\rceil .
 \end{equation}
-The expanded box was converted to a square centered on the region with side length equal to its larger dimension. Coordinates outside the image were zero-padded. Crop-specific intensity preparation and bilinear resizing (with \texttt{align\_corners=False}) generated a $224\times224$ single-channel classifier input. Both conditions used the same geometric transformation. A predicted mask without foreground did not yield an arbitrary substitute crop.
+The expanded box was converted to a square centered on the region with side length equal to its larger dimension. Coordinates outside the image were zero-padded. Crop-specific normalization and bilinear resizing (\texttt{align\_corners=False}) produced a float32 $224\times224$ single-channel input in $[0,1]$; the exact normalization formula was unavailable. Both conditions used the same geometric transformation. A predicted mask without foreground did not yield an arbitrary substitute crop.
 
 \subsection{EfficientNet-B0 Artifact Classification}
 \label{subsec:2d_efficientnet_architecture}
@@ -488,7 +488,7 @@ EfficientNet-B0 \autocite{tan2019efficientnet}, implemented through torchvision,
 \label{subsec:2d_classifier_training}
 \label{subsec:2d_slice_probability}
 
-The early oracle-crop baseline used the training configuration in Table~\ref{tab:method_eff_config}. The class-weight ratio reflects the training-set class imbalance. Later pretrained-named oracle and predicted-crop variants were trained separately; their full optimization configurations and checkpoint selection criteria were not recoverable for every export. The early baseline settings are not assumed to describe those variants.
+The early oracle-crop baseline used the training configuration in Table~\ref{tab:method_eff_config}. The class-weight ratio reflects the training-set class imbalance. Later pretrained-named oracle and predicted-crop variants were trained separately; their complete optimization and checkpoint-selection settings were unavailable and are not inferred from the early baseline.
 
 \begin{table}[htbp]
 \centering
@@ -638,9 +638,9 @@ The independence of the archived volumetric classifier predictions from its trai
 \label{subsec:segmentation-evaluation}
 \label{subsec:artifact-classification-evaluation}
 
-Segmentation was evaluated against the reference binary masks using Dice, \ThesisAbbr{IoU}, sensitivity and specificity (Section~\ref{subsec:segmentation-metrics-theory}). The documented evaluator calculated per-slice measurements before averaging, with a stabilizer of $10^{-7}$ where needed. Its exact empty-mask convention requires verification. The brain-present and background-only test populations (Table~\ref{tab:method_2d_segmentation_inventory}) were distinguished when interpreting overlap and localization. Subgroup comparisons by inherited quality label describe associations with segmentation behavior, not independently confirmed artifact presence in each slice. A complete independently verified held-out nnU-Net segmentation evaluation was not recovered.
+Segmentation was evaluated against the reference binary masks using Dice, \ThesisAbbr{IoU}, sensitivity and specificity (Section~\ref{subsec:segmentation-metrics-theory}). The documented evaluator calculated per-slice measurements before averaging, with a stabilizer of $10^{-7}$ where needed. The convention for jointly empty masks was not recoverable; reported overlap averages therefore retain the original evaluation convention. The brain-present and background-only test populations (Table~\ref{tab:method_2d_segmentation_inventory}) were distinguished when interpreting overlap and localization. Subgroup comparisons by inherited quality label describe associations with segmentation behavior, not independently confirmed artifact presence in each slice. A complete independently verified held-out nnU-Net segmentation evaluation was not recovered.
 
-Classification treated Artifact as positive and Good as negative, using the confusion matrix and metrics defined in Section~\ref{subsec:classification-metrics-theory}. Accuracy, precision, recall, specificity and F1-score were calculated at selected thresholds; \ThesisAbbr{ROC-AUC} and precision--recall summaries were considered when continuous scores were available. Average precision and trapezoidal \ThesisAbbr{PR-AUC} are distinct estimators. Undefined denominator conventions must be documented for each calculation. Classifier-only metrics used observations with available predictions, preserving the relevant unit, reference class, threshold and denominator.
+Classification treated Artifact as positive and Good as negative, using the confusion matrix and metrics defined in Section~\ref{subsec:classification-metrics-theory}. Accuracy, precision, recall, specificity and F1-score were calculated at selected thresholds; \ThesisAbbr{ROC-AUC} and precision--recall summaries were considered when continuous scores were available. Average precision and trapezoidal \ThesisAbbr{PR-AUC} are distinct estimators. Classifier-only metrics used observations with available predictions, preserving the relevant unit, reference class, threshold and denominator.
 
 \subsection{Reference-Mask and Predicted-Mask Crop Evaluation}
 \label{subsec:cropping-comparison}
@@ -651,7 +651,7 @@ The matched slice-level comparison retained eligible observations for which usab
 \label{subsec:dynamic-evaluation}
 \label{subsec:matched-3d-2d-evaluation}
 
-Retrospective dynamic evaluation grouped scores and crop-failure records by subject and dynamic, producing one reference label and decision per configuration. Validation and test inventories for operating-point assessment are distinguished in Table~\ref{tab:method_dynamic_populations}. The recovered provenance does not conclusively establish that all operating rules were frozen before inspection of test outputs. The matched comparison evaluated recorded 3D and 2D decisions on the common dynamic population from four subjects (Table~\ref{tab:method_dynamic_populations}). This compares a volumetric classifier with a combined slice-wise decision policy, not architecture or dimensionality alone. Subject-level clustering limits inference from these matched predictions; formal paired significance testing and subject-clustered uncertainty intervals were not established.
+Retrospective dynamic evaluation grouped scores and crop-failure records by subject and dynamic, producing one reference label and decision per configuration. Validation and test inventories for operating-point assessment are distinguished in Table~\ref{tab:method_dynamic_populations}. The timing of final operating-rule selection relative to test inspection remains uncertain. The matched comparison evaluated recorded 3D and 2D decisions on the common dynamic population from four subjects (Table~\ref{tab:method_dynamic_populations}). This compares a volumetric classifier with a combined slice-wise decision policy, not architecture or dimensionality alone. Subject-level clustering limits inference from these matched predictions; formal paired significance testing and subject-clustered uncertainty intervals were not established.
 
 \begin{table}[htbp]
 \centering
@@ -706,6 +706,6 @@ Means, medians, upper percentiles and maxima were recorded where available. Disk
 \subsection{Software and Hardware Environment}
 \label{subsec:software-hardware-environment}
 
-The workflows used Python, NiBabel, NumPy and pandas for image and annotation handling; PyTorch and torchvision for deep learning; nnU-Net v2 for volumetric segmentation; and scikit-learn for conventional classification and evaluation. Matplotlib and ITK-SNAP supported visualization and image inspection; Streamlit supported offline demonstrations. CUDA and automatic mixed precision were used where compatible. The recovered 2D segmentation latency benchmark used an NVIDIA RTX PRO 6000 Blackwell Server Edition \ThesisAbbr{GPU} partition configured as MIG 1g.24gb. Complete run-specific software versions, hardware and checkpoint records were not recovered for all historical experiments.
+The workflows used Python, NiBabel, NumPy and pandas for image and annotation handling; PyTorch and torchvision for deep learning; nnU-Net v2 for volumetric segmentation; and scikit-learn for conventional classification and evaluation. Matplotlib and ITK-SNAP supported visualization and image inspection; Streamlit supported offline demonstrations. CUDA and automatic mixed precision were used where compatible. The recovered 2D segmentation latency benchmark used an NVIDIA RTX PRO 6000 Blackwell Server Edition \ThesisAbbr{GPU} partition configured as MIG 1g.24gb. Exact run-specific software versions and unrecovered historical hardware and checkpoint details are not inferred from current library releases.
 
 The evaluation therefore distinguishes anatomical localization from quality classification, weak slice targets from dynamic annotations, classifier-only results from crop failures, and offline computation from prospective scanner operation. Chapter 5 presents the experimental outcomes.

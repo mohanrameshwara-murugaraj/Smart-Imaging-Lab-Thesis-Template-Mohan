@@ -6,8 +6,6 @@
   \includegraphics[width=.92\linewidth,height=0.70\textheight,keepaspectratio]{images/architecture_08_research_framework.pdf}
   \caption{Research framework and model selection. Historical volumetric experiments used volume-level partitions, whereas the slice-wise experiments used subject-disjoint partitions. The 2D direction was selected for its sequential-processing potential, not demonstrated superiority in artifact classification.}
   \label{fig:research_workflow}
-  \label{fig:pipeline_3d}
-  \label{fig:pipeline_2d}
 \end{figure}%
 }
 
@@ -73,5 +71,32 @@
   \includegraphics[width=.88\linewidth,height=0.70\textheight,keepaspectratio]{images/architecture_07_sequential_decision.pdf}
   \caption{Conceptual aggregation and proposed acquisition quality-control workflow. The retrospective dynamic-level rules and sequential stopping procedure are distinguished in the accompanying text. A missing mask is not a confirmed artifact; scanner-controlled reacquisition was not demonstrated.}
   \label{fig:sequential_decision}
+\end{figure}%
+}
+
+\newcommand{\ChFourPipelineThree}{%
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.70\textheight,keepaspectratio]{images/pipeline_3d_volumetric.pdf}
+  \caption{End-to-end volumetric artifact assessment. The complete reconstructed dynamic undergoes fetal-brain segmentation, region extraction and classification; unavailable crops are distinguished from classifier predictions.}
+  \label{fig:pipeline_3d}
+\end{figure}%
+}
+
+\newcommand{\ChFourPipelineTwo}{%
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.70\textheight,keepaspectratio]{images/pipeline_2d_slice_wise.pdf}
+  \caption{End-to-end slice-wise artifact assessment, distinguishing reference-assisted and predicted-mask crops, available classifier scores and the subsequent dynamic decision.}
+  \label{fig:pipeline_2d}
+\end{figure}%
+}
+
+\newcommand{\ChFourOfflineSimulation}{%
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=0.70\textheight,keepaspectratio]{images/pipeline_offline_scanner_simulation.pdf}
+  \caption{Comparison of the volumetric file-triggered workflow and slice-wise sequential simulation using previously reconstructed MRI data. Neither workflow demonstrates prospective scanner-controlled reacquisition.}
+  \label{fig:offline_scanner_simulation}
 \end{figure}%
 }

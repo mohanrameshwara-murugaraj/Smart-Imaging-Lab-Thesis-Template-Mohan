@@ -96,6 +96,15 @@ F1-score & 82.5\% \\
 \end{tabular}
 \end{table}
 
+Figure~\ref{fig:results_3d_resnet_export_confusion_plot} visualizes the recorded classification outcomes.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.70\textwidth]{images/01_confusion_matrix.png}
+\caption{Confusion matrix for all 600 dynamics in the recovered 3D ResNet prediction export (469 true Good, 39 false Artifact, no missed Artifact, and 92 correctly predicted Artifact dynamics). The export includes records matching the reconstructed training and validation partitions; these are not independent test predictions.}
+\label{fig:results_3d_resnet_export_confusion_plot}
+\end{figure}
+
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.48\textwidth]{images/03_roc_curve.png}
@@ -105,9 +114,23 @@ F1-score & 82.5\% \\
 \label{fig:results_3d_resnet_export_roc_pr}
 \end{figure}
 
-The ranking curves in Figure~\ref{fig:results_3d_resnet_export_roc_pr} complement the threshold-dependent results. Retrospective partitioning of the export yielded accuracies of 93.33\% (448/480) and 94.17\% (113/120) for the reconstructed training and validation allocations, respectively; the supplementary plot is not an epoch-wise learning curve. The complete executed training history was unavailable.
+The ranking curves in Figure~\ref{fig:results_3d_resnet_export_roc_pr} complement the threshold-dependent results. Retrospective partitioning of the export yielded accuracies of 93.33\% (448/480) and 94.17\% (113/120) for the reconstructed training and validation allocations, respectively (Figure~\ref{fig:results_3d_reconstructed_partition_metrics}). This plot is not an epoch-wise learning curve; the complete executed training history was unavailable.
 
-Of the 131 Artifact flags, 39 (29.8\%) disagreed with the reference labels. Verified image--mask--crop correspondence was unavailable for these errors, preventing attribution to a specific artifact or localization defect. The export contains available classifier inputs only; a candidate-to-prediction completion rate cannot be reconstructed.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.86\textwidth]{images/02_partition_metrics.png}
+\caption{Accuracy, Artifact precision, recall and F1-score computed retrospectively from the 600 recorded ResNet predictions divided according to the training script's reconstructed 480/120 dynamic-level partition. Subject-level independence and exact checkpoint exposure are not verified; these are not independently held-out test results.}
+\label{fig:results_3d_reconstructed_partition_metrics}
+\end{figure}
+
+Of the 131 Artifact flags, 39 (29.8\%) disagreed with the reference labels. Verified image--mask--crop correspondence was unavailable for these errors, preventing attribution to a specific artifact or localization defect. The export contains available classifier inputs only; a candidate-to-prediction completion rate cannot be reconstructed. Figure~\ref{fig:results_3d_resnet_probability_distribution} shows the recorded score distributions relative to the decision threshold.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.84\textwidth]{images/05_probability_distribution.png}
+\caption{Distribution of exported 3D ResNet Artifact probabilities by recorded dynamic-level quality label, with the classification threshold at 0.5. The 600 recorded dynamics include reconstructed training and validation records, and the score distributions should not be interpreted as calibration or generalization on unseen fetuses.}
+\label{fig:results_3d_resnet_probability_distribution}
+\end{figure}
 
 \section{Slice-Wise Pipeline Results}
 \label{sec:results_2d_segmentation}

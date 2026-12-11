@@ -230,7 +230,7 @@ Pooling or strided convolution reduces spatial resolution while allowing subsequ
 
 \begin{figure}[htbp]
 \centering
-\IfFileExists{images/ch3_cnn_architecture.png}{\includegraphics[width=\textwidth]{images/ch3_cnn_architecture.png}}{\fbox{\parbox{0.9\textwidth}{\centering Approved CNN illustration: PNG conversion required from the uploaded WEBP file.}}}
+\includegraphics[width=\textwidth]{images/Figure 6 — Convolutional neural network.png}
 \caption{CNN architecture and training process, including convolution, pooling, fully connected layers and forward and backward propagation. Reproduced from \autocite{yamashita2018cnn}, Figure~1.}
 \label{fig:cnn_architecture}
 \end{figure}
@@ -295,59 +295,35 @@ Figure~\ref{fig:segmentation_algorithm_comparison} summarizes the conceptual inf
 
 \begin{figure}[htbp]
 \centering
+\begingroup
 \small
-\begin{minipage}[t]{0.49\textwidth}
-\resizebox{\linewidth}{!}{%
-\begin{tabular}{@{}rl@{}}
-\toprule
-\multicolumn{2}{l}{\textbf{Algorithm 1: nnU-Net v2 (3D)}}\\
-\midrule
-\multicolumn{2}{l}{\textbf{Input:} $V\in\mathbb{R}^{1\times D\times H\times W}$}\\
-\multicolumn{2}{l}{\textbf{Output:} $M\in\{0,1\}^{D\times H\times W}$}\\
-\midrule
-1: & $P\gets\operatorname{LoadConfiguration}()$\\
-2: & $V'\gets\operatorname{Preprocess}(V;P)$\\
-3: & $\{V_j\}\gets\operatorname{ExtractPatches}(V')$\\
-4: & \textbf{for each} patch $V_j$ \textbf{do}\\
-5: & \quad $E\gets\operatorname{Encoder}_{3D}(V_j)$\\
-6: & \quad $B\gets\operatorname{Bottleneck}_{3D}(E)$\\
-7: & \quad $Z_j\gets\operatorname{Decoder}_{3D}(B,E)$\\
-8: & \textbf{end for}\\
-9: & $Z\gets\operatorname{CombinePatches}(\{Z_j\})$\\
-10: & $Z'\gets\operatorname{RestoreGeometry}(Z)$\\
-11: & $Q\gets\operatorname{Softmax}(Z')$\\
-12: & $M\gets\arg\max_k Q_k$\\
-\midrule
-\multicolumn{2}{l}{\textbf{return} $M$}\\
-\bottomrule
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.25}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}rl@{\hspace{1.2em}}rl@{}}
+\cmidrule(lr){1-2}\cmidrule(lr){3-4}
+\multicolumn{2}{l}{\textbf{Algorithm 1: nnU-Net v2 (3D)}} & \multicolumn{2}{l}{\textbf{Algorithm 2: MobileNetV3-U-Net}}\\
+\cmidrule(lr){1-2}\cmidrule(lr){3-4}
+\multicolumn{2}{l}{\textbf{Input:} $V\in\mathbb{R}^{1\times D\times H\times W}$} & \multicolumn{2}{l}{\textbf{Input:} $I\in\mathbb{R}^{1\times H\times W}$}\\
+\multicolumn{2}{l}{\textbf{Output:} $M\in\{0,1\}^{D\times H\times W}$} & \multicolumn{2}{l}{\textbf{Output:} $M\in\{0,1\}^{H'\times W'}$}\\
+\cmidrule(lr){1-2}\cmidrule(lr){3-4}
+1: & $P\gets\operatorname{LoadConfiguration}()$ & 1: & $I'\gets\operatorname{NormalizeResize}(I)$\\
+2: & $V'\gets\operatorname{Preprocess}(V;P)$ & 2: & $E_0\gets\operatorname{Stem}_{2D}(I')$\\
+3: & $\{V_j\}\gets\operatorname{ExtractPatches}(V')$ & 3: & \textbf{for} $\ell=1,\ldots,L$ \textbf{do}\\
+4: & \textbf{for each} patch $V_j$ \textbf{do} & 4: & \quad $E_\ell\gets\operatorname{MobileBlock}(E_{\ell-1})$\\
+5: & \quad $E\gets\operatorname{Encoder}_{3D}(V_j)$ & 5: & \textbf{end for}\\
+6: & \quad $B\gets\operatorname{Bottleneck}_{3D}(E)$ & 6: & $B\gets E_L$\\
+7: & \quad $Z_j\gets\operatorname{Decoder}_{3D}(B,E)$ & 7: & \textbf{for} $\ell=L-1,\ldots,0$ \textbf{do}\\
+8: & \textbf{end for} & 8: & \quad $U\gets\operatorname{Upsample}(B)$\\
+9: & $Z\gets\operatorname{CombinePatches}(\{Z_j\})$ & 9: & \quad $B\gets\operatorname{Conv}_{2D}(\operatorname{Concat}(U,E_\ell))$\\
+10: & $Z'\gets\operatorname{RestoreGeometry}(Z)$ & 10: & \textbf{end for}\\
+11: & $Q\gets\operatorname{Softmax}(Z')$ & 11: & $Z\gets\operatorname{OutputConv}(\operatorname{Upsample}(B))$\\
+12: & $M\gets\arg\max_k Q_k$ & 12: & $M\gets\mathbf{1}[\sigma(Z)\geq\tau]$\\
+\cmidrule(lr){1-2}\cmidrule(lr){3-4}
+\multicolumn{2}{l}{\textbf{return} $M$} & \multicolumn{2}{l}{\textbf{return} $M$}\\
+\cmidrule(lr){1-2}\cmidrule(lr){3-4}
 \end{tabular}}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.49\textwidth}
-\resizebox{\linewidth}{!}{%
-\begin{tabular}{@{}rl@{}}
-\toprule
-\multicolumn{2}{l}{\textbf{Algorithm 2: MobileNetV3-U-Net}}\\
-\midrule
-\multicolumn{2}{l}{\textbf{Input:} $I\in\mathbb{R}^{1\times H\times W}$}\\
-\multicolumn{2}{l}{\textbf{Output:} $M\in\{0,1\}^{H'\times W'}$}\\
-\midrule
-1: & $I'\gets\operatorname{NormalizeResize}(I)$\\
-2: & $E_0\gets\operatorname{Stem}_{2D}(I')$\\
-3: & \textbf{for} $\ell=1,\ldots,L$ \textbf{do}\\
-4: & \quad $E_\ell\gets\operatorname{MobileBlock}(E_{\ell-1})$\\
-5: & \textbf{end for}\\
-6: & $B\gets E_L$\\
-7: & \textbf{for} $\ell=L-1,\ldots,0$ \textbf{do}\\
-8: & \quad $U\gets\operatorname{Upsample}(B)$\\
-9: & \quad $B\gets\operatorname{Conv}_{2D}(\operatorname{Concat}(U,E_\ell))$\\
-10: & \textbf{end for}\\
-11: & $Z\gets\operatorname{OutputConv}(\operatorname{Upsample}(B))$\\
-12: & $M\gets\mathbb{1}[\sigma(Z)\geq\tau]$\\
-\midrule
-\multicolumn{2}{l}{\textbf{return} $M$}\\
-\bottomrule
-\end{tabular}}
-\end{minipage}
+\endgroup
 \caption{Side-by-side comparison of the conceptual inference algorithms of nnU-Net v2 and MobileNetV3-U-Net. Author-derived pseudocode based on the architectural principles described in \autocite{isensee2021nnunet,howard2019mobilenetv3,ronneberger2015unet}.}
 \label{fig:segmentation_algorithm_comparison}
 \end{figure}
@@ -369,7 +345,7 @@ where $W_s$ represents the projection required to make the representations compa
 
 \begin{figure}[htbp]
 \centering
-\IfFileExists{images/ch3_resnet_block.png}{\includegraphics[width=0.55\textwidth]{images/ch3_resnet_block.png}}{\fbox{\parbox{0.65\textwidth}{\centering Approved residual-block illustration: PNG conversion required from the uploaded GIF file.}}}
+\includegraphics[width=0.55\textwidth]{images/Figure 8 — ResNet residual block.png}
 \caption{Residual learning block illustrating the convolutional transformation and identity shortcut connection. Reproduced from \autocite{he2016resnet}, Figure~2.}
 \label{fig:resnet_residual_block}
 \end{figure}
@@ -404,57 +380,34 @@ Figure~\ref{fig:classification_algorithm_comparison} summarizes their conceptual
 
 \begin{figure}[htbp]
 \centering
+\begingroup
 \small
-\begin{minipage}[t]{0.49\textwidth}
-\resizebox{\linewidth}{!}{%
-\begin{tabular}{@{}rl@{}}
-\toprule
-\multicolumn{2}{l}{\textbf{Algorithm 3: 3D ResNet}}\\
-\midrule
-\multicolumn{2}{l}{\textbf{Input:} $V\in\mathbb{R}^{1\times D\times H\times W}$}\\
-\multicolumn{2}{l}{\textbf{Output:} $p\in[0,1]^2$}\\
-\midrule
-1: & $x\gets\operatorname{ReLU}(\operatorname{BN}(\operatorname{Conv}_{3D}(V)))$\\
-2: & \textbf{for each} residual block \textbf{do}\\
-3: & \quad $h\gets\operatorname{ReLU}(\operatorname{BN}(\operatorname{Conv}_{3D}(x)))$\\
-4: & \quad $F\gets\operatorname{BN}(\operatorname{Conv}_{3D}(h))$\\
-5: & \quad $S\gets\operatorname{Shortcut}(x)$\\
-6: & \quad $x\gets\operatorname{ReLU}(F+S)$\\
-7: & \textbf{end for}\\
-8: & $g\gets\operatorname{GlobalAvgPool}_{3D}(x)$\\
-9: & $h\gets\operatorname{ReLU}(\operatorname{FC}_1(g))$\\
-10: & $z\gets\operatorname{FC}_2(h)$\\
-11: & $p\gets\operatorname{Softmax}(z)$\\
-\midrule
-\multicolumn{2}{l}{\textbf{return} $p$}\\
-\bottomrule
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.25}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}rl@{\hspace{1.2em}}rl@{}}
+\cmidrule(lr){1-2}\cmidrule(lr){3-4}
+\multicolumn{2}{l}{\textbf{Algorithm 3: 3D ResNet}} & \multicolumn{2}{l}{\textbf{Algorithm 4: EfficientNet-B0}}\\
+\cmidrule(lr){1-2}\cmidrule(lr){3-4}
+\multicolumn{2}{l}{\textbf{Input:} $V\in\mathbb{R}^{1\times D\times H\times W}$} & \multicolumn{2}{l}{\textbf{Input:} $I\in\mathbb{R}^{1\times H\times W}$}\\
+\multicolumn{2}{l}{\textbf{Output:} $p\in[0,1]^2$} & \multicolumn{2}{l}{\textbf{Output:} $p\in[0,1]^2$}\\
+\cmidrule(lr){1-2}\cmidrule(lr){3-4}
+1: & $x\gets\operatorname{ReLU}(\operatorname{BN}(\operatorname{Conv}_{3D}(V)))$ & 1: & $x\gets\operatorname{SiLU}(\operatorname{BN}(\operatorname{Conv}_{2D}(I)))$\\
+2: & \textbf{for each} residual block \textbf{do} & 2: & \textbf{for each} MBConv block \textbf{do}\\
+3: & \quad $h\gets\operatorname{ReLU}(\operatorname{BN}(\operatorname{Conv}_{3D}(x)))$ & 3: & \quad $h\gets\operatorname{Expand}(x)$\\
+4: & \quad $F\gets\operatorname{BN}(\operatorname{Conv}_{3D}(h))$ & 4: & \quad $h\gets\operatorname{DepthwiseConv}(h)$\\
+5: & \quad $S\gets\operatorname{Shortcut}(x)$ & 5: & \quad $h\gets\operatorname{SqueezeExcite}(h)$\\
+6: & \quad $x\gets\operatorname{ReLU}(F+S)$ & 6: & \quad $F\gets\operatorname{Project}(h)$\\
+7: & \textbf{end for} & 7: & \quad $x\gets\operatorname{ConditionalShortcut}(F,x)$\\
+8: & $g\gets\operatorname{GlobalAvgPool}_{3D}(x)$ & 8: & \textbf{end for}\\
+9: & $h\gets\operatorname{ReLU}(\operatorname{FC}_1(g))$ & 9: & $g\gets\operatorname{GlobalAvgPool}_{2D}(\operatorname{Head}(x))$\\
+10: & $z\gets\operatorname{FC}_2(h)$ & 10: & $z\gets\operatorname{FC}(g)$\\
+11: & $p\gets\operatorname{Softmax}(z)$ & 11: & $p\gets\operatorname{Softmax}(z)$\\
+\cmidrule(lr){1-2}\cmidrule(lr){3-4}
+\multicolumn{2}{l}{\textbf{return} $p$} & \multicolumn{2}{l}{\textbf{return} $p$}\\
+\cmidrule(lr){1-2}\cmidrule(lr){3-4}
 \end{tabular}}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.49\textwidth}
-\resizebox{\linewidth}{!}{%
-\begin{tabular}{@{}rl@{}}
-\toprule
-\multicolumn{2}{l}{\textbf{Algorithm 4: EfficientNet-B0}}\\
-\midrule
-\multicolumn{2}{l}{\textbf{Input:} $I\in\mathbb{R}^{1\times H\times W}$}\\
-\multicolumn{2}{l}{\textbf{Output:} $p\in[0,1]^2$}\\
-\midrule
-1: & $x\gets\operatorname{SiLU}(\operatorname{BN}(\operatorname{Conv}_{2D}(I)))$\\
-2: & \textbf{for each} MBConv block \textbf{do}\\
-3: & \quad $h\gets\operatorname{Expand}(x)$\\
-4: & \quad $h\gets\operatorname{DepthwiseConv}(h)$\\
-5: & \quad $h\gets\operatorname{SqueezeExcite}(h)$\\
-6: & \quad $F\gets\operatorname{Project}(h)$\\
-7: & \quad $x\gets\operatorname{ConditionalShortcut}(F,x)$\\
-8: & \textbf{end for}\\
-9: & $g\gets\operatorname{GlobalAvgPool}_{2D}(\operatorname{Head}(x))$\\
-10: & $z\gets\operatorname{FC}(g)$\\
-11: & $p\gets\operatorname{Softmax}(z)$\\
-\midrule
-\multicolumn{2}{l}{\textbf{return} $p$}\\
-\bottomrule
-\end{tabular}}
-\end{minipage}
+\endgroup
 \caption{Side-by-side comparison of the forward inference algorithms of 3D ResNet and EfficientNet-B0. Author-derived pseudocode based on the architectural principles described in \autocite{he2016resnet,tan2019efficientnet}, considering the architectural adaptations investigated in this thesis.}
 \label{fig:classification_algorithm_comparison}
 \end{figure}
@@ -467,18 +420,18 @@ The architectural characteristics of the two segmentation and classification app
 \small
 \caption{Theoretical characteristics of the segmentation and classification architectures investigated in this thesis.}
 \label{tab:architecture_characteristics}
-\setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{1.2}
-\begin{tabular}{@{}p{0.19\textwidth}p{0.13\textwidth}p{0.13\textwidth}p{0.23\textwidth}p{0.19\textwidth}@{}}
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l l l >{\raggedright\arraybackslash}p{0.25\linewidth} >{\raggedright\arraybackslash}p{0.19\linewidth}@{}}
 \toprule
-\textbf{Architecture} & \textbf{Task} & \textbf{Input} & \textbf{Principal operation} & \textbf{Output}\\
+\textbf{Architecture} & \textbf{Task} & \textbf{Input} & \textbf{Main operation} & \textbf{Output}\\
 \midrule
 nnU-Net v2 & Segmentation & 3D volume & Volumetric encoder--decoder & Voxel-wise mask\\
-MobileNetV3-U-Net & Segmentation & 2D slice & Lightweight encoder and spatial decoder & Pixel-wise mask\\
-3D ResNet & Classification & 3D crop & Volumetric residual convolutions & Dynamic-level probabilities\\
-EfficientNet-B0 & Classification & 2D crop & Mobile inverted bottleneck convolutions & Slice-level probabilities\\
+MobileNetV3-U-Net & Segmentation & 2D slice & Lightweight encoder--decoder & Pixel-wise mask\\
+3D ResNet & Classification & 3D crop & 3D residual convolutions & Dynamic-level probabilities\\
+EfficientNet-B0 & Classification & 2D crop & Mobile inverted bottleneck blocks & Slice-level probabilities\\
 \bottomrule
-\end{tabular}
+\end{tabular*}
 \end{table}
 
 The differences summarized here concern theoretical architecture characteristics rather than experimentally established superiority. The implemented model configurations and their measured predictive and computational performance are presented in subsequent chapters.
@@ -496,35 +449,22 @@ Models pretrained on large natural-image datasets may provide useful representat
 \label{subsec:neural-network-training}
 \label{subsec:loss-functions-theory}
 
-Neural network training adjusts learnable model parameters to reduce discrepancies between predicted outputs and reference targets. During forward propagation, input observations are processed to generate predictions, after which a loss function quantifies their disagreement with the reference annotations. Backpropagation calculates gradients describing how parameter changes affect the loss, and an optimization algorithm updates the parameters accordingly \autocite{goodfellow2016deep}.
+Neural network training adjusts model parameters to minimize a loss function measuring disagreement between predictions and reference targets. Forward propagation generates predictions, backpropagation calculates the loss gradients, and an optimizer updates the parameters. The learning rate controls the magnitude of the updates. Training observations are processed in batches, and an epoch represents one complete pass through the training dataset \autocite{goodfellow2016deep}.
 
-A simplified gradient-based parameter update is expressed as
-\begin{equation}
-\theta_{t+1}=\theta_t-\eta\nabla_\theta\mathcal{L},
-\end{equation}
-where $\theta_t$ represents the current parameters, $\eta$ is the learning rate, and $\nabla_\theta\mathcal{L}$ denotes the loss gradient. Training observations are commonly processed in groups called batches, while an epoch represents one complete pass through the training dataset.
+For binary segmentation, binary cross-entropy (BCE) penalizes pixel-wise prediction errors, whereas soft Dice loss measures disagreement in foreground overlap \autocite{milletari2016vnet,sudre2017generalised}. These objectives can be combined:
+\begin{align}
+\mathcal{L}_{\mathrm{BCE}}&=-\frac{1}{N}\sum_i[y_i\log p_i+(1-y_i)\log(1-p_i)],\\
+\mathcal{L}_{\mathrm{Dice}}&=1-\frac{2\sum_i p_iy_i+\epsilon}{\sum_i p_i+\sum_i y_i+\epsilon},\\
+\mathcal{L}_{\mathrm{seg}}&=\lambda_1\mathcal{L}_{\mathrm{Dice}}+\lambda_2\mathcal{L}_{\mathrm{BCE}},
+\end{align}
+where $y_i$ and $p_i$ are the reference target and predicted foreground probability, $N$ is the number of elements, $\epsilon$ is a smoothing constant, and $\lambda_1,\lambda_2$ are loss weights.
 
-Binary cross-entropy (BCE) measures the disagreement between binary reference targets and predicted probabilities:
-\begin{equation}
-\mathcal{L}_{\mathrm{BCE}}=-\frac{1}{N}\sum_{i=1}^{N}\left[y_i\log(p_i)+(1-y_i)\log(1-p_i)\right].
-\end{equation}
-For segmentation, soft Dice loss evaluates foreground overlap directly using continuous predicted probabilities \autocite{milletari2016vnet,sudre2017generalised}:
-\begin{equation}
-\mathcal{L}_{\mathrm{Dice}}=1-\frac{2\sum_i p_iy_i+\epsilon}{\sum_i p_i+\sum_i y_i+\epsilon},
-\end{equation}
-where $y_i$ denotes the reference target, $p_i$ represents the predicted probability, and $\epsilon$ is a smoothing constant. The two objectives may be combined to account for both pixel-wise prediction errors and anatomical overlap:
-\begin{equation}
-\mathcal{L}_{\mathrm{seg}}=\lambda_1\mathcal{L}_{\mathrm{Dice}}+\lambda_2\mathcal{L}_{\mathrm{BCE}}.
-\end{equation}
-For image classification, categorical cross-entropy measures the disagreement between reference class assignments and predicted class probabilities:
-\begin{equation}
-\mathcal{L}_{\mathrm{CE}}=-\frac{1}{N}\sum_{i=1}^{N}\sum_{c=1}^{C}y_{i,c}\log(p_{i,c}).
-\end{equation}
-Class weights can modify the contribution of individual classes to the objective. Focal loss provides an additional approach by reducing the relative contribution of confidently classified observations \autocite{lin2017focal}:
-\begin{equation}
-\mathcal{L}_{\mathrm{focal}}=-\alpha_t(1-p_t)^\gamma\log(p_t),
-\end{equation}
-where $p_t$ is the probability assigned to the reference class, $\alpha_t$ is a weighting factor, and $\gamma$ controls the focusing effect.
+For classification, cross-entropy penalizes low probabilities assigned to the reference class. Class weights can increase the contribution of underrepresented classes, while focal loss reduces the contribution of confidently classified observations \autocite{lin2017focal}:
+\begin{align}
+\mathcal{L}_{\mathrm{CE}}&=-\frac{1}{N}\sum_{i=1}^{N}\log p_{i,t_i},\\
+\mathcal{L}_{\mathrm{focal}}&=-\alpha_t(1-p_t)^\gamma\log p_t,
+\end{align}
+where $t_i$ denotes the reference class of observation $i$, $p_t$ is the probability assigned to the reference class, $\alpha_t$ is a weighting factor, and $\gamma$ controls the focusing effect. The loss functions and their specific configurations are described in the experimental methodology.
 
 \subsection{Optimization and Generalization}
 \label{subsec:optimization-theory}

@@ -36,12 +36,13 @@ The reviewed literature establishes the feasibility of automated fetal-brain seg
 \begin{table}[htbp]
 \centering
 \small
+\hypersetup{colorlinks=true,citecolor=blue}
 \caption{Comparison of the surveyed MRI quality-assessment and related approaches by imaging domain, methodological task, learning strategy and acquisition capability.}
 \label{tab:literature_quality_comparison}
 \label{subsec:literature-comparison}
-\setlength{\tabcolsep}{3pt}
-\renewcommand{\arraystretch}{1.2}
-\begin{tabular}{@{}p{0.20\textwidth}p{0.34\textwidth}*{9}{c}@{}}
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.32}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll*{9}{c}@{}}
 \toprule
 & & \multicolumn{8}{c}{\textbf{Surveyed studies}} & \\
 \cmidrule(lr){3-10}
@@ -64,21 +65,22 @@ The reviewed literature establishes the feasibility of automated fetal-brain seg
 \midrule
 \textbf{Analysis task} & Anatomical segmentation & & & x & x & x & & & & x\\
 & Expert quality-rating prediction & x & & & & & & & & \\
-& Learned image-quality classification & x & & & & & x & x & x & x\\
+& Learned quality classification & x & & & & & x & x & x & x\\
 & Motion or distortion correction & & x & & & & & & & \\
 \midrule
-\textbf{Learning strategy} & Handcrafted features with machine learning & x & & & & & & x & & x\\
-& Deep learning-based classification & & & & & & x & x & x & x\\
-& Predefined quantitative quality criteria & & & x & x & & & & & \\
+\textbf{Learning strategy} & Handcrafted features + ML & x & & & & & & x & & x\\
+& Deep learning classification & & & & & & x & x & x & x\\
+& Predefined quantitative criteria & & & x & x & & & & & \\
 \midrule
-\textbf{Decision scope} & Volumetric fetal dMRI quality assessment & & & x & & & & & & x\\
-& Slice-wise fetal dMRI quality assessment & & & & x & & & & & x\\
-& Targeted scanner-controlled reacquisition & & & x & x & & & & & \\
+\textbf{Decision scope} & Volumetric fetal dMRI assessment & & & x & & & & & & x\\
+& Slice-wise fetal dMRI assessment & & & & x & & & & & x\\
+& Scanner-controlled reacquisition & & & x & x & & & & & \\
 \bottomrule
-\end{tabular}
+\end{tabular*}
 
 \par\smallskip
-\begin{minipage}{0.95\textwidth}
+\begin{minipage}{\linewidth}
+\raggedright
 \footnotesize
 An x denotes a property established in the reviewed description or in the present work; a blank denotes that the property is not established by this comparison, rather than proof of its absence. The FeTA challenges are grouped in one column. The comparison concerns methodological characteristics rather than relative predictive performance. The present work investigates acquisition-oriented assessment through retrospective and offline experiments, not scanner-controlled reacquisition.
 \end{minipage}

@@ -199,7 +199,7 @@ A neural network typically consists of an input layer, one or more hidden layers
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{images/Figure 5 — Artificial neural network.jpg}
-\caption{Artificial neuron, sigmoid and ReLU activation functions, and a multilayer neural network. Reproduced from \autocite{annradiology2019}, Figure~1.}
+\caption{Artificial neuron, sigmoid and ReLU activation functions, and a multilayer neural network. Source: \autocite[Fig.~1]{annradiology2019}.}
 \label{fig:artificial_neural_network}
 \end{figure}
 
@@ -298,8 +298,8 @@ Figure~\ref{fig:segmentation_algorithm_comparison} summarizes the conceptual inf
 \begingroup
 \small
 \setlength{\tabcolsep}{3pt}
-\renewcommand{\arraystretch}{1.25}
-\resizebox{\textwidth}{!}{%
+\renewcommand{\arraystretch}{1.15}
+\resizebox{0.87\textwidth}{!}{%
 \begin{tabular}{@{}rl@{\hspace{1.2em}}rl@{}}
 \cmidrule(lr){1-2}\cmidrule(lr){3-4}
 \multicolumn{2}{l}{\textbf{Algorithm 1: nnU-Net v2 (3D)}} & \multicolumn{2}{l}{\textbf{Algorithm 2: MobileNetV3-U-Net}}\\
@@ -383,8 +383,8 @@ Figure~\ref{fig:classification_algorithm_comparison} summarizes their conceptual
 \begingroup
 \small
 \setlength{\tabcolsep}{3pt}
-\renewcommand{\arraystretch}{1.25}
-\resizebox{\textwidth}{!}{%
+\renewcommand{\arraystretch}{1.15}
+\resizebox{0.87\textwidth}{!}{%
 \begin{tabular}{@{}rl@{\hspace{1.2em}}rl@{}}
 \cmidrule(lr){1-2}\cmidrule(lr){3-4}
 \multicolumn{2}{l}{\textbf{Algorithm 3: 3D ResNet}} & \multicolumn{2}{l}{\textbf{Algorithm 4: EfficientNet-B0}}\\
@@ -521,13 +521,15 @@ Binary artifact classification treats Artifact as the positive reference class a
 \small
 \caption{Confusion matrix for binary artifact classification.}
 \label{tab:artifact-confusion-matrix-theory}
-\begin{tabular}{llcc}
+\setlength{\tabcolsep}{12pt}
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{@{}llcc@{}}
 \toprule
-& & \multicolumn{2}{c}{Predicted class}\\
+& & \multicolumn{2}{c}{\textbf{Predicted class}}\\
 \cmidrule(lr){3-4}
-& & Good & Artifact\\
+& & \textbf{Good} & \textbf{Artifact}\\
 \midrule
-\multirow{2}{*}{Reference class} & Good & \ThesisAbbr{TN} & \ThesisAbbr{FP}\\
+\multirow{2}{*}{\textbf{Reference class}} & Good & \ThesisAbbr{TN} & \ThesisAbbr{FP}\\
 & Artifact & \ThesisAbbr{FN} & \ThesisAbbr{TP}\\
 \bottomrule
 \end{tabular}
@@ -537,17 +539,18 @@ Binary artifact classification treats Artifact as the positive reference class a
 \small
 \caption{Principal binary classification metrics.}
 \label{tab:classification-metrics-theory}
-\renewcommand{\arraystretch}{1.5}
-\begin{tabular}{@{}p{0.21\textwidth}p{0.28\textwidth}p{0.40\textwidth}@{}}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.8}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}m{0.21\linewidth}>{\centering\arraybackslash}m{0.29\linewidth}>{\raggedright\arraybackslash}m{0.44\linewidth}@{}}
 \toprule
 \textbf{Metric} & \textbf{Definition} & \textbf{Interpretation}\\
 \midrule
-Accuracy & $\displaystyle\frac{TP+TN}{TP+TN+FP+FN}$ & Overall classification correctness.\\
-Precision & $\displaystyle\frac{TP}{TP+FP}$ & Proportion of positive predictions matching positive reference labels.\\
-Recall & $\displaystyle\frac{TP}{TP+FN}$ & Proportion of Artifact-labelled observations correctly identified.\\
-Specificity & $\displaystyle\frac{TN}{TN+FP}$ & Proportion of Good-labelled observations correctly identified.\\
-F1-score & $\displaystyle\frac{2TP}{2TP+FP+FN}$ & Harmonic balance of precision and recall.\\
-Balanced accuracy & $\displaystyle\frac{\mathrm{Recall}+\mathrm{Specificity}}{2}$ & Average recognition performance across both classes.\\
+Accuracy & $\displaystyle\frac{TP+TN}{TP+TN+FP+FN}$ & Proportion of correct predictions.\\[4pt]
+Precision & $\displaystyle\frac{TP}{TP+FP}$ & Proportion of positive predictions that are correct.\\[4pt]
+Recall & $\displaystyle\frac{TP}{TP+FN}$ & Proportion of Artifact-labelled observations correctly identified.\\[4pt]
+Specificity & $\displaystyle\frac{TN}{TN+FP}$ & Proportion of Good-labelled observations correctly identified.\\[4pt]
+F1-score & $\displaystyle\frac{2TP}{2TP+FP+FN}$ & Harmonic mean of precision and recall.\\[4pt]
+Balanced accuracy & $\displaystyle\frac{\mathrm{Recall}+\mathrm{Specificity}}{2}$ & Mean recall across both classes.\\
 \bottomrule
 \end{tabular}
 \end{table}

@@ -294,15 +294,15 @@ Although MobileNetV3 was originally developed as an efficient feature-extraction
 
 The principal difference between nnU-Net and MobileNetV3-U-Net lies in their processing dimensionality, network configuration, and feature extraction strategy. The volumetric nnU-Net configuration incorporates three-dimensional spatial information and determines processing configurations according to dataset characteristics. In contrast, MobileNetV3-U-Net combines a predefined lightweight two-dimensional encoder with a segmentation decoder.
 
-Figure~\ref{fig:segmentation_algorithm_comparison} contrasts the patch-based volumetric inference of nnU-Net v2 with the slice-wise encoder--decoder processing of MobileNetV3-U-Net, showing how each produces a brain mask.
+Figure~\ref{fig:segmentation_algorithm_comparison} compares the inference procedures of the two segmentation networks. Algorithm 1 preprocesses a volume, predicts segmentation logits for individual 3D patches, combines the predictions, and restores the original geometry before selecting the most probable class at each voxel. Algorithm 2 processes a normalized 2D slice through a lightweight encoder and a decoder that combines upsampled features with skip connections; sigmoid thresholding then produces a binary brain mask.
 
 \begin{figure}[htbp]
 \centering
 \begingroup
-\small
+\footnotesize
 \setlength{\tabcolsep}{3pt}
-\renewcommand{\arraystretch}{1.15}
-\resizebox{0.87\textwidth}{!}{%
+\renewcommand{\arraystretch}{1.10}
+\resizebox{0.72\textwidth}{!}{%
 \begin{tabular}{@{}rl@{\hspace{1.2em}}rl@{}}
 \cmidrule(lr){1-2}\cmidrule(lr){3-4}
 \multicolumn{2}{l}{\textbf{Algorithm 1: nnU-Net v2 (3D)}} & \multicolumn{2}{l}{\textbf{Algorithm 2: MobileNetV3-U-Net}}\\
@@ -383,15 +383,15 @@ The final feature maps are summarized using global average pooling and transform
 
 The selected classification architectures differ principally in their input representation and convolutional processing strategy. The 3D residual network operates on a volumetric input and extracts spatial information through three-dimensional residual blocks. EfficientNet-B0 instead operates on individual two-dimensional images using computationally efficient feature-extraction blocks.
 
-Figure~\ref{fig:classification_algorithm_comparison} contrasts the residual transformations of 3D ResNet with the mobile inverted bottleneck operations of EfficientNet-B0, showing how both produce class probabilities from their respective inputs.
+Figure~\ref{fig:classification_algorithm_comparison} compares the forward inference procedures of the two classifiers. Algorithm 3 extracts volumetric features using residual blocks that combine learned transformations with shortcut connections. Algorithm 4 extracts slice-wise features through mobile inverted bottleneck blocks, using depthwise convolution and channel attention. Both classifiers summarize the final features by global average pooling and convert classification logits into Good and Artifact probabilities using softmax.
 
 \begin{figure}[htbp]
 \centering
 \begingroup
-\small
+\footnotesize
 \setlength{\tabcolsep}{3pt}
-\renewcommand{\arraystretch}{1.15}
-\resizebox{0.87\textwidth}{!}{%
+\renewcommand{\arraystretch}{1.10}
+\resizebox{0.72\textwidth}{!}{%
 \begin{tabular}{@{}rl@{\hspace{1.2em}}rl@{}}
 \cmidrule(lr){1-2}\cmidrule(lr){3-4}
 \multicolumn{2}{l}{\textbf{Algorithm 3: 3D ResNet}} & \multicolumn{2}{l}{\textbf{Algorithm 4: EfficientNet-B0}}\\

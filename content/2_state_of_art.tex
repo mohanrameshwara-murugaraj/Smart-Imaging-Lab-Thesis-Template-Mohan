@@ -350,7 +350,7 @@ The resulting quality indicators contribute to the selection of diffusion measur
 \subsection{Published Performance and Limitations}
 \label{subsec:heron-performance}
 
-HERON was prospectively applied in 20 fetal MRI examinations.
+HERON was prospectively applied in 20 fetal MRI examinations. Nine cases used an earlier fixed volume-change threshold; the updated dynamic threshold was applied retrospectively to those cases.
 
 The authors reported 96.3\% agreement between manual and automated intra-volume quality assessment, with sensitivity of 92\% and specificity of 97\% \autocite{avilesverdera2025heron}.
 
@@ -364,7 +364,7 @@ The authors additionally investigated changes in diffusion-derived measurements 
 
 These findings demonstrate the potential value of identifying and replacing degraded diffusion measurements, while also illustrating that reacquisition does not guarantee complete artifact removal.
 
-An important characteristic of HERON is its combination of learned anatomical localization with explicitly defined quality-assessment criteria. Although neural networks are used for brain localization and segmentation, the described artifact-detection stage primarily relies on motion- and intensity-derived measurements and associated thresholds. The authors identified occasional false-positive detections caused by naturally occurring intensity variations and noted that other artifact types were not comprehensively addressed. They consequently identified a unified deep learning-based artifact-detection method as a potential direction for further development \autocite{avilesverdera2025heron}.
+An important characteristic of HERON is its combination of learned anatomical localization with explicitly defined quality-assessment criteria. Although neural networks are used for brain localization and segmentation, the described artifact-detection stage primarily relies on motion- and intensity-derived measurements and associated thresholds. The authors reported false-positive detections associated with oblique views of the longitudinal fissure and noted that automatic identification of geometric distortion and B1 inhomogeneity was outside the implemented system. They proposed investigating a unified deep learning-based artifact detector once sufficient training data become available \autocite{avilesverdera2025heron}.
 
 \subsection{Extension to Targeted Slice Reacquisition}
 \label{subsec:heron-slice-reacquisition}
@@ -381,7 +381,7 @@ This modification enables replacement of individual degraded slices without nece
 
 The proposed reacquisition strategy differentiates between localized corruption and more extensive degradation. When fewer than six slices are identified as corrupted and the volume-change criterion is not exceeded, targeted slice-level repetition can be performed. More extensively corrupted volumes are selected for complete-volume reacquisition. This provides a mechanism for reducing redundant measurements by repeating only the affected image information when feasible \autocite{avilesverdera2026slicereacquisition}.
 
-The method was evaluated retrospectively on 60 cases from three cohorts and prospectively in 14 examinations across two clinical sites using 0.55 T and 1.5 T scanners. The authors reported a mean F1-score of 0.81 for blackout-slice detection at the selected intensity threshold and demonstrated the technical feasibility of scanner-integrated slice-level reacquisition. These results represent an important extension of automated fetal diffusion MRI quality control from complete-volume repetition toward more targeted correction of individual images \autocite{avilesverdera2026slicereacquisition}.
+The method was evaluated retrospectively on 60 cases from three cohorts and prospectively in 14 examinations across two clinical sites using 0.55 T and 1.5 T scanners. The authors reported a mean F1-score of $0.81 \pm 0.29$ for blackout-slice detection at the selected intensity threshold and demonstrated the technical feasibility of scanner-integrated slice-level reacquisition. These results represent an important extension of automated fetal diffusion MRI quality control from complete-volume repetition toward more targeted correction of individual images \autocite{avilesverdera2026slicereacquisition}.
 
 \subsection{Relevance to the Present Research}
 \label{subsec:heron-thesis-relevance}

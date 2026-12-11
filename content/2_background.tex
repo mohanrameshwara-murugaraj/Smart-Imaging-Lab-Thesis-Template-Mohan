@@ -13,7 +13,7 @@ Magnetic resonance imaging (\ThesisAbbr{MRI}) is a non-invasive medical imaging 
 \begin{equation}
 f_0=\frac{\gamma}{2\pi}B_0,
 \end{equation}
-where $f_0$ is the precession frequency and $\gamma$ is the gyromagnetic ratio. During acquisition, a radiofrequency (\ThesisAbbr{RF}) pulse changes the orientation of the net magnetization relative to the main magnetic field. The angular displacement produced by this excitation is known as the flip angle. As illustrated in Figure~\ref{fig:mri_rf_pulses}, a $90^\circ$ pulse rotates equilibrium magnetization into the transverse plane, where its precession induces a measurable signal in receiver coils. A $180^\circ$ pulse can refocus dephasing spins to generate a spin echo or invert longitudinal magnetization, depending on the acquisition sequence \autocite{bloch1946nuclear,plewes2012physics,ridgway2010cmr}.
+where $f_0$ is the precession frequency and $\gamma$ is the angular gyromagnetic ratio (rad/s/T). During acquisition, a radiofrequency (\ThesisAbbr{RF}) pulse changes the orientation of the net magnetization relative to the main magnetic field. The angular displacement produced by this excitation is known as the flip angle. As illustrated in Figure~\ref{fig:mri_rf_pulses}, a $90^\circ$ pulse rotates equilibrium magnetization into the transverse plane, where its precession induces a measurable signal in receiver coils. A $180^\circ$ pulse can refocus dephasing spins to generate a spin echo or invert longitudinal magnetization, depending on the acquisition sequence \autocite{bloch1946nuclear,plewes2012physics,ridgway2010cmr}.
 
 \begin{figure}[htbp]
 \centering
@@ -65,7 +65,7 @@ where $H$ and $W$ denote the spatial dimensions of an image, $D$ represents the 
 
 \ThesisAbbr{MRI} volumes may be visualized in axial, coronal, and sagittal planes, which respectively divide the anatomy into superior and inferior, anterior and posterior, and left and right regions. In fetal \ThesisAbbr{MRI}, the variable orientation of the fetus must be distinguished from the coordinate system of the scanner.
 
-Figure~\ref{fig:mri_anatomical_planes} illustrates how the same three-dimensional anatomy can be viewed in different imaging planes, each providing a distinct two-dimensional representation.
+Figure~\ref{fig:mri_anatomical_planes} illustrates conventional anatomical planes; fetal acquisition planes need not coincide with these orientations.
 
 \begin{figure}[htbp]
 \centering
@@ -106,7 +106,7 @@ For an idealized pulsed-gradient spin-echo acquisition with rectangular diffusio
 \begin{equation}
 b=\gamma^2G^2\delta^2\left(\Delta-\frac{\delta}{3}\right),
 \end{equation}
-where $G$ is the gradient amplitude, $\delta$ is the gradient duration, $\Delta$ is the interval between the leading edges of the diffusion-gradient pulses, and $\gamma$ is the gyromagnetic ratio.
+where $G$ is the gradient amplitude, $\delta$ is the gradient duration, $\Delta$ is the interval between the leading edges of the diffusion-gradient pulses, and $\gamma$ is the angular gyromagnetic ratio.
 
 Increasing the b-value generally increases sensitivity to molecular displacement and reduces the measured signal, particularly in tissues with greater apparent diffusivity. A measurement acquired at $b=0$ has no intentional diffusion weighting and provides a reference for interpreting diffusion-weighted measurements.
 
@@ -128,7 +128,7 @@ Consequently, diffusion measurements may exhibit different signal intensities ev
 \label{subsec:diffusion-tractography}
 \label{subsec:diffusion-fetal-brain}
 
-Diffusion \ThesisAbbr{MRI} analysis combines measurements acquired under different encoding conditions to estimate quantitative tissue properties. One commonly used parameter is the apparent diffusion coefficient (\ThesisAbbr{ADC}), which describes the apparent mobility of water molecules within tissue. Under a simplified mono-exponential diffusion model, the measured signal is expressed as
+Diffusion \ThesisAbbr{MRI} analysis combines measurements acquired under different encoding conditions to estimate quantitative tissue properties. One commonly used parameter is the apparent diffusion coefficient (\ThesisAbbr{ADC}), which describes the apparent mobility of water molecules within tissue. For comparable echo times and acquisition conditions, a simplified mono-exponential model expresses the signal as
 \begin{equation}
 S(b)=S_0\exp(-b\cdot ADC),
 \end{equation}
@@ -158,7 +158,7 @@ Other acquisition-related degradations include geometric distortion caused by ma
 \subsection{Effects on Image Quality and Diffusion Analysis}
 \label{subsec:artifact-effects}
 
-The consequences of an artifact depend on its severity, spatial extent, and anatomical location. Localized signal loss may affect a limited region, whereas extensive motion or distortion can compromise an entire diffusion dynamic. For automated fetal-brain analysis, reduced anatomical visibility can prevent reliable brain localization and subsequently affect the availability and accuracy of brain-centered image regions used for classification.
+Artifact consequences depend on severity, extent and location. Local signal dropout may be visible within one slice and prevent brain localization, whereas inter-slice motion may require neighboring slices for recognition. Inter-dynamic motion may require comparison across volumes. Distortion can compromise anatomical localization and the resulting classification crop.
 
 Artifacts additionally introduce inconsistencies between diffusion measurements. Since quantitative diffusion parameters are estimated from signal variations across multiple acquisitions, unintended attenuation may be incorrectly interpreted as a tissue-related diffusion effect \autocite{jones2013diffusion}. Image quality must therefore be considered in relation to the intended analysis rather than solely through visual appearance.
 
@@ -215,7 +215,7 @@ Y(i,j)=\sum_u\sum_vK(u,v)X(i+u,j+v)+b,
 \end{equation}
 where $Y(i,j)$ denotes the output feature value at position $(i,j)$ and $b$ is a learnable bias. Although commonly referred to as convolution in deep learning, this formulation corresponds technically to cross-correlation.
 
-Different filters learn to respond to different image characteristics, such as boundaries, intensity transitions, textures, and more complex spatial patterns. The behavior of a convolutional layer depends on its kernel size, stride, padding, and number of feature channels. Nonlinear activation functions, such as the rectified linear unit (ReLU), enable the network to learn complex relationships:
+Filters learn responses to boundaries, textures and other patterns. Each resulting feature channel represents a learned spatial response. The behavior of a convolutional layer depends on its kernel size, stride, padding, and number of feature channels. Nonlinear activation functions, such as the rectified linear unit (ReLU), enable the network to learn complex relationships:
 \begin{equation}
 \mathrm{ReLU}(x)=\max(0,x).
 \end{equation}
@@ -242,7 +242,7 @@ The encoder progressively extracts hierarchical image features while reducing sp
 
 \FloatBarrier
 \noindent\begin{minipage}{\linewidth}
-Figure~\ref{fig:unet_architecture} illustrates how the contracting and expanding paths are connected at corresponding spatial resolutions, allowing the decoder to recover anatomical detail for segmentation.
+Figure~\ref{fig:unet_architecture} shows these skip connections at corresponding spatial resolutions.
 
 \par\medskip
 {\centering
@@ -263,7 +263,7 @@ For binary fetal-brain segmentation, a network produces a foreground probability
 \begin{equation}
 M_i=\begin{cases}1,&p_i\geq\tau,\\0,&p_i<\tau,\end{cases}
 \end{equation}
-where $p_i$ denotes the foreground probability and $\tau$ is the selected decision threshold. The resulting mask separates the predicted fetal-brain region from the surrounding background.
+where $p_i$ denotes the foreground probability and $\tau$ is the selected decision threshold. The mask separates predicted brain from background; binary two-logit softmax models may instead use class argmax.
 
 \subsection{MobileNetV3}
 \label{subsec:lightweight-theory}
@@ -277,7 +277,7 @@ P_{\mathrm{separable}}&=k^2C_{\mathrm{in}}+C_{\mathrm{in}}C_{\mathrm{out}},
 \end{align}
 ignoring bias parameters and assuming a depthwise channel multiplier of one. Separating spatial and channel-wise processing can substantially reduce parameter counts and arithmetic operations.
 
-MobileNetV3 additionally incorporates inverted residual blocks, which expand an input representation, perform efficient spatial processing, and project the representation into a lower-dimensional space. Selected blocks contain squeeze-and-excitation mechanisms that adaptively emphasize informative feature channels. Computationally efficient activation functions, including hard-swish, are also employed.
+MobileNetV3 additionally incorporates inverted residual blocks, which expand an input representation, perform efficient spatial processing, and project the representation into a lower-dimensional space. Selected blocks use squeeze-and-excitation: pooled channel responses determine weights that rescale each feature channel. Computationally efficient activation functions, including hard-swish, are also employed.
 
 Figure~\ref{fig:mobilenetv3_block} illustrates the lightweight building-block principle used for feature extraction, combining efficient spatial convolution with channel-wise transformations.
 
@@ -331,7 +331,7 @@ Figure~\ref{fig:segmentation_algorithm_comparison} compares the inference proced
 \addcontentsline{loa}{algocf}{\protect\numberline{2}MobileNetV3-U-Net}
 \end{figure}
 
-Architectural differences alone do not establish superiority in segmentation accuracy or end-to-end processing latency.
+Here $E_\ell$ denotes encoder features, $B$ the bottleneck or decoder state, $Z$ logits, $Q$ probabilities and $M$ the mask. Both algorithms assume trained weights. Architectural differences alone do not establish superiority in accuracy or latency.
 
 \subsection{Residual Neural Networks}
 \label{subsec:resnet-theory}
@@ -373,7 +373,7 @@ subject to the approximate computational constraint
 \end{equation}
 where $d$, $w$, and $r$ represent the depth, width, and resolution scaling factors, respectively, and $\phi$ controls the scaling budget.
 
-EfficientNet-B0 represents the baseline architecture from which larger EfficientNet variants are derived. Its feature extractor incorporates mobile inverted bottleneck convolutional blocks and squeeze-and-excitation mechanisms to construct hierarchical image representations while limiting computational requirements.
+EfficientNet-B0 represents the baseline architecture from which larger EfficientNet variants are derived. Its mobile inverted bottleneck (MBConv) blocks use optional channel expansion, depthwise convolution, squeeze-and-excitation and channel projection, with shortcuts when dimensions permit.
 
 The final feature maps are summarized using global average pooling and transformed into class logits through a classification layer. EfficientNet-B0 therefore provides a compact architectural basis for image-level classification using individual \ThesisAbbr{MRI} slices.
 
@@ -437,7 +437,7 @@ EfficientNet-B0 & Classification & 2D crop & Mobile inverted bottleneck blocks &
 \end{tabular*}
 \end{table}
 
-The differences summarized here concern theoretical architecture characteristics rather than experimentally established superiority. The implemented model configurations and their measured predictive and computational performance are presented in subsequent chapters.
+In Algorithms 3 and 4, $F$ denotes a learned transformation, $S$ a shortcut, $g$ pooled features and $p$ class probabilities. BN and FC denote batch normalization and fully connected layers; SiLU is the sigmoid linear unit. Both assume trained weights. Measured performance is reported in subsequent chapters.
 
 \subsection{Transfer Learning}
 \label{subsec:transfer-learning-theory}
@@ -467,7 +467,7 @@ For classification, cross-entropy penalizes low probabilities assigned to the re
 \mathcal{L}_{\mathrm{CE}}&=-\frac{1}{N}\sum_{i=1}^{N}\log p_{i,t_i},\\
 \mathcal{L}_{\mathrm{focal}}&=-\alpha_t(1-p_t)^\gamma\log p_t,
 \end{align}
-where $t_i$ denotes the reference class of observation $i$, $p_t$ is the probability assigned to the reference class, $\alpha_t$ is a weighting factor, and $\gamma$ controls the focusing effect. The loss functions and their specific configurations are described in the experimental methodology.
+Here $t_i$ is the reference class; the focal-loss expression is per observation, with reference-class probability $p_t$, class weight $\alpha_t$ and focusing parameter $\gamma$. The loss functions and their specific configurations are described in the experimental methodology.
 
 \subsection{Optimization and Generalization}
 \label{subsec:optimization-theory}
@@ -492,21 +492,25 @@ A model checkpoint stores learned parameters at a particular stage of training. 
 \subsection{Segmentation Evaluation Metrics}
 \label{subsec:segmentation-metrics-theory}
 
-Segmentation performance is evaluated by comparing a predicted anatomical mask $A$ with its corresponding reference mask $B$. Dice similarity coefficient and intersection over union (\ThesisAbbr{IoU}) quantify spatial overlap, while sensitivity and specificity describe foreground and background recognition, respectively \autocite{maierhein2024metrics}.
+Segmentation performance is evaluated by comparing a predicted anatomical mask $A$ with its corresponding reference mask $B$. Table~\ref{tab:segmentation_metrics_theory} defines Dice and intersection over union (\ThesisAbbr{IoU}) for spatial overlap, and sensitivity and specificity for foreground and background recognition, respectively \autocite{maierhein2024metrics}.
 
 \begin{table}[htbp]
 \centering
 \small
 \caption{Principal segmentation evaluation metrics.}
 \label{tab:segmentation_metrics_theory}
-\renewcommand{\arraystretch}{1.6}
-\begin{tabular}{@{}p{0.22\textwidth}p{0.25\textwidth}p{0.43\textwidth}@{}}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}m{0.21\linewidth}>{\centering\arraybackslash}m{0.32\linewidth}>{\raggedright\arraybackslash}m{\dimexpr0.47\linewidth-4\tabcolsep\relax}@{}}
 \toprule
 \textbf{Metric} & \textbf{Definition} & \textbf{Interpretation}\\
 \midrule
 Dice & $\displaystyle\frac{2|A\cap B|}{|A|+|B|}$ & Anatomical overlap between predicted and reference masks.\\
+\addlinespace[8pt]
 \ThesisAbbr{IoU} & $\displaystyle\frac{|A\cap B|}{|A\cup B|}$ & Intersection relative to the combined mask region.\\
+\addlinespace[8pt]
 Sensitivity & $\displaystyle\frac{TP}{TP+FN}$ & Proportion of reference foreground correctly identified.\\
+\addlinespace[8pt]
 Specificity & $\displaystyle\frac{TN}{TN+FP}$ & Proportion of reference background correctly identified.\\
 \bottomrule
 \end{tabular}
@@ -517,7 +521,7 @@ Here, \ThesisAbbr{TP} and \ThesisAbbr{TN} represent correctly identified foregro
 \subsection{Classification Evaluation Metrics}
 \label{subsec:classification-metrics-theory}
 
-Binary artifact classification treats Artifact as the positive reference class and Good as the negative reference class. Predictions are summarized using a confusion matrix, from which the principal classification metrics are derived.
+Binary artifact classification treats Artifact as the positive reference class and Good as the negative reference class. Table~\ref{tab:artifact-confusion-matrix-theory} summarizes predictions; Table~\ref{tab:classification-metrics-theory} defines the resulting metrics.
 
 \par\medskip
 \noindent\begin{minipage}{\linewidth}
@@ -568,7 +572,7 @@ Balanced accuracy & $\displaystyle\frac{\mathrm{Recall}+\mathrm{Specificity}}{2}
 \end{minipage}
 \par\medskip
 
-Classification thresholds determine the balance between missed positive observations and incorrectly flagged negative observations. The receiver operating characteristic (\ThesisAbbr{ROC}) curve evaluates sensitivity against the false-positive rate across thresholds, while the area under the curve (\ThesisAbbr{ROC-AUC}) summarizes the ranking ability of the predicted scores. Precision--recall curves evaluate the relationship between precision and recall, and their area (\ThesisAbbr{PR-AUC}) provides complementary information, particularly when the positive class is underrepresented \autocite{saito2015precisionrecall}. The precise threshold and \ThesisAbbr{PR-AUC} calculation procedures are specified in the methodology.
+Classification thresholds determine the balance between missed positive observations and incorrectly flagged negative observations. The receiver operating characteristic (\ThesisAbbr{ROC}) curve evaluates sensitivity against the false-positive rate across thresholds, while the area under the curve (\ThesisAbbr{ROC-AUC}) summarizes the ranking ability of the predicted scores. Precision--recall curves evaluate the relationship between precision and recall, and their area (\ThesisAbbr{PR-AUC}) provides complementary information, particularly when the positive class is underrepresented \autocite{saito2015precisionrecall}. Average precision and trapezoidal PR-AUC are distinct summaries; the methodology specifies which estimator and thresholds are used.
 
 \subsection{Class Imbalance and Weak Supervision}
 \label{subsec:label-uncertainty-theory}

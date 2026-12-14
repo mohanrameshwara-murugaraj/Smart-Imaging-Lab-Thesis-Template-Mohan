@@ -109,41 +109,9 @@ F1-score & 0.667 \\
 \end{tabular}
 \end{table}
 
-\begin{table}[htbp]
-\centering
-\small
-\renewcommand{\arraystretch}{1.1}
-\setlength{\tabcolsep}{4pt}
-\caption{Relationship between predicted-crop availability and low segmentation overlap in the 1,529-slice test population. The low-Dice groups are subdivisions of the total, not additional observations.}
-\label{tab:roi_low_dice}
-\begin{tabular}{lr}
-\toprule
-Outcome & Slices \\
-\midrule
-Predicted crop successfully generated & 1,499 \\
-Predicted crop unavailable (empty mask) & 30 \\
-Successful crop with Dice below 0.5 & 21 \\
-All test slices with Dice below 0.5 & 51 \\
-\bottomrule
-\end{tabular}
-\end{table}
 
-\begin{table}[htbp]
-\centering
-\small
-\renewcommand{\arraystretch}{1.1}
-\setlength{\tabcolsep}{4pt}
-\caption{Selected validation-based dynamic-level operating configurations. The thresholds apply to aggregated dynamic-level scores, not individual slice scores.}
-\label{tab:results_threshold_configs}
-\begin{tabular}{lrrr}
-\toprule
-Policy & Aggregation & Probability threshold & Failure threshold \\
-\midrule
-Balanced & Median & 0.93 & 1 \\
-Recall-oriented & Top-five mean & 0.98 & 1 \\
-\bottomrule
-\end{tabular}
-\end{table}
+
+
 
 \begin{table}[htbp]
 \centering
@@ -187,29 +155,7 @@ Total & 71 \\
 \end{tabular}
 \end{table}
 
-\begin{table}[htbp]
-\centering
-\small
-\renewcommand{\arraystretch}{1.1}
-\setlength{\tabcolsep}{4pt}
-\caption{Principal experimental results and their evaluation populations. Values with unresolved evaluation independence are not presented as held-out generalization estimates.}
-\label{tab:results_summary_overview}
-\begin{tabular}{p{0.28\textwidth}p{0.28\textwidth}p{0.30\textwidth}}
-\toprule
-Experiment & Principal observation & Population or limitation \\
-\midrule
-Custom 3D U-Net & Training Dice 0.9656 & Training only; no verified independent test \\
-3D ResNet & Accuracy 93.5\% & 600 exported dynamics; reconstructed training overlap \\
-2D segmentation & Test Dice 0.8620 & 3,168 slices; brain localization \\
-Predicted crop availability & 98.2\% & 8,951 of 9,113 selected slices; technical availability only \\
-Oracle 2D classification & Artifact recall 26.2\% & 1,529 test slices; inherited labels \\
-Predicted 2D classification & Artifact recall 23.5\% & 1,499 usable test slices; inherited labels \\
-Balanced failure-aware \ThesisAbbr{QC} & Artifact recall 66.7\% & 88 test dynamics; missing-crop signal included \\
-Matched 3D versus 2D & Accuracy 87.3\% vs.\ 85.9\% & 71 dynamics; reconstructed 3D training overlap \\
-2D successful-slice timing & 5.239\,ms/slice & Reported offline stage benchmark \\
-\bottomrule
-\end{tabular}
-\end{table}
+
 \begin{table}[htbp]
 \centering
 \small

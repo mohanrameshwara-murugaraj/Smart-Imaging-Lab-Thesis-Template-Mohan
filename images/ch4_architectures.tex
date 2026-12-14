@@ -30,7 +30,13 @@
 \newcommand{\ChFourNNUNet}{%
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=1.0\linewidth,height=0.70\textheight,keepaspectratio]{images/architecture_03_nnunet_v2.pdf}
+  \begin{tabular}{c}
+\fbox{\parbox{0.78\linewidth}{\centering Single-channel MRI volume and dataset-specific plans}}\\[3pt] $\downarrow$ \\[3pt]
+\fbox{\parbox{0.78\linewidth}{\centering Full-resolution 3D patches}}\\[3pt] $\downarrow$ \\[3pt]
+\fbox{\parbox{0.78\linewidth}{\centering Multiscale encoder $\rightarrow$ bottleneck $\rightarrow$ decoder with skip connections}}\\[3pt] $\downarrow$ \\[3pt]
+\fbox{\parbox{0.78\linewidth}{\centering Combine patch predictions; restore image geometry}}\\[3pt] $\downarrow$ \\[3pt]
+\fbox{\parbox{0.78\linewidth}{\centering Voxel-wise brain / background mask}}
+  \end{tabular}
   \caption{nnU-Net v2 volumetric segmentation schematic based on the documented configuration. Exact stage widths, strides, kernels and training loss remain unverified.}
   \label{fig:nnunet_architecture}
 \end{figure}%
@@ -48,8 +54,14 @@
 \newcommand{\ChFourMobileNet}{%
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=.90\linewidth,height=0.70\textheight,keepaspectratio]{images/architecture_05_mobilenetv3_unet.pdf}
-  \caption{Schematic MobileNetV3-U-Net slice segmentation, with multiscale skip connections and recorded training and evaluation summaries. The implementation-specific configuration is described in the text.}
+  \begin{tabular}{c}
+\fbox{\parbox{0.78\linewidth}{\centering Single-channel $160\times160$ MRI slice}}\\[3pt] $\downarrow$ \\[3pt]
+\fbox{\parbox{0.78\linewidth}{\centering Greyscale-adapted MobileNetV3-Large encoder: five feature scales}}\\[3pt] $\downarrow$ \\[3pt]
+\fbox{\parbox{0.78\linewidth}{\centering U-Net decoder: four skip-fusion stages, bilinear upsampling and double convolutions}}\\[3pt] $\downarrow$ \\[3pt]
+\fbox{\parbox{0.78\linewidth}{\centering Final feature block and $1\times1$ output convolution}}\\[3pt] $\downarrow$ \\[3pt]
+\fbox{\parbox{0.78\linewidth}{\centering Sigmoid and binary mask threshold}}
+  \end{tabular}
+  \caption{MobileNetV3-U-Net slice segmentation architecture. The encoder features are transferred to corresponding decoder stages through skip connections.}
   \label{fig:mobilenetv3_unet_architecture}
   \label{fig:single_slice_segmentation_workflow}
 \end{figure}%
@@ -58,8 +70,14 @@
 \newcommand{\ChFourEfficientNet}{%
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=1.0\linewidth,height=0.70\textheight,keepaspectratio]{images/architecture_06_efficientnet_b0.pdf}
-  \caption{EfficientNet-B0 classification with reference-assisted and predicted-mask brain crops. The branches represent separately trained configurations, not an isolated comparison of mask source with identical classifier weights. Slice labels are inherited from dynamics.}
+  \begin{tabular}{c}
+\fbox{\parbox{0.78\linewidth}{\centering Single-channel $224\times224$ brain crop}}\\[3pt] $\downarrow$ \\[3pt]
+\fbox{\parbox{0.78\linewidth}{\centering Greyscale-adapted convolutional stem}}\\[3pt] $\downarrow$ \\[3pt]
+\fbox{\parbox{0.78\linewidth}{\centering MBConv stages: expansion, depthwise convolution, squeeze-and-excitation, projection and conditional residual connections}}\\[3pt] $\downarrow$ \\[3pt]
+\fbox{\parbox{0.78\linewidth}{\centering Feature head and global average pooling}}\\[3pt] $\downarrow$ \\[3pt]
+\fbox{\parbox{0.78\linewidth}{\centering Two-logit classification head and softmax}}
+  \end{tabular}
+  \caption{EfficientNet-B0 classifier architecture shared by the separately trained crop configurations described in Figure~\ref{fig:pipeline_2d}.}
   \label{fig:oracle_vs_predicted}
   \label{fig:efficientnet_architecture}
 \end{figure}%
@@ -69,7 +87,7 @@
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=.88\linewidth,height=0.70\textheight,keepaspectratio]{images/architecture_07_sequential_decision.pdf}
-  \caption{Conceptual aggregation and proposed acquisition quality-control workflow. The retrospective dynamic-level rules and sequential stopping procedure are distinguished in the accompanying text. A missing mask is not a confirmed artifact; scanner-controlled reacquisition was not demonstrated.}
+  \caption{Conceptual aggregation and proposed acquisition quality-control workflow. The retrospective dynamic-level rule and sequential stopping procedure are defined in the text.}
   \label{fig:sequential_decision}
 \end{figure}%
 }
@@ -96,7 +114,7 @@
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\linewidth,height=0.70\textheight,keepaspectratio]{images/pipeline_offline_scanner_simulation.pdf}
-  \caption{Comparison of the volumetric file-triggered workflow and slice-wise sequential simulation using previously reconstructed MRI data. Neither workflow demonstrates prospective scanner-controlled reacquisition.}
+  \caption{Volumetric file-triggered and slice-wise sequential simulations using previously reconstructed MRI data.}
   \label{fig:offline_scanner_simulation}
 \end{figure}%
 }

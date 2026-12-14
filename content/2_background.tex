@@ -48,7 +48,7 @@ where $\mu_{\mathrm{signal}}$ represents the mean signal intensity and $\sigma_{
 
 Lower magnetic field strengths can reduce susceptibility-related geometric distortions and provide favourable relaxation characteristics for certain imaging sequences. Modern low-field systems may additionally offer advantages in accessibility, installation requirements, and patient comfort. However, the reduced magnetic resonance signal presents challenges related to \ThesisAbbr{SNR}, spatial resolution, and anatomical visibility.
 
-Fetal \ThesisAbbr{MRI} complements prenatal ultrasound when additional anatomical information is required. Although ultrasound remains the primary modality for routine antenatal assessment, \ThesisAbbr{MRI} provides complementary soft-tissue contrast and is less dependent on acoustic access to the examined anatomy \autocite{salomon2022ultrasound,isuog2023fetalmri}. Fetal imaging nevertheless presents particular challenges because fetal anatomy changes throughout pregnancy, while spontaneous movement and maternal respiration can alter the position of anatomical structures during acquisition \autocite{malamateniou2013motion}.
+Beyond the clinical motivation introduced in Chapter 1, fetal \ThesisAbbr{MRI} presents particular technical challenges: changing anatomy throughout pregnancy, spontaneous movement and maternal respiration \autocite{malamateniou2013motion}. Its complementary soft-tissue contrast and reduced dependence on acoustic access are described in \autocite{salomon2022ultrasound,isuog2023fetalmri}.
 
 These conditions are particularly relevant to diffusion \ThesisAbbr{MRI}, where reliable analysis requires consistency between multiple measurements.
 
@@ -136,7 +136,7 @@ where $S(b)$ represents the diffusion-weighted signal and $S_0$ is the correspon
 \begin{equation}
 ADC=-\frac{1}{b}\ln\left(\frac{S(b)}{S_0}\right).
 \end{equation}
-These relationships illustrate the importance of reliable signal measurements, as unintended signal attenuation can introduce errors into the estimated diffusion coefficient.
+Unintended signal attenuation can therefore bias the estimated diffusion coefficient.
 
 More advanced approaches include diffusion tensor imaging (\ThesisAbbr{DTI}), which characterizes directional diffusion properties, and intravoxel incoherent motion (\ThesisAbbr{IVIM}) modelling, which attempts to distinguish molecular diffusion from microvascular perfusion contributions \autocite{basser1994tensor,lebihan2001dti,lebihan1986ivim}. Directional diffusion information can additionally support tractography, a computational technique that estimates possible white matter pathways within the brain \autocite{christiaens2019inutero,jones2013diffusion}.
 
@@ -160,9 +160,9 @@ Other acquisition-related degradations include geometric distortion caused by ma
 
 Artifact consequences depend on severity, extent and location. Local signal dropout may be visible within one slice and prevent brain localization, whereas inter-slice motion may require neighbouring slices for recognition. Inter-dynamic motion may require comparison across volumes. Distortion can compromise anatomical localization and the resulting classification crop.
 
-Artifacts additionally introduce inconsistencies between diffusion measurements. Since quantitative diffusion parameters are estimated from signal variations across multiple acquisitions, unintended attenuation may be incorrectly interpreted as a tissue-related diffusion effect \autocite{jones2013diffusion}. Image quality must therefore be considered in relation to the intended analysis rather than solely through visual appearance.
+As the diffusion signal model above illustrates, degradation can bias quantitative tissue measurements \autocite{jones2013diffusion}. Image quality must therefore be considered in relation to the intended analysis, not solely visual appearance.
 
-Retrospective quality assessment identifies unsuitable measurements after acquisition, allowing their exclusion, correction, or reduced contribution to subsequent analysis. Acquisition-oriented assessment instead aims to identify degradation while affected measurements can potentially still be repeated.
+Retrospective assessment supports exclusion or correction of unsuitable measurements; acquisition-oriented assessment instead supports decisions about potential repetition.
 
 \section{Machine Learning and Deep Learning}
 \label{sec:machine-learning-theory}
@@ -236,7 +236,7 @@ CNNs may process two-dimensional or three-dimensional image representations. Whi
 \subsection{U-Net and nnU-Net}
 \label{subsec:unet-theory}
 
-U-Net is an encoder--decoder architecture introduced for biomedical image segmentation \autocite{ronneberger2015unet}. Unlike classification, which assigns a category to an entire input, segmentation requires an output that preserves the spatial location of anatomical structures.
+U-Net is an encoder--decoder architecture introduced for biomedical image segmentation \autocite{ronneberger2015unet}. Its output preserves the spatial location of anatomical structures.
 
 The encoder progressively extracts hierarchical image features while reducing spatial resolution. At the deepest stage, the bottleneck contains a spatially compressed representation of the input. The decoder then restores spatial resolution to produce a segmentation prediction. Skip connections transfer features from corresponding encoder stages to decoder stages, preserving anatomical details that may otherwise be lost during downsampling.
 
@@ -292,7 +292,7 @@ Although MobileNetV3 was originally developed as an efficient feature-extraction
 
 \subsection{Algorithmic Comparison of Segmentation Architectures}
 
-Figure~\ref{fig:segmentation_algorithm_comparison} compares the inference procedures of the two segmentation architectures. Algorithm 1 performs patch-based volumetric segmentation and combines predictions to generate a three-dimensional brain mask. Algorithm 2 processes individual slices using a lightweight encoder and a decoder with skip connections, producing a binary mask through sigmoid thresholding. The principal difference is the use of volumetric spatial context versus computationally efficient slice-wise processing.
+Figure~\ref{fig:segmentation_algorithm_comparison} summarizes the inference operations of the two segmentation architectures as conceptual pseudocode.
 
 \begin{figure}[htbp]
 \centering
@@ -379,7 +379,7 @@ The final feature maps are summarized using global average pooling and transform
 
 \subsection{Algorithmic Comparison of Classification Architectures}
 
-Figure~\ref{fig:classification_algorithm_comparison} compares the inference procedures of the two classifiers. Algorithm 3 extracts volumetric features using residual blocks and shortcut connections, whereas Algorithm 4 extracts slice-wise features through mobile inverted bottleneck blocks with depthwise convolution and channel attention. Both use global average pooling and softmax to produce Good and Artifact probabilities. Slice-wise predictions require subsequent aggregation to obtain a dynamic-level decision.
+Figure~\ref{fig:classification_algorithm_comparison} summarizes the forward inference operations of both classifiers. Slice-wise outputs require aggregation to obtain a dynamic-level decision.
 
 \begin{figure}[htbp]
 \centering

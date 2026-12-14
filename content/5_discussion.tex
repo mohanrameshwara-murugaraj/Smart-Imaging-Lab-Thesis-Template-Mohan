@@ -4,7 +4,7 @@
 \label{sec:discussion_main_findings}
 \label{sec:discussion_research_questions}
 
-The experiments investigated automated artifact assessment as a system-level problem rather than an isolated classification task. They revealed three important dependencies: the relationship between anatomical localization and artifact recognition, the correspondence between annotation and prediction units, and the trade-off between spatial information and decision availability. Although standalone slice classification remained limited, unavailable brain crops provided complementary information for dynamic-level assessment. Computational measurements and the two selected application examples further demonstrated the feasibility of offline sequential processing and classifier-triggered termination (Sections~\ref{sec:results_dynamic_decisions} and~\ref{subsec:results_sequential_status}). The following discussion interprets these findings in relation to the original research objectives.
+The following discussion interprets the experimental evidence in terms of anatomical localization, supervision, decision reliability and computational feasibility.
 
 \section{Interpretation of Volumetric and Slice-Wise Artifact Detection}
 \label{sec:discussion_3d}
@@ -22,7 +22,7 @@ The exploratory feature-based experiment established the segmentation-guided pro
 
 The nnU-Net v2 and 3D ResNet pipeline preserves spatial relationships across neighbouring slices. This property is relevant because fetal diffusion image degradation may affect isolated planes or broader regions of a reconstructed dynamic \autocite{malamateniou2013motion,snoussi2025haitch}. A plausible-looking slice may therefore belong to a spatially inconsistent volume. Volumetric classification also aligns the prediction unit with the original dynamic-level annotations, avoiding the need to assign identical quality targets to individual slices.
 
-The discrimination observed in the volumetric prediction export supports the potential usefulness of this representation (Figure~\ref{fig:results_3d_resnet_export_roc_pr}). However, reconstructed training overlap and incomplete checkpoint provenance preclude interpretation as independent generalization performance. Nor do the available experiments establish which spatial features primarily influenced the classifier decisions.
+The discrimination observed in the volumetric prediction export supports the potential usefulness of this representation (Figure~\ref{fig:results_3d_resnet_export_roc_pr}), within the evaluation limitations established in Section~\ref{sec:results_3d_classification}. The available experiments do not establish which spatial features primarily influenced the classifier decisions.
 
 The slice-wise framework addresses a different objective: obtaining quality information without processing a complete volume. Its reduced spatial context is accompanied by greater flexibility in decision timing. The matched comparison found higher recorded artifact sensitivity for the volumetric approach and higher specificity for the slice-wise failure-aware system (Table~\ref{tab:results_matched_pipeline_performance} and Figure~\ref{fig:results_matched_3d_2d_reconstructed}). These error profiles matter more than the small difference in overall accuracy because missed artifacts and false alerts have different operational consequences. Dimensionality cannot be isolated from architecture, supervision, training exposure and decision strategy; in particular, the 2D results include crop-failure information and do not describe EfficientNet-B0 alone.
 
@@ -34,7 +34,7 @@ The nonidentical errors in the matched predictions (Section~\ref{subsec:results_
 
 Restricting classification to a brain-centred region aims to reduce the influence of surrounding maternal anatomy. The MobileNetV3-U-Net results support efficient fetal-brain localization, but the difference between mean and median Dice among brain-present test slices indicates a tail of poorer segmentation outcomes (Table~\ref{tab:2d_segmentation_test_metrics}). The restricted classifier population additionally showed lower mean overlap among slices from Artifact-labelled dynamics (Table~\ref{tab:2d_segmentation_label_subgroups}). Image degradation may obscure anatomical boundaries or alter intensity distributions, making the acquisitions requiring quality assessment particularly challenging for segmentation.
 
-The results distinguish two localization failure modes. Empty predicted masks prevent ordinary crop generation, whereas inaccurate nonempty masks may produce technically valid classifier inputs that do not adequately represent the intended anatomy (Figure~\ref{fig:results_qualitative_crops}). Monitoring crop availability alone therefore cannot establish anatomical reliability. This dependency is also relevant to segmentation-guided quality-assessment frameworks such as \ThesisAbbr{HERON} \autocite{avilesverdera2025heron}, although the two approaches use different anatomical quality indicators.
+The empty-mask and inaccurate-crop examples in Figure~\ref{fig:results_qualitative_crops} show why technical crop availability alone cannot establish anatomical reliability. This dependency also applies to segmentation-guided frameworks such as \ThesisAbbr{HERON} \autocite{avilesverdera2025heron}, although their quality indicators differ.
 
 The oracle-versus-predicted experiments show that automatic localization errors cannot be the sole explanation for weak slice classification: limited sensitivity persisted with reference-mask-assisted crops (Table~\ref{tab:results_matched_oracle_predicted}). Classification errors among slices with high segmentation Dice provide further evidence that strong anatomical overlap does not guarantee agreement with inherited quality targets (Figures~\ref{fig:evidence_dice_classification} and~\ref{fig:results_predicted_classification_examples}).
 
@@ -43,7 +43,7 @@ Neither crop-based classifier consistently dominated the other across all metric
 \subsection{Influence of Annotation Granularity}
 \label{subsec:discussion_2d_weak_labels}
 
-Dynamic-level annotations were inherited by individual 2D slices, constituting inexact supervision \autocite{zhou2018weak}. This enables training with the available labels but does not establish visible corruption in every slice of an Artifact-labelled dynamic. For example, localized signal loss may affect only a subset of slices; apparently unaffected slices nevertheless receive the same positive target. Visually similar observations can consequently provide opposing learning signals.
+Inexact supervision \autocite{zhou2018weak}, as defined in the theoretical background and implemented in Chapter 4, can give visually similar slices opposing learning signals when corruption is localized.
 
 This mismatch affects both training and evaluation. A Good prediction for an apparently unaffected slice from an Artifact-labelled dynamic may disagree with the inherited label without necessarily missing visible corruption. Conversely, agreement with an inherited Artifact label does not prove that the classifier recognized a specific image-quality defect. Weak supervision is a plausible contributor to the low sensitivity of both classifier variants, but its effect was not isolated from spatial context, class imbalance or other model-development factors.
 
@@ -56,9 +56,9 @@ Decreasing training loss alongside increasing validation loss is consistent with
 
 Aggregation determines how individual scores contribute to a dynamic-level decision. A mean can dilute localized high scores, whereas extreme-score aggregation may respond to isolated false predictions. The original decision rule classified most observations correctly but identified few Artifact-labelled dynamics, performing below the always-Good accuracy baseline (Section~\ref{sec:results_dynamic_decisions}). This illustrates why accuracy alone is inadequate under class imbalance.
 
-A principal methodological finding was that unavailable brain crops occurred disproportionately among slices originating from Artifact-labelled dynamics (Figure~\ref{fig:results_crop_failure_rates_reconstructed}). Excluding these observations would remove potentially informative evidence from the group that quality assessment is intended to identify. The failure-aware policy instead allowed the absence of a usable classifier input to contribute to the dynamic decision.
+The association between unavailable crops and Artifact-labelled dynamics (Figure~\ref{fig:results_crop_failure_rates_reconstructed}) suggests that excluding failed observations may discard useful quality evidence.
 
-The balanced configuration increased recorded artifact sensitivity from 16.7\% to 66.7\% while retaining specificity at 94.3\% (Table~\ref{tab:results_failure_aware_policies}). Ten of the twelve true-positive decisions under this configuration arose from the crop-failure flag alone (Figure~\ref{fig:evidence_balanced_flags}). The improvement therefore concerns the composite decision policy rather than an improvement in EfficientNet-B0 itself. Because aggregation and threshold settings also changed, it does not isolate the causal benefit of adding the failure criterion.
+Trigger attribution shows that the improvement under the balanced configuration primarily concerns the composite decision policy, not EfficientNet-B0 itself (Table~\ref{tab:results_failure_aware_policies}; Figure~\ref{fig:evidence_balanced_flags}). Because aggregation and threshold settings also changed, the comparison does not isolate the causal benefit of adding the failure criterion.
 
 A missing crop is observable during processing and can provide information that would otherwise be discarded. However, it cannot distinguish image degradation from insufficient signal, unfamiliar anatomy or segmentation-model limitations. Conversely, inaccurate nonempty masks may not activate this flag. These findings motivate treating insufficient processing evidence as an explicit quality-assessment outcome rather than equating every failed localization with confirmed corruption or an ordinary negative prediction.
 
@@ -66,7 +66,7 @@ A missing crop is observable during processing and can provide information that 
 
 The recall-oriented configuration detected no additional Artifact-labelled dynamics relative to the balanced policy but increased false-positive decisions. Maximizing validation recall therefore did not improve test sensitivity in the evaluated population. With only six positive validation dynamics, each detection has substantial influence on the estimated operating performance.
 
-The subject-level analysis further shows that crop failures were concentrated within two of the four test subjects (Figure~\ref{fig:evidence_crop_subject}). After excluding subjects individually, balanced-policy sensitivity ranged from 50.0\% to 78.6\%, while matched 2D sensitivity ranged from 28.6\% to 62.5\% (Figure~\ref{fig:evidence_subject_exclusion}). These descriptive recalculations are not confidence intervals but demonstrate that the number of slices or dynamics overstates the number of independent biological observations.
+The concentration of failures within two test subjects and the subject-exclusion results (Figures~\ref{fig:evidence_crop_subject} and~\ref{fig:evidence_subject_exclusion}) demonstrate why slice and dynamic counts overstate the number of independent biological observations. These recalculations are descriptive, not confidence intervals.
 
 The balanced configuration offers the most favourable recorded sensitivity--specificity trade-off among the evaluated retrospective policies. Its operational suitability remains dependent on independent evaluation and the relative consequences of missed degradation and unnecessary alerts. Neither these costs nor the stability of the selected thresholds on broader populations were established.
 
@@ -75,17 +75,17 @@ The balanced configuration offers the most favourable recorded sensitivity--spec
 \subsection{Computational Performance and Initialization Overhead}
 \label{subsec:discussion_comparison_runtime}
 
-The lightweight 2D framework achieved a mean successful-slice processing time of approximately 5.24\,ms, including preprocessing, segmentation, crop preparation and classification (Table~\ref{tab:results_runtime_scope}). The latency distribution also contained unusually slow observations (Figure~\ref{fig:evidence_latency}), illustrating the importance of upper percentiles and maxima when considering time-sensitive quality decisions.
+The millisecond-scale successful-slice processing measurements support lightweight offline assessment (Table~\ref{tab:results_runtime_scope}). The unusually slow observations in Figure~\ref{fig:evidence_latency} also demonstrate the importance of upper percentiles and maxima for time-sensitive decisions.
 
-The standalone Streamlit demonstration exhibited a first-slice processing time of approximately 10.4\,s, followed by visible measurements in the millisecond range. The cause was not isolated, but model loading, computational initialization and first-pass overhead are possible contributors. The explicit warm-up in the integrated 2D application demonstrates the importance of preparing the computational environment before time-sensitive processing.
+The first-slice overhead observed in the standalone demonstration may involve model loading, computational initialization or first-pass overhead; the cause was not isolated. The explicit warm-up in the integrated application emphasizes the importance of preparing the computational environment before time-sensitive processing.
 
 The prepared-volume ResNet benchmark excludes nnU-Net segmentation and crop preparation, whereas the successful-slice measurement includes multiple processing stages. These results, together with the application observations, characterize different timing scopes rather than a controlled end-to-end speedup. They support rapid offline processing under the evaluated conditions; acquisition-to-decision latency additionally depends on reconstruction, data transfer and scanner communication.
 
 \subsection{Offline Sequential Simulation and Early Termination}
 
-The three Streamlit prototypes integrated image loading, anatomical localization, classification and visualization into volumetric, sequential and comparative offline workflows. In the Good-labelled example, processing reached the end of the selected 18-slice range. In the Artifact-labelled example, the score at the first selected slice exceeded the configured threshold, triggering termination and leaving 17 selected slices unprocessed (Figure~\ref{fig:streamlit_sequential_examples}). Both integrated 2D and 3D decisions agreed with the respective reference annotations (Figure~\ref{fig:streamlit_comparison_examples}).
+The selected no-trigger and classifier-triggered executions demonstrate the implemented sequential mechanism (Figures~\ref{fig:streamlit_sequential_examples} and~\ref{fig:streamlit_comparison_examples}).
 
-These demonstrations establish the functionality of the implemented first-trigger decision mechanism. Unlike complete-volume classification, sequential processing can issue an alert using an individual reconstructed slice. The observed 2D application runtimes were shorter than the corresponding volumetric executions, but the different warm-up procedures and timing boundaries prevent a controlled speed comparison. Comparing the complete and early-trigger 2D runs also does not isolate stopping-related savings because the inputs were different.
+Sequential processing can issue an alert using an individual reconstructed slice. The application observations are subject to the timing limitations described in Section~\ref{sec:results_computational_performance}, and the two different inputs do not isolate stopping-related savings.
 
 The demonstrations used previously reconstructed data. Consequently, unprocessed slices are not unacquired slices, and an observed early trigger does not establish prospective sensitivity or examination-time savings. The stopping threshold applies to an individual score and differs from the retrospective dynamic aggregation rules. The practical benefit of sequential assessment depends on timely availability of reconstructed images and reliable decisions based solely on evidence available at the time of the trigger.
 
@@ -114,16 +114,16 @@ HAITCH addresses fetal diffusion image degradation through motion-aware reconstr
 
 \subsection{Scientific and Technical Strengths}
 
-The study developed and connected anatomical localization, learned classification and dynamic-level quality decisions in two implemented processing pipelines. Subject-separated evaluation in the later 2D experiments represents a methodological improvement over the earlier dynamic-entry partitions. The oracle comparison and the distinction between empty and inaccurate nonempty masks reveal dependencies that aggregate segmentation or classification metrics alone would obscure.
+The integration of intermediate processing outcomes with classification provides a system-level contribution beyond standalone model evaluation. Subject-separated evaluation in the later 2D experiments also improves upon the earlier dynamic-entry partitions.
 
-A particularly informative contribution is the evaluation of unavailable crops as an additional decision signal, supported by trigger attribution and subject-level robustness analysis. The three interactive applications extend these investigations from isolated model benchmarks to functioning offline processing workflows, including a demonstrated classifier-triggered early exit. Together, these contributions establish a practical basis for evaluating segmentation-guided quality assessment as an integrated system.
+
 
 \subsection{Methodological Limitations}
 \label{sec:discussion_limitations}
 
-The main limitations concern independent evaluation, annotation validity and operational scope (Table~\ref{tab:discussion_methodological_limitations}). Four independent 2D test subjects restrict generalization, while the reconstructed volumetric allocations overlap at subject level and exact checkpoint exposure is unverified. Inexact slice supervision and the absence of artifact-specific annotations constrain interpretation of visible degradation and its mechanisms. Uncertain labels were excluded, so performance on ambiguous acquisitions remains unknown.
+Table~\ref{tab:discussion_methodological_limitations} consolidates the principal limitations discussed above. Additional constraints include the exclusion of uncertain annotations, the absence of artifact-specific labels and incomplete run-specific hardware, software and checkpoint records, limiting reproducibility and interpretation of ambiguous acquisitions.
 
-Separate oracle and predicted-crop classifier training, missing inputs and non-equivalent volumetric and slice-wise decision mechanisms prevent controlled causal comparisons. The small positive validation population and incomplete operating-rule provenance limit confidence in threshold stability. Incomplete run-specific software, hardware and checkpoint records also restrict reproducibility. Finally, the selected offline demonstrations do not establish population-level sequential sensitivity, failure-trigger reliability, scanner-integrated latency or acquisition-time savings.
+The small positive validation population and incomplete operating-rule provenance restrict confidence in threshold stability. No population-level sequential sensitivity or verified failure-triggered execution was established.
 
 \begin{table}[htbp]
 \centering
@@ -149,7 +149,7 @@ Offline simulation & Different timing boundaries and selected cases & No control
 
 The findings favour an integrated decision process that accounts for anatomical localization, artifact evidence, processing uncertainty and decision timing. In particular, future systems should distinguish acceptable quality, suspected degradation and insufficient evidence caused by processing failure. This distinction is a proposed design requirement rather than a validated three-class model.
 
-The slice-wise framework is a suitable development direction where image information becomes available incrementally. Its value depends not only on fast inference but also on the reliability of a decision made before further images become available. Volumetric assessment remains relevant when broader spatial information is required. The experimental results therefore identify the conditions for subsequent acquisition-oriented research rather than a validated clinical operating policy.
+The practical value of incremental assessment depends on reliable decisions made with the evidence available at the time of processing; the experiments do not establish a clinical operating policy.
 
 The next research priorities are stronger supervision, independent evaluation and prospective scanner-based validation, as outlined in Chapter~\ref{sec:conclusion_final}.
 

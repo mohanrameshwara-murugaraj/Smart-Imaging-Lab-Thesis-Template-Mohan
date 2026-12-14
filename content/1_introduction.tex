@@ -17,18 +17,18 @@ Image-quality assessment performed retrospectively can identify corrupted measur
 \label{fig:mri_quality_comparison}
 \end{figure}
 
-Existing approaches to automated fetal \ThesisAbbr{MRI} quality assessment include FetMRQC, which predicts expert quality ratings using image-quality features in anatomical fetal \ThesisAbbr{MRI} \autocite{sanchez2024fetmrqc}, and the High-Efficiency Real-Time Motion Quantification and Re-Acquisition (\ThesisAbbr{HERON}) framework, which enables automated quality assessment and targeted reacquisition in fetal diffusion \ThesisAbbr{MRI} \autocite{avilesverdera2025heron}. Further research has investigated targeted reacquisition of corrupted slices \autocite{avilesverdera2026slicereacquisition}. These developments motivate investigating learned image features as an alternative to predefined quality criteria, and whether individual slices provide sufficient evidence for earlier quality assessment. Superiority over \ThesisAbbr{HERON} is not assumed.
+Existing approaches include FetMRQC and the acquisition-integrated \ThesisAbbr{HERON} framework \autocite{sanchez2024fetmrqc,avilesverdera2025heron,avilesverdera2026slicereacquisition}. These motivate investigating whether learned image features can provide earlier quality evidence from individual slices. Chapter~\ref{sec:state-of-art} establishes the research gap.
 
 \section{Problem Statement}
 \label{sec:problem-statement}
 
 The central problem addressed in this thesis is the automatic identification of potentially corrupted fetal diffusion \ThesisAbbr{MRI} measurements while minimizing the incorrect rejection of Good-labelled data. The investigation considers three interrelated challenges.
 
-The first concerns image representation. Three-dimensional (3D) processing preserves spatial information across an entire diffusion dynamic, whereas two-dimensional (2D) processing operates on individual slices and may enable earlier quality assessment. However, artifacts that become apparent across multiple slices may be difficult to identify from an individual image. The relative capabilities and limitations of these approaches therefore require experimental investigation.
+The first concerns the trade-off between spatial information and early decision availability when processing complete volumes or individual slices.
 
-The second concerns anatomical localization and reference annotations. The proposed brain-focused pipeline localizes the fetal brain before classification. Errors in segmentation may consequently affect the reliability of artifact assessment. Furthermore, the available quality labels describe complete dynamics rather than individual slices, introducing uncertainty when these annotations are inherited by slice-wise classifiers.
+The second concerns the dependence of classification on anatomical localization and the mismatch between dynamic-level annotations and slice-wise predictions.
 
-The third concerns dynamic-level decision-making and computational feasibility. Slice-wise predictions must be combined into an overall quality decision, including cases where segmentation fails and no classifier prediction is available. The resulting processing workflow must also be evaluated with respect to the computational requirements of acquisition-oriented quality control.
+The third concerns combining slice predictions and localization failures into a computationally feasible dynamic-level decision.
 
 As direct scanner integration was unavailable, this thesis investigates these challenges through retrospective experiments and offline scanner simulations. Prospective clinical validation and automated scanner-controlled reacquisition are outside the demonstrated scope of the study.
 

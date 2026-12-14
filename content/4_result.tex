@@ -158,7 +158,7 @@ The highest recorded validation Dice was 0.8749 at epoch 39 of 51, with validati
 \label{fig:results_mobilenet_learning}
 \end{figure}
 
-On 3,168 test slices from four subjects, the model achieved the reported Dice of 0.8620 (Table~\ref{tab:2d_segmentation_test_metrics}). The population included 1,902 brain-present and 1,266 background-only slices. In the brain-present subset, mean and median Dice were 0.9106 and 0.9700, respectively, and 48 predicted masks were empty. As specified in Section~\ref{subsec:segmentation-evaluation}, jointly empty masks receive Dice and \ThesisAbbr{IoU} scores of one. Brain-present results are therefore reported separately. The full-test Dice \ThesisAbbr{SD} and \ThesisAbbr{IQR} were 0.2941 and 0.0594; the brain-present values were 0.1888 and 0.0371.
+On the 3,168-slice test population from four subjects, the reported overlap and recognition metrics are given in Table~\ref{tab:2d_segmentation_test_metrics}. Among the 1,902 brain-present slices, mean and median Dice were 0.9106 and 0.9700, respectively, and 48 predicted masks were empty. Brain-present results are reported separately because of the empty-mask convention in Section~\ref{subsec:segmentation-evaluation}. The full-test Dice \ThesisAbbr{SD} and \ThesisAbbr{IQR} were 0.2941 and 0.0594; the brain-present values were 0.1888 and 0.0371.
 
 \begin{table}[htbp]
 \centering
@@ -325,7 +325,7 @@ Average precision & 0.3632 & 0.2656 & 0.2593 \\
 
 Both variants performed below the always-Good accuracy baseline of 83.8\% on the matched population (82.3\% for the full oracle population). Nevertheless, their ranking metrics exceeded the random-ranking references of 0.5 for \ThesisAbbr{ROC-AUC} and the respective positive prevalences for average precision (17.7\% full; 16.2\% matched). The observed discrimination remained limited.
 
-The matched comparison excludes 30 unavailable predicted crops, including 28 Artifact-labelled slices. It therefore compares separately trained classifiers conditional on successful cropping, rather than isolating the effect of mask source. No paired uncertainty estimate was established.
+The matched analysis is conditional on successful cropping (Section~\ref{subsec:cropping-comparison}); the class-specific exclusions are reported in the preceding crop-reliability analysis. No paired uncertainty estimate was established.
 
 Figures~\ref{fig:evidence_slice_curves} and~\ref{fig:evidence_dice_classification} visualize the matched classification errors, ranking performance and dependence on segmentation overlap. In the highest Dice group ($\mathrm{Dice}\geq0.95$), 147 of 1,185 slices had inherited Artifact labels; the predicted-crop classifier flagged only 22 (15.0\%). Group composition and uncertain slice labels limit causal interpretation.
 
@@ -379,7 +379,7 @@ The original aggregation output achieved \ThesisAbbr{ROC-AUC} of 0.6944 and aver
 \label{fig:results_dynamic_scores}
 \end{figure}
 
-The validation search used 86 dynamics (80 Good, six Artifact). The balanced configuration selected median aggregation at 0.93, whereas the recall-oriented configuration selected the recorded top-five mean at 0.98; both used a one-failed-crop trigger. The balanced validation outcomes were TN=78, FP=2, FN=2 and TP=4, giving 95.3\% accuracy, 66.7\% sensitivity, 97.5\% specificity and 66.7\% F1. With only six positive validation dynamics, one detection changes sensitivity by 16.7 percentage points. The selection protocol is described in Chapter 4; complete independence from subsequent test inspection remains unverified.
+The validation search used 86 dynamics (80 Good, six Artifact), with operating configurations specified in Table~\ref{tab:method_dynamic_configs}. The balanced validation outcomes were TN=78, FP=2, FN=2 and TP=4, giving 95.3\% accuracy, 66.7\% sensitivity, 97.5\% specificity and 66.7\% F1. With only six positive validation dynamics, one detection changes sensitivity by 16.7 percentage points. Complete independence from subsequent test inspection remains unverified.
 
 \subsection{Segmentation-Failure-Aware Decisions}
 \label{subsec:results_failure_aware_policies}
@@ -418,9 +418,9 @@ F1-score & 24.0\% & 70.6\% & 60.0\% \\
 \label{fig:results_dynamic_policies_reconstructed}
 \end{figure}
 
-Ten of the 12 balanced true positives were attributed to the failed-crop criterion and two to the classifier criterion; each criterion accounted for two false positives. The improved recorded performance therefore primarily reflected use of additional localization-failure information, not improvement in standalone slice-classifier sensitivity. Figure~\ref{fig:results_dynamic_policies_reconstructed} illustrates the resulting trade-off. The balanced configuration achieved the highest recorded F1 among the three policies, but the four-subject test population and limited validation positives do not establish clinical optimality.
+Holding the balanced operating configuration fixed, the classifier flag alone detected 2/18 positive dynamics and the crop-failure flag alone detected 10/18; each flagged two negative dynamics, with no overlapping flags. Their union detected 12/18 positives and flagged four negatives (Figure~\ref{fig:evidence_balanced_flags}). The individual flags were not independently optimized. The balanced configuration achieved the highest recorded F1 among the three policies (Figure~\ref{fig:results_dynamic_policies_reconstructed}), but this does not establish clinical optimality.
 
-Holding the balanced operating configuration fixed, the classifier flag alone detected 2/18 positive dynamics and the crop-failure flag alone detected 10/18; each flagged two negative dynamics, with no overlapping flags. Their union detected 12/18 positives and flagged four negatives (Figure~\ref{fig:evidence_balanced_flags}). The individual flags were not independently optimized.
+
 
 \begin{figure}[htbp]
 \centering
@@ -614,4 +614,4 @@ After excluding each of the four test subjects in turn, balanced dynamic-policy 
 \section{Summary of Principal Findings}
 \label{sec:results_summary}
 
-The volumetric experiments yielded promising recorded classification outcomes, subject to unresolved evaluation independence (RQ1). Subject-separated slice-wise evaluation demonstrated useful anatomical segmentation but limited classification sensitivity against inherited targets (RQ2). The matched comparison revealed distinct sensitivity and specificity profiles without isolating dimensionality (RQ3). Incorporating crop failures improved recorded dynamic-level sensitivity without additional false positives relative to the original rule (RQ4). Computational benchmarks and the two selected Streamlit demonstrations established offline processing feasibility, including classifier-triggered termination, but not prospective scanner operation (RQ5). Chapter 6 interprets these findings.
+The principal findings are presented in Sections~\ref{sec:results_3d_classification}, \ref{sec:results_2d_segmentation}, \ref{sec:results_2d_classification}, \ref{sec:results_dynamic_decisions}, \ref{sec:results_3d_vs_2d} and \ref{sec:results_computational_performance}. Chapter 6 interprets the experimental evidence; Chapter 7 answers the research questions and identifies the next research priorities.

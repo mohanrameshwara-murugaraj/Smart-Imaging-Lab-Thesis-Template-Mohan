@@ -397,7 +397,7 @@ The recovered inference script applied a class-1 softmax threshold of 0.5 to all
 \label{subsec:2d_design_requirements}
 \label{subsec:2d_overall_architecture}
 
-The implemented volumetric pipeline required the complete reconstructed dynamic before processing. To investigate quality assessment before complete-volume processing, a slice-wise pipeline was constructed by integrating MobileNetV3-U-Net segmentation and EfficientNet-B0 classification. This design trades volumetric context for sequential processing potential, rather than assuming superior artifact-classification accuracy. Slice preparation followed Section~\ref{sec:data-preparation}; unavailable crops were recorded for the decision layer. Figure~\ref{fig:pipeline_2d} summarizes the complete slice-wise workflow and its two crop configurations.
+To investigate decisions before complete-volume processing, the slice-wise pipeline integrated MobileNetV3-U-Net and EfficientNet-B0. Slice preparation followed Section~\ref{sec:data-preparation}; unavailable crops were recorded for the decision layer. Figure~\ref{fig:pipeline_2d} defines the overall workflow and its two crop configurations.
 
 \ChFourPipelineTwo
 
@@ -486,7 +486,7 @@ The expanded box was converted to a square centred on the region with side lengt
 \subsection{EfficientNet-B0 Artifact Classification}
 \label{subsec:2d_efficientnet_architecture}
 
-EfficientNet-B0 \autocite{tan2019efficientnet}, implemented through torchvision, was adapted to single-channel input and binary quality prediction. Where pretrained initialization was requested, the first convolution was initialized by averaging \ThesisAbbr{RGB} weights. The remaining feature-extraction backbone was retained and the final linear layer replaced with two output units. Figure~\ref{fig:efficientnet_architecture} illustrates the two crop-based experiment branches. The backbone follows the EfficientNet principles described in Chapter 3.
+EfficientNet-B0 \autocite{tan2019efficientnet}, implemented through torchvision, was adapted to single-channel input and binary quality prediction. Where pretrained initialization was requested, the first convolution was initialized by averaging \ThesisAbbr{RGB} weights. The feature-extraction backbone was retained and the final linear layer replaced with two output units (Figure~\ref{fig:efficientnet_architecture}). The crop configurations are defined in the preceding subsection.
 
 \ChFourEfficientNet
 
@@ -521,7 +521,7 @@ Numerical precision & Automatic mixed precision \\
 \end{table}
 
 
-At inference, crops were checked for expected dimensions, nonfinite values sanitized and intensities clipped to $[0,1]$. The single-channel input was neither replicated into \ThesisAbbr{RGB} nor subjected to three-channel ImageNet normalization. Softmax converted logits to class scores; the class-1 score $p_{d,s}$ was retained with the original subject, dynamic and slice identifiers. The classifier had no direct access to neighbouring slices. Its scores represent evidence for inherited quality targets rather than calibrated probabilities of visible slice artifacts.
+At inference, crops were checked for expected dimensions, nonfinite values sanitized and intensities clipped to $[0,1]$. The single-channel input was neither replicated into \ThesisAbbr{RGB} nor subjected to three-channel ImageNet normalization. Softmax converted logits to class scores; the class-1 score $p_{d,s}$ was retained with the original subject, dynamic and slice identifiers. Scores were not calibrated as probabilities of visible slice artifacts.
 
 \section{Dynamic-Level and Sequential Assessment}
 \label{sec:dynamic_sequential_assessment}
@@ -549,7 +549,7 @@ D_d&=\mathbf 1\!\left[A_d\geq\tau\ \lor\ N_d^{\mathrm{fail}}\geq\kappa\right],
 \end{align}
 where $\kappa$ is the configured failure-count threshold and $\mathbf 1$ denotes the indicator function. Either criterion can flag the dynamic; with no valid scores, only the failure criterion can establish a flag under this formulation, otherwise the decision remains undefined. The expression describes the documented policy family rather than confirming every archived edge-case implementation.
 
-An unavailable crop is a localization failure, not a confirmed artifact. Conversely, a nonempty but anatomically inaccurate mask can provide a misleading crop without activating the failure indicator; reference-mask Dice is not available as an acquisition-time trigger. The recorded validation search considered aggregation, probability thresholds and failure counts, and produced the operating configurations in Table~\ref{tab:method_dynamic_configs}. The original recorded baseline was retained without attributing an unverified exact aggregation rule to it. Figure~\ref{fig:sequential_decision} summarizes the decision framework.
+The failure indicator records unavailable crops, not confirmed artifacts; nonempty incorrect masks may escape it. Reference-mask Dice is unavailable as an acquisition-time trigger. The recorded validation search considered aggregation, probability thresholds and failure counts, producing Table~\ref{tab:method_dynamic_configs}. The original baseline was retained without attributing an unverified exact aggregation rule to it. Figure~\ref{fig:sequential_decision} summarizes the decision framework.
 
 The recovered validation search ranked the balanced candidates by F1, recall, specificity and precision, in descending order. The exploratory recall-oriented search required validation specificity of at least 0.85 and prioritized recall, F1, specificity and precision. Exact historical ordering of exploratory test inspections remains uncertain.
 
@@ -646,7 +646,7 @@ The independence of the archived volumetric classifier predictions from its trai
 \label{subsec:segmentation-evaluation}
 \label{subsec:artifact-classification-evaluation}
 
-Segmentation was evaluated against the reference binary masks using Dice, \ThesisAbbr{IoU}, sensitivity and specificity (Section~\ref{subsec:segmentation-metrics-theory}). The documented evaluator calculated per-slice measurements before averaging, as documented in the evaluation implementation. The overlap evaluator added $10^{-7}$ to both the numerator and denominator of Dice and \ThesisAbbr{IoU}, assigning a score of one when both masks were empty. As this convention can affect aggregate overlap measures, brain-present results are also reported separately. The brain-present and background-only test populations (Table~\ref{tab:method_2d_segmentation_inventory}) were distinguished when interpreting overlap and localization. Subgroup comparisons by inherited quality label describe associations with segmentation behaviour, not independently confirmed artifact presence in each slice. A complete independently verified held-out nnU-Net segmentation evaluation was not recovered.
+Segmentation was evaluated against the reference binary masks using Dice, \ThesisAbbr{IoU}, sensitivity and specificity (Section~\ref{subsec:segmentation-metrics-theory}). The evaluator calculated per-slice measurements before averaging. A smoothing constant of $10^{-7}$ was added to both the numerator and denominator of Dice and \ThesisAbbr{IoU}, assigning a score of one when both masks were empty. Brain-present results are therefore reported separately from the full test population (Table~\ref{tab:method_2d_segmentation_inventory}). Subgroup comparisons use inherited quality annotations. A complete independently verified held-out nnU-Net segmentation evaluation was not recovered.
 
 Classification treated Artifact as positive and Good as negative, using the confusion matrix and metrics defined in Section~\ref{subsec:classification-metrics-theory}. Accuracy, precision, recall, specificity and F1-score were calculated at selected thresholds; \ThesisAbbr{ROC-AUC} and precision--recall summaries were considered when continuous scores were available. Average precision and trapezoidal \ThesisAbbr{PR-AUC} are distinct estimators. Classifier-only metrics used observations with available predictions, preserving the relevant unit, reference class, threshold and denominator.
 

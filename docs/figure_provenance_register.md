@@ -33,7 +33,7 @@ This register records evidence available in active thesis sources and repository
 
 ## Unused assets
 
-- `progress.png` is byte-identical to `nnUNet_3D_training_progress.png` (Git blob `2a7f61a865ee12fca75d0e9d99c0292e3a6d2920`). Both retained.
+- `progress.png` is byte-identical to `nnUNet_3D_training_progress.png` (Git blob `2a7f61a865ee12fca75d0e9d99c0292e3a6d2920`). The redundant progress.png copy was removed; the referenced nnUNet_3D_training_progress.png is retained.
 - `sample.png` and `sam_overview2.png` are not active chapter figures; retain pending provenance and attribution review.
 
 ## Data availability and build

@@ -586,7 +586,7 @@ Constraint / tie-breakers & Recall, specificity, precision & Specificity at leas
 
 To investigate acquisition-oriented operation beyond isolated model inference, an offline volumetric workflow was implemented to monitor reconstructed \ThesisAbbr{NIfTI} files and trigger segmentation, cropping, classification and logging. Recorded file arrival, processing start and completion, and quality predictions supported workflow assessment; a Streamlit interface enabled interactive demonstration.
 
-The slice-wise application accepted reconstructed 3D or 4D \ThesisAbbr{NIfTI} inputs, selected a dynamic when necessary, and processed an ordered slice range (default third image axis, indices 8--25, without additional in-plane transformation). Model checkpoints were cached. For each slice, the application recorded segmentation, crop availability, classifier score where available, and component timings. Unlike retrospective aggregation, the sequential demonstration compared the current slice score with an adjustable slice-level threshold $\tau_s$ (initial value 0.92; range 0.50--0.99). With optional stop-on-failure enabled by $\eta=1$, its combined trigger was
+The slice-wise application accepted reconstructed 3D or 4D \ThesisAbbr{NIfTI} inputs, selected a dynamic when necessary, and processed an ordered slice range (default third image axis, indices 8--25, without additional in-plane transformation). Model checkpoints were cached, and the application reused the training model builders, dataset normalization and crop-generation functions. For each slice, it recorded crop availability, classifier scores where available and component timings using synchronized GPU measurements. Unlike retrospective aggregation, the sequential demonstration compared the current slice score with an adjustable slice-level threshold $\tau_s$ (initial value 0.92; range 0.50--0.99). With optional stop-on-failure enabled by $\eta=1$, its combined trigger was
 \begin{equation}
 T_{d,s}=\mathbf 1\!\left[
 T_{d,s}^{\mathrm{artifact}}=1
@@ -601,7 +601,7 @@ This counts examined slices rather than absolute slice indices. If no trigger oc
 
 \ChFourOfflineSimulation
 
-Both simulations used previously reconstructed data. They did not demonstrate prospective scanner communication, clinically validated early detection, or scanner-controlled reacquisition.
+A third Streamlit prototype executed both pipelines on the same reconstructed dynamic. Its 2D model warm-up preceded timing, and the timed sequential loop included visualization updates; the volumetric timer covered the imported pipeline call without an explicit equivalent wrapper warm-up. All applications used previously reconstructed data and did not demonstrate prospective scanner communication, clinically validated early detection or scanner-controlled reacquisition.
 
 \section{Experimental Design and Evaluation}
 \label{sec:experimental-evaluation}

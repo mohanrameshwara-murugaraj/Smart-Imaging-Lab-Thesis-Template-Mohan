@@ -176,7 +176,6 @@ Intersection over union & 0.8339 \\
 Sensitivity & 0.9063 \\
 Specificity & 0.9989 \\
 Test loss & 0.1006 \\
-Model parameters & 6.69 million \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -371,7 +370,7 @@ Figure~\ref{fig:results_predicted_classification_examples} illustrates four pred
 \label{subsec:results_dynamic_aggregation}
 \label{subsec:results_dynamic_thresholds}
 
-The original aggregation output achieved \ThesisAbbr{ROC-AUC} of 0.6944 and average precision of 0.3637 on 88 test dynamics (70 Good, 18 Artifact). Figure~\ref{fig:results_dynamic_scores} shows overlapping scores between the annotation groups, limiting their separation by a single threshold. At the recorded operating point, only three of 18 Artifact-labelled dynamics were flagged, illustrating the low sensitivity of the original decision rule despite its above-chance ranking performance.
+The original aggregation output achieved \ThesisAbbr{ROC-AUC} of 0.6944 and average precision of 0.3637 on 88 test dynamics (70 Good, 18 Artifact). Figure~\ref{fig:results_dynamic_scores} shows overlapping scores between the annotation groups, limiting their separation by a single threshold. At the recorded operating point, only three of 18 Artifact-labelled dynamics were flagged. Its accuracy of 78.4\% was below the always-Good baseline of 79.5\%, despite above-chance ranking performance.
 
 \begin{figure}[htbp]
 \centering
@@ -559,14 +558,46 @@ For successful crops, median latency was 5.197\,ms, P95 was 5.257\,ms, P99 was 5
 \label{subsec:results_3d_workflow_timing}
 \label{subsec:results_3d_pipeline_failures}
 
-The folder-triggered workflow and Streamlit interface demonstrated processing of available reconstructed volumes, from localization to quality prediction. Historical reports described file arrival, processing start and completion, and prediction logging. A complete execution-linked event log was unavailable; the 600 classifier predictions cannot be interpreted as 600 verified workflow events. The volumetric demonstration required a complete dynamic before processing and did not interact with the scanner controller.
+The folder-triggered workflow and standalone Streamlit interface demonstrated processing of reconstructed volumes from localization to quality prediction. In the illustrated Good-labelled dynamic, the volumetric classifier returned Good with displayed confidence 0.999 and a crop of $41\times34\times30$ voxels. The integrated comparison application additionally processed an Artifact-labelled dynamic, returning Artifact with displayed confidence of 100.0\% and a crop of $38\times33\times26$ voxels (Figure~\ref{fig:streamlit_volumetric_examples}). Both predictions agreed with the supplied dynamic-level annotations. These selected executions demonstrate integration of the processing stages, not independent classification performance. A complete historical execution-linked event log remained unavailable; the 600 exported classifier predictions are not 600 verified workflow events.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\linewidth,height=0.31\textheight,keepaspectratio]{\detokenize{images/Screenshot 2026-12-11 at 8.23.23 PM.png}}\par\smallskip
+{\small (a) Good-labelled dynamic}\par\medskip
+\includegraphics[width=0.96\linewidth,height=0.31\textheight,keepaspectratio]{\detokenize{images/Screenshot 2026-12-11 at 8.36.54 PM.png}}\par\smallskip
+{\small (b) Artifact-labelled dynamic}
+\caption{Integrated application outputs for two selected reconstructed dynamics. The upper portion of each screenshot shows the final processed 2D slice and its predicted mask and crop; the lower portion shows an illustrative slice from the extracted 3D brain volume. The images are application visualizations, not spatially registered comparisons.}
+\label{fig:streamlit_volumetric_examples}
+\end{figure}
 
 \subsection{Slice-Wise Sequential Simulation}
 \label{subsec:results_sequential_status}
 
-The sequential application demonstrated ordered processing of reconstructed slices and stopping when an enabled classifier or localization-failure trigger occurred. The default slice threshold of 0.92 was distinct from the retrospective aggregation thresholds. No verified first-trigger distribution, sequential detection rate or measured early-stopping savings were available.
+The sequential prototype was evaluated illustratively on the same two reconstructed dynamics of dimensions $134\times134\times36$. Both executions used slice axis 2, no in-plane transformation, indices 8--25, classifier threshold 0.92 and enabled crop-failure stopping. For the Good-labelled example, all 18 selected slices were processed without a trigger; the maximum classifier score was approximately 0.109. In contrast, the Artifact-labelled example produced a usable crop and an artifact score of 0.994 at index 8, triggering termination after the first selected slice (Figure~\ref{fig:streamlit_sequential_examples}). Thus, 17 of 18 selected slices (94.4\%) were not processed in this execution. The trigger was classifier-based rather than a localization failure.
 
-Arithmetic projections from the successful-slice mean of 5.239\,ms yield approximately 94.3\,ms for 18 slices and 167.6\,ms for 32 slices, excluding additional overhead. These are not measured acquisition or stopping times. The recorded demonstrations establish offline processing feasibility; neither establishes scanner-streamed inference, automatic reacquisition or reduced examination duration.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\linewidth,height=0.31\textheight,keepaspectratio]{\detokenize{images/Screenshot 2026-12-11 at 8.22.50 PM.png}}\par\smallskip
+{\small (a) Good-labelled dynamic}\par\medskip
+\includegraphics[width=0.96\linewidth,height=0.31\textheight,keepaspectratio]{\detokenize{images/Screenshot 2026-12-11 at 8.36.38 PM.png}}\par\smallskip
+{\small (b) Artifact-labelled dynamic}
+\caption{Sequential application outputs for the no-trigger and classifier-triggered examples. Panels show original slices, segmentation overlays, predicted masks, classifier crops and visible slice-level result records. The Good example reaches index 25, whereas the Artifact example stops at index 8 with score 0.994.}
+\label{fig:streamlit_sequential_examples}
+\end{figure}
+
+The integrated application returned matching 2D and 3D decisions for both examples (Figure~\ref{fig:streamlit_comparison_examples}). Observed 2D runtimes were 178.98\,ms for complete selected-slice processing and 11.87\,ms for the early-trigger example; the corresponding volumetric runtimes were 10,700.37 and 10,933.36\,ms. These are separate application executions on different dynamics, not a paired measurement of time saved by stopping. The 2D wrapper performed a warm-up before timing and included intermediate visualization updates, whereas the 3D timer covered the imported volumetric pipeline call without an explicit equivalent wrapper warm-up. Upload and initial interface data loading preceded both timers. Consequently, the observations illustrate application behavior but do not constitute a controlled speed benchmark.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\linewidth,height=0.31\textheight,keepaspectratio]{\detokenize{images/Screenshot 2026-12-11 at 8.24.00 PM.png}}\par\smallskip
+{\small (a) Good-labelled dynamic}\par\medskip
+\includegraphics[width=0.96\linewidth,height=0.31\textheight,keepaspectratio]{\detokenize{images/Screenshot 2026-12-11 at 8.37.19 PM.png}}\par\smallskip
+{\small (b) Artifact-labelled dynamic}
+\caption{Observed Streamlit decisions and runtimes for the two selected examples. The Good-labelled dynamic completed all 18 selected slices, while the Artifact-labelled dynamic triggered at the first selected slice. Displayed confidence values are model outputs, not calibrated reliability estimates. Runtimes have different initialization and measurement boundaries.}
+\label{fig:streamlit_comparison_examples}
+\end{figure}
+
+In a separate standalone 2D demonstration, the first measured slice required 10.435\,s, whereas the subsequent visible measurements were approximately 7--11\,ms. This illustrates initial execution overhead; its precise cause was not isolated. The two comparison examples establish no-trigger and classifier-triggered offline operation, but not a cohort-wide sequential detection rate, a verified failure-triggered execution, or measured acquisition-time savings. Scanner communication and automatic reacquisition were not demonstrated.
 
 \section{Subject-Level Variability and Robustness}
 \label{sec:evidence_subject_robustness}
@@ -583,4 +614,4 @@ After excluding each of the four test subjects in turn, balanced dynamic-policy 
 \section{Summary of Principal Findings}
 \label{sec:results_summary}
 
-The volumetric experiments demonstrated the segmentation-guided processing workflow and yielded promising recorded classification outcomes, subject to unresolved evaluation independence. The subject-separated slice-wise evaluation demonstrated effective anatomical segmentation but limited classification sensitivity against inherited targets. Crop failures were disproportionately associated with Artifact-labelled dynamics, motivating the failure-aware policy, which improved recorded dynamic-level sensitivity without additional false positives relative to the original rule. The matched comparison revealed distinct sensitivity and specificity profiles, while computational measurements established millisecond-scale offline slice processing. Chapter 6 interprets these findings and their implications for acquisition-oriented quality assessment.
+The volumetric experiments yielded promising recorded classification outcomes, subject to unresolved evaluation independence (RQ1). Subject-separated slice-wise evaluation demonstrated useful anatomical segmentation but limited classification sensitivity against inherited targets (RQ2). The matched comparison revealed distinct sensitivity and specificity profiles without isolating dimensionality (RQ3). Incorporating crop failures improved recorded dynamic-level sensitivity without additional false positives relative to the original rule (RQ4). Computational benchmarks and the two selected Streamlit demonstrations established offline processing feasibility, including classifier-triggered termination, but not prospective scanner operation (RQ5). Chapter 6 interprets these findings.

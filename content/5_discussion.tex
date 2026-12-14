@@ -4,13 +4,7 @@
 \label{sec:discussion_main_findings}
 \label{sec:discussion_research_questions}
 
-This thesis investigated automated artifact detection in low-field fetal diffusion magnetic resonance imaging (\ThesisAbbr{dMRI}) through the development and evaluation of complementary volumetric and slice-wise deep learning pipelines. Motivated by the need for acquisition-oriented quality assessment, the investigation examined not only the classification of image quality but also the relationship between anatomical localization, annotation granularity, dynamic-level decision-making and computational feasibility.
-
-The experimental findings demonstrate that successful fetal-brain segmentation does not necessarily translate into reliable artifact classification. Although volumetric analysis produced promising agreement with the available dynamic-level quality annotations, slice-wise classification remained challenging even when anatomical localization was supported by reference masks. Further investigation revealed that unsuccessful localization occurred disproportionately among slices originating from Artifact-labelled dynamics, indicating that intermediate processing failures may themselves provide information relevant to quality assessment.
-
-Incorporating this information into dynamic-level decisions improved recorded artifact sensitivity without increasing false-positive decisions relative to the original decision rule. Furthermore, computational benchmarks and interactive application demonstrations established the feasibility of lightweight offline slice processing, including classifier-triggered early termination (Sections~\ref{sec:results_dynamic_decisions} and~\ref{subsec:results_sequential_status}).
-
-Collectively, these findings position automated fetal \ThesisAbbr{dMRI} quality assessment as a system-level problem in which anatomical localization, image-quality recognition and decision timing must be considered jointly.
+The experiments investigated automated artifact assessment as a system-level problem rather than an isolated classification task. They revealed three important dependencies: the relationship between anatomical localization and artifact recognition, the correspondence between annotation and prediction units, and the trade-off between spatial information and decision availability. Although standalone slice classification remained limited, unavailable brain crops provided complementary information for dynamic-level assessment. Computational measurements and the two selected application examples further demonstrated the feasibility of offline sequential processing and classifier-triggered termination (Sections~\ref{sec:results_dynamic_decisions} and~\ref{subsec:results_sequential_status}). The following discussion interprets these findings in relation to the original research objectives.
 
 \section{Interpretation of Volumetric and Slice-Wise Artifact Detection}
 \label{sec:discussion_3d}
@@ -24,188 +18,76 @@ Collectively, these findings position automated fetal \ThesisAbbr{dMRI} quality 
 \label{subsec:discussion_comparison_context}
 \label{subsec:discussion_comparison_errors}
 
-The progression from exploratory feature-based classification to learned volumetric and slice-wise representations reflects the difficulty of characterizing fetal \ThesisAbbr{dMRI} artifacts using a single type of image information.
+The exploratory feature-based experiment established the segmentation-guided processing concept, but incomplete annotation correspondence prevented an independent assessment of Random Forest classification (Section~\ref{subsec:historical_rf_results}). Global intensity descriptors do not explicitly represent spatial organization and may therefore inadequately characterize localized signal loss or inconsistencies across adjacent slices. Learned convolutional representations offer an alternative, although the preliminary results cannot establish their superiority over handcrafted features.
 
-The preliminary investigation combined volumetric segmentation with handcrafted statistical features and Random Forest classification. Although limitations in annotation correspondence prevented a meaningful assessment of independent classification performance, this investigation established the segmentation-guided processing concept and motivated the subsequent use of learned spatial representations (Section~\ref{subsec:historical_rf_results}).
+The nnU-Net v2 and 3D ResNet pipeline preserves spatial relationships across neighbouring slices. This property is relevant because fetal diffusion image degradation may affect isolated planes or broader regions of a reconstructed dynamic \autocite{malamateniou2013motion,snoussi2025haitch}. A plausible-looking slice may therefore belong to a spatially inconsistent volume. Volumetric classification also aligns the prediction unit with the original dynamic-level annotations, avoiding the need to assign identical quality targets to individual slices.
 
-An important consideration is that statistical intensity descriptors summarize image content without explicitly retaining its spatial organization. Consequently, localized signal loss, discontinuities between adjacent slices and spatially distributed degradation may not be sufficiently represented by global intensity statistics alone. Convolutional representations offer an alternative by learning spatially structured features from image data. However, the preliminary experiment does not provide a valid comparative basis for concluding that learned features are inherently superior to handcrafted descriptors.
+The discrimination observed in the volumetric prediction export supports the potential usefulness of this representation (Figure~\ref{fig:results_3d_resnet_export_roc_pr}). However, reconstructed training overlap and incomplete checkpoint provenance preclude interpretation as independent generalization performance. Nor do the available experiments establish which spatial features primarily influenced the classifier decisions.
 
-The developed volumetric pipeline addressed this research direction by combining nnU-Net v2 fetal-brain localization with residual-network classification of brain-centred volumes. Its principal conceptual advantage lies in the preservation of anatomical relationships across neighbouring slices. A complete reconstructed dynamic provides information about spatial consistency that cannot be directly obtained from an isolated image plane.
+The slice-wise framework addresses a different objective: obtaining quality information without processing a complete volume. Its reduced spatial context is accompanied by greater flexibility in decision timing. The matched comparison found higher recorded artifact sensitivity for the volumetric approach and higher specificity for the slice-wise failure-aware system (Table~\ref{tab:results_matched_pipeline_performance} and Figure~\ref{fig:results_matched_3d_2d_reconstructed}). These error profiles matter more than the small difference in overall accuracy because missed artifacts and false alerts have different operational consequences. Dimensionality cannot be isolated from architecture, supervision, training exposure and decision strategy; in particular, the 2D results include crop-failure information and do not describe EfficientNet-B0 alone.
 
-This distinction is particularly relevant in fetal diffusion imaging, where image degradation may affect individual slices, groups of adjacent slices or broader regions of an acquisition \autocite{malamateniou2013motion,snoussi2025haitch}. An apparently plausible individual slice may therefore belong to a dynamic whose overall anatomical consistency is compromised. Volumetric processing provides access to such relationships, although the present experiments did not independently establish which spatial features contributed most strongly to the classifier decisions.
-
-The volumetric approach also benefits from correspondence between the annotation and prediction units. Since the original quality annotations describe complete diffusion dynamics, the classifier can learn from the acquisition as a whole without requiring every constituent slice to exhibit the same image-quality defect.
-
-The recorded volumetric classification performance supports the potential usefulness of this representation (Figure~\ref{fig:results_3d_resnet_export_roc_pr}). Nevertheless, the reconstructed training allocations and incomplete checkpoint-specific provenance restrict the interpretation of these results as independent generalization performance. The observed agreement with quality annotations should therefore be considered encouraging evidence for the developed processing framework rather than a definitive estimate of performance on unseen fetuses.
-
-The slice-wise pipeline was developed to investigate a different requirement: the possibility of obtaining quality information without first processing a complete volume. This changes the relationship between image representation and decision availability. Although processing individual slices reduces the spatial information accessible to the classifier, it permits the investigation of sequential assessment and potentially earlier responses to unsuitable image content.
-
-The matched comparison demonstrates the practical consequences of these different approaches. Despite similar recorded overall accuracy, the volumetric predictions exhibited higher artifact sensitivity, whereas the slice-wise failure-aware system exhibited higher specificity (Table~\ref{tab:results_matched_pipeline_performance} and Figure~\ref{fig:results_matched_3d_2d_reconstructed}). This distinction is more informative than the relatively small difference in overall accuracy because missed artifacts and unnecessary quality alerts have different consequences within an acquisition workflow.
-
-The observed differences are consistent with a possible benefit of volumetric spatial context. However, dimensionality cannot be isolated from the effects of model architecture, supervision, training exposure and decision strategy. In particular, the matched slice-wise results include information from segmentation failures and therefore represent the behaviour of an integrated quality-assessment policy rather than that of the EfficientNet-B0 classifier alone.
-
-The matched predictions exhibited nonidentical classification errors (Section~\ref{subsec:results_matched_pipeline_errors}). This suggests that volumetric and slice-wise information may offer complementary evidence. A future system could potentially exploit this complementarity through staged assessment, in which individual slices provide preliminary quality information and completed volumes provide additional spatial context. Such a combined strategy was not evaluated in the present study.
-
-The comparison consequently reveals a fundamental design trade-off: volumetric processing prioritizes the availability of spatial information, whereas slice-wise processing prioritizes flexibility in the timing and extent of image processing. Neither property alone establishes the suitability of an approach for acquisition-oriented quality control.
+The nonidentical errors in the matched predictions (Section~\ref{subsec:results_matched_pipeline_errors}) motivate investigating staged assessment in which slice-wise information provides an initial quality indication and completed volumes provide additional spatial evidence. Such a combination was not evaluated. The principal design trade-off is therefore between access to spatial context and flexibility in processing and decision timing, rather than a demonstrated universal advantage of either representation.
 
 \subsection{Anatomical Localization and Classification Dependency}
 \label{subsec:discussion_2d_challenges}
 \label{sec:discussion_segmentation_influence}
 
-Accurate fetal-brain localization is an essential component of the developed segmentation-guided pipelines. By restricting classification to a brain-centred region, the processing framework aims to reduce the influence of surrounding maternal anatomy and irrelevant image content. However, the results demonstrate that anatomical segmentation must be evaluated according to its downstream function rather than solely through segmentation overlap.
+Restricting classification to a brain-centred region aims to reduce the influence of surrounding maternal anatomy. The MobileNetV3-U-Net results support efficient fetal-brain localization, but the difference between mean and median Dice among brain-present test slices indicates a tail of poorer segmentation outcomes (Table~\ref{tab:2d_segmentation_test_metrics}). The restricted classifier population additionally showed lower mean overlap among slices from Artifact-labelled dynamics (Table~\ref{tab:2d_segmentation_label_subgroups}). Image degradation may obscure anatomical boundaries or alter intensity distributions, making the acquisitions requiring quality assessment particularly challenging for segmentation.
 
-The MobileNetV3-U-Net experiment achieved substantial anatomical overlap on subject-separated test data, supporting the suitability of lightweight segmentation for fetal-brain localization. Nevertheless, the distribution of segmentation performance revealed considerable variability that was not fully represented by aggregate overlap metrics (Table~\ref{tab:2d_segmentation_test_metrics}).
+The results distinguish two localization failure modes. Empty predicted masks prevent ordinary crop generation, whereas inaccurate nonempty masks may produce technically valid classifier inputs that do not adequately represent the intended anatomy (Figure~\ref{fig:results_qualitative_crops}). Monitoring crop availability alone therefore cannot establish anatomical reliability. This dependency is also relevant to segmentation-guided quality-assessment frameworks such as \ThesisAbbr{HERON} \autocite{avilesverdera2025heron}, although the two approaches use different anatomical quality indicators.
 
-In particular, the difference between mean and median Dice among brain-present slices indicates that most observations achieved substantial overlap, while a smaller subset exhibited considerably poorer localization. The restricted classifier population additionally showed lower mean overlap for slices from Artifact-labelled dynamics (Table~\ref{tab:2d_segmentation_label_subgroups}).
+The oracle-versus-predicted experiments show that automatic localization errors cannot be the sole explanation for weak slice classification: limited sensitivity persisted with reference-mask-assisted crops (Table~\ref{tab:results_matched_oracle_predicted}). Classification errors among slices with high segmentation Dice provide further evidence that strong anatomical overlap does not guarantee agreement with inherited quality targets (Figures~\ref{fig:evidence_dice_classification} and~\ref{fig:results_predicted_classification_examples}).
 
-This association is important because the acquisitions requiring quality assessment may also present the greatest challenges to anatomical localization. Image degradation can potentially alter intensity distributions, obscure anatomical boundaries or introduce structures that differ from those encountered during training. Such conditions may affect the segmentation model before artifact classification is attempted.
-
-Similar dependencies arise in segmentation-guided fetal MRI quality-assessment approaches, including \ThesisAbbr{HERON} \autocite{avilesverdera2025heron}, where anatomical information contributes to the identification of unsuitable acquisitions. The present findings extend this general consideration by demonstrating that the availability and reliability of a classifier input depend on the preceding localization stage.
-
-Two distinct localization failure modes were observed. Empty predicted masks prevented ordinary brain-crop generation, whereas inaccurate nonempty masks could still produce technically valid classifier inputs despite poor anatomical correspondence. The latter is particularly important because a processing system that monitors only successful crop generation may fail to recognize incorrect localization.
-
-Consequently, a high crop-availability rate cannot be interpreted as an equivalent measure of anatomical reliability. A classifier may receive an input that satisfies the required dimensional and computational conditions without adequately representing the intended fetal-brain region.
-
-The qualitative segmentation examples support this distinction. They demonstrate that successful processing, inaccurate localization and complete crop failure represent different outcomes of the segmentation-to-classification pathway (Figure~\ref{fig:results_qualitative_crops}). For automated quality assessment, these outcomes should not be treated as interchangeable.
-
-The oracle-versus-predicted crop experiments provide further insight into the relationship between localization and classification. Reference-mask-assisted cropping reduces uncertainty associated with automatic segmentation and therefore provides an informative comparison with predicted-mask cropping. However, limited artifact sensitivity persisted in the oracle condition, demonstrating that predicted-mask errors cannot be the sole explanation for the observed classification difficulty (Table~\ref{tab:results_matched_oracle_predicted}).
-
-This conclusion is strengthened by the classification analysis across different segmentation-overlap groups and the qualitative classification examples presented in Chapter 5. Incorrect classifications occurred even among observations with high segmentation Dice, indicating that anatomically well-localized image regions did not necessarily provide sufficient information for distinguishing the inherited quality targets (Figures~\ref{fig:evidence_dice_classification} and~\ref{fig:results_predicted_classification_examples}).
-
-The challenge therefore extends beyond improving segmentation accuracy. Although more reliable localization could reduce the number of unavailable or anatomically inappropriate classifier inputs, it would not automatically resolve the classification difficulties associated with limited spatial context, heterogeneous image degradation or uncertain slice-level targets.
-
-The matched oracle and predicted-crop comparison also showed that neither classifier consistently dominated the other across all performance measures. This finding does not establish that segmentation quality is irrelevant to classification. Rather, it indicates that the relationship between the two stages cannot be represented adequately by a simple assumption that improved overlap must produce improved classification accuracy.
-
-Because the two classifier variants were trained separately, their differences cannot be attributed exclusively to the mask source. A controlled assessment using an unchanged classifier and systematically varied crop inputs would be required to isolate the influence of localization errors.
-
-Taken together, the results support a broader interpretation of segmentation reliability in automated quality assessment. The relevant questions are whether the intended anatomy has been localized, whether the resulting crop retains informative image content and whether the downstream classifier can produce a meaningful decision. Evaluating these conditions jointly is more informative than optimizing segmentation overlap independently of its intended application.
+Neither crop-based classifier consistently dominated the other across all metrics. Because the classifiers were trained separately and the matched population excludes unavailable predicted crops, this comparison does not isolate a causal effect of segmentation quality. A fixed classifier evaluated using both crop sources would provide a more controlled assessment. The methodological implication is that segmentation should be evaluated through both anatomical overlap and downstream crop reliability, while classification must additionally account for the spatial information and supervision available to the model.
 
 \subsection{Influence of Annotation Granularity}
 \label{subsec:discussion_2d_weak_labels}
 
-A central challenge of the slice-wise investigation was the relationship between the available quality annotations and the unit of classification. The original annotations describe complete diffusion dynamics, whereas the 2D classifier receives individual brain-centred slices.
+Dynamic-level annotations were inherited by individual 2D slices, constituting inexact supervision \autocite{zhou2018weak}. This enables training with the available labels but does not establish visible corruption in every slice of an Artifact-labelled dynamic. For example, localized signal loss may affect only a subset of slices; apparently unaffected slices nevertheless receive the same positive target. Visually similar observations can consequently provide opposing learning signals.
 
-Transferring a dynamic-level annotation to its constituent slices enables supervised learning without requiring additional manual annotation. However, it introduces uncertainty because a dynamic classified as Artifact does not necessarily contain visible corruption in every selected slice.
+This mismatch affects both training and evaluation. A Good prediction for an apparently unaffected slice from an Artifact-labelled dynamic may disagree with the inherited label without necessarily missing visible corruption. Conversely, agreement with an inherited Artifact label does not prove that the classifier recognized a specific image-quality defect. Weak supervision is a plausible contributor to the low sensitivity of both classifier variants, but its effect was not isolated from spatial context, class imbalance or other model-development factors.
 
-For example, localized signal loss or motion-related inconsistency may affect only a subset of the acquired images. Other slices from the same dynamic may remain anatomically plausible while inheriting an identical Artifact label. During training, these observations may provide conflicting supervision because visually similar slices can receive opposing class targets.
-
-This distinction affects both learning and evaluation. A slice classifier that predicts Good for an apparently unaffected image from an Artifact-labelled dynamic may disagree with the inherited target without necessarily failing to recognize visible corruption. Conversely, agreement with an inherited Artifact label does not independently establish that the classifier identified a specific image-quality defect.
-
-The limited sensitivity observed in both oracle and predicted-crop classification is consistent with the possibility that annotation granularity contributed to the difficulty of learning discriminative slice representations. Nevertheless, the magnitude of this effect was not independently measured, and the available evidence does not establish weak supervision as the sole cause of the classification results.
-
-The training and validation behaviour provides an additional consideration. Decreasing training loss accompanied by increasing validation loss indicates that improved fitting of the training observations did not translate into improved validation performance (Figure~\ref{fig:results_efficientnet_learning}). This behaviour is consistent with overfitting, potentially influenced by limited subject diversity, class imbalance and heterogeneous inherited labels.
-
-Differences in class prevalence across the training, validation and test populations further complicate model selection. In particular, the relatively small number of positive validation observations restricts the stability of performance estimates used to select checkpoints and operating thresholds.
-
-The annotation problem is therefore not resolved simply by obtaining more accurate segmentation masks or increasing classifier complexity. The training objective must correspond sufficiently to the image information available to the model.
-
-Independent slice-level artifact annotations would permit a more direct assessment of visible corruption. Alternatively, approaches that retain dynamic-level supervision while learning from collections of slices could reduce the need to assign identical quality targets to every individual image. Multiple-instance learning represents one possible direction for investigating this relationship, although it was not implemented or evaluated in this thesis.
-
-The present findings highlight an important requirement for future fetal \ThesisAbbr{dMRI} quality-assessment systems: the level at which image quality is annotated should be aligned with the level at which the model is expected to recognize and communicate degradation.
+Decreasing training loss alongside increasing validation loss is consistent with overfitting (Figure~\ref{fig:results_efficientnet_learning}). Differences in class prevalence between partitions and the limited positive validation population also constrain checkpoint and threshold selection. Improving classifier complexity alone would not resolve uncertainty about the targets. Expert-reviewed slice annotations or methods learning from collections of slices using dynamic-level supervision could address this mismatch, as proposed in Chapter~\ref{sec:conclusion_final}.
 
 \section{Dynamic-Level Quality Assessment}
 \label{sec:discussion_dynamic_decisions}
 
 \subsection{Aggregation and Segmentation-Failure-Aware Decisions}
 
-The slice-wise classification experiments demonstrate why individual classifier predictions are insufficient to characterize the quality of an entire diffusion dynamic. Since image degradation may be distributed unevenly across the acquired slices, the interpretation of slice-level scores depends on how this information is combined.
+Aggregation determines how individual scores contribute to a dynamic-level decision. A mean can dilute localized high scores, whereas extreme-score aggregation may respond to isolated false predictions. The original decision rule classified most observations correctly but identified few Artifact-labelled dynamics, performing below the always-Good accuracy baseline (Section~\ref{sec:results_dynamic_decisions}). This illustrates why accuracy alone is inadequate under class imbalance.
 
-Different aggregation strategies represent different assumptions about the distribution of artifact evidence. Averaging may reduce the influence of isolated high-confidence predictions, whereas aggregation based on extreme scores may increase sensitivity to localized abnormalities at the cost of greater susceptibility to individual erroneous predictions. The suitability of these strategies therefore depends on the characteristics of the underlying artifacts and the intended quality-assessment objective.
+A principal methodological finding was that unavailable brain crops occurred disproportionately among slices originating from Artifact-labelled dynamics (Figure~\ref{fig:results_crop_failure_rates_reconstructed}). Excluding these observations would remove potentially informative evidence from the group that quality assessment is intended to identify. The failure-aware policy instead allowed the absence of a usable classifier input to contribute to the dynamic decision.
 
-The original dynamic-level decision results illustrate the limitations of relying on overall accuracy in an imbalanced evaluation population. Although a substantial proportion of dynamics was classified correctly, most Artifact-labelled dynamics were not identified. Consequently, apparent classification performance did not translate into reliable recognition of acquisitions requiring quality intervention (Section~\ref{sec:results_dynamic_decisions}).
+The balanced configuration increased recorded artifact sensitivity from 16.7\% to 66.7\% while retaining specificity at 94.3\% (Table~\ref{tab:results_failure_aware_policies}). Ten of the twelve true-positive decisions under this configuration arose from the crop-failure flag alone (Figure~\ref{fig:evidence_balanced_flags}). The improvement therefore concerns the composite decision policy rather than an improvement in EfficientNet-B0 itself. Because aggregation and threshold settings also changed, it does not isolate the causal benefit of adding the failure criterion.
 
-An important finding of this thesis emerged from investigating unavailable brain crops as an additional source of quality information. In the selected test population, crop failures occurred considerably more frequently among slices from Artifact-labelled dynamics than among those from Good-labelled dynamics (Figure~\ref{fig:results_crop_failure_rates_reconstructed}).
-
-Ordinarily, unsuccessful localization would prevent the affected observation from contributing to classifier-based quality assessment. Excluding such observations can therefore remove potentially relevant information, particularly when missing inputs are not distributed equally across the quality categories.
-
-The failure-aware decision strategy investigated an alternative interpretation of this missingness. Rather than treating an unavailable classifier input as an implicitly negative outcome, the strategy allowed a crop failure to contribute directly to the dynamic-level quality decision.
-
-The balanced configuration increased recorded artifact sensitivity from 16.7\% to 66.7\% while maintaining specificity at 94.3\%. This improvement is particularly relevant because it occurred without an increase in false-positive decisions relative to the original operating rule (Table~\ref{tab:results_failure_aware_policies}).
-
-The trigger attribution further demonstrates that the improved decisions depended primarily on the additional localization-failure information. Most correctly identified Artifact-labelled dynamics under the balanced configuration were flagged through the failed-crop criterion rather than the classifier-score criterion (Figure~\ref{fig:evidence_balanced_flags}).
-
-The improvement should therefore not be interpreted as an increase in the recognition capability of EfficientNet-B0 itself. Instead, it demonstrates the importance of considering information generated throughout the processing framework rather than limiting the quality decision to the final classifier probability.
-
-This distinction represents a principal methodological contribution of the investigation. A processing failure, which would otherwise be regarded exclusively as a technical limitation, can potentially provide additional evidence relevant to automated quality assessment.
-
-Nevertheless, an unavailable brain crop is not equivalent to a confirmed acquisition artifact. Localization may fail because of image degradation, unfamiliar anatomy, insufficient signal or limitations of the segmentation model. The observed association does not establish which mechanism caused each failure.
-
-A system relying on failure-aware assessment should therefore distinguish between evidence of suspected image degradation and insufficient evidence caused by unsuccessful processing. Automatically identifying these outcomes may support review or subsequent quality-control decisions, but their operational consequences require independent validation.
+A missing crop is observable during processing and can provide information that would otherwise be discarded. However, it cannot distinguish image degradation from insufficient signal, unfamiliar anatomy or segmentation-model limitations. Conversely, inaccurate nonempty masks may not activate this flag. These findings motivate treating insufficient processing evidence as an explicit quality-assessment outcome rather than equating every failed localization with confirmed corruption or an ordinary negative prediction.
 
 \subsection{Sensitivity--Specificity Trade-Offs and Subject Variability}
 
-The comparison between the balanced and recall-oriented configurations further illustrates the importance of validating operating rules against the intended decision objective.
+The recall-oriented configuration detected no additional Artifact-labelled dynamics relative to the balanced policy but increased false-positive decisions. Maximizing validation recall therefore did not improve test sensitivity in the evaluated population. With only six positive validation dynamics, each detection has substantial influence on the estimated operating performance.
 
-Although the recall-oriented configuration was selected to emphasize artifact detection, it did not identify additional Artifact-labelled dynamics in the evaluated test population. Instead, it produced more false-positive decisions than the balanced configuration. This demonstrates that a decision strategy selected to improve validation sensitivity does not necessarily provide a corresponding improvement on different observations.
+The subject-level analysis further shows that crop failures were concentrated within two of the four test subjects (Figure~\ref{fig:evidence_crop_subject}). After excluding subjects individually, balanced-policy sensitivity ranged from 50.0\% to 78.6\%, while matched 2D sensitivity ranged from 28.6\% to 62.5\% (Figure~\ref{fig:evidence_subject_exclusion}). These descriptive recalculations are not confidence intervals but demonstrate that the number of slices or dynamics overstates the number of independent biological observations.
 
-The limited number of positive validation dynamics contributes to this uncertainty. With only six Artifact-labelled validation observations, individual predictions have a substantial influence on the estimated sensitivity and the apparent suitability of an operating threshold.
-
-The subject-level analyses provide additional insight into the stability of the recorded results. Crop failures were concentrated within two of the four test subjects, demonstrating that their association with quality annotations was not distributed uniformly across the evaluation population (Figure~\ref{fig:evidence_crop_subject}).
-
-Similarly, the subject-exclusion analysis revealed substantial variation in artifact sensitivity after individual subjects were omitted. The balanced dynamic-level sensitivity ranged from 50.0\% to 78.6\%, whereas the sensitivity of the matched slice-wise system ranged from 28.6\% to 62.5\% (Figure~\ref{fig:evidence_subject_exclusion}).
-
-These observations demonstrate why large numbers of evaluated slices or dynamics do not necessarily correspond to equally large numbers of independent observations. Repeated images from the same fetus share anatomical and acquisition-related characteristics, and an individual subject can therefore contribute disproportionately to the aggregate performance estimate.
-
-The subject-exclusion analysis does not provide statistical confidence intervals. Nevertheless, it illustrates the dependence of the observed performance on the available subjects and reinforces the importance of independent-subject evaluation.
-
-For acquisition-oriented quality control, selecting a decision strategy also requires consideration of the consequences of different classification errors. Missing an Artifact-labelled dynamic could permit unsuitable image information to enter subsequent analysis, whereas incorrectly flagging a Good-labelled dynamic could result in unnecessary review or reacquisition.
-
-The relative costs of these outcomes were not evaluated in the present study. Accordingly, maximizing sensitivity, specificity or F1-score in isolation cannot establish the optimal operating point for a practical acquisition workflow.
-
-The balanced failure-aware configuration represents the strongest recorded retrospective decision strategy among the evaluated alternatives. Its scientific value lies in demonstrating the potential contribution of intermediate processing information, while its suitability as a generalizable operating rule remains dependent on further independent validation.
+The balanced configuration offers the most favourable recorded sensitivity--specificity trade-off among the evaluated retrospective policies. Its operational suitability remains dependent on independent evaluation and the relative consequences of missed degradation and unnecessary alerts. Neither these costs nor the stability of the selected thresholds on broader populations were established.
 
 \section{Computational Feasibility and Acquisition-Oriented Processing}
 
 \subsection{Computational Performance and Initialization Overhead}
 \label{subsec:discussion_comparison_runtime}
 
-A principal motivation for developing the slice-wise pipeline was the possibility of providing quality information earlier than a framework requiring complete-volume processing. The computational experiments therefore investigated whether individual image-processing operations could be performed with sufficiently low offline latency to support future acquisition-oriented assessment.
+The lightweight 2D framework achieved a mean successful-slice processing time of approximately 5.24\,ms, including preprocessing, segmentation, crop preparation and classification (Table~\ref{tab:results_runtime_scope}). The latency distribution also contained unusually slow observations (Figure~\ref{fig:evidence_latency}), illustrating the importance of upper percentiles and maxima when considering time-sensitive quality decisions.
 
-The lightweight MobileNetV3-U-Net and EfficientNet-B0 combination demonstrated millisecond-scale processing of individual slices under the evaluated computational conditions. The recorded successful-slice processing time of approximately 5.24\,ms included anatomical localization, crop preparation and classification (Table~\ref{tab:results_runtime_scope}).
+The standalone Streamlit demonstration exhibited a first-slice processing time of approximately 10.4\,s, followed by visible measurements in the millisecond range. The cause was not isolated, but model loading, computational initialization and first-pass overhead are possible contributors. The explicit warm-up in the integrated 2D application demonstrates the importance of preparing the computational environment before time-sensitive processing.
 
-These results indicate that the computational requirements of the developed slice-wise framework are compatible with rapid offline image processing. However, the practical significance of such measurements depends on more than the mean inference time.
-
-The recovered latency distributions demonstrate variation between typical and unusually slow processing observations (Figure~\ref{fig:evidence_latency}). Although the majority of measured operations were completed within a relatively narrow interval, the maximum recorded latency was considerably higher than the mean. Such variations become relevant in an acquisition-oriented system, where a quality decision may need to be available within a particular operational time window.
-
-The standalone Streamlit demonstration additionally revealed substantial first-slice processing overhead. The first recorded slice required approximately 10.4 seconds, whereas subsequent visible slice-processing measurements were in the millisecond range. Although the individual causes of this overhead were not isolated, the observation illustrates the importance of distinguishing initial execution from repeated inference.
-
-Model loading, computational resource initialization and first-pass execution may introduce delays that are not represented by warmed-up inference benchmarks. Consequently, a practical acquisition-oriented implementation would benefit from preparing the computational environment before time-sensitive image processing begins.
-
-The integrated comparison application incorporated an explicit warm-up operation before timing the slice-wise pipeline, demonstrating the practical relevance of initialization management. This is an important engineering consideration when translating a trained model into an interactive processing system.
-
-A further distinction concerns the computational scope of the volumetric and slice-wise measurements. The prepared-volume ResNet benchmark measured classification after the required anatomical crop was already available, whereas the successful-slice processing benchmark included multiple stages of the 2D pipeline.
-
-These measurements therefore characterize different computational operations and cannot directly establish an end-to-end speedup. Similarly, the observed application runtimes include different initialization procedures and processing boundaries.
-
-The computational findings support the feasibility of lightweight slice-wise processing under the evaluated offline conditions. Their principal significance lies in demonstrating low model-inference and associated preprocessing costs under those conditions. The remaining challenge involves obtaining sufficiently reliable decisions and integrating the processing operations within the complete acquisition workflow.
+The prepared-volume ResNet benchmark excludes nnU-Net segmentation and crop preparation, whereas the successful-slice measurement includes multiple processing stages. These results, together with the application observations, characterize different timing scopes rather than a controlled end-to-end speedup. They support rapid offline processing under the evaluated conditions; acquisition-to-decision latency additionally depends on reconstruction, data transfer and scanner communication.
 
 \subsection{Offline Sequential Simulation and Early Termination}
 
-The development of three Streamlit research prototypes extended the investigation beyond isolated segmentation and classification experiments. These applications integrated image loading, anatomical localization, classification and visualization into interactive workflows supporting volumetric, sequential and comparative quality assessment.
+The three Streamlit prototypes integrated image loading, anatomical localization, classification and visualization into volumetric, sequential and comparative offline workflows. In the Good-labelled example, processing reached the end of the selected 18-slice range. In the Artifact-labelled example, the score at the first selected slice exceeded the configured threshold, triggering termination and leaving 17 selected slices unprocessed (Figure~\ref{fig:streamlit_sequential_examples}). Both integrated 2D and 3D decisions agreed with the respective reference annotations (Figure~\ref{fig:streamlit_comparison_examples}).
 
-The contrasting Good-labelled and Artifact-labelled application demonstrations illustrate the operational differences between complete selected-slice processing and classifier-triggered termination.
+These demonstrations establish the functionality of the implemented first-trigger decision mechanism. Unlike complete-volume classification, sequential processing can issue an alert using an individual reconstructed slice. The observed 2D application runtimes were shorter than the corresponding volumetric executions, but the different warm-up procedures and timing boundaries prevent a controlled speed comparison. Comparing the complete and early-trigger 2D runs also does not isolate stopping-related savings because the inputs were different.
 
-For the Good-labelled example, the sequential application processed all 18 selected slices without activating a stopping condition. For the Artifact-labelled example, the first selected slice generated an artifact probability exceeding the configured threshold, causing the processing loop to terminate immediately (Figure~\ref{fig:streamlit_sequential_examples}).
-
-The latter observation provides direct evidence of the implemented early-exit functionality. Seventeen of the 18 selected slices remained unprocessed, demonstrating that the framework can terminate offline analysis before completing the configured slice range when the implemented decision condition is satisfied.
-
-This result is particularly relevant to the motivation for developing the slice-wise approach. Unlike the volumetric classifier, which receives a completed brain-centred volume, the sequential framework can issue a quality decision based on an individual processed image.
-
-The integrated comparison application also demonstrated agreement between the volumetric and sequential decisions for both selected dynamics. The observed slice-wise application runtimes were substantially shorter than the corresponding volumetric executions, including in the example where all selected slices were processed (Figure~\ref{fig:streamlit_comparison_examples}).
-
-However, these observations represent individual application executions rather than controlled measurements of comparative processing efficiency. Differences in initialization, timing boundaries and the number of processed images prevent the observed runtime ratios from being interpreted as generalizable speed improvements.
-
-Similarly, the difference between the two slice-wise application runtimes cannot be attributed exclusively to early termination because the executions used different reconstructed dynamics. A controlled measurement of stopping-related computational savings would require repeated full-processing and early-exit executions on identical inputs under equivalent computational conditions.
-
-The distinction between offline processing and actual acquisition-time assessment remains particularly important. All demonstrated images had already been reconstructed and were available to the applications. Consequently, leaving selected slices unprocessed does not establish that those slices would not have been acquired by an MRI scanner.
-
-Nevertheless, the demonstration establishes a meaningful intermediate research outcome: the implemented slice-wise framework can process ordered image data, evaluate individual classifier scores and terminate further offline processing according to a configurable decision criterion.
-
-The practical acquisition benefit would depend on when individual reconstructed slices become available, whether their processing can occur concurrently with acquisition and how the resulting decision is communicated to the scanner.
-
-The demonstrated early-trigger example also differs from the retrospective dynamic-level aggregation experiments. The sequential decision used the current slice score, whereas retrospective aggregation combined evidence from available slices within a completed dynamic. Their performance should therefore be interpreted separately.
-
-Although the two selected application examples do not establish population-level sequential sensitivity or stopping reliability, they demonstrate the operational feasibility of the implemented decision mechanism and provide a foundation for subsequent acquisition-oriented investigation.
+The demonstrations used previously reconstructed data. Consequently, unprocessed slices are not unacquired slices, and an observed early trigger does not establish prospective sensitivity or examination-time savings. The stopping threshold applies to an individual score and differs from the retrospective dynamic aggregation rules. The practical benefit of sequential assessment depends on timely availability of reconstructed images and reliable decisions based solely on evidence available at the time of the trigger.
 
 \section{Relationship to Existing Research}
 \label{sec:discussion_existing_research}
@@ -213,103 +95,35 @@ Although the two selected application examples do not establish population-level
 \subsection{HERON and Acquisition-Oriented Quality Assessment}
 \label{subsec:discussion_heron_relationship}
 
-The present research was motivated by the acquisition-oriented quality-assessment framework demonstrated in \ThesisAbbr{HERON} \autocite{avilesverdera2025heron}. HERON established the potential of integrating automated fetal-brain localization, image-quality assessment and selective reacquisition into fetal MRI acquisition workflows.
+\ThesisAbbr{HERON} established acquisition-integrated fetal-brain localization, quality assessment and selective reacquisition using predefined intensity- and volume-based indicators \autocite{avilesverdera2025heron}. As discussed in Chapter~\ref{sec:state-of-art}, the present research investigates learned image representations as an additional source of quality evidence. The distinction concerns the quality decision rather than the use of deep learning itself: HERON already employs learned anatomical segmentation.
 
-Its quality-assessment mechanisms rely primarily on predefined indicators derived from anatomical localization, intensity characteristics and motion-related measurements. Although these indicators provide interpretable information about specific forms of degradation, their performance depends on the suitability of the selected measurements and operating criteria (Chapter~\ref{sec:state-of-art}).
+The association between crop failures and Artifact-labelled dynamics is conceptually related to HERON's use of segmentation-derived indicators. The present results suggest that learned scores and explicitly defined processing outcomes can be complementary, rather than that classification should replace all predefined quality criteria. The different indicators were not directly compared under equivalent conditions.
 
-The research opportunity investigated in this thesis concerns the use of learned image representations as an additional source of quality information. Rather than relying exclusively on predefined statistical descriptors, the developed classifiers investigate whether quality-related features can be learned directly from annotated fetal \ThesisAbbr{dMRI} images.
-
-This distinction concerns the mechanism used to estimate image quality rather than the use of artificial intelligence itself. HERON already incorporates learned anatomical localization; the present work extends the investigation toward learned classification of image quality.
-
-The segmentation-guided structure of the developed pipelines shares an important methodological principle with HERON: the assessment of fetal-brain image quality depends on identifying the relevant anatomical region.
-
-The observed association between localization failure and Artifact-labelled dynamics further supports the importance of intermediate anatomical information. In this respect, the failure-aware investigation demonstrates a conceptual relationship with segmentation-derived quality indicators used in HERON, although the specific information extracted by the two approaches differs.
-
-An important outcome of the present study is that learned image classification did not eliminate the challenges associated with image-quality assessment. The limited slice-classification sensitivity and the improved performance obtained through failure-aware rules indicate that learned and explicitly defined decision information may offer complementary value.
-
-The developed framework should therefore not be regarded as a complete replacement for predefined quality-assessment mechanisms. Instead, it investigates how learned image features and observable processing outcomes can contribute to the quality decision.
-
-The targeted slice-reacquisition extension of HERON \autocite{avilesverdera2026slicereacquisition} provides a particularly relevant comparison for the sequential approach. Its acquisition-oriented functionality demonstrates the importance of identifying unsuitable image information at a level that permits selective intervention.
-
-The present investigation addresses an earlier stage of this problem by examining whether individual reconstructed slices can be processed and used to initiate an offline quality decision. The demonstrated early termination establishes the operation of the software decision mechanism, whereas targeted reacquisition additionally requires integration with the scanner and appropriate acquisition-control procedures.
-
-No direct comparison under equivalent acquisition and evaluation conditions was performed. Accordingly, the developed methods cannot be considered superior to HERON on the basis of the recorded classification or computational measurements.
-
-Their contribution instead lies in investigating learned quality-assessment components that may inform future development of acquisition-oriented frameworks.
+The targeted slice-reacquisition extension of HERON \autocite{avilesverdera2026slicereacquisition} further motivates decisions at the level of individual images. The present work establishes an offline sequential decision mechanism but not the acquisition control needed for targeted reacquisition. Its contribution is therefore the investigation of learned quality-assessment components for future acquisition-oriented frameworks, not demonstrated superiority over HERON.
 
 \subsection{Feature-Based Assessment and Diffusion Reconstruction}
 \label{subsec:discussion_other_literature}
 
-The developed approaches can also be interpreted in relation to existing automated fetal MRI quality-assessment methods.
+FetMRQC combines predefined image-quality features and supervised machine learning to predict expert-assessed fetal brain MRI quality \autocite{sanchez2024fetmrqc}. Its methodological principle is related to the preliminary handcrafted-feature experiment. Convolutional classification instead learns representations from image data, but its usefulness depends on reliable supervision. The observed difficulties with inherited quality targets illustrate this dependency. Differences in imaging modality and quality targets prevent a direct performance comparison with FetMRQC.
 
-FetMRQC \autocite{sanchez2024fetmrqc} demonstrates the use of predefined image-quality features and supervised machine learning to estimate expert-assessed fetal brain MRI quality. Its general methodological principle is related to the preliminary handcrafted-feature investigation performed in this thesis.
+Studies of learned artifact recognition in cardiac cine and anatomical brain MRI show the relevance of spatial or temporal representations and the influence of artifact severity \autocite{oksuz2019cardiac,vakli2023motion,roecher2024motion}. They motivate the present comparison of volumetric and slice-wise information but do not establish which representation is preferable for low-field fetal diffusion data.
 
-The transition toward convolutional classification represents an alternative approach in which the image representation is learned during model training. Such representations offer the potential to characterize complex spatial patterns that may be difficult to express through a restricted collection of predefined measurements.
-
-Nevertheless, the effectiveness of learned representations depends on the quality, consistency and representativeness of the training annotations. The challenges observed in the slice-wise experiments highlight this dependency and demonstrate that increasing representation flexibility does not automatically resolve uncertainty in the learning objective.
-
-A direct performance comparison with FetMRQC would not be appropriate because of differences in imaging modality, quality targets and evaluation conditions. The relevant relationship concerns the broader choice between explicitly defined quality descriptors and features learned from image data.
-
-The present findings additionally demonstrate that these approaches need not be mutually exclusive. The failure-aware decision strategy combines learned classifier outputs with an explicitly defined processing indicator, illustrating how different sources of evidence may contribute to an integrated quality decision.
-
-Motion-aware diffusion reconstruction methods, including HAITCH \autocite{snoussi2025haitch}, address a complementary aspect of fetal \ThesisAbbr{dMRI} degradation. Such approaches seek to improve the reconstruction and interpretation of acquired diffusion measurements despite motion and distortion.
-
-In contrast, the present work investigates the identification of potentially unsuitable image information before further processing or possible acquisition-related intervention. Quality assessment and motion-aware reconstruction may therefore support different stages of the same imaging workflow.
-
-Reliable quality indicators could potentially assist the identification of measurements requiring additional review, reconstruction handling or reacquisition. However, the present study did not evaluate improvements in diffusion parameter estimation or reconstruction quality resulting from its classification decisions.
-
-The relationship to existing research thus positions the developed methods within a broader acquisition and reconstruction process rather than as an independent solution to every source of fetal \ThesisAbbr{dMRI} degradation.
-
-The particular contribution of this thesis is the investigation of segmentation-guided, learned quality assessment under volumetric and slice-wise processing conditions, including the use of localization-failure information and the operational demonstration of sequential decisions.
+HAITCH addresses fetal diffusion image degradation through motion-aware reconstruction and distortion correction \autocite{snoussi2025haitch}. The present investigation concerns the identification of potentially unsuitable measurements. Quality assessment and reconstruction can therefore support complementary stages of an imaging workflow, although no downstream improvement in diffusion parameters or reconstruction quality was measured here.
 
 \section{Strengths, Limitations and Research Implications}
 
 \subsection{Scientific and Technical Strengths}
 
-A principal strength of this investigation is its consideration of automated artifact detection as a complete processing framework rather than solely as a neural network classification task.
+The study developed and connected anatomical localization, learned classification and dynamic-level quality decisions in two implemented processing pipelines. Subject-separated evaluation in the later 2D experiments represents a methodological improvement over the earlier dynamic-entry partitions. The oracle comparison and the distinction between empty and inaccurate nonempty masks reveal dependencies that aggregate segmentation or classification metrics alone would obscure.
 
-The development of complementary volumetric and slice-wise pipelines enabled the investigation of different relationships between anatomical representation, quality annotations and decision timing. This comparative approach revealed limitations that would have remained less apparent if the evaluation had focused exclusively on the accuracy of a single classifier.
-
-The subject-separated slice-wise experimental design represents an important methodological improvement over the earlier dynamic-entry partitioning. Although the independent evaluation population remained limited, separating subjects reduced the risk of evaluating models on observations sharing the anatomy and acquisition characteristics of training data.
-
-The reference-assisted and automatically generated crop experiments constitute another strength. Their comparison demonstrated that artifact-classification difficulties persisted even when the segmentation dependency was reduced through reference-mask-assisted localization.
-
-Furthermore, the investigation distinguished unavailable crops from inaccurate but technically successful crops. This distinction provides a more informative assessment of localization reliability than aggregate segmentation overlap or crop-availability measures alone.
-
-The incorporation of segmentation-failure information into dynamic-level decisions represents an additional methodological contribution. By examining intermediate processing outcomes rather than exclusively using classifier probabilities, the investigation demonstrated that system-level information can materially influence recorded quality-assessment performance.
-
-The subject-level robustness analysis also strengthens the interpretation of the results by illustrating the influence of individual fetuses on aggregate performance estimates. This provides a more informative account of experimental variability than reporting slice or dynamic counts alone.
-
-Finally, the development of three interactive Streamlit prototypes demonstrates the practical integration of the trained models into functioning offline applications. The observed complete-processing and early-termination examples extend the study beyond isolated computational benchmarks and demonstrate the operational behaviour of the developed decision mechanisms.
-
-Together, these contributions establish an experimental and technical foundation for further investigation of acquisition-oriented fetal \ThesisAbbr{dMRI} quality assessment.
+A particularly informative contribution is the evaluation of unavailable crops as an additional decision signal, supported by trigger attribution and subject-level robustness analysis. The three interactive applications extend these investigations from isolated model benchmarks to functioning offline processing workflows, including a demonstrated classifier-triggered early exit. Together, these contributions establish a practical basis for evaluating segmentation-guided quality assessment as an integrated system.
 
 \subsection{Methodological Limitations}
 \label{sec:discussion_limitations}
 
-The principal limitation of the investigation concerns the availability and independence of the evaluated data.
+The main limitations concern independent evaluation, annotation validity and operational scope (Table~\ref{tab:discussion_methodological_limitations}). Four independent 2D test subjects restrict generalization, while the reconstructed volumetric allocations overlap at subject level and exact checkpoint exposure is unverified. Inexact slice supervision and the absence of artifact-specific annotations constrain interpretation of visible degradation and its mechanisms. Uncertain labels were excluded, so performance on ambiguous acquisitions remains unknown.
 
-Although the dataset contained numerous slices and diffusion dynamics, the number of independent subjects available for the final slice-wise evaluation was limited. Repeated observations from individual fetuses cannot be treated as independent biological samples. The observed subject-level variability consequently restricts the extent to which aggregate performance estimates can be generalized to broader fetal populations.
-
-The historical volumetric experiments present a further limitation because the reconstructed model-development allocations contained overlapping subject identities. In addition, the exact training exposure associated with the recovered ResNet prediction checkpoint could not be fully established. The recorded volumetric classification performance therefore describes agreement within the available prediction export rather than independently verified generalization to unseen subjects.
-
-These evaluation differences also affect the matched comparison between the volumetric and slice-wise pipelines. Although restricting the analysis to common dynamics improves comparability of observation identities, the pipelines differ in architecture, input representation, training history and decision mechanisms. Their comparison cannot isolate the effect of dimensionality alone.
-
-The available quality annotations impose an additional limitation. Dynamic-level labels support assessment of complete acquisitions but introduce uncertainty when transferred to individual slices. Furthermore, the binary formulation does not characterize specific artifact mechanisms separately, limiting the investigation of whether particular forms of degradation are more readily identified by either processing approach.
-
-The oracle and predicted-crop experiments provide informative comparative observations, but the separate training of the classifiers prevents a causal interpretation of differences arising solely from the mask source. The exclusion of unavailable predicted crops from the matched classifier evaluation also means that the comparison remains conditional on successful input generation.
-
-The limited positive validation population constrains the stability of the investigated decision thresholds. Although the balanced failure-aware configuration demonstrated promising retrospective results, its suitability for independent subjects and different acquisition conditions remains unestablished. Incomplete historical operating-rule provenance further restricts the certainty with which all evaluation outcomes can be treated as independent of model and threshold development.
-
-The preliminary experiments, particularly the feature-based classification investigation, were also affected by incomplete annotation correspondence and limited recoverable evaluation records. Their principal contribution is therefore the documentation of exploratory development and the methodological lessons motivating subsequent experiments.
-
-From a computational perspective, the available benchmarks characterize offline processing under different measurement boundaries. Hardware equivalence was not established for all historical experiments, and initialization overhead varied between execution conditions. The observed timings cannot therefore be used to establish a standardized end-to-end comparison between the two pipelines.
-
-Although classifier-triggered sequential termination was demonstrated, only selected application examples were available. The investigation did not establish the distribution of first-trigger positions across an independent cohort, population-level sequential detection performance or the reliability of termination caused specifically by localization failure.
-
-Most importantly, the demonstrated applications processed previously reconstructed MRI data. No prospective scanner communication, acquisition interruption or automatic reacquisition was evaluated. Consequently, the investigation establishes offline computational and operational feasibility rather than clinical validation or demonstrated acquisition-time savings.
-
-These limitations define the scope within which the experimental findings should be interpreted. They do not diminish the implemented methodological and technical contributions, but identify the conditions required for stronger generalization and operational conclusions.
+Separate oracle and predicted-crop classifier training, missing inputs and non-equivalent volumetric and slice-wise decision mechanisms prevent controlled causal comparisons. The small positive validation population and incomplete operating-rule provenance limit confidence in threshold stability. Incomplete run-specific software, hardware and checkpoint records also restrict reproducibility. Finally, the selected offline demonstrations do not establish population-level sequential sensitivity, failure-trigger reliability, scanner-integrated latency or acquisition-time savings.
 
 \begin{table}[htbp]
 \centering
@@ -333,28 +147,9 @@ Offline simulation & Different timing boundaries and selected cases & No control
 \subsection{Implications for Acquisition-Oriented Fetal MRI Quality Control}
 \label{sec:discussion_implications}
 
-The findings of this thesis suggest that acquisition-oriented fetal \ThesisAbbr{dMRI} quality assessment should be developed as an integrated decision process rather than a direct translation of an image-classifier prediction into an acquisition action.
+The findings favour an integrated decision process that accounts for anatomical localization, artifact evidence, processing uncertainty and decision timing. In particular, future systems should distinguish acceptable quality, suspected degradation and insufficient evidence caused by processing failure. This distinction is a proposed design requirement rather than a validated three-class model.
 
-A reliable framework must consider the availability of image data, the accuracy of anatomical localization, the quality of the resulting classifier input, the strength of the available artifact evidence and the consequences of the final decision.
+The slice-wise framework is a suitable development direction where image information becomes available incrementally. Its value depends not only on fast inference but also on the reliability of a decision made before further images become available. Volumetric assessment remains relevant when broader spatial information is required. The experimental results therefore identify the conditions for subsequent acquisition-oriented research rather than a validated clinical operating policy.
 
-The failure-aware findings particularly motivate the distinction between acceptable image quality, suspected degradation and insufficient processing evidence. Although the present study employed binary dynamic-level quality decisions, explicitly representing processing uncertainty could provide a more informative basis for future operational assessment.
+The next research priorities are stronger supervision, independent evaluation and prospective scanner-based validation, as outlined in Chapter~\ref{sec:conclusion_final}.
 
-An unavailable brain crop, for example, may indicate that the localization pathway cannot provide a reliable classifier input. Treating this outcome as an ordinary Good prediction would conceal potentially important uncertainty. Conversely, automatically treating every localization failure as confirmed image corruption could introduce unnecessary quality alerts.
-
-The appropriate interpretation depends on the reliability of the processing stages and the intended response to an uncertain observation.
-
-The volumetric and slice-wise experiments also demonstrate that the representation used for quality assessment should be considered in relation to the intended decision time. Volumetric information may provide a more complete representation of spatial degradation, whereas individual slices provide the possibility of processing and evaluating available information incrementally.
-
-A staged assessment strategy could potentially combine these properties, using sequential predictions to provide preliminary quality information and volumetric assessment to incorporate broader spatial evidence when available.
-
-Such a strategy would require careful validation of the reliability of early decisions. In particular, the classification confidence obtained from an individual image should not be interpreted independently of its anatomical context, annotation quality and the possibility that subsequent images contain additional relevant information.
-
-The operational feasibility of an acquisition-oriented system would also depend on factors beyond neural network inference. Reconstruction latency, image transfer, computational initialization and communication with an acquisition controller all contribute to the time at which a usable decision becomes available.
-
-Consequently, computational efficiency is a necessary consideration but is not sufficient to establish effective real-time quality assessment. An early decision must also be sufficiently reliable to justify its intended operational consequence.
-
-The present study provides evidence supporting further investigation of this objective through lightweight segmentation, learned image classification, failure-aware dynamic decisions and functioning offline sequential applications.
-
-Its principal significance lies in identifying the dependencies and trade-offs that must be addressed when developing automated fetal \ThesisAbbr{dMRI} quality assessment: the distinction between anatomical localization and artifact recognition, the relationship between annotation and prediction granularity, the contribution of intermediate processing information and the balance between decision reliability and computational responsiveness.
-
-These findings establish a basis for subsequent development of acquisition-oriented quality-assessment components while maintaining a clear distinction between demonstrated offline capabilities and future prospective scanner integration.

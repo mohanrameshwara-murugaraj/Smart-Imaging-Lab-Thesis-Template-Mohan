@@ -177,39 +177,21 @@ Feature-based classification uses predefined image descriptors, such as intensit
 \subsection{Neural Networks and Deep Learning}
 \label{subsec:neural-network-fundamentals}
 
-An artificial neuron combines inputs using learnable weights and a bias, followed by a nonlinear activation:
-\begin{equation}
-a=\phi\left(\sum_{i=1}^{n}w_ix_i+b\right),
-\end{equation}
-where $x_i$ is an input, $w_i$ its weight, $b$ the bias and $\phi$ the activation function. Deep neural networks arrange neurons in successive layers to learn increasingly complex representations \autocite{lecun2015deeplearning,goodfellow2016deep} (Figure~\ref{fig:artificial_neural_network}).
+A neural network learns by adjusting connections between successive processing layers. Early layers can recognize simple image patterns, such as edges, while later layers combine them into more complex features relevant to a prediction \autocite{lecun2015deeplearning,goodfellow2016deep}. During training, prediction errors guide adjustments to the connection weights.
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{images/Figure 5 — Artificial neural network.jpg}
-\caption{Artificial neuron, sigmoid and \ThesisAbbr{ReLU} activation functions, and a multilayer neural network. Source: \autocite[Fig.~1]{annradiology2019}.}
-\label{fig:artificial_neural_network}
-\end{figure}
-
-The numerical outputs before the final activation are called logits. Sigmoid converts a single logit $z$ into a foreground score for binary segmentation, while softmax converts $C$ class logits into normalized class scores for classification:
+The model produces numerical outputs called logits. In this thesis, sigmoid converts a single logit $z$ into a score between zero and one for brain segmentation, while softmax converts $C$ class logits into scores that sum to one for classification:
 \begin{align}
 \sigma(z)&=\frac{1}{1+\exp(-z)},\\
 p_c&=\frac{\exp(z_c)}{\sum_{j=1}^{C}\exp(z_j)}.
 \end{align}
-Here $z_c$ is the logit for class $c$. These scores need not be calibrated probabilities.
+Here $z_c$ is the logit for class $c$. These scores support decisions but do not necessarily represent calibrated probabilities.
 
 \subsection{Convolutional Neural Networks}
 \label{subsec:cnn-theory}
 
-Convolutional neural networks (CNNs) apply learnable filters across images to extract spatial features such as boundaries and textures \autocite{lecun2015deeplearning,litjens2017survey}. Activation functions such as \ThesisAbbr{ReLU} introduce nonlinearity by retaining positive values and setting negative values to zero. Pooling or strided convolution reduces spatial resolution, while batch normalization can improve training stability \autocite{ioffe2015batchnorm}. Figure~\ref{fig:cnn_architecture} illustrates feature extraction and learning through backpropagation.
+A convolutional neural network (CNN) learns small filters that scan an image and respond to patterns such as edges, shapes and textures \autocite{lecun2015deeplearning,litjens2017survey}. Successive layers combine these patterns into more informative features. Activation functions such as \ThesisAbbr{ReLU} allow nonlinear learning, pooling or strided convolution reduces spatial resolution, and batch normalization can improve training stability \autocite{ioffe2015batchnorm}.
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{images/Figure 6 — Convolutional neural network.png}
-\caption{\ThesisAbbr{CNN} architecture and training process, including convolution, pooling, fully connected layers and forward and backward propagation. Reproduced from \autocite{yamashita2018cnn}, Figure~1.}
-\label{fig:cnn_architecture}
-\end{figure}
-
-Two-dimensional convolutions operate within individual image planes; three-dimensional convolutions additionally capture relationships between neighbouring slices. This distinction is central to the volumetric and slice-wise approaches investigated in this thesis.
+In segmentation, these features help identify the location of the fetal brain; in classification, they help assign a quality label to the input. A 2D CNN examines individual slices, whereas a 3D CNN can also learn relationships between neighbouring slices. This distinction motivates the two processing pipelines investigated in this thesis.
 
 \section{Deep Learning Architectures}
 \subsection{Segmentation Architectures: U-Net, nnU-Net and MobileNetV3}
@@ -344,7 +326,7 @@ A model checkpoint stores learned parameters at a particular stage of training. 
 \subsection{Segmentation Evaluation Metrics}
 \label{subsec:segmentation-metrics-theory}
 
-Segmentation performance is evaluated by comparing a predicted anatomical mask $A$ with its corresponding reference mask $B$. Table~\ref{tab:segmentation_metrics_theory} defines Dice and intersection over union (\ThesisAbbr{IoU}) for spatial overlap, and sensitivity and specificity for foreground and background recognition, respectively \autocite{maierhein2024metrics}.
+Segmentation is evaluated by comparing the predicted brain mask $A$ with the reference mask $B$. Dice and intersection over union (\ThesisAbbr{IoU}) measure spatial overlap, while sensitivity and specificity measure foreground and background recognition \autocite{maierhein2024metrics} (Table~\ref{tab:segmentation_metrics_theory}).
 
 \begin{table}[htbp]
 \centering
@@ -368,12 +350,12 @@ Specificity & $\displaystyle\frac{TN}{TN+FP}$ & Proportion of reference backgrou
 \end{tabular}
 \end{table}
 
-Here, \ThesisAbbr{TP} and \ThesisAbbr{TN} represent correctly identified foreground and background elements, while \ThesisAbbr{FP} and \ThesisAbbr{FN} represent incorrectly included and omitted foreground elements. A large background region can produce high specificity despite inaccurate brain localization. Empty masks and metric aggregation therefore require explicit evaluation conventions, as defined in the experimental methodology.
+True positives (\ThesisAbbr{TP}) and true negatives (\ThesisAbbr{TN}) are correctly identified foreground and background elements; false positives (\ThesisAbbr{FP}) and false negatives (\ThesisAbbr{FN}) are incorrectly included and missed foreground elements. High specificity alone can be misleading because most pixels may belong to the background. Chapter 4 specifies how empty masks and per-slice averages are handled.
 
 \subsection{Classification Evaluation Metrics}
 \label{subsec:classification-metrics-theory}
 
-Binary artifact classification treats Artifact as the positive reference class and Good as the negative reference class. Table~\ref{tab:artifact-confusion-matrix-theory} summarizes predictions; Table~\ref{tab:classification-metrics-theory} defines the resulting metrics.
+Artifact is the positive class and Good is the negative class. A false negative is a missed Artifact-labelled observation; a false positive is an incorrectly flagged Good-labelled observation. The confusion matrix (Table~\ref{tab:artifact-confusion-matrix-theory}) records these outcomes, and Table~\ref{tab:classification-metrics-theory} defines the metrics used in this thesis.
 
 \begin{table}[htbp]
 \centering
@@ -414,47 +396,27 @@ Recall & $\displaystyle\frac{TP}{TP+FN}$ & Proportion of Artifact-labelled obser
 Specificity & $\displaystyle\frac{TN}{TN+FP}$ & Proportion of Good-labelled observations correctly identified.\\
 \addlinespace[8pt]
 F1-score & $\displaystyle\frac{2TP}{2TP+FP+FN}$ & Harmonic mean of precision and recall.\\
-\addlinespace[8pt]
-Balanced accuracy & $\displaystyle\frac{\mathrm{Recall}+\mathrm{Specificity}}{2}$ & Mean recall across both classes.\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Classification thresholds determine the balance between missed positive observations and incorrectly flagged negative observations. The receiver operating characteristic (\ThesisAbbr{ROC}) curve evaluates sensitivity against the false-positive rate across thresholds, while the area under the curve (\ThesisAbbr{ROC-AUC}) summarizes the ranking ability of the predicted scores. Precision--recall curves evaluate the relationship between precision and recall, and their area (\ThesisAbbr{PR-AUC}) provides complementary information, particularly when the positive class is underrepresented \autocite{saito2015precisionrecall}. Average precision (\ThesisAbbr{AP}) and trapezoidal \ThesisAbbr{PR-AUC} are distinct summaries; the methodology specifies the estimator used. The area measures integrate performance across thresholds, unlike point metrics such as F1-score.
+Changing the decision threshold changes the balance between missed artifacts and false alerts. The receiver operating characteristic (\ThesisAbbr{ROC}) curve plots sensitivity against the false-positive rate; \ThesisAbbr{ROC-AUC} summarizes score discrimination. Precision--recall curves are particularly informative when artifacts are uncommon \autocite{saito2015precisionrecall}. Average precision (\ThesisAbbr{AP}) and trapezoidal \ThesisAbbr{PR-AUC} are distinct summaries of these curves.
 
 \subsection{Class Imbalance and Weak Supervision}
 \label{subsec:label-uncertainty-theory}
 
-Class imbalance occurs when reference categories are represented by substantially different numbers of observations. During training, this can encourage models to favour the majority class, while during evaluation, high overall accuracy may conceal poor minority-class recognition. Class-weighted loss functions and weighted sampling can increase the contribution of underrepresented classes during optimization.
+Good-labelled observations outnumber Artifact-labelled observations, so accuracy alone can conceal poor artifact recognition. Class weighting can counter this imbalance during training. Inexact supervision arises because the available quality labels describe complete dynamics rather than independently assessed slices \autocite{zhou2018weak}. A slice inherited from an Artifact-labelled dynamic may not itself show visible corruption; slice-level metrics therefore measure agreement with inherited labels.
 
-Weak supervision concerns the correspondence between available annotations and the intended prediction task \autocite{zhou2018weak}. Inexact supervision arises when annotations are assigned to complete image volumes rather than independently assessed individual slices. An Artifact-labelled diffusion dynamic may therefore contain slices without independently visible image corruption. Classification measurements obtained from inherited slice labels describe agreement with the available reference targets rather than independently verified slice-level artifact detection.
-
-The sample standard deviation (\ThesisAbbr{SD}) describes variability around the mean; the interquartile range (\ThesisAbbr{IQR}), the difference between the 75th and 25th percentiles, describes the spread of the central half of the observations. Because slices and dynamics from one fetus are correlated, paired comparisons use identical observations, and subject-exclusion analysis recomputes metrics after removing one subject at a time to describe dependence on individual subjects without retraining.
+Standard deviation (\ThesisAbbr{SD}) and interquartile range (\ThesisAbbr{IQR}, the spread of the central half of observations) describe variability in the reported metrics. Matched comparisons use the same observations; subject-exclusion analysis assesses dependence on individual subjects without retraining.
 
 \subsection{Evaluation of Multi-Stage Processing}
 \label{subsec:pipeline-evaluation-theory}
 
-Segmentation-guided classification first identifies an anatomical region and subsequently extracts a region of interest (\ThesisAbbr{ROI}) from the original image for classification. The reliability of the classification input therefore depends partly on the accuracy of anatomical localization. An empty predicted mask may prevent classification entirely, while a nonempty but inaccurate mask may provide an unsuitable anatomical crop.
-
-Pipeline coverage describes the proportion of eligible observations for which the required processing output is available:
-\begin{equation}
-\mathrm{Coverage}=\frac{N_{\mathrm{processed}}}{N_{\mathrm{eligible}}}.
-\end{equation}
-Coverage must be interpreted alongside segmentation and classification performance, since successful processing does not independently establish predictive correctness. Comparing crops generated from reference masks with those generated from predicted masks can provide insight into the segmentation dependency of downstream classification.
-
-For slice-wise processing, multiple predictions must subsequently be combined when a quality decision is required for an entire dynamic. Segmentation failures may be considered within this decision procedure, but they do not independently establish physical image corruption.
+Classification depends on the availability and anatomical accuracy of the brain crop. Crop coverage is the number of successfully processed observations divided by the number eligible for processing. Reference-mask and predicted-mask crop experiments assess this dependency. Unavailable crops may contribute to dynamic-level decisions, but do not independently confirm artifacts.
 
 \subsection{Computational Performance and Real-Time Feasibility}
 \label{subsec:computational-performance-theory}
 
-Model inference latency describes the time required for a trained model to produce a prediction from an available input. For $N$ measured inference operations, mean latency is expressed as
-\begin{equation}
-\bar{t}_{\mathrm{inference}}=\frac{1}{N}\sum_{i=1}^{N}t_i.
-\end{equation}
-End-to-end pipeline latency additionally includes operations such as data loading, preprocessing, segmentation, crop extraction, classification, and decision generation. For sequential execution, this can be represented conceptually as
-\begin{equation}
-t_{\mathrm{pipeline}}=t_{\mathrm{load}}+t_{\mathrm{preprocess}}+t_{\mathrm{seg}}+t_{\mathrm{crop}}+t_{\mathrm{cls}}+t_{\mathrm{decision}}.
-\end{equation}
-Throughput describes the number of observations processed per unit of time and should be distinguished from individual prediction latency. Both measurements depend on hardware, input dimensions, batch size, numerical precision, and benchmarking procedures.
+Inference latency measures the time taken by a trained model to produce a prediction. Pipeline latency includes the additional processing stages, such as preprocessing, segmentation, crop extraction and classification. Batch throughput (observations processed per unit time) is distinct from individual-input latency. Timing comparisons require consistent hardware, batch sizes and measurement boundaries.
 
-For acquisition-oriented quality assessment, processing time must additionally be considered relative to data availability. A volumetric approach requires its necessary three-dimensional input before processing can begin, whereas slice-wise processing may generate predictions as individual images become available. However, fast inference does not necessarily establish that a reliable dynamic-level decision can be made earlier. Scanner-integrated operation also depends on image reconstruction, data transfer, prediction aggregation, and communication with the acquisition system. Computational benchmarking therefore provides evidence of processing feasibility rather than independent proof of prospective real-time clinical operation.
+Slice-wise processing can potentially provide earlier quality evidence than complete-volume processing. However, scanner integration also requires reconstruction, data transfer and acquisition-system communication. Offline latency measurements therefore establish computational feasibility, not prospective real-time operation.

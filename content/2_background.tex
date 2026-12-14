@@ -89,58 +89,39 @@ The distinction between two-dimensional and three-dimensional representations de
 \subsection{Principles of Diffusion Imaging}
 \label{subsec:diffusion-fundamentals}
 
-Diffusion magnetic resonance imaging (\ThesisAbbr{dMRI}) provides information about tissue microstructure by measuring signal changes associated with the microscopic displacement of water molecules. Water molecules undergo continuous random thermal motion, commonly referred to as Brownian motion. Within biological tissues, this movement is influenced by cellular membranes, tissue density, and anatomical organization.
+Diffusion magnetic resonance imaging (\ThesisAbbr{dMRI}) provides information about tissue microstructure by making the measured signal sensitive to the movement of water molecules. These molecules move randomly because of thermal energy, a process known as Brownian motion. Water moves relatively freely in unrestricted environments, whereas cellular membranes and other tissue structures hinder its movement. Differences in water mobility therefore reveal information about tissue organization \autocite{lebihan1986ivim,jones2013diffusion}.
 
-Water molecules move relatively freely in unrestricted environments, whereas cellular structures may hinder or restrict their displacement. Differences in molecular mobility therefore provide information about the underlying tissue microstructure \autocite{lebihan1986ivim,jones2013diffusion}.
-
-Diffusion may also exhibit directional dependence. Isotropic diffusion describes molecular displacement with similar properties in different directions, while anisotropic diffusion describes displacement that varies according to direction. Anisotropic diffusion is particularly relevant to organized white matter structures, where water displacement is influenced by the orientation of neuronal fibers \autocite{basser1994tensor,lebihan2001dti}. Diffusion imaging therefore provides complementary microstructural information beyond the anatomical appearance of tissues.
+Diffusion is isotropic when molecular displacement has similar properties in all directions and anisotropic when it depends on direction. The latter is relevant to organized white matter, where neuronal fibres influence the direction of water displacement \autocite{basser1994tensor,lebihan2001dti}.
 
 \subsection{Diffusion MRI Acquisition}
 \label{subsec:diffusion-acquisition}
 
-Sensitivity to molecular diffusion is introduced through magnetic field gradients applied during the \ThesisAbbr{MRI} acquisition sequence. These gradients modify the phase of the magnetic resonance signal according to molecular displacement. When water molecules change position between gradient applications, their accumulated phases may not be completely refocused, resulting in signal attenuation that reflects diffusion properties \autocite{stejskal1965diffusion}.
+Diffusion weighting is introduced by applying magnetic field gradients during acquisition. In a simplified description, the first gradient changes the phase of the signal according to molecular position. A subsequent gradient is intended to reverse this change. If molecules move between the two applications, their phases may not fully realign, reducing the combined signal measured by the scanner \autocite{stejskal1965diffusion}. This signal attenuation provides information about diffusion.
 
-Two important parameters characterize diffusion encoding: the b-value, which describes the strength of diffusion weighting and is commonly expressed in $\mathrm{s/mm^2}$, and the b-vector, which describes the spatial direction along which diffusion sensitivity is applied.
+The main acquisition parameters relevant to this thesis are:
 
-For an idealized pulsed-gradient spin-echo acquisition with rectangular diffusion gradients, the b-value is expressed as
-\begin{equation}
-b=\gamma^2G^2\delta^2\left(\Delta-\frac{\delta}{3}\right),
-\end{equation}
-where $G$ is the gradient amplitude, $\delta$ is the gradient duration, $\Delta$ is the interval between the leading edges of the diffusion-gradient pulses, and $\gamma$ is the angular gyromagnetic ratio.
+\begin{itemize}
+    \item \textbf{b-value:} the strength of diffusion weighting, expressed in $\mathrm{s/mm^2}$. Higher b-values generally produce greater signal attenuation in tissue with greater apparent diffusivity. A measurement at $b=0$ provides a reference without intentional diffusion weighting.
+    \item \textbf{b-vector:} the direction along which diffusion sensitivity is applied.
+    \item \textbf{Echo time (\ThesisAbbr{TE}):} the interval between \ThesisAbbr{RF} excitation and the measured echo. Acquisitions at multiple echo times provide complementary diffusion and relaxation information \autocite{avilesverdera2025heron}.
+\end{itemize}
 
-Increasing the b-value generally increases sensitivity to molecular displacement and reduces the measured signal, particularly in tissues with greater apparent diffusivity. A measurement acquired at $b=0$ has no intentional diffusion weighting and provides a reference for interpreting diffusion-weighted measurements.
-
-Figure~\ref{fig:diffusion_acquisition} compares spin-echo acquisition with diffusion-weighted acquisition, illustrating how molecular displacement between gradient pulses reduces signal coherence and attenuates the measured echo.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.85\textwidth,height=0.58\textheight,keepaspectratio]{images/Figure 3 — Diffusion-weighted MRI acquisition.jpg}
-\caption[Diffusion-weighted spin-echo acquisition]{Spin-echo acquisition with and without diffusion-sensitizing gradients and the effect of molecular displacement on signal coherence. Reproduced from \autocite{hippocampus2024diffusion}, Figure~1.}
-\label{fig:diffusion_acquisition}
-\end{figure}
-
-Another important acquisition parameter is the echo time (\ThesisAbbr{TE}), which describes the interval between \ThesisAbbr{RF} excitation and the corresponding signal echo. Multi-echo diffusion acquisitions obtain measurements at multiple echo times, providing complementary information about diffusion and relaxation properties \autocite{avilesverdera2025heron}.
-
-Consequently, diffusion measurements may exhibit different signal intensities even when the underlying anatomy remains unchanged. This distinction is essential for artifact assessment because reduced intensity may result from the intended diffusion weighting or relaxation characteristics rather than image corruption.
+Normal diffusion weighting and relaxation can reduce signal intensity even when anatomy remains unchanged. Fetal motion can also cause unintended signal loss. Therefore, a dark region in a diffusion image is not necessarily an artifact; its appearance must be interpreted in the context of the acquisition and surrounding anatomy.
 
 \subsection{Diffusion Analysis and Fetal Brain Imaging}
 \label{subsec:diffusion-analysis}
 \label{subsec:diffusion-tractography}
 \label{subsec:diffusion-fetal-brain}
 
-Diffusion \ThesisAbbr{MRI} analysis combines measurements acquired under different encoding conditions to estimate quantitative tissue properties. One commonly used parameter is the apparent diffusion coefficient (\ThesisAbbr{ADC}), which describes the apparent mobility of water molecules within tissue. For comparable echo times and acquisition conditions, a simplified mono-exponential model expresses the signal as
+The apparent diffusion coefficient (\ThesisAbbr{ADC}) describes the apparent mobility of water within tissue. Under comparable echo times and acquisition conditions, a simplified mono-exponential model relates diffusion weighting to signal intensity:
 \begin{equation}
 S(b)=S_0\exp(-b\cdot ADC),
 \end{equation}
-where $S(b)$ represents the diffusion-weighted signal and $S_0$ is the corresponding reference signal. For measurements acquired at $b=0$ and a nonzero b-value, \ThesisAbbr{ADC} can be estimated as
-\begin{equation}
-ADC=-\frac{1}{b}\ln\left(\frac{S(b)}{S_0}\right).
-\end{equation}
-Unintended signal attenuation can therefore bias the estimated diffusion coefficient.
+where $S(b)$ is the diffusion-weighted signal and $S_0$ is the corresponding reference signal. Unintended signal loss can bias the estimated ADC, illustrating why reliable measurements are important.
 
-More advanced approaches include diffusion tensor imaging (\ThesisAbbr{DTI}), which characterizes directional diffusion properties, and intravoxel incoherent motion (\ThesisAbbr{IVIM}) modelling, which attempts to distinguish molecular diffusion from microvascular perfusion contributions \autocite{basser1994tensor,lebihan2001dti,lebihan1986ivim}. Directional diffusion information can additionally support tractography, a computational technique that estimates possible white matter pathways within the brain \autocite{christiaens2019inutero,jones2013diffusion}.
+Diffusion tensor imaging (\ThesisAbbr{DTI}) characterizes directional diffusion, while intravoxel incoherent motion (\ThesisAbbr{IVIM}) modelling attempts to distinguish diffusion from microvascular perfusion \autocite{basser1994tensor,lebihan2001dti,lebihan1986ivim}. Tractography uses directional information to estimate possible white matter pathways \autocite{christiaens2019inutero,jones2013diffusion}.
 
-In fetal imaging, these techniques provide opportunities to investigate developing brain tissue and white matter organization before birth. However, their reliability depends on consistency between acquired measurements, making the identification of corrupted diffusion data an important prerequisite for subsequent analysis.
+These techniques support investigations of fetal brain development. This thesis focuses on identifying potentially corrupted input measurements rather than estimating diffusion parameters or reconstructing white matter pathways.
 
 \section{Image Artifacts in Fetal MRI}
 \label{sec:artifact-theory}

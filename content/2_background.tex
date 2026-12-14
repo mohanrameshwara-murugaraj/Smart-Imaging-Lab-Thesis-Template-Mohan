@@ -44,9 +44,9 @@ where $\mu_{\mathrm{signal}}$ represents the mean signal intensity and $\sigma_{
 \label{subsec:clinical-role-fetal-mri}
 \label{subsec:fetal-mri-acquisition}
 
-\ThesisAbbr{MRI} systems are commonly characterized by their main magnetic field strength, expressed in tesla (T). Conventional clinical systems typically operate at 1.5~T or 3~T, while recent developments have renewed interest in lower-field systems, including clinical 0.55~T scanners \autocite{lowfieldbody2023,avilesverdera2023lowfield}.
+\ThesisAbbr{MRI} systems are commonly characterized by their main magnetic field strength, expressed in tesla (T). Conventional clinical systems typically operate at 1.5\,T or 3\,T, while recent developments have renewed interest in lower-field systems, including clinical 0.55\,T scanners \autocite{lowfieldbody2023,avilesverdera2023lowfield}.
 
-Lower magnetic field strengths can reduce susceptibility-related geometric distortions and provide favorable relaxation characteristics for certain imaging sequences. Modern low-field systems may additionally offer advantages in accessibility, installation requirements, and patient comfort. However, the reduced magnetic resonance signal presents challenges related to \ThesisAbbr{SNR}, spatial resolution, and anatomical visibility.
+Lower magnetic field strengths can reduce susceptibility-related geometric distortions and provide favourable relaxation characteristics for certain imaging sequences. Modern low-field systems may additionally offer advantages in accessibility, installation requirements, and patient comfort. However, the reduced magnetic resonance signal presents challenges related to \ThesisAbbr{SNR}, spatial resolution, and anatomical visibility.
 
 Fetal \ThesisAbbr{MRI} complements prenatal ultrasound when additional anatomical information is required. Although ultrasound remains the primary modality for routine antenatal assessment, \ThesisAbbr{MRI} provides complementary soft-tissue contrast and is less dependent on acoustic access to the examined anatomy \autocite{salomon2022ultrasound,isuog2023fetalmri}. Fetal imaging nevertheless presents particular challenges because fetal anatomy changes throughout pregnancy, while spontaneous movement and maternal respiration can alter the position of anatomical structures during acquisition \autocite{malamateniou2013motion}.
 
@@ -82,7 +82,7 @@ where $N$ represents the number of acquired dynamics.
 
 Medical images are commonly stored in the Neuroimaging Informatics Technology Initiative (\ThesisAbbr{NIfTI}) format, which preserves image intensities together with spatial metadata such as voxel spacing and orientation \autocite{nifti1documentation}. These properties are important when associating \ThesisAbbr{MRI} images with anatomical reference masks.
 
-The distinction between two-dimensional and three-dimensional representations determines the spatial information available to image-analysis models. Volumetric processing incorporates relationships between neighboring slices, whereas slice-wise processing operates on individual image planes.
+The distinction between two-dimensional and three-dimensional representations determines the spatial information available to image-analysis models. Volumetric processing incorporates relationships between neighbouring slices, whereas slice-wise processing operates on individual image planes.
 
 \section{Diffusion Magnetic Resonance Imaging}
 \label{sec:diffusion-mri-theory}
@@ -138,7 +138,7 @@ ADC=-\frac{1}{b}\ln\left(\frac{S(b)}{S_0}\right).
 \end{equation}
 These relationships illustrate the importance of reliable signal measurements, as unintended signal attenuation can introduce errors into the estimated diffusion coefficient.
 
-More advanced approaches include diffusion tensor imaging (\ThesisAbbr{DTI}), which characterizes directional diffusion properties, and intravoxel incoherent motion (\ThesisAbbr{IVIM}) modeling, which attempts to distinguish molecular diffusion from microvascular perfusion contributions \autocite{basser1994tensor,lebihan2001dti,lebihan1986ivim}. Directional diffusion information can additionally support tractography, a computational technique that estimates possible white matter pathways within the brain \autocite{christiaens2019inutero,jones2013diffusion}.
+More advanced approaches include diffusion tensor imaging (\ThesisAbbr{DTI}), which characterizes directional diffusion properties, and intravoxel incoherent motion (\ThesisAbbr{IVIM}) modelling, which attempts to distinguish molecular diffusion from microvascular perfusion contributions \autocite{basser1994tensor,lebihan2001dti,lebihan1986ivim}. Directional diffusion information can additionally support tractography, a computational technique that estimates possible white matter pathways within the brain \autocite{christiaens2019inutero,jones2013diffusion}.
 
 In fetal imaging, these techniques provide opportunities to investigate developing brain tissue and white matter organization before birth. However, their reliability depends on consistency between acquired measurements, making the identification of corrupted diffusion data an important prerequisite for subsequent analysis.
 
@@ -158,7 +158,7 @@ Other acquisition-related degradations include geometric distortion caused by ma
 \subsection{Effects on Image Quality and Diffusion Analysis}
 \label{subsec:artifact-effects}
 
-Artifact consequences depend on severity, extent and location. Local signal dropout may be visible within one slice and prevent brain localization, whereas inter-slice motion may require neighboring slices for recognition. Inter-dynamic motion may require comparison across volumes. Distortion can compromise anatomical localization and the resulting classification crop.
+Artifact consequences depend on severity, extent and location. Local signal dropout may be visible within one slice and prevent brain localization, whereas inter-slice motion may require neighbouring slices for recognition. Inter-dynamic motion may require comparison across volumes. Distortion can compromise anatomical localization and the resulting classification crop.
 
 Artifacts additionally introduce inconsistencies between diffusion measurements. Since quantitative diffusion parameters are estimated from signal variations across multiple acquisitions, unintended attenuation may be incorrectly interpreted as a tissue-related diffusion effect \autocite{jones2013diffusion}. Image quality must therefore be considered in relation to the intended analysis rather than solely through visual appearance.
 
@@ -192,7 +192,7 @@ Figure~\ref{fig:artificial_neural_network} connects the operation of an individu
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{images/Figure 5 — Artificial neural network.jpg}
-\caption{Artificial neuron, sigmoid and ReLU activation functions, and a multilayer neural network. Source: \autocite[Fig.~1]{annradiology2019}.}
+\caption{Artificial neuron, sigmoid and \ThesisAbbr{ReLU} activation functions, and a multilayer neural network. Source: \autocite[Fig.~1]{annradiology2019}.}
 \label{fig:artificial_neural_network}
 \end{figure}
 
@@ -215,7 +215,7 @@ Y(i,j)=\sum_u\sum_vK(u,v)X(i+u,j+v)+b,
 \end{equation}
 where $Y(i,j)$ denotes the output feature value at position $(i,j)$ and $b$ is a learnable bias. Although commonly referred to as convolution in deep learning, this formulation corresponds technically to cross-correlation.
 
-Filters learn responses to boundaries, textures and other patterns. Each resulting feature channel represents a learned spatial response. The behavior of a convolutional layer depends on its kernel size, stride, padding, and number of feature channels. Nonlinear activation functions, such as the rectified linear unit (ReLU), enable the network to learn complex relationships:
+Filters learn responses to boundaries, textures and other patterns. Each resulting feature channel represents a learned spatial response. The behaviour of a convolutional layer depends on its kernel size, stride, padding, and number of feature channels. Nonlinear activation functions, such as the rectified linear unit (\ThesisAbbr{ReLU}), enable the network to learn complex relationships:
 \begin{equation}
 \mathrm{ReLU}(x)=\max(0,x).
 \end{equation}
@@ -230,7 +230,7 @@ Figure~\ref{fig:cnn_architecture} illustrates how convolution and pooling extrac
 \label{fig:cnn_architecture}
 \end{figure}
 
-CNNs may process two-dimensional or three-dimensional image representations. While 2D convolutions operate within individual image planes, 3D convolutions extend the operation across an additional spatial dimension and can therefore incorporate relationships between neighboring slices. Classification networks transform the extracted feature representations into image-level predictions, whereas segmentation networks preserve spatial information to generate pixel-wise or voxel-wise predictions.
+CNNs may process two-dimensional or three-dimensional image representations. While 2D convolutions operate within individual image planes, 3D convolutions extend the operation across an additional spatial dimension and can therefore incorporate relationships between neighbouring slices. Classification networks transform the extracted feature representations into image-level predictions, whereas segmentation networks preserve spatial information to generate pixel-wise or voxel-wise predictions.
 
 \section{Deep Learning Architectures}
 \subsection{U-Net and nnU-Net}
@@ -253,7 +253,7 @@ Figure~\ref{fig:unet_architecture} shows these skip connections at corresponding
 \end{minipage}
 \par
 
-The original U-Net operates on two-dimensional images, while subsequent extensions introduced three-dimensional convolutions for volumetric segmentation \autocite{cicek2016unet}. A 3D U-Net follows the same encoder--decoder principle but processes volumetric feature maps, allowing anatomical relationships across neighboring slices to contribute to the segmentation.
+The original U-Net operates on two-dimensional images, while subsequent extensions introduced three-dimensional convolutions for volumetric segmentation \autocite{cicek2016unet}. A 3D U-Net follows the same encoder--decoder principle but processes volumetric feature maps, allowing anatomical relationships across neighbouring slices to contribute to the segmentation.
 
 Isensee et al. introduced nnU-Net as a self-configuring framework for biomedical image segmentation \autocite{isensee2021nnunet}. Rather than requiring the segmentation pipeline to be configured manually for every dataset, nnU-Net analyzes dataset characteristics and determines suitable preprocessing, network configurations, training, inference, and post-processing procedures.
 
@@ -373,7 +373,7 @@ subject to the approximate computational constraint
 \end{equation}
 where $d$, $w$, and $r$ represent the depth, width, and resolution scaling factors, respectively, and $\phi$ controls the scaling budget.
 
-EfficientNet-B0 represents the baseline architecture from which larger EfficientNet variants are derived. Its mobile inverted bottleneck (MBConv) blocks use optional channel expansion, depthwise convolution, squeeze-and-excitation and channel projection, with shortcuts when dimensions permit.
+EfficientNet-B0 represents the baseline architecture from which larger EfficientNet variants are derived. Its mobile inverted bottleneck (\ThesisAbbr{MBConv}) blocks use optional channel expansion, depthwise convolution, squeeze-and-excitation and channel projection, with shortcuts when dimensions permit.
 
 The final feature maps are summarized using global average pooling and transformed into class logits through a classification layer. EfficientNet-B0 therefore provides a compact architectural basis for image-level classification using individual \ThesisAbbr{MRI} slices.
 
@@ -444,7 +444,7 @@ In Algorithms 3 and 4, $F$ denotes a learned transformation, $S$ a shortcut, $g$
 
 Transfer learning describes the reuse of knowledge obtained during one learning task to support another \autocite{yosinski2014transfer}. In deep learning, this commonly involves initializing a network with parameters learned from a previously trained model rather than initializing all parameters randomly.
 
-Models pretrained on large natural-image datasets may provide useful representations of general image characteristics such as edges, textures, and spatial patterns. These representations can subsequently be adapted to medical images through task-specific training. Networks originally designed for three-channel \ThesisAbbr{RGB} images may require input-layer adaptation for single-channel grayscale \ThesisAbbr{MRI} data, while their original output layers may be replaced according to the required classification or segmentation task. The effectiveness of transfer learning remains dependent on the relationship between the pretraining domain and the target task.
+Models pretrained on large natural-image datasets may provide useful representations of general image characteristics such as edges, textures, and spatial patterns. These representations can subsequently be adapted to medical images through task-specific training. Networks originally designed for three-channel \ThesisAbbr{RGB} images may require input-layer adaptation for single-channel greyscale \ThesisAbbr{MRI} data, while their original output layers may be replaced according to the required classification or segmentation task. The effectiveness of transfer learning remains dependent on the relationship between the pretraining domain and the target task.
 
 \section{Model Training and Selection}
 \label{sec:model-training-theory}
@@ -568,16 +568,16 @@ Balanced accuracy & $\displaystyle\frac{\mathrm{Recall}+\mathrm{Specificity}}{2}
 \end{tabular}
 \end{table}
 
-Classification thresholds determine the balance between missed positive observations and incorrectly flagged negative observations. The receiver operating characteristic (\ThesisAbbr{ROC}) curve evaluates sensitivity against the false-positive rate across thresholds, while the area under the curve (\ThesisAbbr{ROC-AUC}) summarizes the ranking ability of the predicted scores. Precision--recall curves evaluate the relationship between precision and recall, and their area (\ThesisAbbr{PR-AUC}) provides complementary information, particularly when the positive class is underrepresented \autocite{saito2015precisionrecall}. Average precision and trapezoidal PR-AUC are distinct summaries; the methodology specifies which estimator and thresholds are used.
+Classification thresholds determine the balance between missed positive observations and incorrectly flagged negative observations. The receiver operating characteristic (\ThesisAbbr{ROC}) curve evaluates sensitivity against the false-positive rate across thresholds, while the area under the curve (\ThesisAbbr{ROC-AUC}) summarizes the ranking ability of the predicted scores. Precision--recall curves evaluate the relationship between precision and recall, and their area (\ThesisAbbr{PR-AUC}) provides complementary information, particularly when the positive class is underrepresented \autocite{saito2015precisionrecall}. Average precision (\ThesisAbbr{AP}) and trapezoidal \ThesisAbbr{PR-AUC} are distinct summaries; the methodology specifies the estimator used. The area measures integrate performance across thresholds, unlike point metrics such as F1-score.
 
 \subsection{Class Imbalance and Weak Supervision}
 \label{subsec:label-uncertainty-theory}
 
-Class imbalance occurs when reference categories are represented by substantially different numbers of observations. During training, this can encourage models to favor the majority class, while during evaluation, high overall accuracy may conceal poor minority-class recognition. Class-weighted loss functions and weighted sampling can increase the contribution of underrepresented classes during optimization.
+Class imbalance occurs when reference categories are represented by substantially different numbers of observations. During training, this can encourage models to favour the majority class, while during evaluation, high overall accuracy may conceal poor minority-class recognition. Class-weighted loss functions and weighted sampling can increase the contribution of underrepresented classes during optimization.
 
 Weak supervision concerns the correspondence between available annotations and the intended prediction task \autocite{zhou2018weak}. Inexact supervision arises when annotations are assigned to complete image volumes rather than independently assessed individual slices. An Artifact-labelled diffusion dynamic may therefore contain slices without independently visible image corruption. Classification measurements obtained from inherited slice labels describe agreement with the available reference targets rather than independently verified slice-level artifact detection.
 
-The sample standard deviation (SD) describes variability around the mean; the interquartile range (IQR), the difference between the 75th and 25th percentiles, describes the spread of the central half of the observations. Because slices and dynamics from one fetus are correlated, paired comparisons use identical observations, and subject-exclusion analysis recomputes metrics after removing one subject at a time to describe dependence on individual subjects without retraining.
+The sample standard deviation (\ThesisAbbr{SD}) describes variability around the mean; the interquartile range (\ThesisAbbr{IQR}), the difference between the 75th and 25th percentiles, describes the spread of the central half of the observations. Because slices and dynamics from one fetus are correlated, paired comparisons use identical observations, and subject-exclusion analysis recomputes metrics after removing one subject at a time to describe dependence on individual subjects without retraining.
 
 \subsection{Evaluation of Multi-Stage Processing}
 \label{subsec:pipeline-evaluation-theory}

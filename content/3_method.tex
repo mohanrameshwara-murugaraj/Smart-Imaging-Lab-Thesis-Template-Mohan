@@ -23,13 +23,13 @@ The Smart Imaging Lab supplied previously acquired fetal diffusion \ThesisAbbr{M
 \toprule
 \textbf{Parameter} & \textbf{Configuration} \\
 \midrule
-Field strength and scanner & 0.55 T; MAGNETOM Free.Max \\
+Field strength and scanner & 0.55\,T; MAGNETOM Free.Max \\
 Acquisition sequence & Single-shot \ThesisAbbr{DW-SE-EPI} \\
-\ThesisAbbr{TR} / \ThesisAbbr{TE} & 7200 / 129 ms \\
-Field of view & $400\times400$ mm$^2$ \\
-Nominal voxel dimensions & $3\times3\times3$ mm$^3$ \\
-Echo spacing / partial Fourier & 0.97 ms / 6/8 \\
-$b$-values (s/mm$^2$) & 0, 10, 50, 80, 200, 400, 600, 1000 \\
+\ThesisAbbr{TR} / \ThesisAbbr{TE} & 7200\,ms / 129\,ms \\
+Field of view & $400\,\mathrm{mm}\times400\,\mathrm{mm}$ \\
+Nominal voxel dimensions & $3\,\mathrm{mm}\times3\,\mathrm{mm}\times3\,\mathrm{mm}$ \\
+Echo spacing / partial Fourier & 0.97\,ms / 6/8 \\
+$b$-values ($\mathrm{s/mm^2}$) & 0, 10, 50, 80, 200, 400, 600, 1000 \\
 Diffusion directions & Three orthogonal directions per nonzero b-value \\
 Expected slices per dynamic & 36 in documented processing configuration \\
 Image format & \ThesisAbbr{NIfTI} \\
@@ -101,7 +101,7 @@ Total & 836 & 100.0\% \\
 \SignalLossPanel{672}{10}{10}{1305}\\
 \end{tabular}
 \endgroup
-\caption{Representative fetal diffusion \ThesisAbbr{MRI} slices acquired at 0.55~T from Good- and Artifact-labelled dynamics. Corresponding slice positions are displayed using a shared grayscale intensity range. Quality annotations apply to complete dynamics.}
+\caption{Representative fetal diffusion \ThesisAbbr{MRI} slices acquired at 0.55\,T from Good- and Artifact-labelled dynamics. Corresponding slice positions are displayed using a shared greyscale intensity range. Quality annotations apply to complete dynamics.}
 \label{fig:fetal_dmri_signal_loss}
 \end{figure}
 
@@ -131,7 +131,7 @@ I_{\mathrm{norm}}=
 \qquad P_{99}>P_1 .
 \label{eq:method_percentile_norm}
 \end{equation}
-Slices with no finite intensities were represented by zeros; the degenerate-bound fallback was not verified. Images were resized to $160\times160$ with bilinear interpolation and masks with nearest-neighbor interpolation. The classification representation was generated separately using brain-centered crops (Section~\ref{subsec:2d_roi_crop}).
+Slices with no finite intensities were represented by zeros; the degenerate-bound fallback was not verified. Images were resized to $160\times160$ with bilinear interpolation and masks with nearest-neighbour interpolation. The classification representation was generated separately using brain-centred crops (Section~\ref{subsec:2d_roi_crop}).
 
 \subsection{Experimental Data Splits}
 
@@ -291,7 +291,7 @@ The exploratory workflow established the processing sequence but not reliable cl
 \subsection{Overall Pipeline}
 \label{subsec:overall_3d_pipeline}
 
-The volumetric framework integrated nnU-Net v2 segmentation, brain-centered volume extraction and residual-network classification (Figure~\ref{fig:pipeline_3d}). Anatomical localization restricted the classifier input to the fetal-brain region while retaining volumetric intensity information. In contrast to the preliminary feature-based approach, the classifier learned directly from the cropped image and generated one quality prediction per usable dynamic.
+The volumetric framework integrated nnU-Net v2 segmentation, brain-centred volume extraction and residual-network classification (Figure~\ref{fig:pipeline_3d}). Anatomical localization restricted the classifier input to the fetal-brain region while retaining volumetric intensity information. In contrast to the preliminary feature-based approach, the classifier learned directly from the cropped image and generated one quality prediction per usable dynamic.
 
 \ChFourPipelineThree
 
@@ -314,7 +314,7 @@ The volumetric segmentation stage used nnU-Net v2, based on the self-configuring
 \textbf{Parameter} & \textbf{Configuration} \\
 \midrule
 Configuration / fold & \texttt{3d\_fullres} / 0 \\
-Target spacing & $3\times3\times3$ mm \\
+Target spacing & $3\,\mathrm{mm}\times3\,\mathrm{mm}\times3\,\mathrm{mm}$ \\
 Patch dimensions & $40\times160\times160$ \\
 Batch size & 2 \\
 Encoder stages / channels & Six; 32, 64, 128, 256, 320, 320 \\
@@ -405,7 +405,7 @@ The implemented volumetric pipeline required the complete reconstructed dynamic 
 \label{subsec:2d_mobilenet_architecture}
 \label{subsec:2d_segmentation_training}
 
-For computationally efficient slice-wise brain localization, a segmentation network was constructed from an ImageNet-pretrained MobileNetV3-Large encoder \autocite{howard2019mobilenetv3} and a custom U-Net decoder. The classification head was removed and the first convolution adapted to grayscale input by averaging pretrained \ThesisAbbr{RGB} weights. Five encoder feature scales supported multiscale anatomical reconstruction through four skip connections; the custom decoder and single-channel output are specified in Figure~\ref{fig:mobilenetv3_unet_architecture} and Table~\ref{tab:method_mobile_config}. Each decoder block used two $3\times3$ convolutions.
+For computationally efficient slice-wise brain localization, a segmentation network was constructed from an ImageNet-pretrained MobileNetV3-Large encoder \autocite{howard2019mobilenetv3} and a custom U-Net decoder. The classification head was removed and the first convolution adapted to greyscale input by averaging pretrained \ThesisAbbr{RGB} weights. Five encoder feature scales supported multiscale anatomical reconstruction through four skip connections; the custom decoder and single-channel output are specified in Figure~\ref{fig:mobilenetv3_unet_architecture} and Table~\ref{tab:method_mobile_config}. Each decoder block used two $3\times3$ convolutions.
 
 \ChFourMobileNet
 
@@ -420,7 +420,7 @@ For computationally efficient slice-wise brain localization, a segmentation netw
 \toprule
 \textbf{Parameter} & \textbf{Configuration} \\
 \midrule
-Input / initialization & $1\times160\times160$; ImageNet-pretrained grayscale-adapted encoder \\
+Input / initialization & $1\times160\times160$; ImageNet-pretrained greyscale-adapted encoder \\
 Encoder / decoder & Five scales; four decoder stages (256, 128, 64, 32 channels) \\
 Decoder blocks & Bilinear upsampling, concatenation, double convolution, \ThesisAbbr{BN}, Hardswish \\
 Final feature block / output & 24 channels; $1\times1$ convolution; single logit per pixel \\
@@ -463,14 +463,14 @@ Rotation / translation & $-8^\circ$ to $+8^\circ$; $-0.04$ to $+0.04$ in normali
 Scale & 0.95--1.05 \\
 Intensity gain / offset & 0.90--1.10 / $-0.05$ to $+0.05$; probability 0.7 \\
 Gaussian noise & Standard deviation 0--0.025; probability 0.3 \\
-Interpolation & Bilinear for images; nearest neighbor for masks \\
+Interpolation & Bilinear for images; nearest neighbour for masks \\
 \bottomrule
 \end{tabular}
 
 \end{table}
 
 
-The checkpoint maximizing validation Dice was selected for inference and crop generation. In evaluation mode without gradient computation, sigmoid probabilities were thresholded at 0.5. The binary mask was restored to the original slice dimensions using nearest-neighbor interpolation before localization. Empty foreground prevented ordinary cropping.
+The checkpoint maximizing validation Dice was selected for inference and crop generation. In evaluation mode without gradient computation, sigmoid probabilities were thresholded at 0.5. The binary mask was restored to the original slice dimensions using nearest-neighbour interpolation before localization. Empty foreground prevented ordinary cropping.
 
 \subsection{Brain-Region Extraction and Crop Configurations}
 \label{subsec:2d_roi_crop}
@@ -481,7 +481,7 @@ To investigate classification under reference-assisted localization and automate
 \begin{equation}
 m_y=\lceil0.15h\rceil,\qquad m_x=\lceil0.15w\rceil .
 \end{equation}
-The expanded box was converted to a square centered on the region with side length equal to its larger dimension. Coordinates outside the image were zero-padded. Crop-specific normalization and bilinear resizing (\texttt{align\_corners=False}) produced a float32 $224\times224$ single-channel input in $[0,1]$; the exact normalization formula was unavailable. Both conditions used the same geometric transformation. A predicted mask without foreground did not yield an arbitrary substitute crop.
+The expanded box was converted to a square centred on the region with side length equal to its larger dimension. Coordinates outside the image were zero-padded. Crop-specific normalization and bilinear resizing (\texttt{align\_corners=False}) produced a float32 $224\times224$ single-channel input in $[0,1]$; the exact normalization formula was unavailable. Both conditions used the same geometric transformation. A predicted mask without foreground did not yield an arbitrary substitute crop.
 
 \subsection{EfficientNet-B0 Artifact Classification}
 \label{subsec:2d_efficientnet_architecture}
@@ -494,7 +494,7 @@ EfficientNet-B0 \autocite{tan2019efficientnet}, implemented through torchvision,
 \label{subsec:2d_classifier_training}
 \label{subsec:2d_slice_probability}
 
-The early oracle-crop baseline used the training configuration in Table~\ref{tab:method_eff_config}. The class-weight ratio reflects the training-set class imbalance. The later pretrained oracle and predicted-crop variants were trained separately. Their recovered implementation selected checkpoints using maximum validation average precision (AP), calculated with the average-precision estimator, then maximized validation F1 over thresholds from 0.05 to 0.95 in steps of 0.01. The selected thresholds were 0.94 and 0.92, respectively. All 6,032 saved validation and test predictions agreed with the respective score-threshold decisions; this verifies output consistency, not the complete historical execution history.
+The early oracle-crop baseline used the training configuration in Table~\ref{tab:method_eff_config}. The class-weight ratio reflects the training-set class imbalance. The later pretrained oracle and predicted-crop variants were trained separately. Their recovered implementation selected checkpoints using maximum validation average precision (\ThesisAbbr{AP}), then maximized validation F1 over thresholds from 0.05 to 0.95 in steps of 0.01. The selected thresholds were 0.94 and 0.92, respectively. All 6,032 saved validation and test predictions agreed with the respective score-threshold decisions; this verifies output consistency, not the complete historical execution history.
 
 \begin{table}[htbp]
 \centering
@@ -521,7 +521,7 @@ Numerical precision & Automatic mixed precision \\
 \end{table}
 
 
-At inference, crops were checked for expected dimensions, nonfinite values sanitized and intensities clipped to $[0,1]$. The single-channel input was neither replicated into \ThesisAbbr{RGB} nor subjected to three-channel ImageNet normalization. Softmax converted logits to class scores; the class-1 score $p_{d,s}$ was retained with the original subject, dynamic and slice identifiers. The classifier had no direct access to neighboring slices. Its scores represent evidence for inherited quality targets rather than calibrated probabilities of visible slice artifacts.
+At inference, crops were checked for expected dimensions, nonfinite values sanitized and intensities clipped to $[0,1]$. The single-channel input was neither replicated into \ThesisAbbr{RGB} nor subjected to three-channel ImageNet normalization. Softmax converted logits to class scores; the class-1 score $p_{d,s}$ was retained with the original subject, dynamic and slice identifiers. The classifier had no direct access to neighbouring slices. Its scores represent evidence for inherited quality targets rather than calibrated probabilities of visible slice artifacts.
 
 \section{Dynamic-Level and Sequential Assessment}
 \label{sec:dynamic_sequential_assessment}
@@ -586,7 +586,7 @@ Constraint / tie-breakers & Recall, specificity, precision & Specificity at leas
 
 To investigate acquisition-oriented operation beyond isolated model inference, an offline volumetric workflow was implemented to monitor reconstructed \ThesisAbbr{NIfTI} files and trigger segmentation, cropping, classification and logging. Recorded file arrival, processing start and completion, and quality predictions supported workflow assessment; a Streamlit interface enabled interactive demonstration.
 
-The slice-wise application accepted reconstructed 3D or 4D \ThesisAbbr{NIfTI} inputs, selected a dynamic when necessary, and processed an ordered slice range (default third image axis, indices 8--25, without additional in-plane transformation). Model checkpoints were cached, and the application reused the training model builders, dataset normalization and crop-generation functions. For each slice, it recorded crop availability, classifier scores where available and component timings using synchronized GPU measurements. Unlike retrospective aggregation, the sequential demonstration compared the current slice score with an adjustable slice-level threshold $\tau_s$ (initial value 0.92; range 0.50--0.99). With optional stop-on-failure enabled by $\eta=1$, its combined trigger was
+The slice-wise application accepted reconstructed 3D or 4D \ThesisAbbr{NIfTI} inputs, selected a dynamic when necessary, and processed an ordered slice range (default third image axis, indices 8--25, without additional in-plane transformation). Model checkpoints were cached, and the application reused the training model builders, dataset normalization and crop-generation functions. For each slice, it recorded crop availability, classifier scores where available and component timings using synchronized \ThesisAbbr{GPU} measurements. Unlike retrospective aggregation, the sequential demonstration compared the current slice score with an adjustable slice-level threshold $\tau_s$ (initial value 0.92; range 0.50--0.99). With optional stop-on-failure enabled by $\eta=1$, its combined trigger was
 \begin{equation}
 T_{d,s}=\mathbf 1\!\left[
 T_{d,s}^{\mathrm{artifact}}=1
@@ -609,7 +609,7 @@ A third Streamlit prototype executed both pipelines on the same reconstructed dy
 \subsection{Experimental Configurations}
 \label{subsec:experimental-configurations}
 
-The experimental design addressed the research questions through volumetric and slice-wise assessment (RQ1--RQ3), aggregation and failure-aware decisions (RQ4), and computational benchmarks and offline simulations (RQ5). Table~\ref{tab:method_experiments} summarizes the evaluation objectives. The identifiers E1--E12 are editorial labels for the experimental configurations described here, not historical run identifiers.
+The experimental design addressed the research questions through volumetric and slice-wise assessment (RQ1--RQ3), aggregation and failure-aware decisions (RQ4), and computational benchmarks and offline simulations (RQ5). Table~\ref{tab:method_experiments} summarizes the evaluation objectives. The identifiers E1--E12 denote experimental configurations rather than individual training runs.
 
 \begin{table}[htbp]
 \centering
@@ -646,7 +646,7 @@ The independence of the archived volumetric classifier predictions from its trai
 \label{subsec:segmentation-evaluation}
 \label{subsec:artifact-classification-evaluation}
 
-Segmentation was evaluated against the reference binary masks using Dice, \ThesisAbbr{IoU}, sensitivity and specificity (Section~\ref{subsec:segmentation-metrics-theory}). The documented evaluator calculated per-slice measurements before averaging, with a stabilizer of $10^{-7}$ where needed. The convention for jointly empty masks was not recoverable; reported overlap averages therefore retain the original evaluation convention. The brain-present and background-only test populations (Table~\ref{tab:method_2d_segmentation_inventory}) were distinguished when interpreting overlap and localization. Subgroup comparisons by inherited quality label describe associations with segmentation behavior, not independently confirmed artifact presence in each slice. A complete independently verified held-out nnU-Net segmentation evaluation was not recovered.
+Segmentation was evaluated against the reference binary masks using Dice, \ThesisAbbr{IoU}, sensitivity and specificity (Section~\ref{subsec:segmentation-metrics-theory}). The documented evaluator calculated per-slice measurements before averaging, as documented in the evaluation implementation. The overlap evaluator added $10^{-7}$ to both the numerator and denominator of Dice and \ThesisAbbr{IoU}, assigning a score of one when both masks were empty. As this convention can affect aggregate overlap measures, brain-present results are also reported separately. The brain-present and background-only test populations (Table~\ref{tab:method_2d_segmentation_inventory}) were distinguished when interpreting overlap and localization. Subgroup comparisons by inherited quality label describe associations with segmentation behaviour, not independently confirmed artifact presence in each slice. A complete independently verified held-out nnU-Net segmentation evaluation was not recovered.
 
 Classification treated Artifact as positive and Good as negative, using the confusion matrix and metrics defined in Section~\ref{subsec:classification-metrics-theory}. Accuracy, precision, recall, specificity and F1-score were calculated at selected thresholds; \ThesisAbbr{ROC-AUC} and precision--recall summaries were considered when continuous scores were available. Average precision and trapezoidal \ThesisAbbr{PR-AUC} are distinct estimators. Classifier-only metrics used observations with available predictions, preserving the relevant unit, reference class, threshold and denominator.
 
@@ -661,7 +661,7 @@ The matched slice-level comparison retained eligible observations for which usab
 
 Retrospective dynamic evaluation grouped scores and crop-failure records by subject and dynamic, producing one reference label and decision per configuration. Validation and test inventories for operating-point assessment are distinguished in Table~\ref{tab:method_dynamic_populations}. The timing of final operating-rule selection relative to test inspection remains uncertain. The matched comparison evaluated recorded 3D and 2D decisions on the common dynamic population from four subjects (Table~\ref{tab:method_dynamic_populations}). This compares a volumetric classifier with a combined slice-wise decision policy, not architecture or dimensionality alone. Subject-level clustering limits inference from these matched predictions; formal paired significance testing and subject-clustered uncertainty intervals were not established.
 
-Additional descriptive analyses summarized Dice using the mean, sample SD, median and IQR. The matched successful crops were grouped by predicted-mask Dice to compare class-specific metrics; this does not isolate a causal crop effect. Subject-exclusion analysis recomputed existing metrics after omitting each test subject without changing thresholds or retraining. Metrics without observations of the relevant class were undefined; the resulting ranges are not confidence intervals.
+Additional descriptive analyses summarized Dice using the mean, sample \ThesisAbbr{SD}, median and \ThesisAbbr{IQR}. The matched successful crops were grouped by predicted-mask Dice to compare class-specific metrics; this does not isolate a causal crop effect. Subject-exclusion analysis recomputed existing metrics after omitting each test subject without changing thresholds or retraining. Metrics without observations of the relevant class were undefined; the resulting ranges are not confidence intervals.
 
 \begin{table}[htbp]
 \centering
@@ -716,6 +716,6 @@ Means, medians, upper percentiles and maxima were recorded where available. Disk
 \subsection{Software and Hardware Environment}
 \label{subsec:software-hardware-environment}
 
-The workflows used Python, NiBabel, NumPy and pandas for image and annotation handling; PyTorch and torchvision for deep learning; nnU-Net v2 for volumetric segmentation; and scikit-learn for conventional classification and evaluation. Matplotlib and ITK-SNAP supported visualization and image inspection; Streamlit supported offline demonstrations. CUDA and automatic mixed precision were used where compatible. The recovered 2D segmentation latency benchmark used an NVIDIA RTX PRO 6000 Blackwell Server Edition \ThesisAbbr{GPU} partition configured as MIG 1g.24gb. Exact run-specific software versions and unrecovered historical hardware and checkpoint details are not inferred from current library releases.
+The workflows used Python, NiBabel, NumPy and pandas for image and annotation handling; PyTorch and torchvision for deep learning; nnU-Net v2 for volumetric segmentation; and scikit-learn for conventional classification and evaluation. Matplotlib and ITK-SNAP supported visualization and image inspection; Streamlit supported offline demonstrations. CUDA and automatic mixed precision were used where compatible. The 2D segmentation latency benchmark used an NVIDIA RTX PRO 6000 Blackwell Server Edition \ThesisAbbr{GPU} partition configured as a Multi-Instance GPU (\ThesisAbbr{MIG}) partition, profile \texttt{1g.24gb}. Exact software versions and hardware or checkpoint details were unavailable for some earlier runs.
 
 The evaluation therefore distinguishes anatomical localization from quality classification, weak slice targets from dynamic annotations, classifier-only results from crop failures, and offline computation from prospective scanner operation. Chapter 5 presents the experimental outcomes.

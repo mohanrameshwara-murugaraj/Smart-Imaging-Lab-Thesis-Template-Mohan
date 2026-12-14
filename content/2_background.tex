@@ -166,28 +166,22 @@ Retrospective assessment supports exclusion or correction of unsuitable measurem
 
 \section{Machine Learning and Deep Learning}
 \label{sec:machine-learning-theory}
-\subsection{Machine Learning and Random Forest}
+\subsection{Supervised Learning and Random Forest}
 \label{subsec:machine-learning-fundamentals}
 \label{subsec:random-forest-theory}
 
-Machine learning is a branch of artificial intelligence that enables computational models to learn patterns from data and make predictions without relying exclusively on predefined decision rules \autocite{james2021statistical}. In supervised learning, models learn from observations paired with reference annotations. Two important supervised learning tasks in medical image analysis are classification, which assigns a category to an image, and segmentation, which identifies anatomical regions by assigning categories to individual pixels or voxels.
+Machine learning enables models to learn patterns from data rather than relying exclusively on predefined rules \autocite{james2021statistical}. Supervised learning uses observations paired with reference annotations. Classification assigns a category to an image, whereas segmentation assigns categories to individual pixels or voxels to identify anatomical regions.
 
-Traditional feature-based machine learning approaches rely on predefined numerical characteristics extracted from input data, such as image intensity, texture, and anatomical shape. Decision trees classify observations through successive feature-based decisions. Random Forest extends this principle by combining multiple decision trees trained using randomized data samples and feature subsets, reducing dependence on individual trees \autocite{breiman2001random}.
-
-Although feature-based methods provide a practical approach to image classification, their performance depends on whether the selected features adequately represent the characteristics relevant to the task. Deep learning addresses this limitation by enabling models to learn hierarchical feature representations directly from image data.
+Feature-based classification uses predefined image descriptors, such as intensity or texture. Random Forest combines decision trees trained with randomized samples and feature subsets \autocite{breiman2001random}. Its performance depends on the selected descriptors. The preliminary experiment used this approach before investigating deep learning, which learns image features directly from data.
 
 \subsection{Neural Networks and Deep Learning}
 \label{subsec:neural-network-fundamentals}
 
-Artificial neural networks consist of interconnected computational units, commonly referred to as artificial neurons. Each neuron combines numerical inputs through learnable weights and a bias, followed by a nonlinear activation function:
+An artificial neuron combines inputs using learnable weights and a bias, followed by a nonlinear activation:
 \begin{equation}
 a=\phi\left(\sum_{i=1}^{n}w_ix_i+b\right),
 \end{equation}
-where $x_i$ represents an input value, $w_i$ denotes its associated weight, $b$ is a bias term, and $\phi$ is the activation function.
-
-A neural network typically consists of an input layer, one or more hidden layers, and an output layer. The input layer receives numerical observations, hidden layers transform their representation, and the output layer produces the required prediction. Deep learning extends this principle through networks containing multiple successive processing layers, where earlier layers may identify simple patterns and deeper layers combine these patterns into more complex representations \autocite{lecun2015deeplearning,goodfellow2016deep}.
-
-Figure~\ref{fig:artificial_neural_network} connects the operation of an individual weighted neuron with nonlinear activation functions and the arrangement of neurons into successive network layers.
+where $x_i$ is an input, $w_i$ its weight, $b$ the bias and $\phi$ the activation function. Deep neural networks arrange neurons in successive layers to learn increasingly complex representations \autocite{lecun2015deeplearning,goodfellow2016deep} (Figure~\ref{fig:artificial_neural_network}).
 
 \begin{figure}[htbp]
 \centering
@@ -196,32 +190,17 @@ Figure~\ref{fig:artificial_neural_network} connects the operation of an individu
 \label{fig:artificial_neural_network}
 \end{figure}
 
-Neural networks produce numerical outputs known as logits, which can be transformed into probabilities using output activation functions. For binary segmentation, the sigmoid function transforms an individual logit $z$ into a foreground probability:
-\begin{equation}
-\sigma(z)=\frac{1}{1+\exp(-z)}.
-\end{equation}
-For classification involving multiple output classes, softmax transforms the class logits into normalized probabilities:
-\begin{equation}
-p_c=\frac{\exp(z_c)}{\sum_{j=1}^{C}\exp(z_j)},
-\end{equation}
-where $z_c$ is the logit associated with class $c$ and $C$ denotes the number of classes. These probabilities provide the basis for subsequent segmentation and classification decisions.
+The numerical outputs before the final activation are called logits. Sigmoid converts a single logit $z$ into a foreground score for binary segmentation, while softmax converts $C$ class logits into normalized class scores for classification:
+\begin{align}
+\sigma(z)&=\frac{1}{1+\exp(-z)},\\
+p_c&=\frac{\exp(z_c)}{\sum_{j=1}^{C}\exp(z_j)}.
+\end{align}
+Here $z_c$ is the logit for class $c$. These scores need not be calibrated probabilities.
 
 \subsection{Convolutional Neural Networks}
 \label{subsec:cnn-theory}
 
-Convolutional neural networks (CNNs) are deep learning architectures designed to process spatially organized data, including medical images \autocite{lecun2015deeplearning,litjens2017survey}. Their principal operation is convolution, in which a learnable filter, commonly called a kernel, is applied across spatial locations of an input image. For a simplified single-channel two-dimensional input $X$ and kernel $K$, the resulting feature map is expressed as
-\begin{equation}
-Y(i,j)=\sum_u\sum_vK(u,v)X(i+u,j+v)+b,
-\end{equation}
-where $Y(i,j)$ denotes the output feature value at position $(i,j)$ and $b$ is a learnable bias. Although commonly referred to as convolution in deep learning, this formulation corresponds technically to cross-correlation.
-
-Filters learn responses to boundaries, textures and other patterns. Each resulting feature channel represents a learned spatial response. The behaviour of a convolutional layer depends on its kernel size, stride, padding, and number of feature channels. Nonlinear activation functions, such as the rectified linear unit (\ThesisAbbr{ReLU}), enable the network to learn complex relationships:
-\begin{equation}
-\mathrm{ReLU}(x)=\max(0,x).
-\end{equation}
-Pooling or strided convolution reduces spatial resolution while allowing subsequent layers to represent information from larger image regions. Normalization operations, including batch normalization, can support training stability \autocite{ioffe2015batchnorm}.
-
-Figure~\ref{fig:cnn_architecture} illustrates how convolution and pooling extract features before classification, while backpropagation uses prediction errors to update the learnable parameters during training.
+Convolutional neural networks (CNNs) apply learnable filters across images to extract spatial features such as boundaries and textures \autocite{lecun2015deeplearning,litjens2017survey}. Activation functions such as \ThesisAbbr{ReLU} introduce nonlinearity by retaining positive values and setting negative values to zero. Pooling or strided convolution reduces spatial resolution, while batch normalization can improve training stability \autocite{ioffe2015batchnorm}. Figure~\ref{fig:cnn_architecture} illustrates feature extraction and learning through backpropagation.
 
 \begin{figure}[htbp]
 \centering
@@ -230,15 +209,13 @@ Figure~\ref{fig:cnn_architecture} illustrates how convolution and pooling extrac
 \label{fig:cnn_architecture}
 \end{figure}
 
-CNNs may process two-dimensional or three-dimensional image representations. While 2D convolutions operate within individual image planes, 3D convolutions extend the operation across an additional spatial dimension and can therefore incorporate relationships between neighbouring slices. Classification networks transform the extracted feature representations into image-level predictions, whereas segmentation networks preserve spatial information to generate pixel-wise or voxel-wise predictions.
+Two-dimensional convolutions operate within individual image planes; three-dimensional convolutions additionally capture relationships between neighbouring slices. This distinction is central to the volumetric and slice-wise approaches investigated in this thesis.
 
 \section{Deep Learning Architectures}
-\subsection{U-Net and nnU-Net}
+\subsection{Segmentation Architectures: U-Net, nnU-Net and MobileNetV3}
 \label{subsec:unet-theory}
 
-U-Net is an encoder--decoder architecture introduced for biomedical image segmentation \autocite{ronneberger2015unet}. Its output preserves the spatial location of anatomical structures.
-
-The encoder progressively extracts hierarchical image features while reducing spatial resolution. At the deepest stage, the bottleneck contains a spatially compressed representation of the input. The decoder then restores spatial resolution to produce a segmentation prediction. Skip connections transfer features from corresponding encoder stages to decoder stages, preserving anatomical details that may otherwise be lost during downsampling.
+U-Net is an encoder--decoder architecture for biomedical image segmentation \autocite{ronneberger2015unet}. Its encoder extracts features while reducing spatial resolution; the decoder restores resolution to produce a mask. Skip connections transfer fine anatomical details from corresponding encoder stages to decoder stages.
 
 \FloatBarrier
 \noindent\begin{minipage}{\linewidth}
@@ -253,33 +230,18 @@ Figure~\ref{fig:unet_architecture} shows these skip connections at corresponding
 \end{minipage}
 \par
 
-The original U-Net operates on two-dimensional images, while subsequent extensions introduced three-dimensional convolutions for volumetric segmentation \autocite{cicek2016unet}. A 3D U-Net follows the same encoder--decoder principle but processes volumetric feature maps, allowing anatomical relationships across neighbouring slices to contribute to the segmentation.
+Three-dimensional U-Net extends this principle to volumetric inputs \autocite{cicek2016unet}. The nnU-Net framework configures preprocessing, architecture and training according to dataset characteristics and computational resources \autocite{isensee2021nnunet}. Volumetric inference can combine predictions from individual patches. This framework provides the basis for the volumetric brain-localization pipeline.
 
-Isensee et al. introduced nnU-Net as a self-configuring framework for biomedical image segmentation \autocite{isensee2021nnunet}. Rather than requiring the segmentation pipeline to be configured manually for every dataset, nnU-Net analyzes dataset characteristics and determines suitable preprocessing, network configurations, training, inference, and post-processing procedures.
-
-Dataset characteristics such as image dimensions, voxel spacing, intensity properties, and available computational resources influence the selected configuration. Volumetric inference can be performed on image patches, with their predictions combined to reconstruct the complete segmentation.
-
-For binary fetal-brain segmentation, a network produces a foreground probability for each spatial element. Thresholding converts the resulting probability map into a binary segmentation mask:
+For binary segmentation, foreground scores $p_i$ can be converted into a mask using threshold $\tau$:
 \begin{equation}
-M_i=\begin{cases}1,&p_i\geq\tau,\\0,&p_i<\tau,\end{cases}
+M_i=\begin{cases}1,&p_i\geq\tau,\\0,&p_i<\tau.\end{cases}
 \end{equation}
-where $p_i$ denotes the foreground probability and $\tau$ is the selected decision threshold. The mask separates predicted brain from background; binary two-logit softmax models may instead use class argmax.
+Two-logit softmax models can instead select the class with the highest score.
 
-\subsection{MobileNetV3}
+\paragraph{MobileNetV3-U-Net}
 \label{subsec:lightweight-theory}
 
-MobileNetV3 is a lightweight convolutional architecture developed to improve the balance between predictive performance and computational efficiency \autocite{howard2019mobilenetv3}. An important component of this architecture is depthwise separable convolution, which divides conventional convolution into two operations: depthwise convolution performs spatial filtering independently within each input channel, while pointwise convolution combines the resulting channel information using $1\times1$ kernels.
-
-For a kernel of spatial size $k\times k$, with $C_{\mathrm{in}}$ input channels and $C_{\mathrm{out}}$ output channels, the corresponding numbers of convolutional weights are
-\begin{align}
-P_{\mathrm{standard}}&=k^2C_{\mathrm{in}}C_{\mathrm{out}},\\
-P_{\mathrm{separable}}&=k^2C_{\mathrm{in}}+C_{\mathrm{in}}C_{\mathrm{out}},
-\end{align}
-ignoring bias parameters and assuming a depthwise channel multiplier of one. Separating spatial and channel-wise processing can substantially reduce parameter counts and arithmetic operations.
-
-MobileNetV3 additionally incorporates inverted residual blocks, which expand an input representation, perform efficient spatial processing, and project the representation into a lower-dimensional space. Selected blocks use squeeze-and-excitation: pooled channel responses determine weights that rescale each feature channel. Computationally efficient activation functions, including hard-swish, are also employed.
-
-Figure~\ref{fig:mobilenetv3_block} illustrates the lightweight building-block principle used for feature extraction, combining efficient spatial convolution with channel-wise transformations.
+MobileNetV3 reduces computational requirements through depthwise separable convolution, which filters each feature channel independently before combining channels using $1\times1$ kernels \autocite{howard2019mobilenetv3}. Its inverted residual blocks expand, filter and project features, with channel attention (squeeze-and-excitation) in selected blocks. Figure~\ref{fig:mobilenetv3_block} illustrates these operations.
 
 \begin{figure}[htbp]
 \centering
@@ -288,28 +250,16 @@ Figure~\ref{fig:mobilenetv3_block} illustrates the lightweight building-block pr
 \label{fig:mobilenetv3_block}
 \end{figure}
 
-Although MobileNetV3 was originally developed as an efficient feature-extraction architecture, its encoder can be combined with a U-Net decoder to generate spatially resolved anatomical predictions. The resulting MobileNetV3-U-Net combines lightweight feature extraction with multiscale spatial reconstruction, providing a suitable architectural basis for two-dimensional medical image segmentation.
+Combining a MobileNetV3 encoder with a U-Net decoder enables lightweight slice-wise brain segmentation. The conceptual inference algorithms for both segmentation approaches are provided in Figure~\ref{fig:segmentation_algorithm_comparison} in the appendix.
 
-\subsection{Algorithmic Comparison of Segmentation Architectures}
-
-The supplementary pseudocode in Figure~\ref{fig:segmentation_algorithm_comparison} summarizes the inference operations of the two segmentation architectures as conceptual pseudocode.
-
-Both algorithms assume trained weights; architectural differences alone do not establish superiority in accuracy or latency.
-
-\subsection{Residual Neural Networks}
+\subsection{Classification Architectures: ResNet and EfficientNet}
 \label{subsec:resnet-theory}
 
-Increasing the depth of a neural network can improve its representational capacity but may also introduce optimization difficulties. Residual networks (ResNets) address this problem through shortcut connections that allow information to bypass selected transformation layers \autocite{he2016resnet}. Rather than learning a complete transformation directly, a residual block learns a residual function $\mathcal{F}(x)$ that is combined with its input:
+Residual networks (ResNets) use shortcut connections to support the training of deeper networks \autocite{he2016resnet}. A residual block adds a learned transformation $\mathcal{F}(x)$ to its input $x$:
 \begin{equation}
-y=\mathcal{F}(x)+x,
+y=\mathcal{F}(x)+x.
 \end{equation}
-where $x$ is the input representation. When input and output dimensions differ, a projection may be applied to the shortcut:
-\begin{equation}
-y=\mathcal{F}(x)+W_sx,
-\end{equation}
-where $W_s$ represents the projection required to make the representations compatible. Residual connections provide a direct pathway for information and gradients, supporting the optimization of deeper architectures.
-
-Figure~\ref{fig:resnet_residual_block} illustrates the identity shortcut, through which the original input is added to the learned transformation before the output activation.
+A projection can align incompatible dimensions. The shortcut provides a direct path for information and gradients (Figure~\ref{fig:resnet_residual_block}). Three-dimensional residual convolutions allow the volumetric classifier to learn features across neighbouring slices.
 
 \begin{figure}[htbp]
 \centering
@@ -318,33 +268,12 @@ Figure~\ref{fig:resnet_residual_block} illustrates the identity shortcut, throug
 \label{fig:resnet_residual_block}
 \end{figure}
 
-For image classification, residual blocks progressively transform the input into hierarchical feature representations. Global average pooling summarizes the spatial information contained in the final feature maps, after which a classification head produces the output logits.
+\paragraph{EfficientNet-B0}
 
-Extending residual convolutions to three dimensions allows a classifier to incorporate spatial relationships within complete image volumes. This provides the architectural basis for volumetric artifact classification in fetal diffusion \ThesisAbbr{MRI}.
+EfficientNet balances network depth, width and image resolution through compound scaling \autocite{tan2019efficientnet}. EfficientNet-B0 is the baseline variant. Its mobile inverted bottleneck (\ThesisAbbr{MBConv}) blocks combine efficient convolution, channel attention and residual connections where dimensions permit. Both classifiers summarize final feature maps using global average pooling before producing class logits. EfficientNet-B0 provides the compact classifier for individual brain crops in the slice-wise pipeline.
 
-\subsection{EfficientNet}
+The conceptual classifier inference algorithms are provided in Figure~\ref{fig:classification_algorithm_comparison} in the appendix. Slice-wise scores require aggregation for dynamic-level assessment. Table~\ref{tab:architecture_characteristics} summarizes the architectures; actual configurations and measured performance are reported in Chapters 4 and 5.
 
-EfficientNet is a family of convolutional neural networks developed to improve the balance between classification performance and computational requirements \autocite{tan2019efficientnet}. The architecture considers three principal dimensions of neural network scaling: depth, width, and input resolution. Depth determines the number of processing layers, width determines the number of feature channels, and resolution determines the spatial dimensions of the input images.
-
-Rather than increasing these dimensions independently, EfficientNet introduces compound scaling, which coordinates their adjustment according to
-\begin{equation}
-d=\alpha^\phi,\qquad w=\beta^\phi,\qquad r=\gamma^\phi,
-\end{equation}
-subject to the approximate computational constraint
-\begin{equation}
-\alpha\beta^2\gamma^2\approx2,
-\end{equation}
-where $d$, $w$, and $r$ represent the depth, width, and resolution scaling factors, respectively, and $\phi$ controls the scaling budget.
-
-EfficientNet-B0 represents the baseline architecture from which larger EfficientNet variants are derived. Its mobile inverted bottleneck (\ThesisAbbr{MBConv}) blocks use optional channel expansion, depthwise convolution, squeeze-and-excitation and channel projection, with shortcuts when dimensions permit.
-
-The final feature maps are summarized using global average pooling and transformed into class logits through a classification layer. EfficientNet-B0 therefore provides a compact architectural basis for image-level classification using individual \ThesisAbbr{MRI} slices.
-
-\subsection{Algorithmic Comparison of Classification Architectures}
-
-The supplementary pseudocode in Figure~\ref{fig:classification_algorithm_comparison} summarizes the forward inference operations of both classifiers. Slice-wise outputs require aggregation to obtain a dynamic-level decision.
-
-The architectural characteristics of the two segmentation and classification approaches are summarized in Table~\ref{tab:architecture_characteristics}.
 \begin{table}[htbp]
 \centering
 \small
@@ -364,14 +293,10 @@ EfficientNet-B0 & Classification & 2D crop & Mobile inverted bottleneck blocks &
 \end{tabular*}
 \end{table}
 
-In Algorithms 3 and 4, $F$ denotes a learned transformation, $S$ a shortcut, $g$ pooled features and $p$ class probabilities. BN and FC denote batch normalization and fully connected layers; SiLU is the sigmoid linear unit. Both assume trained weights. Measured performance is reported in subsequent chapters.
-
 \subsection{Transfer Learning}
 \label{subsec:transfer-learning-theory}
 
-Transfer learning describes the reuse of knowledge obtained during one learning task to support another \autocite{yosinski2014transfer}. In deep learning, this commonly involves initializing a network with parameters learned from a previously trained model rather than initializing all parameters randomly.
-
-Models pretrained on large natural-image datasets may provide useful representations of general image characteristics such as edges, textures, and spatial patterns. These representations can subsequently be adapted to medical images through task-specific training. Networks originally designed for three-channel \ThesisAbbr{RGB} images may require input-layer adaptation for single-channel greyscale \ThesisAbbr{MRI} data, while their original output layers may be replaced according to the required classification or segmentation task. The effectiveness of transfer learning remains dependent on the relationship between the pretraining domain and the target task.
+Transfer learning initializes a model using parameters learned on another task \autocite{yosinski2014transfer}. Natural-image pretraining can provide useful features such as edges and textures. For greyscale \ThesisAbbr{MRI}, networks designed for three-channel \ThesisAbbr{RGB} images may require input-layer adaptation and task-specific output layers. Its effectiveness depends on the relationship between the source and target domains.
 
 \section{Model Training and Selection}
 \label{sec:model-training-theory}

@@ -8,13 +8,44 @@ While conventional anatomical \ThesisAbbr{MRI} primarily describes tissue struct
 
 A major challenge in fetal \ThesisAbbr{dMRI} is unpredictable fetal movement during acquisition. Unlike cooperative adult patients, fetuses cannot be instructed to remain still. Motion during diffusion encoding can cause signal loss and spatial inconsistencies, reducing usable measurements and potentially biasing estimates of tissue microstructure \autocite{malamateniou2013motion,snoussi2025haitch}. A diffusion dynamic, as used in this thesis, refers to a three-dimensional image volume associated with an individual diffusion measurement and composed of multiple two-dimensional slices.
 
-Image-quality assessment performed retrospectively can identify corrupted measurements for exclusion or correction. However, severely degraded measurements may contain information that cannot be recovered through post-processing. Detecting artifacts during acquisition could enable selective reacquisition of affected measurements before the examination is completed. Figure~\ref{fig:mri_quality_comparison} illustrates representative differences in image appearance between slices originating from Good- and Artifact-labelled dynamics.
+Image-quality assessment performed retrospectively can identify corrupted measurements for exclusion or correction. However, severely degraded measurements may contain information that cannot be recovered through post-processing. Detecting artifacts during acquisition could enable selective reacquisition of affected measurements before the examination is completed. Figure~\ref{fig:mri_quality_comparison} illustrates representative differences in image appearance between slices originating from Good- and Artifact-labelled dynamics, including corresponding slice positions.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\textwidth]{images/mri_quality_comparison}
-\caption{Representative fetal diffusion \ThesisAbbr{MRI} images. The annotations describe the source dynamics rather than independently verified slice-level artifact status.}
+\includegraphics[width=\linewidth,height=0.22\textheight,keepaspectratio]{images/mri_quality_comparison}
+\par\smallskip{\small (a) Representative image appearance}\par\medskip
+\begingroup
+\small
+\setlength{\tabcolsep}{2pt}
+% Crop the existing composite without resampling or changing pixel intensities.
+% Crop coordinates are proportional to the original image dimensions.
+\setbox0=\hbox{\includegraphics{images/fetal_dmri_signal_loss.png}}
+\dimen0=\wd0
+\dimen2=\ht0
+\newcommand{\SignalLossPanel}[4]{%
+  \edef\SignalLossOptions{trim={%
+    \the\dimexpr\dimen0/1280*#1\relax\space
+    \the\dimexpr\dimen2/1913*#2\relax\space
+    \the\dimexpr\dimen0/1280*#3\relax\space
+    \the\dimexpr\dimen2/1913*#4\relax},clip,width=0.215\linewidth}%
+  \expandafter\includegraphics\expandafter[\SignalLossOptions]{images/fetal_dmri_signal_loss.png}%
+}
+\begin{tabular}{@{}c c c c@{}}
+& \textbf{Pair 1} & \textbf{Pair 2} & \textbf{Pair 3}\\[2pt]
+\shortstack[l]{Good-labelled\\dynamic} &
+\SignalLossPanel{10}{1252}{672}{64} &
+\SignalLossPanel{10}{631}{672}{684} &
+\SignalLossPanel{10}{10}{672}{1305}\\[3pt]
+\shortstack[l]{Artifact-labelled\\dynamic} &
+\SignalLossPanel{672}{1252}{10}{64} &
+\SignalLossPanel{672}{631}{10}{684} &
+\SignalLossPanel{672}{10}{10}{1305}\\
+\end{tabular}
+\endgroup
+\par\smallskip{\small (b) Corresponding slice positions at 0.55\,T}
+\caption[Representative fetal diffusion MRI quality examples]{Representative fetal diffusion \ThesisAbbr{MRI} images from Good- and Artifact-labelled dynamics. Panel (a) illustrates image appearance; panel (b) compares corresponding slice positions using a shared greyscale intensity range. Quality annotations apply to complete source dynamics, not independently verified slice-level artifact status.}
 \label{fig:mri_quality_comparison}
+\label{fig:fetal_dmri_signal_loss}
 \end{figure}
 
 Existing approaches include FetMRQC and the acquisition-integrated \ThesisAbbr{HERON} framework \autocite{sanchez2024fetmrqc,avilesverdera2025heron,avilesverdera2026slicereacquisition}. These motivate investigating whether learned image features can provide earlier quality evidence from individual slices. Chapter~\ref{sec:state-of-art} establishes the research gap.

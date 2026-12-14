@@ -48,7 +48,7 @@ The \ThesisAbbr{NIfTI} images were arranged in subject-specific directories. A d
 
 \subsection{Artifact Quality Annotations}
 
-The Smart Imaging Lab supplied the quality labels. The associated \ThesisAbbr{HERON} study describes expert visual assessment of corrupted volumes \autocite{avilesverdera2025heron}; the specific raters and grading criteria for the supplied annotations were not documented. The \texttt{labels.csv} file contained 38 distinct case--sequence records with 22 annotated dynamic positions per record (836 entries); no duplicate case--sequence pairs or missing annotation values were identified. These identifiers do not independently establish the number of participants. The labels were Good (0), Artifact (1) and Uncertain ($-1$), as summarized in Table~\ref{tab:original_dynamic_annotation_counts}. Excluding uncertain labels left 770 known-label entries for potential binary classification. Figure~\ref{fig:fetal_dmri_signal_loss} illustrates corresponding slices from differently labelled dynamics; the labels apply to the entire volume, not independently annotated slices.
+The Smart Imaging Lab supplied the quality labels. The associated \ThesisAbbr{HERON} study describes expert visual assessment of corrupted volumes \autocite{avilesverdera2025heron}; the specific raters and grading criteria for the supplied annotations were not documented. The \texttt{labels.csv} file contained 38 distinct case--sequence records with 22 annotated dynamic positions per record (836 entries); no duplicate case--sequence pairs or missing annotation values were identified. These identifiers do not independently establish the number of participants. The labels were Good (0), Artifact (1) and Uncertain ($-1$), as summarized in Table~\ref{tab:original_dynamic_annotation_counts}. Excluding uncertain labels left 770 known-label entries for potential binary classification. Figure~\ref{fig:mri_quality_comparison}(b) in Chapter 1 illustrates the corresponding slices; the labels apply to the entire volume, not independently annotated slices.
 
 \begin{table}[htbp]
 \centering
@@ -69,41 +69,6 @@ Total & 836 & 100.0\% \\
 \end{tabular}
 
 \end{table}
-
-
-\begin{figure}[htbp]
-\centering
-\begingroup
-\small
-\setlength{\tabcolsep}{2pt}
-% Crop the existing composite without resampling or changing pixel intensities.
-% Crop coordinates are proportional to the original image dimensions.
-\setbox0=\hbox{\includegraphics{images/fetal_dmri_signal_loss.png}}
-\dimen0=\wd0
-\dimen2=\ht0
-\newcommand{\SignalLossPanel}[4]{%
-  \edef\SignalLossOptions{trim={%
-    \the\dimexpr\dimen0/1280*#1\relax\space
-    \the\dimexpr\dimen2/1913*#2\relax\space
-    \the\dimexpr\dimen0/1280*#3\relax\space
-    \the\dimexpr\dimen2/1913*#4\relax},clip,width=0.215\linewidth}%
-  \expandafter\includegraphics\expandafter[\SignalLossOptions]{images/fetal_dmri_signal_loss.png}%
-}
-\begin{tabular}{@{}c c c c@{}}
-& \textbf{Pair 1} & \textbf{Pair 2} & \textbf{Pair 3}\\[2pt]
-\shortstack[l]{Good-labelled\\dynamic} &
-\SignalLossPanel{10}{1252}{672}{64} &
-\SignalLossPanel{10}{631}{672}{684} &
-\SignalLossPanel{10}{10}{672}{1305}\\[3pt]
-\shortstack[l]{Artifact-labelled\\dynamic} &
-\SignalLossPanel{672}{1252}{10}{64} &
-\SignalLossPanel{672}{631}{10}{684} &
-\SignalLossPanel{672}{10}{10}{1305}\\
-\end{tabular}
-\endgroup
-\caption{Representative fetal diffusion \ThesisAbbr{MRI} slices acquired at 0.55\,T from Good- and Artifact-labelled dynamics. Corresponding slice positions are displayed using a shared greyscale intensity range. Quality annotations apply to complete dynamics.}
-\label{fig:fetal_dmri_signal_loss}
-\end{figure}
 
 Quality annotation matching requires the case or subject identifier, sequence and dynamic index. Matching only by dynamic index is ambiguous across subjects, a limitation of the preliminary feature-based experiment.
 
@@ -597,9 +562,7 @@ where $T_{d,s}^{\mathrm{artifact}}=\mathbf 1[p_{d,s}\geq\tau_s]$ for an availabl
 \begin{equation}
 J_d=\min\{j:T_{d,s_j}=1\}.
 \end{equation}
-This counts examined slices rather than absolute slice indices. If no trigger occurred, processing reached the end of the selected range. Figure~\ref{fig:offline_scanner_simulation} compares the two offline workflows and their decision timing.
-
-\ChFourOfflineSimulation
+This counts examined slices rather than absolute slice indices. If no trigger occurred, processing reached the end of the selected range. The supplementary diagram in Figure~\ref{fig:offline_scanner_simulation} compares the two offline workflows and their decision timing.
 
 A third Streamlit prototype executed both pipelines on the same reconstructed dynamic. Its 2D model warm-up preceded timing, and the timed sequential loop included visualization updates; the volumetric timer covered the imported pipeline call without an explicit equivalent wrapper warm-up. All applications used previously reconstructed data and did not demonstrate prospective scanner communication, clinically validated early detection or scanner-controlled reacquisition.
 

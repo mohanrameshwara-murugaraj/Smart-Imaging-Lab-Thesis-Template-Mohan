@@ -1,8 +1,41 @@
 \chapter{Supplementary Experimental Results}
 \label{app:supplementary_results}
 
-The following tables preserve historical and supplementary experimental records referred to in Chapter 5. Exploratory measurements with unresolved annotation correspondence or training exposure do not constitute independent test estimates.
+The following tables and figures preserve historical and supplementary experimental records referred to in Chapter 5. Exploratory measurements with unresolved annotation correspondence or training exposure do not constitute independent test estimates.
 
+\section{Historical Volumetric Evidence}
+The following illustrations document preliminary model development and the recovered volumetric training and classification records discussed in Chapter 5. They are descriptive records rather than independent test estimates.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.48\textwidth]{images/F05_historical_3D_training_loss.png}
+\hfill
+\includegraphics[width=0.48\textwidth]{images/F04_historical_3D_training_dice.png}
+\caption{Training loss (left) and training Dice (right) over 25 epochs of the preliminary custom 3D U-Net. No independent validation or test performance is shown.}
+\label{fig:results_historical_3d_training_curves}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{images/preliminary_3d_segmentation_verified.pdf}
+\caption{Selected historical custom 3D U-Net outputs with verified \ThesisAbbr{MRI}--mask and saved-crop correspondence. Each row shows the original \ThesisAbbr{MRI}, reference contour (green), predicted contour (orange), and extracted brain \ThesisAbbr{ROI}. The displayed Dice and \ThesisAbbr{IoU} values refer to complete volumes, not the illustrated slices. The examples represent the extrema among three recovered cases and do not establish independent test performance.}
+\label{fig:results_preliminary_3d_verified}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.90\textwidth,height=0.64\textheight,keepaspectratio]{images/nnUNet_3D_training_progress.png}
+\caption{nnU-Net v2 \texttt{3d\_fullres} fold-0 training progress over epochs 0--4: loss, internal pseudo Dice, epoch duration and learning rate. The 480 training and 120 validation entries share subjects.}
+\label{fig:results_nnunet_3d_training_progress}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.86\textwidth]{images/02_partition_metrics.png}
+\caption{3D ResNet classification metrics by reconstructed training (480 dynamics) and validation (120 dynamics) allocation. Exact checkpoint exposure and independent-subject testing remain unverified.}
+\label{fig:results_3d_reconstructed_partition_metrics}
+\end{figure}
+\clearpage
+\section{Supplementary Numerical Evidence}
 \begin{table}[htbp]
 \centering
 \small
@@ -109,10 +142,6 @@ F1-score & 0.667 \\
 \end{tabular}
 \end{table}
 
-
-
-
-
 \begin{table}[htbp]
 \centering
 \small
@@ -188,6 +217,19 @@ Model & TN & FP & FN & TP & Accuracy & Sensitivity & Specificity \\
 \end{subfigure}
 \caption{Supplementary subject-level variability in segmentation and dynamic quality assessment. S1 has no positive reference dynamics, so its sensitivity is undefined.}
 \label{fig:evidence_subject_detail}
+\end{figure}
+
+\clearpage
+\section{Additional Offline Application Outputs}
+The following screenshots supplement the offline application demonstration in Chapter 5.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\linewidth,height=0.31\textheight,keepaspectratio]{\detokenize{images/Screenshot 2026-12-11 at 8.23.23 PM.png}}\par\smallskip
+{\small (a) Good-labelled dynamic}\par\medskip
+\includegraphics[width=0.96\linewidth,height=0.31\textheight,keepaspectratio]{\detokenize{images/Screenshot 2026-12-11 at 8.36.54 PM.png}}\par\smallskip
+{\small (b) Artifact-labelled dynamic}
+\caption{Integrated application outputs for two selected reconstructed dynamics. The upper portion of each screenshot shows the final processed 2D slice and its predicted mask and crop; the lower portion shows an illustrative slice from the extracted 3D brain volume. The images are application visualizations, not spatially registered comparisons.}
+\label{fig:streamlit_volumetric_examples}
 \end{figure}
 
 \clearpage

@@ -292,46 +292,9 @@ Although MobileNetV3 was originally developed as an efficient feature-extraction
 
 \subsection{Algorithmic Comparison of Segmentation Architectures}
 
-Figure~\ref{fig:segmentation_algorithm_comparison} summarizes the inference operations of the two segmentation architectures as conceptual pseudocode.
+The supplementary pseudocode in Figure~\ref{fig:segmentation_algorithm_comparison} summarizes the inference operations of the two segmentation architectures as conceptual pseudocode.
 
-\begin{figure}[htbp]
-\centering
-\begingroup
-\footnotesize
-\setlength{\tabcolsep}{3pt}
-\renewcommand{\arraystretch}{1.10}
-\resizebox{0.72\textwidth}{!}{%
-\begin{tabular}{@{}rl@{}p{4em}@{}rl@{}}
-\cmidrule(lr){1-2}\cmidrule(lr){4-5}
-\multicolumn{2}{l}{\textbf{Algorithm 1: nnU-Net v2 (3D)}} & & \multicolumn{2}{l}{\textbf{Algorithm 2: MobileNetV3-U-Net}}\\
-\cmidrule(lr){1-2}\cmidrule(lr){4-5}
-\multicolumn{2}{l}{\textbf{Input:} $V\in\mathbb{R}^{1\times D\times H\times W}$} & & \multicolumn{2}{l}{\textbf{Input:} $I\in\mathbb{R}^{1\times H\times W}$}\\
-\multicolumn{2}{l}{\textbf{Output:} $M\in\{0,1\}^{D\times H\times W}$} & & \multicolumn{2}{l}{\textbf{Output:} $M\in\{0,1\}^{H'\times W'}$}\\
-\cmidrule(lr){1-2}\cmidrule(lr){4-5}
-1: & $P\gets\operatorname{LoadConfiguration}()$ & & 1: & $I'\gets\operatorname{NormalizeResize}(I)$\\
-2: & $V'\gets\operatorname{Preprocess}(V;P)$ & & 2: & $E_0\gets\operatorname{Stem}_{2D}(I')$\\
-3: & $\{V_j\}\gets\operatorname{ExtractPatches}(V')$ & & 3: & \textbf{for} $\ell=1,\ldots,L$ \textbf{do}\\
-4: & \textbf{for each} patch $V_j$ \textbf{do} & & 4: & \quad $E_\ell\gets\operatorname{MobileBlock}(E_{\ell-1})$\\
-5: & \quad $E\gets\operatorname{Encoder}_{3D}(V_j)$ & & 5: & \textbf{end for}\\
-6: & \quad $B\gets\operatorname{Bottleneck}_{3D}(E)$ & & 6: & $B\gets E_L$\\
-7: & \quad $Z_j\gets\operatorname{Decoder}_{3D}(B,E)$ & & 7: & \textbf{for} $\ell=L-1,\ldots,0$ \textbf{do}\\
-8: & \textbf{end for} & & 8: & \quad $U\gets\operatorname{Upsample}(B)$\\
-9: & $Z\gets\operatorname{CombinePatches}(\{Z_j\})$ & & 9: & \quad $B\gets\operatorname{Conv}_{2D}(\operatorname{Concat}(U,E_\ell))$\\
-10: & $Z'\gets\operatorname{RestoreGeometry}(Z)$ & & 10: & \textbf{end for}\\
-11: & $Q\gets\operatorname{Softmax}(Z')$ & & 11: & $Z\gets\operatorname{OutputConv}(\operatorname{Upsample}(B))$\\
-12: & $M\gets\arg\max_k Q_k$ & & 12: & $M\gets\mathbf{1}[\sigma(Z)\geq\tau]$\\
-\cmidrule(lr){1-2}\cmidrule(lr){4-5}
-\multicolumn{2}{l}{\textbf{return} $M$} & & \multicolumn{2}{l}{\textbf{return} $M$}\\
-\cmidrule(lr){1-2}\cmidrule(lr){4-5}
-\end{tabular}}
-\endgroup
-\caption{Side-by-side comparison of the conceptual inference algorithms of nnU-Net v2 and MobileNetV3-U-Net. Author-derived pseudocode based on the architectural principles described in \autocite{isensee2021nnunet,howard2019mobilenetv3,ronneberger2015unet}.}
-\label{fig:segmentation_algorithm_comparison}
-\addcontentsline{loa}{algocf}{\protect\numberline{1}nnU-Net v2 (3D)}
-\addcontentsline{loa}{algocf}{\protect\numberline{2}MobileNetV3-U-Net}
-\end{figure}
-
-Here $E_\ell$ denotes encoder features, $B$ the bottleneck or decoder state, $Z$ logits, $Q$ probabilities and $M$ the mask. Both algorithms assume trained weights. Architectural differences alone do not establish superiority in accuracy or latency.
+Both algorithms assume trained weights; architectural differences alone do not establish superiority in accuracy or latency.
 
 \subsection{Residual Neural Networks}
 \label{subsec:resnet-theory}
@@ -379,43 +342,7 @@ The final feature maps are summarized using global average pooling and transform
 
 \subsection{Algorithmic Comparison of Classification Architectures}
 
-Figure~\ref{fig:classification_algorithm_comparison} summarizes the forward inference operations of both classifiers. Slice-wise outputs require aggregation to obtain a dynamic-level decision.
-
-\begin{figure}[htbp]
-\centering
-\begingroup
-\footnotesize
-\setlength{\tabcolsep}{3pt}
-\renewcommand{\arraystretch}{1.10}
-\resizebox{0.72\textwidth}{!}{%
-\begin{tabular}{@{}rl@{}p{4em}@{}rl@{}}
-\cmidrule(lr){1-2}\cmidrule(lr){4-5}
-\multicolumn{2}{l}{\textbf{Algorithm 3: 3D ResNet}} & & \multicolumn{2}{l}{\textbf{Algorithm 4: EfficientNet-B0}}\\
-\cmidrule(lr){1-2}\cmidrule(lr){4-5}
-\multicolumn{2}{l}{\textbf{Input:} $V\in\mathbb{R}^{1\times D\times H\times W}$} & & \multicolumn{2}{l}{\textbf{Input:} $I\in\mathbb{R}^{1\times H\times W}$}\\
-\multicolumn{2}{l}{\textbf{Output:} $p\in[0,1]^2$} & & \multicolumn{2}{l}{\textbf{Output:} $p\in[0,1]^2$}\\
-\cmidrule(lr){1-2}\cmidrule(lr){4-5}
-1: & $x\gets\operatorname{ReLU}(\operatorname{BN}(\operatorname{Conv}_{3D}(V)))$ & & 1: & $x\gets\operatorname{SiLU}(\operatorname{BN}(\operatorname{Conv}_{2D}(I)))$\\
-2: & \textbf{for each} residual block \textbf{do} & & 2: & \textbf{for each} MBConv block \textbf{do}\\
-3: & \quad $h\gets\operatorname{ReLU}(\operatorname{BN}(\operatorname{Conv}_{3D}(x)))$ & & 3: & \quad $h\gets\operatorname{Expand}(x)$\\
-4: & \quad $F\gets\operatorname{BN}(\operatorname{Conv}_{3D}(h))$ & & 4: & \quad $h\gets\operatorname{DepthwiseConv}(h)$\\
-5: & \quad $S\gets\operatorname{Shortcut}(x)$ & & 5: & \quad $h\gets\operatorname{SqueezeExcite}(h)$\\
-6: & \quad $x\gets\operatorname{ReLU}(F+S)$ & & 6: & \quad $F\gets\operatorname{Project}(h)$\\
-7: & \textbf{end for} & & 7: & \quad $x\gets\operatorname{ConditionalShortcut}(F,x)$\\
-8: & $g\gets\operatorname{GlobalAvgPool}_{3D}(x)$ & & 8: & \textbf{end for}\\
-9: & $h\gets\operatorname{ReLU}(\operatorname{FC}_1(g))$ & & 9: & $g\gets\operatorname{GlobalAvgPool}_{2D}(\operatorname{Head}(x))$\\
-10: & $z\gets\operatorname{FC}_2(h)$ & & 10: & $z\gets\operatorname{FC}(g)$\\
-11: & $p\gets\operatorname{Softmax}(z)$ & & 11: & $p\gets\operatorname{Softmax}(z)$\\
-\cmidrule(lr){1-2}\cmidrule(lr){4-5}
-\multicolumn{2}{l}{\textbf{return} $p$} & & \multicolumn{2}{l}{\textbf{return} $p$}\\
-\cmidrule(lr){1-2}\cmidrule(lr){4-5}
-\end{tabular}}
-\endgroup
-\caption{Side-by-side comparison of the forward inference algorithms of 3D ResNet and EfficientNet-B0. Author-derived pseudocode based on the architectural principles described in \autocite{he2016resnet,tan2019efficientnet}, considering the architectural adaptations investigated in this thesis.}
-\label{fig:classification_algorithm_comparison}
-\addcontentsline{loa}{algocf}{\protect\numberline{3}3D ResNet}
-\addcontentsline{loa}{algocf}{\protect\numberline{4}EfficientNet-B0}
-\end{figure}
+The supplementary pseudocode in Figure~\ref{fig:classification_algorithm_comparison} summarizes the forward inference operations of both classifiers. Slice-wise outputs require aggregation to obtain a dynamic-level decision.
 
 The architectural characteristics of the two segmentation and classification approaches are summarized in Table~\ref{tab:architecture_characteristics}.
 \begin{table}[htbp]

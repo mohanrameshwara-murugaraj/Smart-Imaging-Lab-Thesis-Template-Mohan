@@ -1,153 +1,27 @@
 \chapter{Supplementary Experimental Results}
 \label{app:supplementary_results}
 
-The following tables and figures preserve historical and supplementary experimental records referred to in Chapter 5. Exploratory measurements with unresolved annotation correspondence or training exposure do not constitute independent test estimates.
+This appendix retains the selected historical segmentation example and subject-level evidence that supplement Chapter 5. The historical example does not establish independent test performance.
 
 \section{Historical Volumetric Evidence}
-The following illustrations document preliminary model development and the recovered volumetric training and classification records discussed in Chapter 5. They are descriptive records rather than independent test estimates.
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.48\textwidth]{images/F05_historical_3D_training_loss.png}
-\hfill
-\includegraphics[width=0.48\textwidth]{images/F04_historical_3D_training_dice.png}
-\caption{Training loss (left) and training Dice (right) over 25 epochs of the preliminary custom 3D U-Net. No independent validation or test performance is shown.}
-\label{fig:results_historical_3d_training_curves}
-\end{figure}
+The selected example documents recovered image, mask and crop correspondence for the preliminary model.
+
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.96\textwidth]{images/preliminary_3d_segmentation_verified.pdf}
-\caption{Selected historical custom 3D U-Net outputs with verified \ThesisAbbr{MRI}--mask and saved-crop correspondence. Each row shows the original \ThesisAbbr{MRI}, reference contour (green), predicted contour (orange), and extracted brain \ThesisAbbr{ROI}. The displayed Dice and \ThesisAbbr{IoU} values refer to complete volumes, not the illustrated slices. The examples represent the extrema among three recovered cases and do not establish independent test performance.}
+\caption[Preliminary 3D segmentation examples]{Selected historical custom 3D U-Net outputs with verified \ThesisAbbr{MRI}--mask and saved-crop correspondence. Each row shows the original \ThesisAbbr{MRI}, reference contour (green), predicted contour (orange), and extracted brain \ThesisAbbr{ROI}. The displayed Dice and \ThesisAbbr{IoU} values refer to complete volumes, not the illustrated slices. The examples represent the extrema among three recovered cases and do not establish independent test performance.}
 \label{fig:results_preliminary_3d_verified}
 \end{figure}
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.90\textwidth,height=0.64\textheight,keepaspectratio]{images/nnUNet_3D_training_progress.png}
-\caption{nnU-Net v2 \texttt{3d\_fullres} fold-0 training progress over epochs 0--4: loss, internal pseudo Dice, epoch duration and learning rate. The 480 training and 120 validation entries share subjects.}
-\label{fig:results_nnunet_3d_training_progress}
-\end{figure}
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.86\textwidth]{images/02_partition_metrics.png}
-\caption{3D ResNet classification metrics by reconstructed training (480 dynamics) and validation (120 dynamics) allocation. Exact checkpoint exposure and independent-subject testing remain unverified.}
-\label{fig:results_3d_reconstructed_partition_metrics}
-\end{figure}
-\clearpage
-\section{Supplementary Numerical Evidence}
-\begin{table}[htbp]
-\centering
-\small
-\renewcommand{\arraystretch}{1.1}
-\setlength{\tabcolsep}{4pt}
-\caption{Principal experimental datasets and evaluation populations. Numbers refer to distinct analysis units and are not pooled across experiments.}
-\label{tab:results_cohorts}
-\begin{tabular}{p{0.56\textwidth}rl}
-\toprule
-Evaluation component & Population & Unit \\
-\midrule
-Preliminary custom 3D U-Net test allocation & 154 & Volume entry \\
-nnU-Net segmentation test allocation & 170 & Volume entry \\
-Recovered 3D ResNet prediction export & 600 & Dynamic \\
-2D segmentation test & 3,168 & Slice \\
-2D classification test & 1,529 & Slice \\
-Matched oracle/predicted classification & 1,499 & Slice \\
-Dynamic-level threshold validation & 86 & Dynamic \\
-2D dynamic-level test evaluation & 88 & Dynamic \\
-Matched 3D versus 2D comparison & 71 & Dynamic \\
-\bottomrule
-\end{tabular}
-\end{table}
+\section{Subject-Level Evidence}
 
 \begin{table}[htbp]
 \centering
 \small
 \renewcommand{\arraystretch}{1.1}
 \setlength{\tabcolsep}{4pt}
-\caption{Selected historical custom 3D U-Net training checkpoints. Values are training metrics and do not establish independent test performance.}
-\label{tab:historical_unet_training}
-\begin{tabular}{rrr}
-\toprule
-Epoch & Training loss & Training Dice \\
-\midrule
-1 & 0.6177 & 0.7825 \\
-5 & 0.1192 & 0.9334 \\
-10 & 0.0650 & 0.9444 \\
-15 & 0.0550 & 0.9490 \\
-20 & 0.0415 & 0.9607 \\
-25 & 0.0361 & 0.9656 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{table}[htbp]
-\centering
-\small
-\renewcommand{\arraystretch}{1.1}
-\setlength{\tabcolsep}{4pt}
-\caption{Exploratory custom 3D U-Net mask and crop availability among five inspected volumes.}
-\label{tab:historical_unet_crop_inspection}
-\begin{tabular}{llp{0.32\textwidth}}
-\toprule
-Subject identifier & Dynamic & Result \\
-\midrule
-\texttt{mibirth013801\_nz} & 19 & No brain detected \\
-\texttt{mibirth014001\_nz} & 14 & Mask and crop generated \\
-\texttt{fetus17\_nz} & 10 & Mask and crop generated \\
-\texttt{fetus6\_nz} & 19 & No brain detected \\
-\texttt{fetus17\_nz} & 1 & Mask and crop generated \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{table}[htbp]
-\centering
-\small
-\renewcommand{\arraystretch}{1.1}
-\setlength{\tabcolsep}{4pt}
-\caption{Exploratory custom 3D U-Net overlap measurements with incompletely verified subject-to-reference-mask matching.}
-\label{tab:historical_unet_overlap}
-\begin{tabular}{lrr}
-\toprule
-Dynamic & Dice & \ThesisAbbr{IoU} \\
-\midrule
-\texttt{dyn10} & 0.7708 & 0.6271 \\
-\texttt{dyn14} & 0.7183 & 0.5604 \\
-\texttt{dyn19} & 0.3379 & 0.2033 \\
-\texttt{dyn1} & 0.7527 & 0.6034 \\
-\midrule
-Reported mean & 0.6449 & 0.4986 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{table}[htbp]
-\centering
-\small
-\renewcommand{\arraystretch}{1.1}
-\setlength{\tabcolsep}{4pt}
-\caption{Exploratory Random Forest metrics over four development records with unresolved annotation correspondence; not independent test results.}
-\label{tab:historical_rf_metrics}
-\begin{tabular}{lr}
-\toprule
-Metric & Value \\
-\midrule
-Accuracy & 0.750 \\
-Precision & 1.000 \\
-Recall & 0.500 \\
-F1-score & 0.667 \\
-\ThesisAbbr{ROC-AUC} & 0.750 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{table}[htbp]
-\centering
-\small
-\renewcommand{\arraystretch}{1.1}
-\setlength{\tabcolsep}{4pt}
-\caption{Subjects and reference quality labels in the 71-dynamic matched 3D--2D evaluation cohort.}
+\caption[Matched cohort by subject]{Subjects and reference quality labels in the 71-dynamic matched 3D--2D evaluation cohort.}
 \label{tab:results_matched_subject_counts}
 \begin{tabular}{lrrr}
 \toprule
@@ -159,45 +33,6 @@ S3 & 12 & 5 & 17 \\
 S4 & 13 & 3 & 16 \\
 \midrule
 Total & 59 & 12 & 71 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{table}[htbp]
-\centering
-\small
-\renewcommand{\arraystretch}{1.1}
-\setlength{\tabcolsep}{4pt}
-\caption{Agreement in correctness of the paired 3D and 2D decisions in the 71-dynamic cohort.}
-\label{tab:results_matched_correctness_agreement}
-\begin{tabular}{lr}
-\toprule
-Outcome & Dynamics \\
-\midrule
-Both correct & 52 \\
-Only 3D correct & 10 \\
-Only 2D correct & 9 \\
-Both incorrect & 0 \\
-\midrule
-Total & 71 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-
-\begin{table}[htbp]
-\centering
-\small
-\renewcommand{\arraystretch}{1.1}
-\setlength{\tabcolsep}{4pt}
-\caption{Retrospective comparison on the 18 reconstructed 3D validation dynamics (15 Good, three Artifact). Historical checkpoint membership is not independently verified and subjects overlap with reconstructed training.}
-\label{tab:evidence_reconstructed_validation}
-\begin{tabular}{lrrrrrrr}
-\toprule
-Model & TN & FP & FN & TP & Accuracy & Sensitivity & Specificity \\
-\midrule
-3D ResNet & 14 & 1 & 0 & 3 & 94.4\% & 100.0\% & 93.3\% \\
-2D failure-aware & 13 & 2 & 2 & 1 & 77.8\% & 33.3\% & 86.7\% \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -215,21 +50,7 @@ Model & TN & FP & FN & TP & Accuracy & Sensitivity & Specificity \\
 \includegraphics[width=\linewidth,height=0.27\textheight,keepaspectratio]{images/F10d_subject_dynamic_metrics.pdf}
 \caption{Per-subject dynamic-level sensitivity and specificity.}
 \end{subfigure}
-\caption{Supplementary subject-level variability in segmentation and dynamic quality assessment. S1 has no positive reference dynamics, so its sensitivity is undefined.}
+\caption[Subject-level performance]{Supplementary subject-level variability in segmentation and dynamic quality assessment. S1 has no positive reference dynamics, so its sensitivity is undefined.}
 \label{fig:evidence_subject_detail}
 \end{figure}
 
-\clearpage
-\section{Additional Offline Application Outputs}
-The following screenshots supplement the offline application demonstration in Chapter 5.
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.96\linewidth,height=0.31\textheight,keepaspectratio]{\detokenize{images/Screenshot 2026-12-11 at 8.23.23 PM.png}}\par\smallskip
-{\small (a) Good-labelled dynamic}\par\medskip
-\includegraphics[width=0.96\linewidth,height=0.31\textheight,keepaspectratio]{\detokenize{images/Screenshot 2026-12-11 at 8.36.54 PM.png}}\par\smallskip
-{\small (b) Artifact-labelled dynamic}
-\caption{Integrated application outputs for two selected reconstructed dynamics. The upper portion of each screenshot shows the final processed 2D slice and its predicted mask and crop; the lower portion shows an illustrative slice from the extracted 3D brain volume. The images are application visualizations, not spatially registered comparisons.}
-\label{fig:streamlit_volumetric_examples}
-\end{figure}
-
-\clearpage

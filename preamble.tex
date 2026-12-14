@@ -140,8 +140,7 @@
 \graphicspath{{pictures/}}  % default path
 
 % simple numbering without chapter
-\renewcommand{\thefigure}{\arabic{figure}}
-\counterwithout{figure}{chapter}
+\renewcommand{\thefigure}{\thechapter.\arabic{figure}}
 
 
 % ##################################################
@@ -152,8 +151,7 @@
 \usepackage{pbox}
 
 % simple numbering without chapter
-\renewcommand{\thetable}{\arabic{table}}
-\counterwithout{table}{chapter}
+\renewcommand{\thetable}{\thechapter.\arabic{table}}
 
 % ##################################################
 % SOURCE CODE LISTINGS
@@ -209,8 +207,10 @@
 \DeclareTOCStyleEntry[beforeskip=0pt,indent=3.8em,numwidth=3.2em]{default}{subsection}
 \DeclareTOCStyleEntry[beforeskip=0pt,indent=7em,numwidth=4.2em]{default}{subsubsection}
 % colons after entry names
-\BeforeStartingTOC[lof]{\def\autodot{:}}
-\BeforeStartingTOC[lot]{\def\autodot{:}}
+\DeclareTOCStyleEntry[indent=0pt,numwidth=3.0em]{tocline}{figure}
+\BeforeStartingTOC[lof]{\def\autodot{}}
+\DeclareTOCStyleEntry[indent=0pt,numwidth=3.0em]{tocline}{table}
+\BeforeStartingTOC[lot]{\def\autodot{}}
 \BeforeStartingTOC[lol]{\def\autodot{:}}
 
 
@@ -229,17 +229,21 @@
     url=true,
     isbn=false,
     giveninits=true,
-    maxbibnames=100,
+    maxbibnames=6,
+    minbibnames=3,
     hyperref=true
 ]{biblatex}
 
 % \usepackage[backend=biber,citestyle=misq]{biblatex}
 % \bibliographystyle{misq}
 \addbibresource{bibtex.bib}
-\setlength\bibitemsep{.5\baselineskip}
-\setcounter{biburlnumpenalty}{9000} % break URLs on numbers
-\setcounter{biburllcpenalty}{9000}  % break URLs on lower case letters
-\setcounter{biburlucpenalty}{9000}  % break URLs on upper case letters
+\setlength\bibitemsep{.25\baselineskip}
+\setlength\bibparsep{0pt}
+% Prefer the persistent DOI over a redundant URL; retain URLs without DOIs.
+\AtEveryBibitem{\iffieldundef{doi}{}{\clearfield{url}\clearfield{urldate}}}
+\setcounter{biburlnumpenalty}{200} % break URLs on numbers
+\setcounter{biburllcpenalty}{200}  % break URLs on lower case letters
+\setcounter{biburlucpenalty}{200}  % break URLs on upper case letters
 
 
 % ##################################################

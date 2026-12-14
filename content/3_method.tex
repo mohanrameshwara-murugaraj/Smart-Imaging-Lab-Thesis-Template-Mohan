@@ -15,7 +15,7 @@ The Smart Imaging Lab supplied previously acquired fetal diffusion \ThesisAbbr{M
 \begin{table}[htbp]
 \centering
 \small
-\caption{Published acquisition protocol and documented research-data characteristics.}
+\caption[MRI acquisition and dataset characteristics]{Published acquisition protocol and documented research-data characteristics.}
 \label{tab:method_acquisition}
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.12}
@@ -53,7 +53,7 @@ The Smart Imaging Lab supplied the quality labels. The associated \ThesisAbbr{HE
 \begin{table}[htbp]
 \centering
 \small
-\caption{Original dynamic-level quality annotation inventory.}
+\caption[Dynamic-level quality labels]{Original dynamic-level quality annotation inventory.}
 \label{tab:original_dynamic_annotation_counts}
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.12}
@@ -107,7 +107,7 @@ Reconstruction of the 3D classifier's stratified split from the recovered ordere
 \begin{table}[htbp]
 \centering
 \small
-\caption{Volumetric experimental partitions.}
+\caption[Volumetric data partitions]{Volumetric experimental partitions.}
 \label{tab:method_3d_partitions}
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.12}
@@ -133,7 +133,7 @@ The recorded 2D split procedure targeted 70:15:15 proportions using seed 42, str
 \begin{table}[htbp]
 \centering
 \small
-\caption{Prepared 2D segmentation inventory before background subsampling.}
+\caption[2D segmentation data partitions]{Prepared 2D segmentation inventory before background subsampling.}
 \label{tab:method_2d_segmentation_inventory}
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.12}
@@ -156,7 +156,7 @@ For artifact classification, eligibility required known binary quality labels, s
 \begin{table}[htbp]
 \centering
 \small
-\caption{Prepared 2D artifact-classification inventory using inherited dynamic labels.}
+\caption[2D classification data partitions]{Prepared 2D artifact-classification inventory using inherited dynamic labels.}
 \label{tab:method_2d_classification_inventory}
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.12}
@@ -187,28 +187,6 @@ For selected slice $s$ of dynamic $d$, the quality target was inherited as $y_{d
 
 To establish a segmentation-guided classification workflow, a custom volumetric U-Net was implemented following the principles in Section~\ref{subsec:unet-theory}. As illustrated in the supplementary architecture (Figure~\ref{fig:preliminary_unet}), it employed encoder channels of 16, 32 and 64 followed by a 128-channel bottleneck. Each block used two $3\times3\times3$ convolutions (padding one), batch normalization and ReLU. Factor-two max pooling reduced spatial resolution; transposed convolutions and skip concatenations restored it. The final $1\times1\times1$ convolution and sigmoid produced foreground probabilities, thresholded strictly above 0.5. The added padding was removed before crop extraction.
 
-
-\begin{table}[htbp]
-\centering
-\small
-\caption{Preliminary model training configurations.}
-\label{tab:method_preliminary_training}
-\setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{1.12}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.31\linewidth}>{\raggedright\arraybackslash}p{0.62\linewidth}@{}}
-\toprule
-\textbf{Parameter} & \textbf{Configuration} \\
-\midrule
-Custom 3D U-Net & Adam; learning rate $10^{-4}$; batch size 1; 25 epochs \\
-Segmentation objective & Binary cross-entropy + hard-threshold Dice term \\
-Random Forest & 200 trees; maximum depth 10; balanced class weights; seed 42 \\
-Input features / output & Five statistical descriptors; Good or Artifact \\
-\bottomrule
-\end{tabular}
-
-\end{table}
-
-
 The segmentation objective combined binary cross-entropy with a Dice term calculated from thresholded predictions. The hard-threshold Dice term did not supply useful gradients; optimization therefore relied on the differentiable \ThesisAbbr{BCE} component. This differs from the later 2D soft Dice objective.
 
 \subsection{Handcrafted Features and Random Forest}
@@ -216,34 +194,12 @@ The segmentation objective combined binary cross-entropy with a Dice term calcul
 \label{subsec:preliminary_3d_features}
 \label{subsec:preliminary_random_forest}
 
-The predicted mask defined a rectangular 3D bounding box expanded by eight voxels along each dimension, clipped to image boundaries. This retained normalized intensities inside the entire crop rather than masking individual foreground voxels. Empty masks were skipped. Saved predicted masks retained the source affine, while exploratory crops used an identity affine and were treated as intensity arrays, not spatially registered images. The supplementary Figure~\ref{fig:preliminary_rf} summarizes the feature-based workflow.
+The custom 3D U-Net used Adam (learning rate $10^{-4}$), batch size one and 25 epochs, with binary cross-entropy plus a hard-threshold Dice term. The predicted mask defined a rectangular 3D bounding box expanded by eight voxels along each dimension, clipped to image boundaries. This retained normalized intensities inside the entire crop rather than masking individual foreground voxels. Empty masks were skipped. Saved predicted masks retained the source affine, while exploratory crops used an identity affine and were treated as intensity arrays, not spatially registered images.
 
 
-Let $C$ denote the crop, $C_i>0$ its positive-intensity voxels, $N_+$ their count and $D_k$ the crop dimensions. The five features supplied to the Random Forest \autocite{breiman2001random} are defined in Table~\ref{tab:method_handcrafted_features}. The implementation returned five zeros when no positive-intensity voxels were present. The descriptor labelled uniformity was a stabilized mean-to-standard-deviation ratio, not a standardized texture measure; crop voxel count was not physical brain volume.
+Let $C$ denote the crop, $C_i>0$ its positive-intensity voxels, $N_+$ their count and $D_k$ the crop dimensions. The five Random Forest descriptors \autocite{breiman2001random} were the mean and population standard deviation of positive intensities ($\mu,\sigma$), crop voxel count ($\prod_k D_k$), positive voxel count ($N_+$), and the ratio $\mu/(\sigma+10^{-5})$. The implementation returned five zeros when no positive-intensity voxels were present. The descriptor labelled uniformity was a stabilized mean-to-standard-deviation ratio, not a standardized texture measure; crop voxel count was not physical brain volume.
 
-\begin{table}[htbp]
-\centering
-\small
-\caption{Handcrafted descriptors used for exploratory classification.}
-\label{tab:method_handcrafted_features}
-\setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{1.12}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.32\linewidth}>{\centering\arraybackslash}p{0.28\linewidth}>{\raggedright\arraybackslash}p{0.32\linewidth}@{}}
-\toprule
-\textbf{Descriptor} & \textbf{Definition} & \textbf{Interpretation} \\
-\midrule
-Mean positive intensity & $\displaystyle\mu=\frac{\sum_{i:C_i>0}C_i}{N_+}$ & Average positive signal \\
-Population standard deviation & $\displaystyle\sigma=\sqrt{\frac{\sum_{i:C_i>0}(C_i-\mu)^2}{N_+}}$ & Positive-intensity dispersion \\
-Crop voxel count & $\prod_k D_k$ & Rectangular array size \\
-Positive voxel count & $N_+$ & Voxels with positive intensity \\
-Uniformity-labelled ratio & $\mu/(\sigma+10^{-5})$ & Stabilized intensity ratio \\
-\bottomrule
-\end{tabular}
-
-\end{table}
-
-
-The exploratory classifier used the configuration in Table~\ref{tab:method_preliminary_training}. The output filenames preserved dynamic basenames but not subject directories, introducing potential filename collisions and ambiguous annotation association. The recovered linkage produced four feature records, with three assigned to training and one to testing; this population was insufficient for a valid performance estimate.
+The exploratory classifier used 200 trees, maximum depth 10, balanced class weights and seed 42. The output filenames preserved dynamic basenames but not subject directories, introducing potential filename collisions and ambiguous annotation association. The recovered linkage produced four feature records, with three assigned to training and one to testing; this population was insufficient for a valid performance estimate.
 
 \subsection{Limitations and Methodological Transition}
 \label{subsec:preliminary_3d_limitations}
@@ -270,7 +226,7 @@ The volumetric segmentation stage used nnU-Net v2, based on the self-configuring
 \begin{table}[htbp]
 \centering
 \small
-\caption{Historically reported nnU-Net v2 configuration.}
+\caption[nnU-Net v2 configuration]{Historically reported nnU-Net v2 configuration.}
 \label{tab:method_nnunet_config}
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.12}
@@ -320,7 +276,7 @@ ResNetSmall3D extended residual learning \autocite{he2016resnet} to the volumetr
 \begin{table}[htbp]
 \centering
 \small
-\caption{Historically reported ResNetSmall3D architecture and training configuration.}
+\caption[3D ResNet configuration]{Historically reported ResNetSmall3D architecture and training configuration.}
 \label{tab:method_resnet_arch}
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.12}
@@ -377,7 +333,7 @@ For computationally efficient slice-wise brain localization, a segmentation netw
 \begin{table}[htbp]
 \centering
 \small
-\caption{Reported MobileNetV3-U-Net architecture and segmentation training configuration.}
+\caption[MobileNetV3-U-Net configuration]{Reported MobileNetV3-U-Net architecture and segmentation training configuration.}
 \label{tab:method_mobile_config}
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.12}
@@ -415,7 +371,7 @@ Training augmentation was applied jointly to images and masks for geometric tran
 \begin{table}[htbp]
 \centering
 \small
-\caption{MobileNetV3-U-Net training augmentation.}
+\caption[2D segmentation augmentation]{MobileNetV3-U-Net training augmentation.}
 \label{tab:method_mobile_augment}
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.12}
@@ -464,7 +420,7 @@ The early oracle-crop baseline used the training configuration in Table~\ref{tab
 \begin{table}[htbp]
 \centering
 \small
-\caption{Recorded early EfficientNet-B0 oracle-crop training configuration.}
+\caption[EfficientNet-B0 training configuration]{Recorded early EfficientNet-B0 oracle-crop training configuration.}
 \label{tab:method_eff_config}
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.12}
@@ -523,7 +479,7 @@ The recovered validation search ranked the balanced candidates by F1, recall, sp
 \begin{table}[htbp]
 \centering
 \small
-\caption{Recorded validation-selected dynamic operating configurations.}
+\caption[Dynamic decision configurations]{Recorded validation-selected dynamic operating configurations.}
 \label{tab:method_dynamic_configs}
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.12}
@@ -562,7 +518,7 @@ where $T_{d,s}^{\mathrm{artifact}}=\mathbf 1[p_{d,s}\geq\tau_s]$ for an availabl
 \begin{equation}
 J_d=\min\{j:T_{d,s_j}=1\}.
 \end{equation}
-This counts examined slices rather than absolute slice indices. If no trigger occurred, processing reached the end of the selected range. The supplementary diagram in Figure~\ref{fig:offline_scanner_simulation} compares the two offline workflows and their decision timing.
+This counts examined slices rather than absolute slice indices. If no trigger occurred, processing reached the end of the selected range.
 
 A third Streamlit prototype executed both pipelines on the same reconstructed dynamic. Its 2D model warm-up preceded timing, and the timed sequential loop included visualization updates; the volumetric timer covered the imported pipeline call without an explicit equivalent wrapper warm-up. All applications used previously reconstructed data and did not demonstrate prospective scanner communication, clinically validated early detection or scanner-controlled reacquisition.
 
@@ -572,36 +528,7 @@ A third Streamlit prototype executed both pipelines on the same reconstructed dy
 \subsection{Experimental Configurations}
 \label{subsec:experimental-configurations}
 
-The experimental design addressed the research questions through volumetric and slice-wise assessment (RQ1--RQ3), aggregation and failure-aware decisions (RQ4), and computational benchmarks and offline simulations (RQ5). Table~\ref{tab:method_experiments} summarizes the evaluation objectives. The identifiers E1--E12 denote experimental configurations rather than individual training runs.
-
-\begin{table}[htbp]
-\centering
-\small
-\caption{Experimental configurations and prediction units.}
-\label{tab:method_experiments}
-\setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{1.12}
-\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.32\linewidth}>{\raggedright\arraybackslash}p{0.36\linewidth}l@{}}
-\toprule
-\textbf{ID} & \textbf{Configuration} & \textbf{Evaluation objective} & \textbf{Unit} \\
-\midrule
-E1 & Custom 3D U-Net & Exploratory segmentation & Volume \\
-E2 & Random Forest & Feature-based classification & Dynamic \\
-E3 & nnU-Net v2 & Volumetric localization & Volume \\
-E4 & 3D ResNet & Volumetric classification & Dynamic \\
-E5 & MobileNetV3-U-Net & Slice segmentation & Slice \\
-E6 & Oracle EfficientNet-B0 & Reference-assisted classification & Slice \\
-E7 & Predicted-crop EfficientNet-B0 & Automated classification & Slice \\
-E8 & Aggregation & Dynamic score construction & Dynamic \\
-E9 & Failure-aware rule & Unavailable-crop handling & Dynamic \\
-E10 & Sequential demonstration & Ordered processing and stopping & Sequence \\
-E11 & Matched comparison & Observed 3D and 2D decisions & Dynamic \\
-E12 & Latency benchmarks & Stage-specific processing time & Stage \\
-\bottomrule
-\end{tabular}
-
-\end{table}
-
+The experimental design addressed the research questions through volumetric and slice-wise assessment (RQ1--RQ3), aggregation and failure-aware decisions (RQ4), and computational benchmarks and offline simulations (RQ5). 
 
 The independence of the archived volumetric classifier predictions from its training population could not be fully established. The corresponding evaluation was therefore exploratory, and the Random Forest experiment was not used as a valid independent classifier benchmark. The subject-separated 2D segmentation and classification populations retained distinct denominators.
 
@@ -629,7 +556,7 @@ Additional descriptive analyses summarized Dice using the mean, sample \ThesisAb
 \begin{table}[htbp]
 \centering
 \small
-\caption{Dynamic-level evaluation populations.}
+\caption[Dynamic-level evaluation cohorts]{Dynamic-level evaluation populations.}
 \label{tab:method_dynamic_populations}
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.12}
@@ -651,28 +578,7 @@ Matched 3D--2D comparison & 59 & 12 & 71 \\
 
 The computational evaluation distinguished individual model inference from broader processing workflows. The 2D batch-size-one segmentation benchmark used 50 warm-up and 200 measured iterations with automatic mixed precision. Batch throughput-derived time per slice is not isolated-slice latency. Other timing records covered preprocessing, crop generation, classifier inference and aggregation where available; successful-slice processing excluded observations without a classifier input.
 
-The volumetric classifier benchmark used already prepared brain crops, excluding nnU-Net segmentation and crop preparation. Historical file-triggered workflow timing covered a broader processing sequence but did not establish common hardware, checkpoints or measurement boundaries. Timing scopes are summarized in Table~\ref{tab:method_timing_scope}.
-
-\begin{table}[htbp]
-\centering
-\small
-\caption{Computational benchmark configurations and measurement scopes.}
-\label{tab:method_timing_scope}
-\setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{1.12}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.32\linewidth}>{\raggedright\arraybackslash}p{0.61\linewidth}@{}}
-\toprule
-\textbf{Benchmark} & \textbf{Scope} \\
-\midrule
-2D segmentation & $1\times160\times160$; batch 1; 50 warm-up / 200 measured iterations; mixed precision \\
-2D processing stages & Preprocessing, segmentation, crop preparation, classification and aggregation where recorded \\
-3D classification & Inference on prepared volume crops \\
-Historical 3D simulation & File-triggered processing workflow \\
-\bottomrule
-\end{tabular}
-
-\end{table}
-
+The volumetric classifier benchmark used already prepared brain crops, excluding nnU-Net segmentation and crop preparation. Historical file-triggered workflow timing covered a broader processing sequence but did not establish common hardware, checkpoints or measurement boundaries. 
 
 Means, medians, upper percentiles and maxima were recorded where available. Disk I/O, checkpoint loading, host--device transfers, \ThesisAbbr{GPU} synchronization, visualization, acquisition and scanner communication were not assumed to be included unless explicitly established. A measured first-trigger time and a comparable no-stopping baseline would be required to establish actual time savings; multiplying unprocessed slice counts by average processing time yields only a projection. Complete scanner-to-decision latency was not measured.
 

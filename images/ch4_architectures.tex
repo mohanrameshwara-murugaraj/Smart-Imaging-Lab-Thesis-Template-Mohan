@@ -4,7 +4,7 @@
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=.92\linewidth,height=0.70\textheight,keepaspectratio]{images/architecture_08_research_framework.pdf}
-  \caption{Research framework and model selection. Historical volumetric experiments used volume-level partitions, whereas the slice-wise experiments used subject-disjoint partitions. The 2D direction was selected for its sequential-processing potential, not demonstrated superiority in artifact classification.}
+  \caption[Research framework and model selection]{Research framework and model selection. Historical volumetric experiments used volume-level partitions, whereas the slice-wise experiments used subject-disjoint partitions. The 2D direction was selected for its sequential-processing potential, not demonstrated superiority in artifact classification.}
   \label{fig:research_workflow}
 \end{figure}%
 }
@@ -13,19 +13,12 @@
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=1.0\linewidth,height=0.70\textheight,keepaspectratio]{images/architecture_01_custom_3d_unet.pdf}
-  \caption{Preliminary custom 3D U-Net reconstructed from the original notebook. Tensor dimensions follow the recorded array order; dashed arrows denote skip concatenations. The hard-threshold Dice term does not supply useful gradients.}
+  \caption[Preliminary 3D U-Net architecture]{Preliminary custom 3D U-Net reconstructed from the original notebook. Tensor dimensions follow the recorded array order; dashed arrows denote skip concatenations. The hard-threshold Dice term does not supply useful gradients.}
   \label{fig:preliminary_unet}
 \end{figure}%
 }
 
-\newcommand{\ChFourRandomForest}{%
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=.92\linewidth,height=0.70\textheight,keepaspectratio]{images/architecture_02_random_forest.pdf}
-  \caption{Exploratory handcrafted-feature classification. The dynamic-only annotation association was ambiguous and yielded insufficient linked observations for a valid performance estimate. Feature definitions are specified in the accompanying text and table.}
-  \label{fig:preliminary_rf}
-\end{figure}%
-}
+
 
 \newcommand{\ChFourNNUNet}{%
 \begin{figure}[htbp]
@@ -37,7 +30,7 @@
 \fbox{\parbox{0.78\linewidth}{\centering Combine patch predictions; restore image geometry}}\\[3pt] $\downarrow$ \\[3pt]
 \fbox{\parbox{0.78\linewidth}{\centering Voxel-wise brain / background mask}}
   \end{tabular}
-  \caption{nnU-Net v2 volumetric segmentation schematic based on the documented configuration. Exact stage widths, strides, kernels and training loss remain unverified.}
+  \caption[nnU-Net v2 architecture]{nnU-Net v2 volumetric segmentation schematic based on the documented configuration. Exact stage widths, strides, kernels and training loss remain unverified.}
   \label{fig:nnunet_architecture}
 \end{figure}%
 }
@@ -46,7 +39,7 @@
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=.90\linewidth,height=0.70\textheight,keepaspectratio]{images/architecture_04_resnet3d.pdf}
-  \caption{ResNetSmall3D classifier schematic and conceptual residual unit. The 120-volume allocation is treated as validation; exact checkpoint provenance and internal configuration remain unverified.}
+  \caption[3D ResNet architecture]{ResNetSmall3D classifier schematic and conceptual residual unit. The 120-volume allocation is treated as validation; exact checkpoint provenance and internal configuration remain unverified.}
   \label{fig:resnet3d_architecture}
 \end{figure}%
 }
@@ -61,7 +54,7 @@
 \fbox{\parbox{0.78\linewidth}{\centering Final feature block and $1\times1$ output convolution}}\\[3pt] $\downarrow$ \\[3pt]
 \fbox{\parbox{0.78\linewidth}{\centering Sigmoid and binary mask threshold}}
   \end{tabular}
-  \caption{MobileNetV3-U-Net slice segmentation architecture. The encoder features are transferred to corresponding decoder stages through skip connections.}
+  \caption[MobileNetV3-U-Net architecture]{MobileNetV3-U-Net slice segmentation architecture. The encoder features are transferred to corresponding decoder stages through skip connections.}
   \label{fig:mobilenetv3_unet_architecture}
   \label{fig:single_slice_segmentation_workflow}
 \end{figure}%
@@ -77,7 +70,7 @@
 \fbox{\parbox{0.78\linewidth}{\centering Feature head and global average pooling}}\\[3pt] $\downarrow$ \\[3pt]
 \fbox{\parbox{0.78\linewidth}{\centering Two-logit classification head and softmax}}
   \end{tabular}
-  \caption{EfficientNet-B0 classifier architecture shared by the separately trained crop configurations described in Figure~\ref{fig:pipeline_2d}.}
+  \caption[EfficientNet-B0 architecture]{EfficientNet-B0 classifier architecture shared by the separately trained crop configurations described in Figure~\ref{fig:pipeline_2d}.}
   \label{fig:oracle_vs_predicted}
   \label{fig:efficientnet_architecture}
 \end{figure}%
@@ -87,7 +80,7 @@
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=.88\linewidth,height=0.70\textheight,keepaspectratio]{images/architecture_07_sequential_decision.pdf}
-  \caption{Conceptual aggregation and proposed acquisition quality-control workflow. The retrospective dynamic-level rule and sequential stopping procedure are defined in the text.}
+  \caption[Dynamic decision workflow]{Conceptual aggregation and proposed acquisition quality-control workflow. The retrospective dynamic-level rule and sequential stopping procedure are defined in the text.}
   \label{fig:sequential_decision}
 \end{figure}%
 }
@@ -96,7 +89,7 @@
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\linewidth,height=0.70\textheight,keepaspectratio]{images/pipeline_3d_volumetric.pdf}
-  \caption{End-to-end volumetric artifact assessment. The complete reconstructed dynamic undergoes fetal-brain segmentation, region extraction and classification; unavailable crops are distinguished from classifier predictions.}
+  \caption[Volumetric processing pipeline]{End-to-end volumetric artifact assessment. The complete reconstructed dynamic undergoes fetal-brain segmentation, region extraction and classification; unavailable crops are distinguished from classifier predictions.}
   \label{fig:pipeline_3d}
 \end{figure}%
 }
@@ -105,16 +98,9 @@
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\linewidth,height=0.70\textheight,keepaspectratio]{images/pipeline_2d_slice_wise.pdf}
-  \caption{End-to-end slice-wise artifact assessment, distinguishing reference-assisted and predicted-mask crops, available classifier scores and the subsequent dynamic decision.}
+  \caption[Slice-wise processing pipeline]{End-to-end slice-wise artifact assessment, distinguishing reference-assisted and predicted-mask crops, available classifier scores and the subsequent dynamic decision.}
   \label{fig:pipeline_2d}
 \end{figure}%
 }
 
-\newcommand{\ChFourOfflineSimulation}{%
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=\linewidth,height=0.70\textheight,keepaspectratio]{images/pipeline_offline_scanner_simulation.pdf}
-  \caption{Volumetric file-triggered and slice-wise sequential simulations using previously reconstructed MRI data.}
-  \label{fig:offline_scanner_simulation}
-\end{figure}%
-}
+

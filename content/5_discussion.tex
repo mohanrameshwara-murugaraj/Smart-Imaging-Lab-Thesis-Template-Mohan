@@ -116,33 +116,12 @@ HAITCH addresses fetal diffusion image degradation through motion-aware reconstr
 
 The integration of intermediate processing outcomes with classification provides a system-level contribution beyond standalone model evaluation. Subject-separated evaluation in the later 2D experiments also improves upon the earlier dynamic-entry partitions.
 
-
-
 \subsection{Methodological Limitations}
 \label{sec:discussion_limitations}
 
-Table~\ref{tab:discussion_methodological_limitations} consolidates the principal limitations discussed above. Additional constraints include the exclusion of uncertain annotations, the absence of artifact-specific labels and incomplete run-specific hardware, software and checkpoint records, limiting reproducibility and interpretation of ambiguous acquisitions.
+The principal limitations are unresolved historical 3D training exposure, the four-subject 2D test cohort, inherited labels, separately trained crop configurations, few validation positives and non-equivalent timing boundaries. Additional constraints include the exclusion of uncertain annotations, the absence of artifact-specific labels and incomplete run-specific hardware, software and checkpoint records, limiting reproducibility and interpretation of ambiguous acquisitions.
 
 The small positive validation population and incomplete operating-rule provenance restrict confidence in threshold stability. No population-level sequential sensitivity or verified failure-triggered execution was established.
-
-\begin{table}[htbp]
-\centering
-\small
-\caption{Principal methodological limitations and their implications for interpretation.}
-\label{tab:discussion_methodological_limitations}
-\begin{tabular}{@{}p{0.25\linewidth}p{0.30\linewidth}p{0.34\linewidth}@{}}
-\toprule
-Experiment & Main limitation & Consequence \\
-\midrule
-Historical 3D experiments & Annotation correspondence or training independence unverified & Independent generalization not established \\
-Slice-wise evaluation & Four independent test subjects; inherited targets & Limited generalization and uncertain visible-artifact recognition \\
-Oracle versus predicted crops & Separate training and missing inputs & Crop-source causality not isolated \\
-Dynamic decisions & Few positive validation dynamics & Operating-rule stability uncertain \\
-Matched comparison & Non-equivalent experimental configurations & Exploratory system comparison \\
-Offline simulation & Different timing boundaries and selected cases & No controlled speedup or prospective scanner validation \\
-\bottomrule
-\end{tabular}
-\end{table}
 
 \subsection{Implications for Acquisition-Oriented Fetal MRI Quality Control}
 \label{sec:discussion_implications}

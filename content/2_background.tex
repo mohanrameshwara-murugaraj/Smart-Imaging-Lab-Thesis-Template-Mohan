@@ -18,7 +18,7 @@ where $f_0$ is the precession frequency and $\gamma$ is the angular gyromagnetic
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.9\textwidth]{images/MRI physics.jpg}
-\caption{Effects of radiofrequency pulses on net magnetization, including excitation, refocusing and inversion. Reproduced from \autocite{ridgway2010cmr}, Figure~2.}
+\caption[Radiofrequency excitation and refocusing]{Effects of radiofrequency pulses on net magnetization, including excitation, refocusing and inversion. Reproduced from \autocite{ridgway2010cmr}, Figure~2.}
 \label{fig:mri_rf_pulses}
 \end{figure}
 
@@ -70,7 +70,7 @@ Figure~\ref{fig:mri_anatomical_planes} illustrates conventional anatomical plane
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{images/Figure 2 — MRI anatomical planes.jpg}
-\caption{Axial, coronal and sagittal slices of a T1-weighted \ThesisAbbr{MRI} volume. Reproduced from \autocite{burgos2023neuroimaging}, Figure~4.}
+\caption[MRI anatomical planes]{Axial, coronal and sagittal slices of a T1-weighted \ThesisAbbr{MRI} volume. Reproduced from \autocite{burgos2023neuroimaging}, Figure~4.}
 \label{fig:mri_anatomical_planes}
 \end{figure}
 
@@ -115,7 +115,7 @@ Figure~\ref{fig:diffusion_acquisition} compares spin-echo acquisition with diffu
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.85\textwidth,height=0.58\textheight,keepaspectratio]{images/Figure 3 — Diffusion-weighted MRI acquisition.jpg}
-\caption{Spin-echo acquisition with and without diffusion-sensitizing gradients and the effect of molecular displacement on signal coherence. Reproduced from \autocite{hippocampus2024diffusion}, Figure~1.}
+\caption[Diffusion-weighted spin-echo acquisition]{Spin-echo acquisition with and without diffusion-sensitizing gradients and the effect of molecular displacement on signal coherence. Reproduced from \autocite{hippocampus2024diffusion}, Figure~1.}
 \label{fig:diffusion_acquisition}
 \end{figure}
 
@@ -206,7 +206,7 @@ Figure~\ref{fig:unet_architecture} shows these skip connections at corresponding
 \par\medskip
 {\centering
 \includegraphics[width=\textwidth]{images/Figure 7 — U-Net architecture.png}
-\captionof{figure}{Original U-Net architecture illustrating the contracting encoder, expanding decoder and skip connections. Reproduced from \autocite{ronneberger2015unet}, Figure~1.}
+\captionof{figure}[Original U-Net architecture]{Original U-Net architecture illustrating the contracting encoder, expanding decoder and skip connections. Reproduced from \autocite{ronneberger2015unet}, Figure~1.}
 \label{fig:unet_architecture}
 \par}
 \end{minipage}
@@ -228,11 +228,11 @@ MobileNetV3 reduces computational requirements through depthwise separable convo
 \begin{figure}[htbp]
 \centering
 \includesvg[width=\textwidth,inkscapelatex=false]{images/Figure 9 — MobileNetV3 block}
-\caption{MobileNetV3 building block illustrating channel expansion, depthwise convolution, channel attention and linear projection. Architectural principles described in \autocite{howard2019mobilenetv3}.}
+\caption[MobileNetV3 building block]{MobileNetV3 building block illustrating channel expansion, depthwise convolution, channel attention and linear projection. Architectural principles described in \autocite{howard2019mobilenetv3}.}
 \label{fig:mobilenetv3_block}
 \end{figure}
 
-Combining a MobileNetV3 encoder with a U-Net decoder enables lightweight slice-wise brain segmentation. The conceptual inference algorithms for both segmentation approaches are provided in Figure~\ref{fig:segmentation_algorithm_comparison} in the appendix.
+Combining a MobileNetV3 encoder with a U-Net decoder enables lightweight slice-wise brain segmentation.
 
 \subsection{Classification Architectures: ResNet and EfficientNet}
 \label{subsec:resnet-theory}
@@ -246,7 +246,7 @@ A projection can align incompatible dimensions. The shortcut provides a direct p
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.55\textwidth]{images/Figure 8 — ResNet residual block.png}
-\caption{Residual learning block illustrating the convolutional transformation and identity shortcut connection. Reproduced from \autocite{he2016resnet}, Figure~2.}
+\caption[ResNet residual block]{Residual learning block illustrating the convolutional transformation and identity shortcut connection. Reproduced from \autocite{he2016resnet}, Figure~2.}
 \label{fig:resnet_residual_block}
 \end{figure}
 
@@ -254,12 +254,12 @@ A projection can align incompatible dimensions. The shortcut provides a direct p
 
 EfficientNet balances network depth, width and image resolution through compound scaling \autocite{tan2019efficientnet}. EfficientNet-B0 is the baseline variant. Its mobile inverted bottleneck (\ThesisAbbr{MBConv}) blocks combine efficient convolution, channel attention and residual connections where dimensions permit. Both classifiers summarize final feature maps using global average pooling before producing class logits. EfficientNet-B0 provides the compact classifier for individual brain crops in the slice-wise pipeline.
 
-The conceptual classifier inference algorithms are provided in Figure~\ref{fig:classification_algorithm_comparison} in the appendix. Slice-wise scores require aggregation for dynamic-level assessment. Table~\ref{tab:architecture_characteristics} summarizes the architectures; actual configurations and measured performance are reported in Chapters 4 and 5.
+Slice-wise scores require aggregation for dynamic-level assessment. Table~\ref{tab:architecture_characteristics} summarizes the architectures; actual configurations and measured performance are reported in Chapters 4 and 5.
 
 \begin{table}[htbp]
 \centering
 \small
-\caption{Theoretical characteristics of the segmentation and classification architectures investigated in this thesis.}
+\caption[Comparison of deep learning architectures]{Theoretical characteristics of the segmentation and classification architectures investigated in this thesis.}
 \label{tab:architecture_characteristics}
 \setlength{\tabcolsep}{3pt}
 \renewcommand{\arraystretch}{1.4}
@@ -331,7 +331,7 @@ Segmentation is evaluated by comparing the predicted brain mask $A$ with the ref
 \begin{table}[htbp]
 \centering
 \small
-\caption{Principal segmentation evaluation metrics.}
+\caption[Segmentation metrics]{Principal segmentation evaluation metrics.}
 \label{tab:segmentation_metrics_theory}
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.2}
@@ -360,7 +360,7 @@ Artifact is the positive class and Good is the negative class. A false negative 
 \begin{table}[htbp]
 \centering
 \small
-\caption{Confusion matrix for binary artifact classification.}
+\caption[Binary classification confusion matrix]{Confusion matrix for binary artifact classification.}
 \label{tab:artifact-confusion-matrix-theory}
 \setlength{\tabcolsep}{12pt}
 \renewcommand{\arraystretch}{1.25}
@@ -379,7 +379,7 @@ Artifact is the positive class and Good is the negative class. A false negative 
 \begin{table}[htbp]
 \centering
 \small
-\caption{Principal binary classification metrics.}
+\caption[Classification metrics]{Principal binary classification metrics.}
 \label{tab:classification-metrics-theory}
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.2}

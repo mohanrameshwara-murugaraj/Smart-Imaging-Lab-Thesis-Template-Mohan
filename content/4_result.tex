@@ -12,9 +12,9 @@ The results follow the experimental progression described in Chapter 4: prelimin
 \subsection{Custom 3D U-Net Segmentation}
 \label{subsec:historical_3d_segmentation}
 
-Over 25 recorded epochs, training Dice increased from 0.7825 to 0.9656 and training loss decreased from 0.6177 to 0.0361 (Figure~\ref{fig:results_historical_3d_training_curves}). The largest improvement occurred during the initial epochs, followed by smaller gains in overlap as training progressed. This indicates diminishing improvement on the training objective, rather than verified convergence on unseen data; an independent test evaluation was unavailable.
+Over 25 recorded epochs, training Dice increased from 0.7825 to 0.9656 and training loss decreased from 0.6177 to 0.0361. The largest improvement occurred during the initial epochs, followed by smaller gains in overlap as training progressed. This indicates diminishing improvement on the training objective, rather than verified convergence on unseen data; an independent test evaluation was unavailable.
 
-In a five-volume inference inspection, three volumes yielded brain masks and crops, whereas two produced empty predicted masks. The observed three-of-five success rate describes this limited inspection only. Additional historical overlap calculations used incompletely verified subject-to-mask correspondence and are retained as supplementary records rather than valid test metrics (Table~\ref{tab:historical_unet_overlap}).
+In a five-volume inference inspection, three volumes yielded brain masks and crops, whereas two produced empty predicted masks. The observed three-of-five success rate describes this limited inspection only. Historical overlap calculations reported mean Dice of 0.6449 and mean \ThesisAbbr{IoU} of 0.4986, but incompletely verified subject-to-mask correspondence prevents interpreting these values as valid test metrics.
 
 Recovery of original images, reference masks, predictions and saved crops subsequently established correspondence for three selected cases. Figure~\ref{fig:results_preliminary_3d_verified} illustrates the highest- and lowest-Dice examples among these cases, with volume Dice values of 0.9909 and 0.9760 and corresponding \ThesisAbbr{IoU} values of 0.9820 and 0.9531. Both examples show substantial overlap and do not represent segmentation failures. The selected examples do not establish population-wide performance.
 
@@ -22,7 +22,7 @@ Recovery of original images, reference masks, predictions and saved crops subseq
 \label{subsec:historical_rf_results}
 \label{subsec:historical_3d_findings}
 
-The exploratory feature-based experiment produced four linked records. The single withheld observation was labelled Artifact but predicted Good; the four-record development evaluation yielded 75.0\% accuracy and 50.0\% recall (Table~\ref{tab:historical_rf_metrics}). Because the annotation join did not reliably distinguish subjects, neither evaluation provides a valid classification benchmark. The exploratory pathology grouping was likewise inconclusive. The preliminary experiments demonstrated the processing workflow but motivated the subsequent use of systematic brain localization and learned spatial features.
+The exploratory feature-based experiment produced four linked records. The single withheld observation was labelled Artifact but predicted Good; the four-record development evaluation yielded 75.0\% accuracy, 100.0\% precision, 50.0\% recall, F1 of 0.667 and \ThesisAbbr{ROC-AUC} of 0.750. Because the annotation join did not reliably distinguish subjects, neither evaluation provides a valid classification benchmark. The exploratory pathology grouping was likewise inconclusive. The preliminary experiments demonstrated the processing workflow but motivated the subsequent use of systematic brain localization and learned spatial features.
 
 \section{Volumetric Pipeline Results}
 \label{sec:results_3d_pipeline}
@@ -30,14 +30,14 @@ The exploratory feature-based experiment produced four linked records. The singl
 \subsection{nnU-Net v2 Segmentation}
 \label{subsec:nnunet_segmentation_evaluation}
 
-The recovered fold-0 training log covered five epochs and a subsequent validation procedure reported mean Dice of 0.9404. Figure~\ref{fig:results_nnunet_3d_training_progress} documents the short optimization interval. The reported validation overlap indicates substantial anatomical agreement within the recorded fold, but five logged epochs are insufficient to establish a stable validation plateau; internal pseudo Dice is distinct from the subsequent validation measurement. The volume-entry partitions contained overlapping subjects, and complete matched test masks and metrics were unavailable; an independent-subject segmentation score cannot therefore be established.
+The recovered fold-0 training log covered five epochs and a subsequent validation procedure reported mean Dice of 0.9404. The reported validation overlap indicates substantial anatomical agreement within the recorded fold, but five logged epochs are insufficient to establish a stable validation plateau; internal pseudo Dice is distinct from the subsequent validation measurement. The volume-entry partitions contained overlapping subjects, and complete matched test masks and metrics were unavailable; an independent-subject segmentation score cannot therefore be established.
 
 Figure~\ref{fig:results_nnunet_roi} shows a recovered example from the training allocation, in which the saved crop was reproduced using the predicted mask. The two orthogonal views illustrate localization and brain-region extraction rather than independent test performance.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.96\textwidth]{images/nnunet_segmentation_roi.pdf}
-\caption{Qualitative example of the developed nnU-Net v2 volumetric segmentation and \ThesisAbbr{ROI} extraction. Two orthogonal voxel-array views show the \ThesisAbbr{MRI}, reference contour (green), predicted contour (yellow), projected crop bounding box (dashed cyan), and extracted \ThesisAbbr{ROI}. The crop is enlarged for display. This selected example originates from the training allocation and does not establish cohort-wide segmentation accuracy or physical-space crop registration.}
+\caption[nnU-Net segmentation and brain crop]{Qualitative example of the developed nnU-Net v2 volumetric segmentation and \ThesisAbbr{ROI} extraction. Two orthogonal voxel-array views show the \ThesisAbbr{MRI}, reference contour (green), predicted contour (yellow), projected crop bounding box (dashed cyan), and extracted \ThesisAbbr{ROI}. The crop is enlarged for display. This selected example originates from the training allocation and does not establish cohort-wide segmentation accuracy or physical-space crop registration.}
 \label{fig:results_nnunet_roi}
 \end{figure}
 
@@ -55,7 +55,7 @@ The historical prediction export contained 600 dynamics from 35 subjects, includ
 \small
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.1}
-\caption{Classification outcomes of the 600-dynamic historical ResNet export; training exposure is unresolved.}
+\caption[Historical 3D ResNet classification results]{Classification outcomes of the 600-dynamic historical ResNet export; training exposure is unresolved.}
 \label{tab:3d_resnet_full_export_confusion}
 \label{tab:3d_resnet_full_export_metrics}
 \begin{tabular}{lr}
@@ -78,7 +78,7 @@ Figure~\ref{fig:results_3d_resnet_export_confusion_plot} shows that all recorded
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.70\textwidth]{images/01_confusion_matrix.png}
-\caption{Confusion matrix for the 600-dynamic 3D ResNet prediction export. The population includes reconstructed training and validation records and is not an independent test set.}
+\caption[Historical 3D ResNet confusion matrix]{Confusion matrix for the 600-dynamic 3D ResNet prediction export. The population includes reconstructed training and validation records and is not an independent test set.}
 \label{fig:results_3d_resnet_export_confusion_plot}
 \end{figure}
 
@@ -105,7 +105,7 @@ Figure~\ref{fig:results_3d_resnet_export_confusion_plot} shows that all recorded
 \label{fig:results_3d_resnet_probability_distribution}
 \end{figure}
 
-The \ThesisAbbr{ROC} and precision--recall curves in Figure~\ref{fig:results_3d_resnet_export_roc_pr} characterize discrimination over alternative thresholds. The complete sensitivity at the recorded threshold must be considered alongside the false-positive decisions, which reduce precision despite the absence of false negatives. Retrospective partitioning of the export yielded accuracies of 93.33\% (448/480) and 94.17\% (113/120) for the reconstructed training and validation allocations, respectively (Figure~\ref{fig:results_3d_reconstructed_partition_metrics}). The small accuracy difference and similar class-sensitive metric profiles indicate comparable recorded performance across the reconstructed allocations, but do not establish absence of overfitting. This plot is not an epoch-wise learning curve; the complete executed training history was unavailable.
+The \ThesisAbbr{ROC} and precision--recall curves in Figure~\ref{fig:results_3d_resnet_export_roc_pr} characterize discrimination over alternative thresholds. The complete sensitivity at the recorded threshold must be considered alongside the false-positive decisions, which reduce precision despite the absence of false negatives. Retrospective partitioning of the export yielded accuracies of 93.33\% (448/480) and 94.17\% (113/120) for the reconstructed training and validation allocations, respectively. The small accuracy difference and similar class-sensitive metric profiles indicate comparable recorded performance across the reconstructed allocations, but do not establish absence of overfitting. The complete executed training history was unavailable.
 
 Of the 131 Artifact flags, 39 (29.8\%) disagreed with the reference labels. Verified image--mask--crop correspondence was unavailable for these errors, preventing attribution to a specific artifact or localization defect. The export contains available classifier inputs only; a candidate-to-prediction completion rate cannot be reconstructed. Panel (c) of Figure~\ref{fig:results_3d_resnet_export_roc_pr} shows that Good-labelled dynamics are concentrated at lower scores and Artifact-labelled dynamics toward the upper end of the score range. The overlapping upper-score region explains why a threshold of 0.5 also flags some Good-labelled dynamics.
 
@@ -131,7 +131,7 @@ The highest recorded validation Dice was 0.8749 at epoch 39 of 51, with validati
 \includegraphics[width=\linewidth]{images/mobilenetv3_loss_history.pdf}
 \caption{Loss history}
 \end{subfigure}
-\caption{MobileNetV3-U-Net training and validation histories over 51 epochs. The marker in (a) identifies the best validation Dice (0.8749, epoch 39); (b) shows the loss curves.}
+\caption[MobileNetV3-U-Net learning curves]{MobileNetV3-U-Net training and validation histories over 51 epochs. The marker in (a) identifies the best validation Dice (0.8749, epoch 39); (b) shows the loss curves.}
 \label{fig:results_mobilenet_learning}
 \end{figure}
 
@@ -142,7 +142,7 @@ On the 3,168-slice test population from four subjects, the reported overlap and 
 \small
 \renewcommand{\arraystretch}{1.1}
 \setlength{\tabcolsep}{4pt}
-\caption{Reported segmentation performance of MobileNetV3-U-Net on the 3,168-slice test population.}
+\caption[2D segmentation test results]{Reported segmentation performance of MobileNetV3-U-Net on the 3,168-slice test population.}
 \label{tab:2d_segmentation_test_metrics}
 \begin{tabular}{lr}
 \toprule
@@ -164,7 +164,7 @@ In the restricted 1,529-slice classification population, mean Dice was lower for
 \small
 \renewcommand{\arraystretch}{1.1}
 \setlength{\tabcolsep}{4pt}
-\caption{Per-slice segmentation overlap and predicted-crop availability in the restricted classifier test population, grouped by parent dynamic quality annotation.}
+\caption[Segmentation overlap by quality label]{Per-slice segmentation overlap and predicted-crop availability in the restricted classifier test population, grouped by parent dynamic quality annotation.}
 \label{tab:2d_segmentation_label_subgroups}
 \begin{tabular}{lrrrrrr}
 \toprule
@@ -181,7 +181,7 @@ Total & 1,529 & 0.9258 & 0.1721 & 0.9728 & 0.0236 & 30 \\
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.76\textwidth]{images/segmentation_dice_distribution.pdf}
-\caption{Segmentation Dice by inherited annotation for the 1,529 classifier test slices (1,258 Good-labelled, 271 Artifact-labelled). Histogram heights show slice counts; labels describe parent dynamics.}
+\caption[Segmentation Dice by quality label]{Segmentation Dice by inherited annotation for the 1,529 classifier test slices (1,258 Good-labelled, 271 Artifact-labelled). Histogram heights show slice counts; labels describe parent dynamics.}
 \label{fig:results_segmentation_dice_distribution}
 \end{figure}
 
@@ -200,7 +200,7 @@ The corresponding subject-specific failure rates were 22/391 (5.63\%) and 8/350 
 \small
 \renewcommand{\arraystretch}{1.1}
 \setlength{\tabcolsep}{4pt}
-\caption{Oracle- and predicted-crop availability across the subject-based classification partitions.}
+\caption[Oracle and predicted crop availability]{Oracle- and predicted-crop availability across the subject-based classification partitions.}
 \label{tab:roi_crop_availability}
 \begin{tabular}{lrrrr}
 \toprule
@@ -240,7 +240,7 @@ Figure~\ref{fig:results_qualitative_crops} illustrates this distinction using ac
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.96\textwidth]{images/qualitative_segmentation_crops.pdf}
-\caption{Four selected test-slice examples showing original \ThesisAbbr{MRI}, reference contour (green), predicted contour (orange), oracle crop and predicted crop. Rows illustrate high overlap, successful localization with lower overlap, incorrect localization despite crop generation, and unavailable predicted crop. Dice values near zero are rounded to four decimal places. Each displayed image is independently normalized using its 1st and 99th intensity percentiles; absolute signal intensities cannot be compared across panels. Parent-dynamic annotations are inherited labels, not verified slice-level artifact annotations.}
+\caption[Qualitative brain localization examples]{Four selected test-slice examples showing original \ThesisAbbr{MRI}, reference contour (green), predicted contour (orange), oracle crop and predicted crop. Rows illustrate high overlap, successful localization with lower overlap, incorrect localization despite crop generation, and unavailable predicted crop. Dice values near zero are rounded to four decimal places. Each displayed image is independently normalized using its 1st and 99th intensity percentiles; absolute signal intensities cannot be compared across panels. Parent-dynamic annotations are inherited labels, not verified slice-level artifact annotations.}
 \label{fig:results_qualitative_crops}
 \end{figure}
 
@@ -264,7 +264,7 @@ The oracle variant achieved maximum validation F1 of 0.2611 at epoch 10 and maxi
 \includegraphics[width=\linewidth]{images/efficientnet_predicted_loss_history.pdf}
 \caption{Predicted-crop classifier}
 \end{subfigure}
-\caption{Training and validation loss for the separately trained oracle-crop (12 epochs) and predicted-crop (17 epochs) EfficientNet-B0 classifiers. The panels use different axis ranges.}
+\caption[EfficientNet-B0 learning curves]{Training and validation loss for the separately trained oracle-crop (12 epochs) and predicted-crop (17 epochs) EfficientNet-B0 classifiers. The panels use different axis ranges.}
 \label{fig:results_efficientnet_learning}
 \end{figure}
 
@@ -280,7 +280,7 @@ Table~\ref{tab:results_matched_oracle_predicted} consolidates the full oracle ev
 \small
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.1}
-\caption{EfficientNet-B0 test results on the full oracle population and the common successful-crop population. Targets are inherited dynamic labels; models were trained separately.}
+\caption[Oracle and predicted classification results]{EfficientNet-B0 test results on the full oracle population and the common successful-crop population. Targets are inherited dynamic labels; models were trained separately.}
 \label{tab:results_2d_slice_classification}
 \label{tab:results_matched_oracle_predicted}
 \begin{tabular}{lrrr}
@@ -323,14 +323,14 @@ Figures~\ref{fig:evidence_slice_curves} and~\ref{fig:evidence_dice_classificatio
 \includegraphics[width=\linewidth,height=0.25\textheight,keepaspectratio]{images/F02_F03_roc_precision_recall.pdf}
 \caption{ROC and precision--recall curves.}
 \end{subfigure}
-\caption{Matched oracle- and predicted-crop classification on 1,499 successful crops. The classifiers were trained separately; reference classes are inherited dynamic labels. AP denotes average precision.}
+\caption[Matched slice classification curves]{Matched oracle- and predicted-crop classification on 1,499 successful crops. The classifiers were trained separately; reference classes are inherited dynamic labels. AP denotes average precision.}
 \label{fig:evidence_slice_curves}
 \end{figure}
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.88\textwidth,height=0.42\textheight,keepaspectratio]{images/F08_classification_by_dice_group.pdf}
-\caption{Classification performance by predicted segmentation Dice among matched successful crops. Associations are descriptive, not causal.}
+\caption[Classification by segmentation Dice]{Classification performance by predicted segmentation Dice among matched successful crops. Associations are descriptive, not causal.}
 \label{fig:evidence_dice_classification}
 \end{figure}
 
@@ -339,7 +339,7 @@ Figure~\ref{fig:results_predicted_classification_examples} illustrates four pred
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.96\textwidth,height=0.60\textheight,keepaspectratio]{images/predicted_classification_examples.pdf}
-\caption{Illustrative test-slice classification outcomes using pretrained EfficientNet-B0 and predicted brain crops: true negative (TN), false positive (FP), false negative (FN), and true positive (TP). Each panel shows the original MRI, predicted brain crop, inherited reference label, prediction, artifact score and segmentation Dice. Examples were manually selected for illustration; outcomes are relative to parent-dynamic labels, not independently verified slice annotations. The threshold was 0.92, and only successful crops are represented.}
+\caption[Slice classification examples]{Illustrative test-slice classification outcomes using pretrained EfficientNet-B0 and predicted brain crops: true negative (TN), false positive (FP), false negative (FN), and true positive (TP). Each panel shows the original MRI, predicted brain crop, inherited reference label, prediction, artifact score and segmentation Dice. Examples were manually selected for illustration; outcomes are relative to parent-dynamic labels, not independently verified slice annotations. The threshold was 0.92, and only successful crops are represented.}
 \label{fig:results_predicted_classification_examples}
 \end{figure}
 \FloatBarrier
@@ -356,7 +356,7 @@ The original aggregation output achieved \ThesisAbbr{ROC-AUC} of 0.6944 and aver
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.88\textwidth]{images/dynamic_artifact_scores.pdf}
-\caption{Recovered baseline dynamic-level artifact aggregation scores for 88 test dynamics (70 Good and 18 Artifact). Scores are sorted independently within each annotation group; horizontal position denotes within-group rank, not acquisition order or matched dynamic identity. Overlapping score ranges illustrate the difficulty of separating the two groups with a single threshold.}
+\caption[Baseline dynamic scores]{Recovered baseline dynamic-level artifact aggregation scores for 88 test dynamics (70 Good and 18 Artifact). Scores are sorted independently within each annotation group; horizontal position denotes within-group rank, not acquisition order or matched dynamic identity. Overlapping score ranges illustrate the difficulty of separating the two groups with a single threshold.}
 \label{fig:results_dynamic_scores}
 \end{figure}
 
@@ -373,7 +373,7 @@ On the 88-dynamic test population, the balanced configuration detected nine addi
 \small
 \renewcommand{\arraystretch}{1.1}
 \setlength{\tabcolsep}{4pt}
-\caption{Comparison of recorded 2D dynamic-level decision policies on the same 88 test dynamics. The failure-aware rules use missing predicted crops, not reference-mask Dice scores, as an additional decision signal.}
+\caption[Dynamic decision policy results]{Comparison of recorded 2D dynamic-level decision policies on the same 88 test dynamics. The failure-aware rules use missing predicted crops, not reference-mask Dice scores, as an additional decision signal.}
 \label{tab:results_failure_aware_policies}
 \begin{tabular}{lrrr}
 \toprule
@@ -395,7 +395,7 @@ F1-score & 24.0\% & 70.6\% & 60.0\% \\
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.90\textwidth,height=0.38\textheight,keepaspectratio]{images/figure23_dynamic_policy_comparison.pdf}
-\caption{Artifact sensitivity and specificity of the three retrospective decision policies on 88 test dynamics (70 Good, 18 Artifact). The balanced rule uses median threshold 0.93; the recall-oriented rule uses top-five mean threshold 0.98. Both include a one-failed-crop trigger.}
+\caption[Dynamic decision policy comparison]{Artifact sensitivity and specificity of the three retrospective decision policies on 88 test dynamics (70 Good, 18 Artifact). The balanced rule uses median threshold 0.93; the recall-oriented rule uses top-five mean threshold 0.98. Both include a one-failed-crop trigger.}
 \label{fig:results_dynamic_policies_reconstructed}
 \end{figure}
 
@@ -404,7 +404,7 @@ Holding the balanced operating configuration fixed, the classifier flag alone de
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.78\textwidth,height=0.28\textheight,keepaspectratio]{images/F10c_decision_contribution.pdf}
-\caption{Contribution of the recorded balanced-policy flags on 88 test dynamics. Classifier-only and crop-failure-only counts are two and two for Good, and two and ten for Artifact; neither flag was set for 66 Good and six Artifact dynamics.}
+\caption[Balanced policy trigger attribution]{Contribution of the recorded balanced-policy flags on 88 test dynamics. Classifier-only and crop-failure-only counts are two and two for Good, and two and ten for Artifact; neither flag was set for 66 Good and six Artifact dynamics.}
 \label{fig:evidence_balanced_flags}
 \end{figure}
 
@@ -422,7 +422,7 @@ The matched cohort comprised 71 unique subject--dynamic identities from four sub
 \small
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.1}
-\caption{Retrospective classification results on 71 common dynamics from four subjects. Reconstructed 3D training exposure prevents interpreting the cohort as an equivalent independent test of both approaches.}
+\caption[Matched 3D and 2D classification results]{Retrospective classification results on 71 common dynamics from four subjects. Reconstructed 3D training exposure prevents interpreting the cohort as an equivalent independent test of both approaches.}
 \label{tab:results_matched_pipeline_confusion}
 \label{tab:results_matched_pipeline_performance}
 \begin{tabular}{lrr}
@@ -445,13 +445,13 @@ F1-score & 72.7\% & 54.5\% \\
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.90\textwidth,height=0.38\textheight,keepaspectratio]{images/figure24_matched_3d_vs_2d_comparison.pdf}
-\caption{Artifact sensitivity and specificity for the two pipelines on 71 common dynamics from four subjects (59 Good, 12 Artifact). The reconstructed 3D allocation includes 53 training and 18 validation observations; exact checkpoint exposure remains uncertain.}
+\caption[Matched 3D and 2D performance]{Artifact sensitivity and specificity for the two pipelines on 71 common dynamics from four subjects (59 Good, 12 Artifact). The reconstructed 3D allocation includes 53 training and 18 validation observations; exact checkpoint exposure remains uncertain.}
 \label{fig:results_matched_3d_2d_reconstructed}
 \end{figure}
 
 Of the 88 2D test dynamics, 17 (11 Good and six Artifact) were absent from the recovered 3D classifier inventory and prediction export, with no input, mask or crop at the expected 3D paths during the audit. All had available reference labels and correct 2D decisions. Historical reasons for unavailability remain unknown; they are not confirmed segmentation failures. The 2D decision coverage was 88/88, versus available 3D predictions for 71/88, not a controlled deployment-reliability comparison.
 
-The reconstructed classifier split assigned 53 matched dynamics to training and 18 to validation; exact historical checkpoint membership remains unverified. Even the reconstructed validation subset contained only three Artifact dynamics and was not subject-independent for 3D (Table~\ref{tab:evidence_reconstructed_validation}). Consequently, the comparison describes retrospective decisions on common inputs, not an equivalent independent assessment of generalization or dimensionality. The matched 2D operating-rule provenance is also incompletely verified.
+The reconstructed classifier split assigned 53 matched dynamics to training and 18 to validation; exact historical checkpoint membership remains unverified. The reconstructed validation subset contained 15 Good and three Artifact dynamics and was not subject-independent for 3D. On this subset, the 3D and 2D systems recorded respectively (TN, FP, FN, TP) of (14, 1, 0, 3) and (13, 2, 2, 1); these are descriptive comparisons, not independent test estimates. Consequently, the comparison describes retrospective decisions on common inputs, not an equivalent independent assessment of generalization or dimensionality. The matched 2D operating-rule provenance is also incompletely verified.
 
 \subsection{Classification Errors and Trigger Attribution}
 \label{subsec:results_matched_pipeline_errors}
@@ -459,26 +459,7 @@ The reconstructed classifier split assigned 53 matched dynamics to training and 
 
 Both approaches correctly classified 52 dynamics; ten were correct only for 3D and nine only for 2D. No jointly incorrect prediction was recorded. This retrospective agreement does not establish a deployable error-free ensemble.
 
-\begin{table}[htbp]
-\centering
-\small
-\renewcommand{\arraystretch}{1.1}
-\setlength{\tabcolsep}{4pt}
-\caption{Recorded trigger attribution among the ten 2D Artifact-positive decisions in the matched cohort.}
-\label{tab:results_matched_2d_triggers}
-\begin{tabular}{lrrr}
-\toprule
-Attributed trigger & Artifact reference & Good reference & Flagged total \\
-\midrule
-Classifier criterion & 1 & 2 & 3 \\
-Segmentation-failure criterion & 5 & 2 & 7 \\
-\midrule
-Total & 6 & 4 & 10 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Five of six 2D true-positive decisions were attributed to the localization-failure criterion (Table~\ref{tab:results_matched_2d_triggers}). The volumetric classifier missed none of the 12 Artifact-labelled dynamics but produced five more false positives than the slice-wise system. Each positive observation represents 8.3 percentage points of sensitivity; subject-clustered uncertainty intervals and formal paired significance tests were not established.
+Among the ten 2D Artifact flags, the localization-failure criterion accounted for five true positives and two false positives, while the classifier criterion accounted for one true positive and two false positives. The volumetric classifier missed none of the 12 Artifact-labelled dynamics but produced five more false positives than the slice-wise system. Each positive observation represents 8.3 percentage points of sensitivity; subject-clustered uncertainty intervals and formal paired significance tests were not established.
 
 \section{Computational Performance and Offline Simulation}
 \label{sec:results_computational_performance}
@@ -496,7 +477,7 @@ Table~\ref{tab:results_runtime_scope} summarizes the recovered timing measuremen
 \small
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.1}
-\caption{Recorded computational measurements with distinct input units and timing boundaries.}
+\caption[Computational latency results]{Recorded computational measurements with distinct input units and timing boundaries.}
 \label{tab:results_runtime_scope}
 \label{tab:results_3d_timing}
 \label{tab:results_2d_stage_latency}
@@ -527,7 +508,7 @@ For successful crops, median latency was 5.197\,ms, the 95th percentile was 5.25
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.90\textwidth,height=0.28\textheight,keepaspectratio]{images/F12a_end_to_end_latency.pdf}
-\caption{Offline batch-size-one computational latency for successful and failed predicted crops. Failed crops have no classification stage; disk I/O and scanner communication are excluded.}
+\caption[Pipeline latency by crop availability]{Offline batch-size-one computational latency for successful and failed predicted crops. Failed crops have no classification stage; disk I/O and scanner communication are excluded.}
 \label{fig:evidence_latency}
 \end{figure}
 
@@ -537,7 +518,7 @@ For successful crops, median latency was 5.197\,ms, the 95th percentile was 5.25
 \label{subsec:results_3d_workflow_timing}
 \label{subsec:results_3d_pipeline_failures}
 
-The folder-triggered workflow and standalone Streamlit interface demonstrated processing of reconstructed volumes from localization to quality prediction. In the illustrated Good-labelled dynamic, the volumetric classifier returned Good with displayed confidence 0.999 and a crop of $41\times34\times30$ voxels. The integrated comparison application additionally processed an Artifact-labelled dynamic, returning Artifact with displayed confidence of 100.0\% and a crop of $38\times33\times26$ voxels (Figure~\ref{fig:streamlit_volumetric_examples}). Both predictions agreed with the supplied dynamic-level annotations. These selected executions demonstrate integration of the processing stages, not independent classification performance. A complete historical execution-linked event log remained unavailable; the 600 exported classifier predictions are not 600 verified workflow events.
+The folder-triggered workflow and standalone Streamlit interface demonstrated processing of reconstructed volumes from localization to quality prediction. In the illustrated Good-labelled dynamic, the volumetric classifier returned Good with displayed confidence 0.999 and a crop of $41\times34\times30$ voxels. The integrated comparison application additionally processed an Artifact-labelled dynamic, returning Artifact with displayed confidence of 100.0\% and a crop of $38\times33\times26$ voxels. Both predictions agreed with the supplied dynamic-level annotations. These selected executions demonstrate integration of the processing stages, not independent classification performance. A complete historical execution-linked event log remained unavailable; the 600 exported classifier predictions are not 600 verified workflow events.
 
 \subsection{Slice-Wise Sequential Simulation}
 \label{subsec:results_sequential_status}
@@ -576,7 +557,7 @@ After excluding each of the four test subjects in turn, balanced dynamic-policy 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.80\textwidth,height=0.30\textheight,keepaspectratio]{images/F15_subject_exclusion_analysis.pdf}
-\caption{Descriptive variation in recorded metrics after omitting one held-out subject at a time, without model retraining or threshold changes.}
+\caption[Subject-exclusion robustness analysis]{Descriptive variation in recorded metrics after omitting one held-out subject at a time, without model retraining or threshold changes.}
 \label{fig:evidence_subject_exclusion}
 \end{figure}
 

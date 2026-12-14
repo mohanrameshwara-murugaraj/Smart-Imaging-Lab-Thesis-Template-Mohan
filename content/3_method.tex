@@ -573,18 +573,13 @@ Matched 3D--2D comparison & 59 & 12 & 71 \\
 \end{table}
 
 
-\subsection{Computational Performance Measurement}
+\subsection{Computational Performance and Experimental Environment}
 \label{subsec:computational-evaluation}
-
-The computational evaluation distinguished individual model inference from broader processing workflows. The 2D batch-size-one segmentation benchmark used 50 warm-up and 200 measured iterations with automatic mixed precision. Batch throughput-derived time per slice is not isolated-slice latency. Other timing records covered preprocessing, crop generation, classifier inference and aggregation where available; successful-slice processing excluded observations without a classifier input.
-
-The volumetric classifier benchmark used already prepared brain crops, excluding nnU-Net segmentation and crop preparation. Historical file-triggered workflow timing covered a broader processing sequence but did not establish common hardware, checkpoints or measurement boundaries. 
-
-Means, medians, upper percentiles and maxima were recorded where available. Disk I/O, checkpoint loading, host--device transfers, \ThesisAbbr{GPU} synchronization, visualization, acquisition and scanner communication were not assumed to be included unless explicitly established. A measured first-trigger time and a comparable no-stopping baseline would be required to establish actual time savings; multiplying unprocessed slice counts by average processing time yields only a projection. Complete scanner-to-decision latency was not measured.
-
-\subsection{Software and Hardware Environment}
 \label{subsec:software-hardware-environment}
 
-The workflows used Python, NiBabel, NumPy and pandas for image and annotation handling; PyTorch and torchvision for deep learning; nnU-Net v2 for volumetric segmentation; and scikit-learn for conventional classification and evaluation. Matplotlib and ITK-SNAP supported visualization and image inspection; Streamlit supported offline demonstrations. CUDA and automatic mixed precision were used where compatible. The 2D segmentation latency benchmark used an NVIDIA RTX PRO 6000 Blackwell Server Edition \ThesisAbbr{GPU} partition configured as a Multi-Instance GPU (\ThesisAbbr{MIG}) partition, profile {\normalfont\large 1g.24gb}. Exact software versions and hardware or checkpoint details were unavailable for some earlier runs.
+The 2D batch-size-one segmentation benchmark used 50 warm-up and 200 measured iterations with automatic mixed precision. Batch throughput-derived time per slice is distinct from isolated-slice latency. Broader timing records included preprocessing, crop generation, classification and aggregation where available; successful-slice processing excluded observations without a classifier input. The volumetric classifier benchmark used prepared brain crops, excluding nnU-Net segmentation and crop preparation.
 
-The evaluation therefore distinguishes anatomical localization from quality classification, weak slice targets from dynamic annotations, classifier-only results from crop failures, and offline computation from prospective scanner operation. Chapter 5 presents the experimental outcomes.
+Means, medians, upper percentiles and maxima were recorded where available. Historical workflow timings did not establish common hardware, checkpoints or measurement boundaries. Disk I/O, checkpoint loading, host--device transfers, \ThesisAbbr{GPU} synchronization and visualization were not assumed to be included unless documented. Complete scanner-to-decision latency was not measured, and estimated savings from unprocessed slices do not establish actual acquisition time savings.
+
+The experiments used Python, PyTorch, torchvision, nnU-Net v2 and scikit-learn, with supporting libraries for image processing and evaluation. Streamlit supported offline demonstrations. CUDA and mixed precision were used where compatible. The 2D segmentation benchmark ran on an NVIDIA RTX PRO 6000 Blackwell Server Edition \ThesisAbbr{GPU}, configured as a Multi-Instance GPU (\ThesisAbbr{MIG}) partition with profile {\normalfont\large 1g.24gb}. Exact software versions and hardware or checkpoint details were unavailable for some earlier runs.
+

@@ -4,7 +4,7 @@
 
 Prenatal imaging plays an important role in assessing fetal growth and identifying developmental abnormalities. Although ultrasound remains the primary imaging modality for routine antenatal assessment, magnetic resonance imaging (\ThesisAbbr{MRI}) provides complementary information when further anatomical evaluation is required. Its soft-tissue contrast and ability to visualize internal structures without ionizing radiation make \ThesisAbbr{MRI} particularly valuable for examining the developing fetal brain \autocite{salomon2022ultrasound,isuog2023fetalmri}.
 
-While conventional anatomical \ThesisAbbr{MRI} primarily describes tissue structure, diffusion magnetic resonance imaging (\ThesisAbbr{dMRI}) provides information about the movement of water molecules within biological tissues. As this movement is influenced by tissue microstructure, \ThesisAbbr{dMRI} offers additional opportunities for investigating fetal brain development and white matter organization \autocite{christiaens2019inutero,jones2013diffusion}. Recent developments in low-field \ThesisAbbr{MRI} have demonstrated the feasibility of structural and functional fetal imaging at 0.55~T, although reduced signal-to-noise ratio and acquisition-related degradation remain challenges for image analysis \autocite{avilesverdera2023lowfield}.
+While conventional anatomical \ThesisAbbr{MRI} primarily describes tissue structure, diffusion magnetic resonance imaging (\ThesisAbbr{dMRI}) provides information about the movement of water molecules within biological tissues. As this movement is influenced by tissue microstructure, \ThesisAbbr{dMRI} offers additional opportunities for investigating fetal brain development and white matter organization \autocite{christiaens2019inutero,jones2013diffusion}. Recent developments in low-field \ThesisAbbr{MRI} have demonstrated the feasibility of structural and functional fetal imaging at 0.55\,T, although reduced signal-to-noise ratio and acquisition-related degradation remain challenges for image analysis \autocite{avilesverdera2023lowfield}.
 
 A major challenge in fetal \ThesisAbbr{dMRI} is unpredictable fetal movement during acquisition. Unlike cooperative adult patients, fetuses cannot be instructed to remain still. Motion during diffusion encoding can cause signal loss and spatial inconsistencies, reducing usable measurements and potentially biasing estimates of tissue microstructure \autocite{malamateniou2013motion,snoussi2025haitch}. A diffusion dynamic, as used in this thesis, refers to a three-dimensional image volume associated with an individual diffusion measurement and composed of multiple two-dimensional slices.
 
@@ -35,11 +35,11 @@ As direct scanner integration was unavailable, this thesis investigates these ch
 \section{Research Objectives and Research Questions}
 \label{sec:research-objectives}
 
-The principal objective of this thesis is to develop and evaluate deep learning-based approaches for automated artifact assessment in 0.55~T fetal diffusion \ThesisAbbr{MRI}. The study investigates volumetric and slice-wise processing pipelines, both combining fetal-brain segmentation with artifact classification, and examines their suitability for acquisition-oriented quality assessment.
+The principal objective of this thesis is to develop and evaluate deep learning-based approaches for automated artifact assessment in 0.55\,T fetal diffusion \ThesisAbbr{MRI}. The study investigates volumetric and slice-wise processing pipelines, both combining fetal-brain segmentation with artifact classification, and examines their suitability for acquisition-oriented quality assessment.
 
 The following research questions guide the investigation:
 
-\textbf{RQ1:} How effectively can a 3D deep learning pipeline identify artifact-labelled fetal diffusion \ThesisAbbr{MRI} dynamics using volumetric image information?
+\textbf{RQ1:} How effectively can a 3D deep learning pipeline identify Artifact-labelled fetal diffusion \ThesisAbbr{MRI} dynamics using volumetric image information?
 
 \textbf{RQ2:} How effectively can a 2D deep learning pipeline localize the fetal brain and classify individual slices using inherited dynamic-level quality annotations?
 
@@ -54,11 +54,11 @@ The following research questions guide the investigation:
 The main contributions of this thesis are:
 
 \begin{enumerate}
-\item \textbf{Volumetric artifact assessment:} Development of a 3D pipeline combining nnU-Net v2 fetal-brain segmentation, brain-centered volume extraction, and 3D ResNet classification, with evaluation against the available dynamic-level annotations.
+\item \textbf{Volumetric artifact assessment:} Development of a 3D pipeline combining nnU-Net v2 fetal-brain segmentation, brain-centred volume extraction, and 3D ResNet classification, with evaluation against the available dynamic-level annotations.
 \item \textbf{Slice-wise artifact assessment:} Development and evaluation of a 2D pipeline using MobileNetV3-U-Net for fetal-brain segmentation and EfficientNet-B0 for classification using inherited dynamic-level labels.
 \item \textbf{Segmentation reliability and crop evaluation:} Investigation of segmentation failures, brain-crop availability, and classification performance under reference-mask and predicted-mask cropping configurations.
 \item \textbf{Dynamic-level evaluation:} Investigation of slice-score aggregation, operating thresholds, and segmentation-failure-aware decision strategies, together with a retrospective matched comparison of recorded 3D and 2D dynamic-level predictions and subject-level robustness analysis.
-\item \textbf{Acquisition-oriented feasibility:} Computational benchmarking and offline scanner-simulation experiments to investigate the potential for volumetric and sequential slice-wise quality assessment, without claiming prospective real-time clinical validation.
+\item \textbf{Acquisition-oriented feasibility:} Computational benchmarking and development of three Streamlit research prototypes for volumetric, sequential and comparative offline assessment, including a demonstrated classifier-triggered early exit.
 \end{enumerate}
 
 \section{Thesis Structure}

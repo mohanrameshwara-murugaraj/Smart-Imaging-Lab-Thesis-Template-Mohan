@@ -44,11 +44,11 @@ Image format & \ThesisAbbr{NIfTI} \\
 
 \subsection{Dataset Organization and Reference Brain Masks}
 
-The \ThesisAbbr{NIfTI} images were arranged in subject-specific directories. A diffusion dynamic denotes a 3D volume acquired under an individual diffusion-weighting configuration. Subject, sequence, dynamic and slice identifiers were retained where available to support annotation association and evaluation. The reference fetal-brain masks, stored in the \texttt{brain\_PP} directories, were generated automatically and subsequently manually corrected. Foreground (1) identifies the fetal brain and background (0) the remaining image region. The masks supplied spatial targets for segmentation and defined brain regions for reference-assisted (oracle) classification. Oracle refers to use of the available reference mask, not perfect anatomical ground truth. The complete mask-correction protocol and inter-observer agreement were not documented in the available records.
+The \ThesisAbbr{NIfTI} images were arranged in subject-specific directories. A diffusion dynamic denotes a 3D volume acquired under an individual diffusion-weighting configuration. Subject, sequence, dynamic and slice identifiers were retained where available to support annotation association and evaluation. The reference fetal-brain masks, stored in the {\normalfont\large brain\_PP} directories, were generated automatically and subsequently manually corrected. Foreground (1) identifies the fetal brain and background (0) the remaining image region. The masks supplied spatial targets for segmentation and defined brain regions for reference-assisted (oracle) classification. Oracle refers to use of the available reference mask, not perfect anatomical ground truth. The complete mask-correction protocol and inter-observer agreement were not documented in the available records.
 
 \subsection{Artifact Quality Annotations}
 
-The Smart Imaging Lab supplied the quality labels. The associated \ThesisAbbr{HERON} study describes expert visual assessment of corrupted volumes \autocite{avilesverdera2025heron}; the specific raters and grading criteria for the supplied annotations were not documented. The \texttt{labels.csv} file contained 38 distinct case--sequence records with 22 annotated dynamic positions per record (836 entries); no duplicate case--sequence pairs or missing annotation values were identified. These identifiers do not independently establish the number of participants. The labels were Good (0), Artifact (1) and Uncertain ($-1$), as summarized in Table~\ref{tab:original_dynamic_annotation_counts}. Excluding uncertain labels left 770 known-label entries for potential binary classification. Figure~\ref{fig:mri_quality_comparison} in Chapter 1 illustrates the corresponding slices; the labels apply to the entire volume, not independently annotated slices.
+The Smart Imaging Lab supplied the quality labels. The associated \ThesisAbbr{HERON} study describes expert visual assessment of corrupted volumes \autocite{avilesverdera2025heron}; the specific raters and grading criteria for the supplied annotations were not documented. The {\normalfont\large labels.csv} file contained 38 distinct case--sequence records with 22 annotated dynamic positions per record (836 entries); no duplicate case--sequence pairs or missing annotation values were identified. These identifiers do not independently establish the number of participants. The labels were Good (0), Artifact (1) and Uncertain ($-1$), as summarized in Table~\ref{tab:original_dynamic_annotation_counts}. Excluding uncertain labels left 770 known-label entries for potential binary classification. Figure~\ref{fig:mri_quality_comparison} in Chapter 1 illustrates the corresponding slices; the labels apply to the entire volume, not independently annotated slices.
 
 \begin{table}[htbp]
 \centering
@@ -81,13 +81,13 @@ Segmentation required paired images and anatomical masks; artifact classificatio
 
 \subsection{Image Verification and Preprocessing}
 
-The exploratory notebook identified images within \texttt{nnUNet\_images} and matched reference masks within \texttt{brain\_PP} after removing the image-channel suffix. Only available pairs were retained, yielding 770 entries. Arrays were loaded using NiBabel, checked for compatible shapes and visually inspected for selected image--mask overlays. An example pair had dimensions $134\times134\times36$. Matching shapes alone do not establish physical alignment; a comprehensive audit of source affine transformations, orientation and spatial correspondence was not recovered.
+The exploratory notebook identified images within {\normalfont\large nnUNet\_images} and matched reference masks within {\normalfont\large brain\_PP} after removing the image-channel suffix. Only available pairs were retained, yielding 770 entries. Arrays were loaded using NiBabel, checked for compatible shapes and visually inspected for selected image--mask overlays. An example pair had dimensions $134\times134\times36$. Matching shapes alone do not establish physical alignment; a comprehensive audit of source affine transformations, orientation and spatial correspondence was not recovered.
 
 \subsection{Volume and Slice Preparation}
 \label{subsec:2d_slice_preprocessing}
 \label{subsubsec:2d-normalization}
 
-The preliminary custom U-Net applied NumPy's default \texttt{nan\_to\_num} operation, divided arrays by their maximum when positive, and converted them to float32. Volumes and masks were padded with zeros at the upper end of each axis to dimensions divisible by eight, accommodating three downsampling stages (e.g.\ $134\times134\times36$ to $136\times136\times40$). The channel axis was added without resampling the original voxels. nnU-Net v2 instead used dataset-specific planning and preprocessing, with a unique case identifier, one image channel and binary anatomical target.
+The preliminary custom U-Net applied NumPy's default {\normalfont\large nan\_to\_num} operation, divided arrays by their maximum when positive, and converted them to float32. Volumes and masks were padded with zeros at the upper end of each axis to dimensions divisible by eight, accommodating three downsampling stages (e.g.\ $134\times134\times36$ to $136\times136\times40$). The channel axis was added without resampling the original voxels. nnU-Net v2 instead used dataset-specific planning and preprocessing, with a unique case identifier, one image channel and binary anatomical target.
 
 For 2D processing, corresponding images and masks were sliced along the same axis. The expected length of 36 identified the through-plane axis where applicable; otherwise, the smallest spatial dimension could be used if unambiguous. Images were retained as float32 arrays and masks binarized. For segmentation, the 1st and 99th percentiles ($P_1,P_{99}$) were calculated from finite nonzero pixels when at least 32 were available, otherwise from all finite pixels. For valid bounds, intensities were normalized as
 \begin{equation}
@@ -219,7 +219,7 @@ The volumetric framework integrated nnU-Net v2 segmentation, brain-centred volum
 \subsection{nnU-Net v2 Fetal-Brain Segmentation}
 \label{subsec:3d_nnunet_architecture}
 
-The volumetric segmentation stage used nnU-Net v2, based on the self-configuring framework of Isensee et al.\ \autocite{isensee2021nnunet}. The prepared dataset \texttt{Dataset501\_FetalBrain055T} comprised single-channel images and binary reference masks. Figure~\ref{fig:nnunet_architecture} illustrates the full-resolution configuration; the reported architectural and training specifications are consolidated in Table~\ref{tab:method_nnunet_config}.
+The volumetric segmentation stage used nnU-Net v2, based on the self-configuring framework of Isensee et al.\ \autocite{isensee2021nnunet}. The prepared dataset {\normalfont\large Dataset501\_FetalBrain055T} comprised single-channel images and binary reference masks. Figure~\ref{fig:nnunet_architecture} illustrates the full-resolution configuration; the reported architectural and training specifications are consolidated in Table~\ref{tab:method_nnunet_config}.
 
 \ChFourNNUNet
 
@@ -234,7 +234,7 @@ The volumetric segmentation stage used nnU-Net v2, based on the self-configuring
 \toprule
 \textbf{Parameter} & \textbf{Configuration} \\
 \midrule
-Configuration / fold & \texttt{3d\_fullres} / 0 \\
+Configuration / fold & {\normalfont\large 3d\_fullres} / 0 \\
 Target spacing & $3\,\mathrm{mm}\times3\,\mathrm{mm}\times3\,\mathrm{mm}$ \\
 Patch dimensions & $40\times160\times160$ \\
 Batch size & 2 \\
@@ -402,7 +402,7 @@ To investigate classification under reference-assisted localization and automate
 \begin{equation}
 m_y=\lceil0.15h\rceil,\qquad m_x=\lceil0.15w\rceil .
 \end{equation}
-The expanded box was converted to a square centred on the region with side length equal to its larger dimension. Coordinates outside the image were zero-padded. Crop-specific normalization and bilinear resizing (\texttt{align\_corners=False}) produced a float32 $224\times224$ single-channel input in $[0,1]$; the exact normalization formula was unavailable. Both conditions used the same geometric transformation. A predicted mask without foreground did not yield an arbitrary substitute crop.
+The expanded box was converted to a square centred on the region with side length equal to its larger dimension. Coordinates outside the image were zero-padded. Crop-specific normalization and bilinear resizing ({\normalfont\large align\_corners=False}) produced a float32 $224\times224$ single-channel input in $[0,1]$; the exact normalization formula was unavailable. Both conditions used the same geometric transformation. A predicted mask without foreground did not yield an arbitrary substitute crop.
 
 \subsection{EfficientNet-B0 Artifact Classification}
 \label{subsec:2d_efficientnet_architecture}
@@ -456,7 +456,7 @@ A_d^{\mathrm{mean}}&=\frac{1}{n_d}\sum_{s\in\mathcal S_d^{\mathrm{valid}}}p_{d,s
 A_d^{\mathrm{median}}&=\operatorname{median}(\mathcal P_d),\\
 A_d^{\mathrm{max}}&=\max_{s\in\mathcal S_d^{\mathrm{valid}}}p_{d,s}.
 \end{align}
-Mean aggregation may dilute isolated high scores, median reduces the influence of extremes, and maximum preserves the strongest observed score. Archived \texttt{top2}, \texttt{top3} and \texttt{top5} configurations focused on high-scoring slices. Conceptually, a top-$k$ mean is $k^{-1}\sum_{j=1}^k p_{d,(j)}$, with scores sorted in descending order and $n_d\geq k$. Exact execution semantics for all archived top-$k$ variants and fewer than $k$ valid scores were not established. Missing scores were not substituted with zero; aggregation is undefined when $n_d=0$.
+Mean aggregation may dilute isolated high scores, median reduces the influence of extremes, and maximum preserves the strongest observed score. Archived {\normalfont\large top2}, {\normalfont\large top3} and {\normalfont\large top5} configurations focused on high-scoring slices. Conceptually, a top-$k$ mean is $k^{-1}\sum_{j=1}^k p_{d,(j)}$, with scores sorted in descending order and $n_d\geq k$. Exact execution semantics for all archived top-$k$ variants and fewer than $k$ valid scores were not established. Missing scores were not substituted with zero; aggregation is undefined when $n_d=0$.
 
 \subsection{Threshold and Failure-Aware Decisions}
 \label{subsec:2d_dynamic_thresholds}
@@ -585,6 +585,6 @@ Means, medians, upper percentiles and maxima were recorded where available. Disk
 \subsection{Software and Hardware Environment}
 \label{subsec:software-hardware-environment}
 
-The workflows used Python, NiBabel, NumPy and pandas for image and annotation handling; PyTorch and torchvision for deep learning; nnU-Net v2 for volumetric segmentation; and scikit-learn for conventional classification and evaluation. Matplotlib and ITK-SNAP supported visualization and image inspection; Streamlit supported offline demonstrations. CUDA and automatic mixed precision were used where compatible. The 2D segmentation latency benchmark used an NVIDIA RTX PRO 6000 Blackwell Server Edition \ThesisAbbr{GPU} partition configured as a Multi-Instance GPU (\ThesisAbbr{MIG}) partition, profile \texttt{1g.24gb}. Exact software versions and hardware or checkpoint details were unavailable for some earlier runs.
+The workflows used Python, NiBabel, NumPy and pandas for image and annotation handling; PyTorch and torchvision for deep learning; nnU-Net v2 for volumetric segmentation; and scikit-learn for conventional classification and evaluation. Matplotlib and ITK-SNAP supported visualization and image inspection; Streamlit supported offline demonstrations. CUDA and automatic mixed precision were used where compatible. The 2D segmentation latency benchmark used an NVIDIA RTX PRO 6000 Blackwell Server Edition \ThesisAbbr{GPU} partition configured as a Multi-Instance GPU (\ThesisAbbr{MIG}) partition, profile {\normalfont\large 1g.24gb}. Exact software versions and hardware or checkpoint details were unavailable for some earlier runs.
 
 The evaluation therefore distinguishes anatomical localization from quality classification, weak slice targets from dynamic annotations, classifier-only results from crop failures, and offline computation from prospective scanner operation. Chapter 5 presents the experimental outcomes.

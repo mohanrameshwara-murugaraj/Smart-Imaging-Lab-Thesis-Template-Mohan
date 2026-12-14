@@ -30,7 +30,7 @@ The preliminary investigation combined volumetric segmentation with handcrafted 
 
 An important consideration is that statistical intensity descriptors summarize image content without explicitly retaining its spatial organization. Consequently, localized signal loss, discontinuities between adjacent slices and spatially distributed degradation may not be sufficiently represented by global intensity statistics alone. Convolutional representations offer an alternative by learning spatially structured features from image data. However, the preliminary experiment does not provide a valid comparative basis for concluding that learned features are inherently superior to handcrafted descriptors.
 
-The developed volumetric pipeline addressed this research direction by combining nnU-Net v2 fetal-brain localization with residual-network classification of brain-centered volumes. Its principal conceptual advantage lies in the preservation of anatomical relationships across neighbouring slices. A complete reconstructed dynamic provides information about spatial consistency that cannot be directly obtained from an isolated image plane.
+The developed volumetric pipeline addressed this research direction by combining nnU-Net v2 fetal-brain localization with residual-network classification of brain-centred volumes. Its principal conceptual advantage lies in the preservation of anatomical relationships across neighbouring slices. A complete reconstructed dynamic provides information about spatial consistency that cannot be directly obtained from an isolated image plane.
 
 This distinction is particularly relevant in fetal diffusion imaging, where image degradation may affect individual slices, groups of adjacent slices or broader regions of an acquisition \autocite{malamateniou2013motion,snoussi2025haitch}. An apparently plausible individual slice may therefore belong to a dynamic whose overall anatomical consistency is compromised. Volumetric processing provides access to such relationships, although the present experiments did not independently establish which spatial features contributed most strongly to the classifier decisions.
 
@@ -44,7 +44,7 @@ The matched comparison demonstrates the practical consequences of these differen
 
 The observed differences are consistent with a possible benefit of volumetric spatial context. However, dimensionality cannot be isolated from the effects of model architecture, supervision, training exposure and decision strategy. In particular, the matched slice-wise results include information from segmentation failures and therefore represent the behaviour of an integrated quality-assessment policy rather than that of the EfficientNet-B0 classifier alone.
 
-Interestingly, the recovered predictions also exhibited nonidentical classification errors (Section~\ref{subsec:results_matched_pipeline_errors}). This suggests that volumetric and slice-wise information may offer complementary evidence. A future system could potentially exploit this complementarity through staged assessment, in which individual slices provide preliminary quality information and completed volumes provide additional spatial context. Such a combined strategy was not evaluated in the present study.
+The matched predictions exhibited nonidentical classification errors (Section~\ref{subsec:results_matched_pipeline_errors}). This suggests that volumetric and slice-wise information may offer complementary evidence. A future system could potentially exploit this complementarity through staged assessment, in which individual slices provide preliminary quality information and completed volumes provide additional spatial context. Such a combined strategy was not evaluated in the present study.
 
 The comparison consequently reveals a fundamental design trade-off: volumetric processing prioritizes the availability of spatial information, whereas slice-wise processing prioritizes flexibility in the timing and extent of image processing. Neither property alone establishes the suitability of an approach for acquisition-oriented quality control.
 
@@ -52,11 +52,11 @@ The comparison consequently reveals a fundamental design trade-off: volumetric p
 \label{subsec:discussion_2d_challenges}
 \label{sec:discussion_segmentation_influence}
 
-Accurate fetal-brain localization is an essential component of the developed segmentation-guided pipelines. By restricting classification to a brain-centered region, the processing framework aims to reduce the influence of surrounding maternal anatomy and irrelevant image content. However, the results demonstrate that anatomical segmentation must be evaluated according to its downstream function rather than solely through segmentation overlap.
+Accurate fetal-brain localization is an essential component of the developed segmentation-guided pipelines. By restricting classification to a brain-centred region, the processing framework aims to reduce the influence of surrounding maternal anatomy and irrelevant image content. However, the results demonstrate that anatomical segmentation must be evaluated according to its downstream function rather than solely through segmentation overlap.
 
 The MobileNetV3-U-Net experiment achieved substantial anatomical overlap on subject-separated test data, supporting the suitability of lightweight segmentation for fetal-brain localization. Nevertheless, the distribution of segmentation performance revealed considerable variability that was not fully represented by aggregate overlap metrics (Table~\ref{tab:2d_segmentation_test_metrics}).
 
-In particular, the difference between mean and median Dice among brain-present slices indicates that most observations achieved substantial overlap, while a smaller subset exhibited considerably poorer localization. These lower-performing observations were disproportionately associated with Artifact-labelled dynamics (Figure~\ref{fig:results_segmentation_dice_distribution}).
+In particular, the difference between mean and median Dice among brain-present slices indicates that most observations achieved substantial overlap, while a smaller subset exhibited considerably poorer localization. The restricted classifier population additionally showed lower mean overlap for slices from Artifact-labelled dynamics (Table~\ref{tab:2d_segmentation_label_subgroups}).
 
 This association is important because the acquisitions requiring quality assessment may also present the greatest challenges to anatomical localization. Image degradation can potentially alter intensity distributions, obscure anatomical boundaries or introduce structures that differ from those encountered during training. Such conditions may affect the segmentation model before artifact classification is attempted.
 
@@ -83,7 +83,7 @@ Taken together, the results support a broader interpretation of segmentation rel
 \subsection{Influence of Annotation Granularity}
 \label{subsec:discussion_2d_weak_labels}
 
-A central challenge of the slice-wise investigation was the relationship between the available quality annotations and the unit of classification. The original annotations describe complete diffusion dynamics, whereas the 2D classifier receives individual brain-centered slices.
+A central challenge of the slice-wise investigation was the relationship between the available quality annotations and the unit of classification. The original annotations describe complete diffusion dynamics, whereas the 2D classifier receives individual brain-centred slices.
 
 Transferring a dynamic-level annotation to its constituent slices enables supervised learning without requiring additional manual annotation. However, it introduces uncertainty because a dynamic classified as Artifact does not necessarily contain visible corruption in every selected slice.
 
@@ -189,7 +189,7 @@ For the Good-labelled example, the sequential application processed all 18 selec
 
 The latter observation provides direct evidence of the implemented early-exit functionality. Seventeen of the 18 selected slices remained unprocessed, demonstrating that the framework can terminate offline analysis before completing the configured slice range when the implemented decision condition is satisfied.
 
-This result is particularly relevant to the motivation for developing the slice-wise approach. Unlike the volumetric classifier, which receives a completed brain-centered volume, the sequential framework can issue a quality decision based on an individual processed image.
+This result is particularly relevant to the motivation for developing the slice-wise approach. Unlike the volumetric classifier, which receives a completed brain-centred volume, the sequential framework can issue a quality decision based on an individual processed image.
 
 The integrated comparison application also demonstrated agreement between the volumetric and sequential decisions for both selected dynamics. The observed slice-wise application runtimes were substantially shorter than the corresponding volumetric executions, including in the example where all selected slices were processed (Figure~\ref{fig:streamlit_comparison_examples}).
 
@@ -215,7 +215,7 @@ Although the two selected application examples do not establish population-level
 
 The present research was motivated by the acquisition-oriented quality-assessment framework demonstrated in \ThesisAbbr{HERON} \autocite{avilesverdera2025heron}. HERON established the potential of integrating automated fetal-brain localization, image-quality assessment and selective reacquisition into fetal MRI acquisition workflows.
 
-Its quality-assessment mechanisms rely primarily on predefined indicators derived from anatomical localization, intensity characteristics and motion-related measurements. Although these indicators provide interpretable information about specific forms of degradation, their performance depends on the suitability of the selected measurements and operating criteria (Section~\ref{subsec:heron-quality-assessment}).
+Its quality-assessment mechanisms rely primarily on predefined indicators derived from anatomical localization, intensity characteristics and motion-related measurements. Although these indicators provide interpretable information about specific forms of degradation, their performance depends on the suitability of the selected measurements and operating criteria (Chapter~\ref{sec:state-of-art}).
 
 The research opportunity investigated in this thesis concerns the use of learned image representations as an additional source of quality information. Rather than relying exclusively on predefined statistical descriptors, the developed classifiers investigate whether quality-related features can be learned directly from annotated fetal \ThesisAbbr{dMRI} images.
 

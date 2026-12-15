@@ -16,16 +16,23 @@
     \vspace{0.65cm}
     {\fontsize{16}{19}\selectfont Master Thesis in \docStudyProgram\par}
 
-    \vspace{1.15cm}
-
-    \begin{tabular}{@{}l@{\hspace{1.2em}}l@{}}
+    % Anchor the details block to the physical center of the paper,
+    % independently of the asymmetric document margins.
+    \AddToHookNext{shipout/foreground}{%
+        \put(\LenToUnit{.5\paperwidth},\LenToUnit{-.5\paperheight}){%
+            \makebox(0,0){%
+                \normalfont\normalsize\setstretch{1}%
+                \begin{tabular}{@{}l@{\hspace{1.2em}}l@{}}
         Handed in by:         & \docAuthor\\[2mm]
         Matriculation number: & \docMatriculationNumber\\[4mm]
         Advisors:             & \docSupervisor\\
                               & Prof. Dr. Jana Hutter\\
                               & Jordina Aviles Verdera\\[4mm]
         Editing time:         & \docStartDate{} -- \docDeadline{}
-    \end{tabular}
+    \end{tabular}%
+            }%
+        }%
+    }
 
     \par\vfill
 

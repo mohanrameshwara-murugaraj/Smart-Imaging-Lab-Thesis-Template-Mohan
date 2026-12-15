@@ -1,41 +1,40 @@
 \begin{titlepage}
-% Original institutional logo from the thesis template.
-\begin{center}
-    \begin{figure}[ht]
-        \centering
-        \includegraphics[height=4cm]{pictures/logo.pdf}
-    \end{figure}
-\end{center}
-
-\begin{center}
-   
-    
-    
-{\fontsize{22}{26}\selectfont \textbf{\docTitle}}\\[5mm]
-{\fontsize{18}{22} \selectfont \docSubTitle}
-    \vspace{1cm}
-    {\fontsize{18}{22} \selectfont \docType}
-    \vspace{2 cm}
-    
-    \begin{tabular}{ll}
-    \ Handed in by:         & \docAuthor 
-    \\\\\
-    Matriculation number: & \docMatriculationNumber \\
-    \\\
-    First supervisor:     & \docSupervisor 
-    % \\\
-    % Second supervisor:    & Prof. Dr.  
-    \\\
-    % Advisor:              & Jordina Aviles Verdera \\
-    \\\
-    Editing time:         & \docStartDate{} -- \docDeadline{}
-    \\\\\\\
-    \end{tabular}
-\end{center}
-
-
     \centering
-    Smart Imaging Lab, Radiological Institute\\
-    Henkestr. 91, 91054 Erlangen\\
-    
+
+    % Official FAU logo from the pictures directory.
+    \vspace*{0.5cm}
+    \includegraphics[height=3.2cm,keepaspectratio]{pictures/FAU_Logo_07_2022.pdf}\par
+
+    \vspace{1.7cm}
+
+    % Explicit line breaks keep the title centered and balanced.
+    {\fontsize{19}{24}\selectfont\bfseries
+        Automated Artifact Detection in Fetal\par
+        Diffusion MRI Using Artificial\par
+        Intelligence\par
+    }
+
+    \vspace{1.0cm}
+    {\fontsize{16}{20}\selectfont Master Thesis in \docStudyProgram\par}
+
+    \vspace{1.6cm}
+
+    \begin{tabular}{@{}l@{\hspace{1.2em}}l@{}}
+        Handed in by:         & \docAuthor\\[3mm]
+        Matriculation number: & \docMatriculationNumber\\[7mm]
+        Advisors:             & \docSupervisor\\[1mm]
+                              & Prof. Dr. Jana Hutter\\[1mm]
+                              & Jordina Aviles Verdera\\[7mm]
+        Editing time:         & \docStartDate{} -- \docDeadline{}
+    \end{tabular}
+
+    \vfill
+
+    % Institutional address: 12 pt (one point larger than 11 pt).
+    {\fontsize{12}{15}\selectfont
+        Smart Imaging Lab, Radiological Institute\par
+        Henkestr. 91, 91054 Erlangen\par
+    }
+
+    \vspace*{0.6cm}
 \end{titlepage}

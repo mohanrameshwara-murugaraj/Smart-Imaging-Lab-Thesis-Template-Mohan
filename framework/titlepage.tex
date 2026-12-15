@@ -19,7 +19,7 @@
     % Anchor the details block to the physical center of the paper,
     % independently of the asymmetric document margins.
     \AddToHookNext{shipout/foreground}{%
-        \put(\LenToUnit{.5\paperwidth},\LenToUnit{-.5\paperheight}){%
+        \put(\LenToUnit{.5\paperwidth},\LenToUnit{\dimexpr-.5\paperheight-1cm\relax}){%
             \makebox(0,0){%
                 \normalfont\normalsize\setstretch{1}%
                 \begin{tabular}{@{}l@{\hspace{1.2em}}l@{}}

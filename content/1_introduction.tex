@@ -8,39 +8,12 @@ While conventional anatomical \ThesisAbbr{MRI} primarily describes tissue struct
 
 A major challenge in fetal \ThesisAbbr{dMRI} is unpredictable fetal movement during acquisition. Unlike cooperative adult patients, fetuses cannot be instructed to remain still. Motion during diffusion encoding can cause signal loss and spatial inconsistencies, reducing usable measurements and potentially biasing estimates of tissue microstructure \autocite{malamateniou2013motion,snoussi2025haitch}. A diffusion dynamic, as used in this thesis, refers to a three-dimensional image volume associated with an individual diffusion measurement and composed of multiple two-dimensional slices.
 
-Image-quality assessment performed retrospectively can identify corrupted measurements for exclusion or correction. However, severely degraded measurements may contain information that cannot be recovered through post-processing. Detecting artifacts during acquisition could enable selective reacquisition of affected measurements before the examination is completed. Figure~\ref{fig:mri_quality_comparison} compares corresponding slices from Good- and Artifact-labelled dynamics.
+Image-quality assessment performed retrospectively can identify corrupted measurements for exclusion or correction. However, severely degraded measurements may contain information that cannot be recovered through post-processing. Detecting artifacts during acquisition could enable selective reacquisition of affected measurements before the examination is completed. Figure~\ref{fig:mri_quality_comparison} illustrates representative slices from Good- and Artifact-labelled dynamics, highlighting apparent signal loss in the brain region.
 
 \begin{figure}[htbp]
 \centering
-\begingroup
-\small
-\setlength{\tabcolsep}{2pt}
-% Crop the existing composite without resampling or changing pixel intensities.
-% Crop coordinates are proportional to the original image dimensions.
-\setbox0=\hbox{\includegraphics{images/fetal_dmri_signal_loss.png}}
-\dimen0=\wd0
-\dimen2=\ht0
-\newcommand{\SignalLossPanel}[4]{%
-  \edef\SignalLossOptions{trim={%
-    \the\dimexpr\dimen0/1280*#1\relax\space
-    \the\dimexpr\dimen2/1913*#2\relax\space
-    \the\dimexpr\dimen0/1280*#3\relax\space
-    \the\dimexpr\dimen2/1913*#4\relax},clip,width=0.215\linewidth}%
-  \expandafter\includegraphics\expandafter[\SignalLossOptions]{images/fetal_dmri_signal_loss.png}%
-}
-\begin{tabular}{@{}c c c c@{}}
-& \textbf{Pair 1} & \textbf{Pair 2} & \textbf{Pair 3}\\[2pt]
-\shortstack[l]{Good-labelled\\dynamic} &
-\SignalLossPanel{10}{1252}{672}{64} &
-\SignalLossPanel{10}{631}{672}{684} &
-\SignalLossPanel{10}{10}{672}{1305}\\[3pt]
-\shortstack[l]{Artifact-labelled\\dynamic} &
-\SignalLossPanel{672}{1252}{10}{64} &
-\SignalLossPanel{672}{631}{10}{684} &
-\SignalLossPanel{672}{10}{10}{1305}\\
-\end{tabular}
-\endgroup
-\caption[Representative fetal diffusion MRI quality examples]{Representative fetal diffusion \ThesisAbbr{MRI} slices from Good- and Artifact-labelled dynamics acquired at 0.55\,T. Corresponding slice positions are displayed using a shared greyscale intensity range. Quality annotations apply to complete dynamics rather than independently assessed slices.}
+\includegraphics[width=\linewidth]{images/figure_1_1_fetal_dmri_signal_loss.pdf}
+\caption[Representative fetal diffusion MRI quality examples]{Representative fetal diffusion \ThesisAbbr{MRI} slices from two different fetal subjects acquired at 0.55\,T. The upper row shows slices 23--25 from a Good-labelled dynamic, with the brain region outlined in green. The lower row shows slices 9, 10 and 27 from an Artifact-labelled dynamic, with the brain region outlined in red to highlight apparent signal loss. The contours identify the anatomical brain region rather than a pixel-level artifact boundary. Quality labels apply to complete dynamics rather than independently assessed slices.}
 \label{fig:mri_quality_comparison}
 \label{fig:fetal_dmri_signal_loss}
 \end{figure}

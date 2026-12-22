@@ -22,7 +22,7 @@ Recovery of original images, reference masks, predictions and saved crops subseq
 \label{subsec:historical_rf_results}
 \label{subsec:historical_3d_findings}
 
-The exploratory feature-based experiment produced four linked records. The single withheld observation was labelled Artifact but predicted Good; the four-record development evaluation yielded 75.0\% accuracy, 100.0\% precision, 50.0\% recall, F1 of 0.667 and \ThesisAbbr{ROC-AUC} of 0.750. Because the annotation join did not reliably distinguish subjects, neither evaluation provides a valid classification benchmark. The exploratory pathology grouping was likewise inconclusive. The preliminary experiments demonstrated the processing workflow but motivated the subsequent use of systematic brain localization and learned spatial features.
+The exploratory feature-based experiment produced only four linked records, with three assigned to development and one withheld observation. The withheld observation was labelled Artifact but predicted Good. Because the annotation join did not reliably distinguish subjects, and the evaluation population was insufficient, classification metrics from this experiment do not provide a valid performance benchmark. The experiment established the segmentation--crop--classification workflow and identified the need for reliable annotation association. The restricted handcrafted global descriptors also motivated investigating learned spatial image representations; these results alone do not demonstrate that a learned classifier is superior.
 
 \section{Volumetric Pipeline Results}
 \label{sec:results_3d_pipeline}
@@ -560,8 +560,3 @@ After excluding each of the four test subjects in turn, balanced dynamic-policy 
 \caption[Subject-exclusion robustness analysis]{Descriptive variation in recorded metrics after omitting one held-out subject at a time, without model retraining or threshold changes.}
 \label{fig:evidence_subject_exclusion}
 \end{figure}
-
-\section{Summary of Principal Findings}
-\label{sec:results_summary}
-
-The principal findings are presented in Sections~\ref{sec:results_3d_classification}, \ref{sec:results_2d_segmentation}, \ref{sec:results_2d_classification}, \ref{sec:results_dynamic_decisions}, \ref{sec:results_3d_vs_2d} and \ref{sec:results_computational_performance}. Chapter 6 interprets the experimental evidence; Chapter 7 answers the research questions and identifies the next research priorities.

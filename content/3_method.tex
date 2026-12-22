@@ -203,7 +203,6 @@ The exploratory workflow established the processing sequence but not reliable cl
 \section{Volumetric Artifact-Detection Pipeline}
 \label{sec:developed_3d_pipeline}
 
-\subsection{Overall Pipeline}
 \label{subsec:overall_3d_pipeline}
 
 The volumetric framework integrated nnU-Net v2 segmentation, brain-centred volume extraction and residual-network classification (Figure~\ref{fig:pipeline_3d}). Anatomical localization restricted the classifier input to the fetal-brain region while retaining volumetric intensity information. In contrast to the preliminary feature-based approach, the classifier learned directly from the cropped image and generated one quality prediction per usable dynamic.
@@ -312,7 +311,9 @@ The recovered inference script applied a class-1 softmax threshold of 0.5 to all
 \label{subsec:2d_design_requirements}
 \label{subsec:2d_overall_architecture}
 
-To investigate decisions before complete-volume processing, the slice-wise pipeline integrated MobileNetV3-U-Net and EfficientNet-B0. Slice preparation followed Section~\ref{sec:data-preparation}; unavailable crops were recorded for the decision layer. Figure~\ref{fig:pipeline_2d} defines the overall workflow and its two crop configurations.
+The volumetric pipeline processes a complete reconstructed dynamic and can exploit spatial relationships across slices, but its decision requires the complete volume to be available for localization and classification. This motivates investigating a complementary approach that can obtain quality evidence as individual reconstructed slices become available. Lightweight 2D segmentation and classification were selected to reduce the computational work per input and permit incremental processing; this design motivation does not establish a measured scanner-to-decision speedup.
+
+The slice-wise pipeline integrated MobileNetV3-U-Net for automated brain localization and EfficientNet-B0 for classifying individual brain crops. Processing each slice separately sacrifices explicit inter-slice context and changes the prediction unit relative to the available dynamic-level labels. Therefore, the experiments separately assess reference-mask and predicted-mask crops, classification agreement with inherited slice labels, and the aggregation of classifier scores and localization failures for dynamic-level decisions. Slice preparation followed Section~\ref{sec:data-preparation}; unavailable crops were recorded for the decision layer. Figure~\ref{fig:pipeline_2d} defines the overall workflow and its two crop configurations. Acquisition-oriented operation was investigated using reconstructed data in offline simulations, not a live scanner.
 
 \ChFourPipelineTwo
 

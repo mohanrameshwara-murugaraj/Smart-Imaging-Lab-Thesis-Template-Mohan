@@ -1,6 +1,5 @@
 \chapter{Discussion}
 
-\section{Interpretation of the Principal Findings}
 \label{sec:discussion_main_findings}
 \label{sec:discussion_research_questions}
 
@@ -101,23 +100,21 @@ The association between crop failures and Artifact-labelled dynamics is conceptu
 
 The targeted slice-reacquisition extension of HERON \autocite{avilesverdera2026slicereacquisition} further motivates decisions at the level of individual images. The present work establishes an offline sequential decision mechanism but not the acquisition control needed for targeted reacquisition. Its contribution is therefore the investigation of learned quality-assessment components for future acquisition-oriented frameworks, not demonstrated superiority over HERON.
 
-\subsection{Feature-Based Assessment and Diffusion Reconstruction}
+\subsection{Comparison with Existing Image-Quality Assessment Methods}
 \label{subsec:discussion_other_literature}
 
-FetMRQC combines predefined image-quality features and supervised machine learning to predict expert-assessed fetal brain MRI quality \autocite{sanchez2024fetmrqc}. Its methodological principle is related to the preliminary handcrafted-feature experiment. Convolutional classification instead learns representations from image data, but its usefulness depends on reliable supervision. The observed difficulties with inherited quality targets illustrate this dependency. Differences in imaging modality and quality targets prevent a direct performance comparison with FetMRQC.
+The preliminary handcrafted-feature experiment is related to FetMRQC's use of predefined image-quality descriptors \autocite{sanchez2024fetmrqc}, but its incomplete annotation linkage prevented a valid benchmark against that approach. In the later slice-wise experiments, learned representations did not resolve the uncertainty associated with inherited quality labels: limited sensitivity persisted even with reference-mask crops. The findings therefore emphasize the need for reliable supervision and intermediate processing evidence rather than implying that learned representations necessarily outperform predefined features. Differences in imaging modality and quality targets exclude direct performance comparisons with FetMRQC.
 
-Studies of learned artifact recognition in cardiac cine and anatomical brain MRI show the relevance of spatial or temporal representations and the influence of artifact severity \autocite{oksuz2019cardiac,vakli2023motion,roecher2024motion}. They motivate the present comparison of volumetric and slice-wise information but do not establish which representation is preferable for low-field fetal diffusion data.
+The different error profiles observed for volumetric and slice-wise decisions are consistent with the importance of spatial context and artifact appearance investigated in cardiac cine and anatomical brain MRI \autocite{oksuz2019cardiac,vakli2023motion,roecher2024motion}. However, the current matched analysis cannot separate dimensionality from the effects of model training, supervision and decision rules. Whether particular artifact types or severities benefit from volumetric context also remains unresolved because the available labels do not identify individual artifact characteristics.
 
-HAITCH addresses fetal diffusion image degradation through motion-aware reconstruction and distortion correction \autocite{snoussi2025haitch}. The present investigation concerns the identification of potentially unsuitable measurements. Quality assessment and reconstruction can therefore support complementary stages of an imaging workflow, although no downstream improvement in diffusion parameters or reconstruction quality was measured here.
+In relation to motion-aware reconstruction frameworks such as HAITCH \autocite{snoussi2025haitch}, the recorded crop failures and classifier decisions provide candidate indicators of potentially unsuitable measurements rather than corrected images. These indicators could complement reconstruction or reacquisition workflows, but no experiment measured whether acting on the decisions improves diffusion parameter estimates or reconstruction quality.
 
 \section{Strengths, Limitations and Research Implications}
 
-\subsection{Scientific and Technical Strengths}
-
-The integration of intermediate processing outcomes with classification provides a system-level contribution beyond standalone model evaluation. Subject-separated evaluation in the later 2D experiments also improves upon the earlier dynamic-entry partitions.
-
-\subsection{Methodological Limitations}
+\subsection{Scientific Strengths and Methodological Limitations}
 \label{sec:discussion_limitations}
+
+The integration of intermediate processing outcomes with classification provides a system-level contribution beyond standalone model evaluation. Subject-separated evaluation in the later 2D experiments also improves upon the earlier dynamic-entry partitions. These strengths do not eliminate the limitations of the available evidence.
 
 The principal limitations are unresolved historical 3D training exposure, the four-subject 2D test cohort, inherited labels, separately trained crop configurations, few validation positives and non-equivalent timing boundaries. Additional constraints include the exclusion of uncertain annotations, the absence of artifact-specific labels and incomplete run-specific hardware, software and checkpoint records, limiting reproducibility and interpretation of ambiguous acquisitions.
 

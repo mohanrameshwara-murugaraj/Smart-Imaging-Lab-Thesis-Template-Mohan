@@ -81,11 +81,11 @@ where $\mu_{\mathrm{signal}}$ represents the mean signal intensity and $\sigma_{
 
 \ThesisAbbr{MRI} systems are commonly characterized by their main magnetic field strength, expressed in tesla (T). Conventional clinical systems typically operate at 1.5\,T or 3\,T, while recent developments have renewed interest in lower-field systems, including clinical 0.55\,T scanners \autocite{lowfieldbody2023,avilesverdera2023lowfield}.
 
-Lower magnetic field strengths can reduce susceptibility-related geometric distortions and provide favourable relaxation characteristics for certain imaging sequences. Modern low-field systems may additionally offer advantages in accessibility, installation requirements, and patient comfort. However, the reduced magnetic resonance signal presents challenges related to \ThesisAbbr{SNR}, spatial resolution, and anatomical visibility.
+Lower magnetic field strengths can reduce susceptibility-related geometric distortions for comparable acquisition conditions, but the reduced magnetic resonance signal can limit \ThesisAbbr{SNR} and anatomical visibility. In the 0.55\,T setting studied here, these properties are relevant because the segmentation model must distinguish the fetal brain from surrounding anatomy, while the classifier must differentiate intended image contrast and noise-related variability from potentially corrupted measurements. The thesis does not compare field strengths experimentally.
 
-Beyond the clinical motivation introduced in Chapter 1, fetal \ThesisAbbr{MRI} presents particular technical challenges: changing anatomy throughout pregnancy, spontaneous movement and maternal respiration \autocite{malamateniou2013motion}. Its complementary soft-tissue contrast and reduced dependence on acoustic access are described in \autocite{salomon2022ultrasound,isuog2023fetalmri}.
+Changing anatomy throughout pregnancy, spontaneous fetal movement and maternal respiration pose further challenges to fetal brain localization \autocite{malamateniou2013motion}. These effects can influence the appearance and spatial consistency of the image inputs independently of the model architecture.
 
-These conditions are particularly relevant to diffusion \ThesisAbbr{MRI}, where reliable analysis requires consistency between multiple measurements.
+These conditions motivate examining localization reliability and artifact-classification errors together, particularly where degraded brain visibility prevents the generation of a usable brain crop.
 
 \subsection{MRI Data Representation}
 \label{subsec:mri-data-hierarchy}
@@ -98,9 +98,9 @@ I_s\in\mathbb{R}^{H\times W},\qquad V\in\mathbb{R}^{D\times H\times W},
 \end{equation}
 where $H$ and $W$ denote the spatial dimensions of an image, $D$ represents the number of slices, and $s$ identifies an individual slice.
 
-\ThesisAbbr{MRI} volumes may be visualized in axial, coronal, and sagittal planes, which respectively divide the anatomy into superior and inferior, anterior and posterior, and left and right regions. In fetal \ThesisAbbr{MRI}, the variable orientation of the fetus must be distinguished from the coordinate system of the scanner.
+\ThesisAbbr{MRI} volumes can be viewed in different planes, but fetal orientation varies relative to the scanner coordinate system. In this thesis, slice extraction operates along the recorded through-plane array axis rather than assuming a fixed anatomical orientation. Consistent extraction from the image and its corresponding mask is necessary to preserve pixel-wise supervision and the intended slice order.
 
-Figure~\ref{fig:mri_anatomical_planes} illustrates conventional anatomical planes; fetal acquisition planes need not coincide with these orientations.
+Figure~\ref{fig:mri_anatomical_planes} illustrates why the anatomical plane must be distinguished from the array axis used for slice-wise processing; fetal acquisition planes need not coincide with these orientations.
 
 \begin{figure}[htbp]
 \centering
@@ -115,7 +115,7 @@ X\in\mathbb{R}^{N\times D\times H\times W},
 \end{equation}
 where $N$ represents the number of acquired dynamics.
 
-Medical images are commonly stored in the Neuroimaging Informatics Technology Initiative (\ThesisAbbr{NIfTI}) format, which preserves image intensities together with spatial metadata such as voxel spacing and orientation \autocite{nifti1documentation}. These properties are important when associating \ThesisAbbr{MRI} images with anatomical reference masks.
+Medical images are commonly stored in the Neuroimaging Informatics Technology Initiative (\ThesisAbbr{NIfTI}) format, which preserves image intensities together with spatial metadata such as voxel spacing and orientation \autocite{nifti1documentation}. These metadata are relevant when associating \ThesisAbbr{MRI} images with anatomical reference masks: matching array dimensions alone does not establish physical-space alignment. Chapter 4 specifies the checks and slice-axis selection used in the experiments and the limits of the recovered alignment evidence.
 
 The distinction between two-dimensional and three-dimensional representations determines the spatial information available to image-analysis models. Volumetric processing incorporates relationships between neighbouring slices, whereas slice-wise processing operates on individual image planes.
 
@@ -139,9 +139,9 @@ The main acquisition parameters relevant to this thesis are:
     \item \textbf{Echo time (\ThesisAbbr{TE}):} the interval between \ThesisAbbr{RF} excitation and the measured echo. Acquisitions at multiple echo times provide complementary diffusion and relaxation information \autocite{avilesverdera2025heron}.
 \end{itemize}
 
-Normal diffusion weighting and relaxation can reduce signal intensity even when anatomy remains unchanged. Fetal motion can also cause unintended signal loss. Therefore, a dark region in a diffusion image is not necessarily an artifact; its appearance must be interpreted in the context of the acquisition and surrounding anatomy.
+Normal diffusion weighting and relaxation can reduce signal intensity even when anatomy remains unchanged. Fetal motion can also cause unintended signal loss. Therefore, a dark region in a diffusion image is not necessarily an artifact. This distinction motivates learned spatial representations of brain appearance rather than assuming that low intensity alone indicates corruption. The supplied reconstructed images did not provide independently verified measurement-specific acquisition parameters for systematic analysis by b-value, direction or echo time; these quantities were not used as classifier inputs.
 
-\subsection{Diffusion Analysis and Fetal Brain Imaging}
+\subsection{Impact of Image Degradation on Quantitative Diffusion Analysis}
 \label{subsec:diffusion-analysis}
 \label{subsec:diffusion-tractography}
 \label{subsec:diffusion-fetal-brain}
@@ -152,9 +152,7 @@ S(b)=S_0\exp(-b\cdot ADC),
 \end{equation}
 where $S(b)$ is the diffusion-weighted signal and $S_0$ is the corresponding reference signal. Unintended signal loss can bias the estimated ADC, illustrating why reliable measurements are important.
 
-Diffusion tensor imaging (\ThesisAbbr{DTI}) characterizes directional diffusion, while intravoxel incoherent motion (\ThesisAbbr{IVIM}) modelling attempts to distinguish diffusion from microvascular perfusion \autocite{basser1994tensor,lebihan2001dti,lebihan1986ivim}. Tractography uses directional information to estimate possible white matter pathways \autocite{christiaens2019inutero,jones2013diffusion}.
-
-These techniques support investigations of fetal brain development. This thesis focuses on identifying potentially corrupted input measurements rather than estimating diffusion parameters or reconstructing white matter pathways.
+Reliable diffusion measurements also support directional microstructural analysis and white matter pathway estimation \autocite{christiaens2019inutero,jones2013diffusion}. The present thesis investigates detection of potentially corrupted input measurements rather than estimating ADC, fitting diffusion models or reconstructing white matter pathways. The signal model illustrates the scientific motivation for quality control; improvements in downstream quantitative diffusion analysis were not measured.
 
 \section{Image Artifacts in Fetal MRI}
 \label{sec:artifact-theory}
@@ -262,7 +260,7 @@ Figure~\ref{fig:cnn_architecture} illustrates a conventional CNN classifier and 
 \section{Deep Learning Architectures}
 \label{subsec:transfer-learning-theory}
 
-Transfer learning initializes a model using parameters learned on another task \autocite{yosinski2014transfer}. Natural-image pretraining can provide useful features such as edges and textures. For greyscale \ThesisAbbr{MRI}, networks designed for three-channel \ThesisAbbr{RGB} images may require input-layer adaptation and task-specific output layers. Its effectiveness depends on the relationship between the source and target domains.
+Transfer learning was employed in the slice-wise framework to initialize the MobileNetV3 segmentation encoder and the later pretrained EfficientNet-B0 classification variants from ImageNet weights (Chapter 4). This provides an alternative to learning all feature representations from random initialization when the available fetal diffusion \ThesisAbbr{MRI} data contain relatively few independent subjects. Early pretrained convolutional features, such as edge and intensity-transition detectors, may be transferable to the target imaging domain \autocite{yosinski2014transfer}, while later representations must be adapted to brain localization or artifact classification. Since the input is single-channel MRI rather than three-channel \ThesisAbbr{RGB}, the input convolution requires adaptation and the output layers must match the target task. The difference between natural images and fetal diffusion MRI means improved generalization cannot be assumed; the experiments do not isolate the effect of pretraining against an equivalent randomly initialized model.
 
 \subsection{Segmentation Architectures: U-Net, nnU-Net and MobileNetV3}
 \label{subsec:unet-theory}
@@ -329,7 +327,7 @@ A projection can align incompatible dimensions. For an identity shortcut, the Ja
 \label{fig:resnet_residual_block}
 \end{figure}
 
-EfficientNet balances network depth, width and image resolution through compound scaling \autocite{tan2019efficientnet}. EfficientNet-B0 is the baseline variant. Its mobile inverted bottleneck (\ThesisAbbr{MBConv}) blocks combine efficient convolution, channel attention and residual connections where dimensions permit. Both classifier families use spatial feature aggregation, such as global average pooling, before producing class logits. The depthwise filtering and channel reweighting described above explain the compact design of the baseline EfficientNet-B0 without requiring a larger scaled network. EfficientNet-B0 provides the compact classifier for individual brain crops in the slice-wise pipeline.
+EfficientNet-B0 is the baseline of the EfficientNet family, whose design balances network depth, width and input resolution \autocite{tan2019efficientnet}. Only B0 was investigated here, to provide a compact classification architecture for individual brain crops where computational latency is relevant to incremental quality assessment. Its mobile inverted bottleneck (\ThesisAbbr{MBConv}) blocks combine efficient convolution, channel attention and residual connections where dimensions permit. Both classifier families use spatial feature aggregation, such as global average pooling, before producing class logits. The depthwise filtering and channel reweighting described above motivate the compact classifier design; the actual processing latency and classification reliability must be established experimentally.
 
 Slice-wise scores require aggregation for dynamic-level assessment. Table~\ref{tab:architecture_characteristics} summarizes the architectures; actual configurations and measured performance are reported in Chapters 4 and 5.
 
@@ -382,7 +380,7 @@ For classification, cross-entropy penalizes low probabilities assigned to the re
 \mathcal{L}_{\mathrm{WCE}}&=-\frac{\sum_{i=1}^{N}w_{t_i}\log p_{i,t_i}}{\sum_{i=1}^{N}w_{t_i}},\\
 \mathcal{L}_{\mathrm{focal}}&=-\alpha_t(1-p_t)^\gamma\log p_t.
 \end{align}
-Here $t_i$ is the reference class, $N$ is the number of observations in the loss reduction, and $w_{t_i}>0$ is the corresponding class weight. The weighted mean shown above gives greater influence to errors in classes assigned larger weights. The focal-loss expression is per observation, with reference-class probability $p_t$, class weight $\alpha_t$ and focusing parameter $\gamma\geq0$. The factor $(1-p_t)^\gamma$ downweights easy examples for $\gamma>0$. These are general objectives; experimental choices and the limits of available configuration evidence are documented in Chapter 4.
+Here $t_i$ is the reference class, $N$ is the number of observations in the loss reduction, and $w_{t_i}>0$ is the corresponding class weight. The weighted mean shown above gives greater influence to errors in classes assigned larger weights. The focal-loss expression is per observation, with reference-class probability $p_t$, class weight $\alpha_t$ and focusing parameter $\gamma\geq0$. The factor $(1-p_t)^\gamma$ downweights easy examples for $\gamma>0$. These are general objectives. Weighted cross-entropy was used in the recorded early EfficientNet-B0 baseline. Focal loss is included because it is reported for the historical volumetric ResNet configuration, but its exact coefficients and execution history remain unverified. Chapter 4 documents the recovered experimental configurations.
 
 Let $g_t=\nabla_\theta\mathcal{L}_t(\theta_{t-1})$ be the gradient of the current mini-batch loss at update $t$. Adam estimates its first and second moments using exponential moving averages \autocite{kingma2015adam}:
 \begin{align}

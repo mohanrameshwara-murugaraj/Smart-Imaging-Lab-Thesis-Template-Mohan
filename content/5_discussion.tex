@@ -118,7 +118,7 @@ The integration of intermediate processing outcomes with classification provides
 
 The principal limitations are unresolved historical 3D training exposure, the four-subject 2D test cohort, inherited labels, separately trained crop configurations, few validation positives and non-equivalent timing boundaries. Additional constraints include the exclusion of uncertain annotations, the absence of artifact-specific labels and incomplete run-specific hardware, software and checkpoint records, limiting reproducibility and interpretation of ambiguous acquisitions.
 
-The small positive validation population and incomplete operating-rule provenance restrict confidence in threshold stability. No population-level sequential sensitivity or verified failure-triggered execution was established.
+The small positive validation population and incomplete operating-rule provenance restrict confidence in threshold stability. The experiments compare integrated processing configurations rather than a controlled architecture or hyperparameter search. In particular, the relative contributions of the encoder choice, pretrained initialization, input resolution, crop margin and loss weighting cannot be isolated without matched ablations. These design choices should be interpreted as practical configurations for the research questions, not established optima. No population-level sequential sensitivity or verified failure-triggered execution was established.
 
 \subsection{Implications for Acquisition-Oriented Fetal MRI Quality Control}
 \label{sec:discussion_implications}

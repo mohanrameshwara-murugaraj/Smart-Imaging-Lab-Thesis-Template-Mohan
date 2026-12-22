@@ -44,7 +44,15 @@ Image format & \ThesisAbbr{NIfTI} \\
 
 \subsection{Dataset Organization and Reference Brain Masks}
 
-The \ThesisAbbr{NIfTI} images were arranged in subject-specific directories. A diffusion dynamic denotes a 3D volume acquired under an individual diffusion-weighting configuration. Subject, sequence, dynamic and slice identifiers were retained where available to support annotation association and evaluation. The reference fetal-brain masks, stored in the {\normalfont\large brain\_PP} directories, were generated automatically and subsequently manually corrected. Foreground (1) identifies the fetal brain and background (0) the remaining image region. The masks supplied spatial targets for segmentation and defined brain regions for reference-assisted (oracle) classification. Oracle refers to use of the available reference mask, not perfect anatomical ground truth. The complete mask-correction protocol and inter-observer agreement were not documented in the available records.
+The \ThesisAbbr{NIfTI} images were arranged in subject-specific directories. A diffusion dynamic denotes a 3D volume acquired under an individual diffusion-weighting configuration. Subject, sequence, dynamic and slice identifiers were retained where available to support annotation association and evaluation. The reference fetal-brain masks, stored in the {\normalfont\large brain\_PP} directories, were generated automatically and subsequently manually corrected. Foreground (1) identifies the fetal brain and background (0) the remaining image region. Figure~\ref{fig:reference_brain_masks} illustrates representative fetal diffusion MRI slices, their corresponding binary reference masks, and anatomical overlays. The masks supplied spatial targets for segmentation and defined brain regions for reference-assisted (oracle) classification. Oracle refers to use of the available reference mask, not perfect anatomical ground truth. The complete mask-correction protocol and inter-observer agreement were not documented in the available records.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.68\textheight,keepaspectratio]{images/reference_brain_masks.pdf}
+\caption[Representative fetal-brain reference masks]{Representative fetal diffusion MRI slices and corresponding reference brain masks from three different subjects. The first column (a, d, g) shows the original diffusion-weighted MRI slices, the second column (b, e, h) presents the supplied binary reference brain masks, and the third column (c, f, i) illustrates their anatomical correspondence using green reference-mask contours. White regions represent fetal-brain foreground (1), whereas black regions represent background (0). Images are normalized independently for display, and quality labels refer to the parent dynamics rather than independently annotated slices.}
+\label{fig:reference_brain_masks}
+\end{figure}
+\FloatBarrier
 
 \subsection{Artifact Quality Annotations}
 

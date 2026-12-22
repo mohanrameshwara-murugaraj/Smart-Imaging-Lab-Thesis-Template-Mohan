@@ -356,8 +356,9 @@ Specificity & $\displaystyle\frac{TN}{TN+FP}$ & Proportion of reference backgrou
 
 True positives (\ThesisAbbr{TP}) and true negatives (\ThesisAbbr{TN}) are correctly identified foreground and background elements; false positives (\ThesisAbbr{FP}) and false negatives (\ThesisAbbr{FN}) are incorrectly included and missed foreground elements. High specificity alone can be misleading because most pixels may belong to the background. Chapter 4 specifies how empty masks and per-slice averages are handled.
 
-\subsection{Classification Evaluation Metrics}
+\subsection{Classification Metrics, Class Imbalance and Weak Supervision}
 \label{subsec:classification-metrics-theory}
+\label{subsec:label-uncertainty-theory}
 
 Artifact is the positive class and Good is the negative class. A false negative is a missed Artifact-labelled observation; a false positive is an incorrectly flagged Good-labelled observation. The confusion matrix (Table~\ref{tab:artifact-confusion-matrix-theory}) records these outcomes, and Table~\ref{tab:classification-metrics-theory} defines the metrics used in this thesis.
 
@@ -406,20 +407,15 @@ F1-score & $\displaystyle\frac{2TP}{2TP+FP+FN}$ & Harmonic mean of precision and
 
 Changing the decision threshold changes the balance between missed artifacts and false alerts. The receiver operating characteristic (\ThesisAbbr{ROC}) curve plots sensitivity against the false-positive rate; \ThesisAbbr{ROC-AUC} summarizes score discrimination. Precision--recall curves are particularly informative when artifacts are uncommon \autocite{saito2015precisionrecall}. Average precision (\ThesisAbbr{AP}) and trapezoidal \ThesisAbbr{PR-AUC} are distinct summaries of these curves.
 
-\subsection{Class Imbalance and Weak Supervision}
-\label{subsec:label-uncertainty-theory}
-
 Good-labelled observations outnumber Artifact-labelled observations, so accuracy alone can conceal poor artifact recognition. Class weighting can counter this imbalance during training. Inexact supervision arises because the available quality labels describe complete dynamics rather than independently assessed slices \autocite{zhou2018weak}. A slice inherited from an Artifact-labelled dynamic may not itself show visible corruption; slice-level metrics therefore measure agreement with inherited labels.
 
 Standard deviation (\ThesisAbbr{SD}) and interquartile range (\ThesisAbbr{IQR}, the spread of the central half of observations) describe variability in the reported metrics. Matched comparisons use the same observations; subject-exclusion analysis assesses dependence on individual subjects without retraining.
 
-\subsection{Evaluation of Multi-Stage Processing}
+\subsection{End-to-End Evaluation and Computational Performance}
 \label{subsec:pipeline-evaluation-theory}
+\label{subsec:computational-performance-theory}
 
 Classification depends on the availability and anatomical accuracy of the brain crop. Crop coverage is the number of successfully processed observations divided by the number eligible for processing. Reference-mask and predicted-mask crop experiments assess this dependency. Unavailable crops may contribute to dynamic-level decisions, but do not independently confirm artifacts.
-
-\subsection{Computational Performance and Real-Time Feasibility}
-\label{subsec:computational-performance-theory}
 
 Inference latency measures the time taken by a trained model to produce a prediction. Pipeline latency includes the additional processing stages, such as preprocessing, segmentation, crop extraction and classification. Batch throughput (observations processed per unit time) is distinct from individual-input latency. Timing comparisons require consistent hardware, batch sizes and measurement boundaries.
 

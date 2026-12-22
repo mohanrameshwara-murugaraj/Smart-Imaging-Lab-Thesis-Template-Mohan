@@ -9,6 +9,15 @@ This chapter establishes the scientific and technical foundations required for a
 
 Magnetic resonance imaging (\ThesisAbbr{MRI}) is a non-invasive medical imaging technique that uses magnetic fields and radiofrequency (\ThesisAbbr{RF}) pulses to generate images of internal anatomical structures. Unlike imaging techniques based on ionizing radiation, \ThesisAbbr{MRI} exploits the magnetic properties of atomic nuclei and provides particularly useful contrast between soft tissues, making it suitable for examining structures such as the brain \autocite{plewes2012physics,mcrobbie2017mri}.
 
+The principal hardware components of an MRI scanner are shown in Figure~\ref{fig:mri_scanner_hardware}. The main magnet produces the static magnetic field ($B_0$), which establishes an equilibrium net magnetization in the tissue. The three gradient coils ($G_x$, $G_y$, and $G_z$) introduce controlled spatial variations in the magnetic field for spatial encoding and can also be used to sensitize the signal to diffusion. The radiofrequency transmit coil generates an oscillating magnetic field ($B_1$) transverse to the main field to excite the magnetization, while the RF receive coils detect the signal induced by precessing transverse magnetization \autocite{moser2009magnetic}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{images/MRI illustration.png}
+\caption[MRI scanner hardware and magnetic fields]{Schematic representation of an MRI scanner showing the main magnet, gradient coils, radiofrequency transmit coil, imaging volume and surface RF receive coils. Reproduced from \autocite{moser2009magnetic}, Figure~1, under the CC BY-NC 2.0 licence (\url{https://creativecommons.org/licenses/by-nc/2.0/}).}
+\label{fig:mri_scanner_hardware}
+\end{figure}
+
 \ThesisAbbr{MRI} primarily relies on hydrogen nuclei, which are abundant in the water and fat molecules of biological tissues. Under normal conditions, their magnetic moments are oriented in different directions. When placed within a strong external magnetic field, denoted by $B_0$, a small excess of magnetic moments aligns with the field, producing a measurable net magnetization. The magnetic moments precess around the direction of the external field at a frequency described by the Larmor equation:
 \begin{equation}
 f_0=\frac{\gamma}{2\pi}B_0,

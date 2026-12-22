@@ -70,6 +70,7 @@ Audit date: 2026-12-11. Scope: active manuscript and bibliography on main. This 
 | saito2015precisionrecall | https://doi.org/10.1371/journal.pone.0118432 | Publication identity located in prior audit; not a certification of all fields or claims. |
 | guo2017calibration | https://proceedings.mlr.press/v70/guo17a.html | Publication identity located in prior audit; not a certification of all fields or claims. |
 | zhou2018weak | https://doi.org/10.1093/nsr/nwx106 | Publication identity located in prior audit; not a certification of all fields or claims. |
+| moser2009magnetic | https://doi.org/10.1007/s00259-008-0938-3 | Publisher article and Figure 1 identified; hardware functions checked against MR hardware section. Publisher states CC BY-NC 2.0 for the article. Added to Chapter 3 on 2026-12-22. |
 
 ## Open evidence requirements
 

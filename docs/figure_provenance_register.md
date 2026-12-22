@@ -62,3 +62,11 @@ The new evidence was calculated from archived predictions and source records wit
 | F05b_per_subject_dice.pdf / F10d_subject_dynamic_metrics.pdf | Supplementary subject-level variability; undefined class-specific rates retained |
 
 Source: MRI_Thesis_Final_Results_Package, 2026-12-11, particularly segmentation_descriptive_statistics.csv, classification_by_dice_group.csv, decision_flag_contribution.csv, latency_descriptive_statistics.csv, subject_exclusion_metric_ranges.csv, reconstructed_3d_partition_comparison.csv, and final_3d_2d_provenance_audit.md. Recovered code and JSON records document AP-selected checkpoints and thresholds. Exact historical 3D checkpoint membership and causes of unavailable 3D inputs remain unverified. No case-level source records, MRI images or new identifiers are uploaded by this integration commit. Existing MRI figures with outdated annotations are not newly referenced. F06_per_subject_classification.pdf was absent from the repository. The extra uploaded plots are retained as assets but not included in the thesis to limit repetition and page count. Existing subject names in the appendix are replaced with consistent S1--S4 codes; this does not remove identifiers from historical commits or establish anonymization.
+
+## Chapter 3 MRI hardware illustration, 2026-12-22
+
+| Asset | Category | Evidence / scope | Verification and open requirements |
+|---|---|---|---|
+| `images/MRI illustration.png` | Reproduced literature schematic | Moser et al. (2009), *Magnetic resonance imaging methodology*, Figure 1; DOI: https://doi.org/10.1007/s00259-008-0938-3 | Uploaded image visually inspected; identifies main magnet, gradient coils, RF transmit coil, isocenter and surface RF receive coils. Publisher states CC BY-NC 2.0 (https://creativecommons.org/licenses/by-nc/2.0/). General MRI schematic, not a depiction of the thesis-specific 0.55 T scanner. No image modification made in this integration; final compiled-page review pending. |
+
+The new illustration precedes the existing Ridgway (2010) RF pulse figure in the MRI fundamentals subsection; both are retained.

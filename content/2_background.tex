@@ -158,8 +158,8 @@ These techniques support investigations of fetal brain development. This thesis 
 
 \section{Image Artifacts in Fetal MRI}
 \label{sec:artifact-theory}
-\subsection{Motion and Acquisition-Related Artifacts}
 \label{subsec:motion-artifact-theory}
+\label{subsec:artifact-effects}
 
 An \ThesisAbbr{MRI} artifact is an unintended alteration of the reconstructed image that does not faithfully represent the underlying anatomy or intended tissue contrast. Artifacts may affect anatomical visibility, signal intensity, spatial position, or geometric appearance, thereby reducing the reliability of clinical interpretation and computational analysis.
 
@@ -168,9 +168,6 @@ Fetal \ThesisAbbr{MRI} is particularly susceptible to motion-related degradation
 Movement during diffusion encoding may cause incomplete signal refocusing, resulting in unintended signal attenuation or localized signal dropout. Severe signal loss can obscure anatomical structures and, in extreme cases, produce a blackout-slice appearance \autocite{snoussi2025haitch}. Movement between individual slice acquisitions can additionally introduce spatial inconsistencies within an assembled image volume, whereas movement between dynamics changes anatomical position and orientation across diffusion measurements.
 
 Other acquisition-related degradations include geometric distortion caused by magnetic field inhomogeneities, ghosting that produces repeated image structures, and blurring that reduces anatomical sharpness \autocite{buonocore1997ghost,zaitsev2015motion}. Geometric distortion is particularly relevant to echo-planar imaging (\ThesisAbbr{EPI}), a commonly employed diffusion \ThesisAbbr{MRI} acquisition technique.
-
-\subsection{Effects on Image Quality and Diffusion Analysis}
-\label{subsec:artifact-effects}
 
 Artifact consequences depend on severity, extent and location. Local signal dropout may be visible within one slice and prevent brain localization, whereas inter-slice motion may require neighbouring slices for recognition. Inter-dynamic motion may require comparison across volumes. Distortion can compromise anatomical localization and the resulting classification crop.
 

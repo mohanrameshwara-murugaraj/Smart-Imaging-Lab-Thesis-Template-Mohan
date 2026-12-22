@@ -366,21 +366,26 @@ Neural network training adjusts model parameters to minimize a loss function mea
 \end{equation}
 where $\delta^{(\ell)}=\partial\mathcal L/\partial z^{(\ell)}$, $\odot$ is element-wise multiplication and the weights' gradient is $\delta^{(\ell)}(a^{(\ell-1)})^{\mathsf T}$. Convolutional layers follow the same chain rule, accumulating contributions from all spatial positions that share a filter weight. An optimizer then updates the parameters using these gradients. Training observations are processed in batches, and an epoch represents one complete pass through the training dataset \autocite{goodfellow2016deep}.
 
-For binary segmentation, binary cross-entropy (\ThesisAbbr{BCE}) penalizes pixel-wise prediction errors, whereas soft Dice loss measures disagreement in foreground overlap \autocite{milletari2016vnet,sudre2017generalised}. These objectives can be combined:
+For binary segmentation, binary cross-entropy (\ThesisAbbr{BCE}) penalizes pixel-wise prediction errors, whereas soft Dice loss measures disagreement in foreground overlap \autocite{milletari2016vnet,sudre2017generalised}. The two individual loss functions are defined as
 \begin{align}
 \mathcal{L}_{\mathrm{BCE}}&=-\frac{1}{N}\sum_i[y_i\log p_i+(1-y_i)\log(1-p_i)],\\
-\mathcal{L}_{\mathrm{Dice}}&=1-\frac{2\sum_i p_iy_i+\epsilon}{\sum_i p_i+\sum_i y_i+\epsilon},\\
-\mathcal{L}_{\mathrm{seg}}&=\lambda_1\mathcal{L}_{\mathrm{Dice}}+\lambda_2\mathcal{L}_{\mathrm{BCE}},
+\mathcal{L}_{\mathrm{Dice}}&=1-\frac{2\sum_i p_iy_i+\epsilon}{\sum_i p_i+\sum_i y_i+\epsilon}.
 \end{align}
-where $y_i$ and $p_i$ are the reference target and predicted foreground probability, $N$ is the number of elements, $\epsilon$ is a smoothing constant, and $\lambda_1,\lambda_2$ are loss weights. The BCE component penalizes errors at individual locations; the Dice component emphasizes overlap of the foreground, which is particularly relevant when the brain occupies only a small fraction of an image. Soft probabilities must enter the differentiable Dice objective: thresholding first produces a step function with zero derivative almost everywhere, preventing useful overlap gradients.
+Here $y_i$ is the binary reference target, $p_i$ is the predicted foreground probability, $N$ is the number of elements, and $\epsilon>0$ is a smoothing constant. Soft probabilities must enter the differentiable Dice objective: thresholding first produces a step function with zero derivative almost everywhere, preventing useful overlap gradients.
 
-For classification, cross-entropy penalizes low probabilities assigned to the reference class. Class weights can increase the contribution of underrepresented classes, while focal loss reduces the contribution of confidently classified observations \autocite{lin2017focal}:
+To account for both pixel-wise prediction accuracy and anatomical foreground overlap, the two loss functions can be combined into a weighted segmentation objective:
+\begin{equation}
+\mathcal{L}_{\mathrm{seg}}=\lambda_1\mathcal{L}_{\mathrm{Dice}}+\lambda_2\mathcal{L}_{\mathrm{BCE}}.
+\end{equation}
+The non-negative loss weights $\lambda_1$ and $\lambda_2$ control the relative contributions of the Dice and BCE components, respectively. The Dice component emphasizes foreground overlap, which is particularly relevant when the brain occupies only a small fraction of an image, while the BCE component penalizes errors at individual locations. This combined objective was employed in the MobileNetV3-U-Net segmentation framework, with the specific loss weights documented in Chapter 4.
+
+For classification, the following loss functions represent alternative training objectives rather than components of a single combined loss. Cross-entropy penalizes low probabilities assigned to the reference class. Class weights can increase the contribution of underrepresented classes, while focal loss reduces the contribution of confidently classified observations \autocite{lin2017focal}:
 \begin{align}
 \mathcal{L}_{\mathrm{CE}}&=-\frac{1}{N}\sum_{i=1}^{N}\log p_{i,t_i},\\
 \mathcal{L}_{\mathrm{WCE}}&=-\frac{\sum_{i=1}^{N}w_{t_i}\log p_{i,t_i}}{\sum_{i=1}^{N}w_{t_i}},\\
 \mathcal{L}_{\mathrm{focal}}&=-\alpha_t(1-p_t)^\gamma\log p_t.
 \end{align}
-Here $t_i$ is the reference class, $N$ is the number of observations in the loss reduction, and $w_{t_i}>0$ is the corresponding class weight. The weighted mean shown above gives greater influence to errors in classes assigned larger weights. The focal-loss expression is per observation, with reference-class probability $p_t$, class weight $\alpha_t$ and focusing parameter $\gamma\geq0$. The factor $(1-p_t)^\gamma$ downweights easy examples for $\gamma>0$. These are general objectives. Weighted cross-entropy was used in the recorded early EfficientNet-B0 baseline. Focal loss is included because it is reported for the historical volumetric ResNet configuration, but its exact coefficients and execution history remain unverified. Chapter 4 documents the recovered experimental configurations.
+Here $t_i$ is the reference class, $N$ is the number of observations in the loss reduction, and $w_{t_i}>0$ is the corresponding class weight. The weighted mean shown above gives greater influence to errors in classes assigned larger weights. The focal-loss expression is per observation, with reference-class probability $p_t$, class weight $\alpha_t$ and focusing parameter $\gamma\geq0$. The factor $(1-p_t)^\gamma$ downweights easy examples for $\gamma>0$. Weighted cross-entropy was used in the recorded early EfficientNet-B0 baseline. Focal loss is included because it is reported for the historical volumetric ResNet configuration, but its exact coefficients and execution history remain unverified. Chapter 4 documents the recovered experimental configurations.
 
 Let $g_t=\nabla_\theta\mathcal{L}_t(\theta_{t-1})$ be the gradient of the current mini-batch loss at update $t$. Adam estimates its first and second moments using exponential moving averages \autocite{kingma2015adam}:
 \begin{align}

@@ -181,28 +181,82 @@ Retrospective assessment supports exclusion or correction of unsuitable measurem
 \label{subsec:machine-learning-fundamentals}
 \label{subsec:random-forest-theory}
 
-Machine learning enables models to learn patterns from data rather than relying exclusively on predefined rules \autocite{james2021statistical}. Supervised learning uses observations paired with reference annotations. Classification assigns a category to an image, whereas segmentation assigns categories to individual pixels or voxels to identify anatomical regions.
+Supervised learning estimates a mapping from inputs to reference targets using labelled training observations \autocite{james2021statistical,goodfellow2016deep}. Given a training dataset $\mathcal{D}=\{(x_i,y_i)\}_{i=1}^{N}$, a parametric model $f_\theta$ with parameters $\theta$ produces predictions $\hat{y}_i=f_\theta(x_i)$. A common learning objective is empirical risk minimization:
+\begin{equation}
+\theta^*=\operatorname*{arg\,min}_{\theta}\frac{1}{N}
+\sum_{i=1}^{N}\mathcal{L}\bigl(f_\theta(x_i),y_i\bigr),
+\label{eq:empirical_risk}
+\end{equation}
+where $\mathcal{L}$ measures prediction error and $N$ is the number of training observations. The choice of target determines the task. For fetal brain segmentation, $x_i$ represents an image or volume and $y_i$ is a binary mask of corresponding pixels or voxels. For artifact classification, $x_i$ represents an image crop and $y_i$ is a binary quality label. When a dynamic-level label $Y_d$ is inherited by slice $s$ of dynamic $d$, the training target is $y_{d,s}=Y_d$. Such a target does not establish whether an artifact is visible in that particular slice.
 
-Feature-based classification uses predefined image descriptors, such as intensity or texture. Random Forest combines decision trees trained with randomized samples and feature subsets \autocite{breiman2001random}. Its performance depends on the selected descriptors. The preliminary experiment used this approach before investigating deep learning, which learns image features directly from data.
+The preliminary Random Forest approach uses handcrafted intensity and volume descriptors as its input feature vector. A Random Forest combines decision trees trained on randomized samples and considering randomized feature subsets at their splits \autocite{breiman2001random}. For a forest of $T$ trees, a class-score estimate can be expressed as
+\begin{equation}
+p(c\mid x)=\frac{1}{T}\sum_{t=1}^{T}p_t(c\mid x),
+\end{equation}
+where $p_t(c\mid x)$ is the class probability estimated by tree $t$, for example from class proportions in its terminal node. The predicted class maximizes the ensemble score. Averaging reduces dependence on any single tree, but information not represented by the chosen features cannot be recovered by the classifier. In contrast, the neural networks investigated subsequently learn spatial image representations directly.
 
-\subsection{Neural Networks and Deep Learning}
+\subsection{Neural Networks and Forward Propagation}
 \label{subsec:neural-network-fundamentals}
 
-A neural network learns by adjusting connections between successive processing layers. Early layers can recognize simple image patterns, such as edges, while later layers combine them into more complex features relevant to a prediction \autocite{lecun2015deeplearning,goodfellow2016deep}. During training, prediction errors guide adjustments to the connection weights.
+An artificial neuron transforms inputs through a weighted sum and a nonlinear activation. In a layer $\ell$, neuron $j$ computes
+\begin{align}
+z_j^{(\ell)}&=\sum_{i=1}^{n_{\ell-1}}w_{ji}^{(\ell)}a_i^{(\ell-1)}+b_j^{(\ell)},\\
+a_j^{(\ell)}&=\phi^{(\ell)}(z_j^{(\ell)}),
+\end{align}
+where $n_{\ell-1}$ is the number of preceding units, $w_{ji}^{(\ell)}$ and $b_j^{(\ell)}$ are learnable weights and biases, and $\phi^{(\ell)}$ is an activation function. With $a^{(0)}=x$, the vector form $a^{(\ell)}=\phi^{(\ell)}(W^{(\ell)}a^{(\ell-1)}+b^{(\ell)})$ defines the forward propagation through successive layers. Without nonlinear activations, a sequence of affine layers would reduce to a single affine transformation and could not represent nonlinear decision boundaries \autocite{lecun2015deeplearning,goodfellow2016deep}.
 
-The model produces numerical outputs called logits. In this thesis, sigmoid converts a single logit $z$ into a score between zero and one for brain segmentation, while softmax converts $C$ class logits into scores that sum to one for classification:
+Figure~\ref{fig:artificial_neural_network} relates the weighted sum to the activation and the multilayer representation. The rectified linear unit (\ThesisAbbr{ReLU}) and its leaky variant are defined by
+\begin{equation}
+\operatorname{ReLU}(z)=\max(0,z),\qquad
+\operatorname{LeakyReLU}(z)=\max(z,\alpha z),\quad 0<\alpha<1.
+\end{equation}
+The latter retains a nonzero gradient for negative inputs. MobileNetV3 additionally uses hard-swish in selected blocks, $z\min(\max(z+3,0),6)/6$, as a computationally efficient nonlinear transformation \autocite{howard2019mobilenetv3}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.88\textwidth]{images/Figure 5 — Artificial neural network.jpg}
+\caption[Artificial neuron and multilayer network]{(a) Weighted inputs, bias and activation of an artificial neuron; (b) sigmoid and \ThesisAbbr{ReLU} activations; (c) connections between input, hidden and output layers. Reproduced from \autocite{annradiology2019}.}
+\label{fig:artificial_neural_network}
+\end{figure}
+
+The final numerical outputs before the output activation are called logits. The sigmoid converts a single logit $z$ into a foreground score for binary segmentation, while softmax converts $C$ class logits into normalized scores for classification:
 \begin{align}
 \sigma(z)&=\frac{1}{1+\exp(-z)},\\
 p_c&=\frac{\exp(z_c)}{\sum_{j=1}^{C}\exp(z_j)}.
 \end{align}
-Here $z_c$ is the logit for class $c$. These scores support decisions but do not necessarily represent calibrated probabilities.
+Here $z_c$ is the logit for class $c$ and $\sum_c p_c=1$. In segmentation, a score is produced at each spatial location; in classification, a score is produced for each class of the complete input. These scores need not be calibrated probabilities.
 
 \subsection{Convolutional Neural Networks}
 \label{subsec:cnn-theory}
 
-A convolutional neural network (CNN) learns small filters that scan an image and respond to patterns such as edges, shapes and textures \autocite{lecun2015deeplearning,litjens2017survey}. Successive layers combine these patterns into more informative features. Activation functions such as \ThesisAbbr{ReLU} allow nonlinear learning, pooling or strided convolution reduces spatial resolution, and batch normalization can improve training stability \autocite{ioffe2015batchnorm}.
+Convolutional neural networks (CNNs) exploit local connectivity and parameter sharing to learn spatial features \autocite{lecun2015deeplearning,litjens2017survey}. For a two-dimensional input feature tensor $X$, the pre-activation of output channel $o$ at position $(i,j)$, with stride one and unit dilation, is
+\begin{equation}
+Z_{o,i,j}=b_o+\sum_{c=1}^{C_{\mathrm{in}}}
+\sum_{u=0}^{K_h-1}\sum_{v=0}^{K_w-1}
+W_{o,c,u,v}X_{c,i+u,j+v}.
+\label{eq:conv2d_theory}
+\end{equation}
+Here $C_{\mathrm{in}}$ is the number of input channels, $K_h$ and $K_w$ are the kernel dimensions, $W$ contains the shared filter weights, and $b_o$ is the output-channel bias. This is cross-correlation, conventionally called convolution in CNNs. Padding can extend $X$ at the boundaries; a larger stride evaluates the filter at more widely spaced positions and reduces spatial resolution. For 3D inputs, the sum extends over a third kernel index $w$ with kernel depth $K_d$:
+\begin{equation}
+Z_{o,i,j,k}=b_o+\sum_{c=1}^{C_{\mathrm{in}}}
+\sum_{u,v,w}W_{o,c,u,v,w}X_{c,i+u,j+v,k+w},
+\end{equation}
+where $u,v,w$ range over the $K_h\times K_w\times K_d$ kernel. This enables volumetric kernels to learn inter-slice features, whereas a 2D kernel only accesses locations within its input slice.
 
-In segmentation, these features help identify the location of the fetal brain; in classification, they help assign a quality label to the input. A 2D CNN examines individual slices, whereas a 3D CNN can also learn relationships between neighbouring slices. This distinction motivates the two processing pipelines investigated in this thesis.
+Pooling reduces resolution by summarizing local neighbourhoods (for example by their maximum value), while successive convolutions increase the receptive field. Normalization stabilizes feature distributions: batch normalization computes channel-wise statistics across training samples and spatial positions, whereas instance normalization computes them separately for each sample. Both apply a standardized transformation $(X-\mu)/\sqrt{\sigma^2+\varepsilon}$, typically followed by learnable scale and shift parameters \autocite{ioffe2015batchnorm,goodfellow2016deep}. Batch normalization uses stored running statistics during conventional inference. The classifier can aggregate spatial features using global average pooling:
+\begin{equation}
+g_c=\frac{1}{|\Omega|}\sum_{r\in\Omega}A_{c,r},
+\end{equation}
+where $A$ is the final feature tensor, $\Omega$ its spatial index set and $g_c$ the summarized value for channel $c$. A fully connected output layer maps the resulting vector to class logits. Unlike classification, segmentation retains or reconstructs spatial resolution to predict an anatomical mask.
+
+Figure~\ref{fig:cnn_architecture} illustrates a conventional CNN classifier and the distinction between forward prediction and gradient-based training. The segmentation architectures described subsequently use an encoder--decoder rather than a fully connected classification head.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{images/Figure 6 — Convolutional neural network.png}
+\caption[Convolutional neural network and training]{Conventional CNN classifier showing feature extraction, pooling, fully connected (FC) layers, forward propagation and loss-based parameter updates through backpropagation. Reproduced from \autocite{yamashita2018cnn} under the \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0} licence.}
+\label{fig:cnn_architecture}
+\end{figure}
 
 \section{Deep Learning Architectures}
 \label{subsec:transfer-learning-theory}
@@ -213,7 +267,11 @@ Transfer learning initializes a model using parameters learned on another task \
 \label{subsec:unet-theory}
 \label{subsec:lightweight-theory}
 
-U-Net is an encoder--decoder architecture for biomedical image segmentation \autocite{ronneberger2015unet}. Its encoder extracts features while reducing spatial resolution; the decoder restores resolution to produce a mask. Skip connections transfer fine anatomical details from corresponding encoder stages to decoder stages.
+U-Net is an encoder--decoder architecture for biomedical image segmentation \autocite{ronneberger2015unet}. Its encoder extracts features while reducing spatial resolution; the decoder restores resolution to produce a mask. Skip connections transfer fine anatomical details from corresponding encoder stages to decoder stages. For encoder features $E_\ell$ and decoder features $D_{\ell+1}$ from a coarser scale, a typical decoder stage is
+\begin{equation}
+D_\ell=f_\ell\bigl(\operatorname{Concat}[E_\ell,\operatorname{Up}(D_{\ell+1})]\bigr),
+\end{equation}
+where $\operatorname{Up}$ increases spatial resolution (with alignment where required), $\operatorname{Concat}$ joins channels and $f_\ell$ denotes the subsequent convolutional processing. The spatial information recovered through these connections supports accurate brain boundaries rather than only coarse localization.
 
 \FloatBarrier
 \noindent\begin{minipage}{\linewidth}
@@ -236,7 +294,14 @@ M_i=\begin{cases}1,&p_i\geq\tau,\\0,&p_i<\tau.\end{cases}
 \end{equation}
 Two-logit softmax models can instead select the class with the highest score.
 
-MobileNetV3 reduces computational requirements through depthwise separable convolution, which filters each feature channel independently before combining channels using $1\times1$ kernels \autocite{howard2019mobilenetv3}. Its inverted residual blocks expand, filter and project features, with channel attention (squeeze-and-excitation) in selected blocks. Figure~\ref{fig:mobilenetv3_block} illustrates these operations.
+MobileNetV3 reduces computational requirements through depthwise separable convolution, which filters each feature channel independently before combining channels using $1\times1$ kernels \autocite{howard2019mobilenetv3}. For a square $K\times K$ kernel, a standard convolution and a depthwise separable convolution with a depth multiplier of one require, respectively,
+\begin{equation}
+P_{\mathrm{std}}=K^2 C_{\mathrm{in}}C_{\mathrm{out}},
+\qquad
+P_{\mathrm{sep}}=K^2 C_{\mathrm{in}}+C_{\mathrm{in}}C_{\mathrm{out}},
+\label{eq:depthwise_parameters}
+\end{equation}
+kernel parameters (excluding biases), where $C_{\mathrm{out}}$ is the number of output channels. This reduces both parameter count and multiply--accumulate operations for equal spatial output sizes when $K^2+C_{\mathrm{out}}<K^2C_{\mathrm{out}}$, without implying an equivalent reduction in measured inference time. Inverted residual blocks first expand channels using a pointwise convolution, apply depthwise spatial filtering and then project to a lower-dimensional channel representation. Squeeze-and-excitation in selected blocks uses pooled channel descriptors to produce channel-wise gates, reweighting the features before projection. Figure~\ref{fig:mobilenetv3_block} illustrates these operations.
 
 \begin{figure}[htbp]
 \centering
@@ -254,7 +319,7 @@ Residual networks (ResNets) use shortcut connections to support the training of 
 \begin{equation}
 y=\mathcal{F}(x)+x.
 \end{equation}
-A projection can align incompatible dimensions. The shortcut provides a direct path for information and gradients (Figure~\ref{fig:resnet_residual_block}). Three-dimensional residual convolutions allow the volumetric classifier to learn features across neighbouring slices.
+A projection can align incompatible dimensions. For an identity shortcut, the Jacobian $\partial y/\partial x=I+\partial\mathcal{F}/\partial x$ contains a direct identity contribution, allowing gradients to propagate without passing only through the learned transformation (Figure~\ref{fig:resnet_residual_block}). Three-dimensional residual convolutions allow the volumetric classifier to learn features across neighbouring slices.
 
 \begin{figure}[htbp]
 \centering
@@ -263,7 +328,7 @@ A projection can align incompatible dimensions. The shortcut provides a direct p
 \label{fig:resnet_residual_block}
 \end{figure}
 
-EfficientNet balances network depth, width and image resolution through compound scaling \autocite{tan2019efficientnet}. EfficientNet-B0 is the baseline variant. Its mobile inverted bottleneck (\ThesisAbbr{MBConv}) blocks combine efficient convolution, channel attention and residual connections where dimensions permit. Both classifiers summarize final feature maps using global average pooling before producing class logits. EfficientNet-B0 provides the compact classifier for individual brain crops in the slice-wise pipeline.
+EfficientNet balances network depth, width and image resolution through compound scaling \autocite{tan2019efficientnet}. EfficientNet-B0 is the baseline variant. Its mobile inverted bottleneck (\ThesisAbbr{MBConv}) blocks combine efficient convolution, channel attention and residual connections where dimensions permit. Both classifier families use spatial feature aggregation, such as global average pooling, before producing class logits. The depthwise filtering and channel reweighting described above explain the compact design of the baseline EfficientNet-B0 without requiring a larger scaled network. EfficientNet-B0 provides the compact classifier for individual brain crops in the slice-wise pipeline.
 
 Slice-wise scores require aggregation for dynamic-level assessment. Table~\ref{tab:architecture_characteristics} summarizes the architectures; actual configurations and measured performance are reported in Chapters 4 and 5.
 
@@ -294,7 +359,13 @@ EfficientNet-B0 & Classification & 2D crop & Mobile inverted bottleneck blocks &
 \label{subsec:optimization-theory}
 \label{subsec:generalization-theory}
 
-Neural network training adjusts model parameters to minimize a loss function measuring disagreement between predictions and reference targets. Forward propagation generates predictions, backpropagation calculates the loss gradients, and an optimizer updates the parameters. The learning rate controls the magnitude of the updates. Training observations are processed in batches, and an epoch represents one complete pass through the training dataset \autocite{goodfellow2016deep}.
+Neural network training adjusts model parameters to minimize a loss function measuring disagreement between predictions and reference targets. Forward propagation generates predictions and backpropagation differentiates the loss with respect to the parameters using the chain rule. If $z^{(\ell)}$ and $a^{(\ell)}$ are the pre-activation and activation of an intermediate fully connected layer as defined above, the backward error signal is
+\begin{equation}
+\delta^{(\ell)}=
+\bigl(W^{(\ell+1)\mathsf T}\delta^{(\ell+1)}\bigr)
+\odot\phi^{(\ell)\prime}(z^{(\ell)}),
+\end{equation}
+where $\delta^{(\ell)}=\partial\mathcal L/\partial z^{(\ell)}$, $\odot$ is element-wise multiplication and the weights' gradient is $\delta^{(\ell)}(a^{(\ell-1)})^{\mathsf T}$. Convolutional layers follow the same chain rule, accumulating contributions from all spatial positions that share a filter weight. An optimizer then updates the parameters using these gradients. Training observations are processed in batches, and an epoch represents one complete pass through the training dataset \autocite{goodfellow2016deep}.
 
 For binary segmentation, binary cross-entropy (\ThesisAbbr{BCE}) penalizes pixel-wise prediction errors, whereas soft Dice loss measures disagreement in foreground overlap \autocite{milletari2016vnet,sudre2017generalised}. These objectives can be combined:
 \begin{align}
@@ -302,16 +373,29 @@ For binary segmentation, binary cross-entropy (\ThesisAbbr{BCE}) penalizes pixel
 \mathcal{L}_{\mathrm{Dice}}&=1-\frac{2\sum_i p_iy_i+\epsilon}{\sum_i p_i+\sum_i y_i+\epsilon},\\
 \mathcal{L}_{\mathrm{seg}}&=\lambda_1\mathcal{L}_{\mathrm{Dice}}+\lambda_2\mathcal{L}_{\mathrm{BCE}},
 \end{align}
-where $y_i$ and $p_i$ are the reference target and predicted foreground probability, $N$ is the number of elements, $\epsilon$ is a smoothing constant, and $\lambda_1,\lambda_2$ are loss weights.
+where $y_i$ and $p_i$ are the reference target and predicted foreground probability, $N$ is the number of elements, $\epsilon$ is a smoothing constant, and $\lambda_1,\lambda_2$ are loss weights. The BCE component penalizes errors at individual locations; the Dice component emphasizes overlap of the foreground, which is particularly relevant when the brain occupies only a small fraction of an image. Soft probabilities must enter the differentiable Dice objective: thresholding first produces a step function with zero derivative almost everywhere, preventing useful overlap gradients.
 
 For classification, cross-entropy penalizes low probabilities assigned to the reference class. Class weights can increase the contribution of underrepresented classes, while focal loss reduces the contribution of confidently classified observations \autocite{lin2017focal}:
 \begin{align}
 \mathcal{L}_{\mathrm{CE}}&=-\frac{1}{N}\sum_{i=1}^{N}\log p_{i,t_i},\\
-\mathcal{L}_{\mathrm{focal}}&=-\alpha_t(1-p_t)^\gamma\log p_t,
+\mathcal{L}_{\mathrm{WCE}}&=-\frac{\sum_{i=1}^{N}w_{t_i}\log p_{i,t_i}}{\sum_{i=1}^{N}w_{t_i}},\\
+\mathcal{L}_{\mathrm{focal}}&=-\alpha_t(1-p_t)^\gamma\log p_t.
 \end{align}
-Here $t_i$ is the reference class; the focal-loss expression is per observation, with reference-class probability $p_t$, class weight $\alpha_t$ and focusing parameter $\gamma$. The loss functions and their specific configurations are described in the experimental methodology.
+Here $t_i$ is the reference class, $N$ is the number of observations in the loss reduction, and $w_{t_i}>0$ is the corresponding class weight. The weighted mean shown above gives greater influence to errors in classes assigned larger weights. The focal-loss expression is per observation, with reference-class probability $p_t$, class weight $\alpha_t$ and focusing parameter $\gamma\geq0$. The factor $(1-p_t)^\gamma$ downweights easy examples for $\gamma>0$. These are general objectives; experimental choices and the limits of available configuration evidence are documented in Chapter 4.
 
-Optimization algorithms determine how model parameters are updated using calculated gradients. Adam adapts parameter updates using estimates of the first and second moments of the gradients \autocite{kingma2015adam}, while AdamW incorporates decoupled weight decay \autocite{loshchilov2019adamw}. Learning-rate scheduling can modify the magnitude of parameter updates during training, and gradient clipping can limit unusually large gradients to improve numerical stability.
+Let $g_t=\nabla_\theta\mathcal{L}_t(\theta_{t-1})$ be the gradient of the current mini-batch loss at update $t$. Adam estimates its first and second moments using exponential moving averages \autocite{kingma2015adam}:
+\begin{align}
+m_t&=\beta_1m_{t-1}+(1-\beta_1)g_t,\\
+v_t&=\beta_2v_{t-1}+(1-\beta_2)g_t^{\,2},\\
+\hat m_t&=\frac{m_t}{1-\beta_1^t},\qquad
+\hat v_t=\frac{v_t}{1-\beta_2^t}.
+\end{align}
+Here $m_0=v_0=0$ and $0\leq\beta_1,\beta_2<1$ control the decay of the moment estimates. With learning rate $\eta_t$ and numerical stabilizer $\epsilon>0$, Adam updates $\theta_t=\theta_{t-1}-\eta_t\hat m_t/(\sqrt{\hat v_t}+\epsilon)$. All operations on gradient and parameter vectors are element-wise. AdamW applies decoupled weight decay \autocite{loshchilov2019adamw}:
+\begin{equation}
+\theta_t=(1-\eta_t\lambda)\theta_{t-1}
+-\eta_t\frac{\hat m_t}{\sqrt{\hat v_t}+\epsilon},
+\end{equation}
+where $\lambda$ is the weight-decay coefficient for the parameters subject to decay. This separates parameter shrinkage from the adaptive gradient update. Learning-rate scheduling can modify the magnitude of parameter updates during training, and gradient clipping can limit unusually large gradients to improve numerical stability.
 
 The objective of training is not merely to minimize training loss but to achieve generalization, defined as the ability to produce useful predictions for unseen observations. Underfitting occurs when a model fails to capture relevant relationships, whereas overfitting occurs when learned training-specific characteristics do not generalize reliably. Regularization techniques such as weight decay, dropout, and data augmentation can help reduce overfitting. In medical imaging, augmentation must preserve the anatomical and quality-related meaning of the associated reference annotations.
 

@@ -205,8 +205,13 @@ A convolutional neural network (CNN) learns small filters that scan an image and
 In segmentation, these features help identify the location of the fetal brain; in classification, they help assign a quality label to the input. A 2D CNN examines individual slices, whereas a 3D CNN can also learn relationships between neighbouring slices. This distinction motivates the two processing pipelines investigated in this thesis.
 
 \section{Deep Learning Architectures}
+\label{subsec:transfer-learning-theory}
+
+Transfer learning initializes a model using parameters learned on another task \autocite{yosinski2014transfer}. Natural-image pretraining can provide useful features such as edges and textures. For greyscale \ThesisAbbr{MRI}, networks designed for three-channel \ThesisAbbr{RGB} images may require input-layer adaptation and task-specific output layers. Its effectiveness depends on the relationship between the source and target domains.
+
 \subsection{Segmentation Architectures: U-Net, nnU-Net and MobileNetV3}
 \label{subsec:unet-theory}
+\label{subsec:lightweight-theory}
 
 U-Net is an encoder--decoder architecture for biomedical image segmentation \autocite{ronneberger2015unet}. Its encoder extracts features while reducing spatial resolution; the decoder restores resolution to produce a mask. Skip connections transfer fine anatomical details from corresponding encoder stages to decoder stages.
 
@@ -230,9 +235,6 @@ For binary segmentation, foreground scores $p_i$ can be converted into a mask us
 M_i=\begin{cases}1,&p_i\geq\tau,\\0,&p_i<\tau.\end{cases}
 \end{equation}
 Two-logit softmax models can instead select the class with the highest score.
-
-\paragraph{MobileNetV3-U-Net}
-\label{subsec:lightweight-theory}
 
 MobileNetV3 reduces computational requirements through depthwise separable convolution, which filters each feature channel independently before combining channels using $1\times1$ kernels \autocite{howard2019mobilenetv3}. Its inverted residual blocks expand, filter and project features, with channel attention (squeeze-and-excitation) in selected blocks. Figure~\ref{fig:mobilenetv3_block} illustrates these operations.
 
@@ -261,8 +263,6 @@ A projection can align incompatible dimensions. The shortcut provides a direct p
 \label{fig:resnet_residual_block}
 \end{figure}
 
-\paragraph{EfficientNet-B0}
-
 EfficientNet balances network depth, width and image resolution through compound scaling \autocite{tan2019efficientnet}. EfficientNet-B0 is the baseline variant. Its mobile inverted bottleneck (\ThesisAbbr{MBConv}) blocks combine efficient convolution, channel attention and residual connections where dimensions permit. Both classifiers summarize final feature maps using global average pooling before producing class logits. EfficientNet-B0 provides the compact classifier for individual brain crops in the slice-wise pipeline.
 
 Slice-wise scores require aggregation for dynamic-level assessment. Table~\ref{tab:architecture_characteristics} summarizes the architectures; actual configurations and measured performance are reported in Chapters 4 and 5.
@@ -285,11 +285,6 @@ EfficientNet-B0 & Classification & 2D crop & Mobile inverted bottleneck blocks &
 \bottomrule
 \end{tabular*}
 \end{table}
-
-\subsection{Transfer Learning}
-\label{subsec:transfer-learning-theory}
-
-Transfer learning initializes a model using parameters learned on another task \autocite{yosinski2014transfer}. Natural-image pretraining can provide useful features such as edges and textures. For greyscale \ThesisAbbr{MRI}, networks designed for three-channel \ThesisAbbr{RGB} images may require input-layer adaptation and task-specific output layers. Its effectiveness depends on the relationship between the source and target domains.
 
 \section{Model Training and Selection}
 \label{sec:model-training-theory}

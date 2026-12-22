@@ -94,7 +94,7 @@ I_{\mathrm{norm}}=
 \qquad P_{99}>P_1 .
 \label{eq:method_percentile_norm}
 \end{equation}
-Slices with no finite intensities were represented by zeros; the degenerate-bound fallback was not verified. Images were resized to $160\times160$ with bilinear interpolation and masks with nearest-neighbour interpolation. The classification representation was generated separately using brain-centred crops (Section~\ref{subsec:2d_roi_crop}).
+Here $I$ denotes the original intensity and $I_{\mathrm{norm}}$ its normalized value. The clipping operation limits $I$ to the interval $[P_1,P_{99}]$ before rescaling to $[0,1]$, reducing the influence of extreme intensities on the segmentation input. Slices with no finite intensities were represented by zeros; the degenerate-bound fallback was not verified. Images were resized to $160\times160$ with bilinear interpolation and masks with nearest-neighbour interpolation. The classification representation was generated separately using brain-centred crops (Section~\ref{subsec:2d_roi_crop}).
 
 \subsection{Experimental Data Splits and Label Supervision}
 \label{subsubsec:artifact-labeling}
@@ -254,7 +254,7 @@ Foreground coordinates of each predicted mask defined a rectangular bounding box
 a_k=\max(0,\min(\Omega_k)-m),\qquad
 b_k=\min(D_k,\max(\Omega_k)+m),\qquad m=2,
 \end{equation}
-where $\Omega_k$ denotes foreground coordinates and $D_k$ the image dimension. Exact upper endpoint handling is implementation-dependent. The rectangular intensity crop was clipped at its 1st and 99th percentiles, normalized to $[0,1]$ as in Equation~\ref{eq:method_percentile_norm}, and converted to float32. An empty mask prevented ordinary crop generation; historical versions differed in their failure handling.
+Here $a_k$ and $b_k$ denote the recorded lower and upper crop bounds along axis $k$, $\Omega_k$ is the set of foreground voxel indices on that axis, $D_k$ is the number of voxels along the axis, and $m$ is the margin in voxels. These are the recovered conceptual bounds rather than a verified specification of the indexing convention. For zero-based, half-open array slicing, a symmetric margin of $m$ voxels beyond both the first and last foreground indices would require the exclusive upper endpoint $\min(D_k,\max(\Omega_k)+m+1)$, with the index range $[a_k,b_k)$ using that endpoint. The exact historical upper endpoint handling was not independently verified, so the recorded expression above is not asserted to implement that convention. The rectangular intensity crop was clipped at its 1st and 99th percentiles, normalized to $[0,1]$ as in Equation~\ref{eq:method_percentile_norm}, and converted to float32. An empty mask prevented ordinary crop generation; historical versions differed in their failure handling.
 
 The recovered dataset builder iterated over available predicted masks, skipped missing or unmatched labels, missing source images and feature-computation errors, and retained empty masks with undefined intensity features and zero volume. Subsequent cropping rejected empty masks and centrally padded or cropped usable volumes to $40\times96\times96$. These are possible exclusion mechanisms, not verified historical causes for particular missing dynamics.
 
@@ -397,7 +397,7 @@ To investigate classification under reference-assisted localization and automate
 \begin{equation}
 m_y=\lceil0.15h\rceil,\qquad m_x=\lceil0.15w\rceil .
 \end{equation}
-The expanded box was converted to a square centred on the region with side length equal to its larger dimension. Coordinates outside the image were zero-padded. Crop-specific normalization and bilinear resizing ({\normalfont\large align\_corners=False}) produced a float32 $224\times224$ single-channel input in $[0,1]$; the exact normalization formula was unavailable. Both conditions used the same geometric transformation. A predicted mask without foreground did not yield an arbitrary substitute crop.
+The margins $m_y$ and $m_x$ are the vertical and horizontal extensions in pixels, respectively; $\lceil\cdot\rceil$ rounds upward to the nearest integer. These margins retain spatial context around the brain region before the expanded box is converted to a square centred on the region with side length equal to its larger dimension. Coordinates outside the image were zero-padded. Crop-specific normalization and bilinear resizing ({\normalfont\large align\_corners=False}) produced a float32 $224\times224$ single-channel input in $[0,1]$; the exact normalization formula was unavailable. Both conditions used the same geometric transformation. A predicted mask without foreground did not yield an arbitrary substitute crop.
 
 \subsection{EfficientNet-B0 Artifact Classification}
 \label{subsec:2d_efficientnet_architecture}
@@ -458,12 +458,21 @@ Mean aggregation may dilute isolated high scores, median reduces the influence o
 \label{subsec:2d_failure_aware_rules}
 \label{subsec:2d_final_dynamic_decisions}
 
-A failure-aware decision strategy was investigated to account for the dependence of classification on anatomical localization. A dynamic was flagged by the classifier criterion when $A_d\geq\tau$. To incorporate unavailable crops, define $f_{d,s}=1$ if no usable crop is generated and zero otherwise. The count of failed crops and the failure-aware policy are
-\begin{align}
-N_d^{\mathrm{fail}}&=\sum_{s\in\mathcal S_d} f_{d,s},\\
-D_d&=\mathbf 1\!\left[A_d\geq\tau\ \lor\ N_d^{\mathrm{fail}}\geq\kappa\right],
-\end{align}
-where $\kappa$ is the configured failure-count threshold and $\mathbf 1$ denotes the indicator function. Either criterion can flag the dynamic; with no valid scores, only the failure criterion can establish a flag under this formulation, otherwise the decision remains undefined. The expression describes the documented policy family rather than confirming every archived edge-case implementation.
+A failure-aware decision strategy was investigated to account for the dependence of classification on anatomical localization. A dynamic was flagged by the classifier criterion when the selected aggregation score $A_d\geq\tau$, with $\tau$ the dynamic-level score threshold, provided at least one valid classifier score was available ($n_d>0$). To incorporate unavailable crops, define $f_{d,s}=1$ if no usable crop is generated for slice $s$ of dynamic $d$ and zero otherwise. The count of failed crops is
+\begin{equation}
+N_d^{\mathrm{fail}}=\sum_{s\in\mathcal S_d} f_{d,s}.
+\end{equation}
+With failure-count threshold $\kappa$, the failure-aware policy can be expressed without evaluating an undefined aggregation score as
+\begin{equation}
+D_d=
+\begin{cases}
+1,&N_d^{\mathrm{fail}}\geq\kappa,\\
+1,&N_d^{\mathrm{fail}}<\kappa,\ n_d>0,\ A_d\geq\tau,\\
+0,&N_d^{\mathrm{fail}}<\kappa,\ n_d>0,\ A_d<\tau,\\
+\text{undefined},&N_d^{\mathrm{fail}}<\kappa,\ n_d=0.
+\end{cases}
+\end{equation}
+A decision $D_d=1$ flags a dynamic through either criterion, while $D_d=0$ denotes a Good decision. When no valid classifier scores are available, a flag can still arise from the failure-count criterion; otherwise the decision is undefined under this mathematical formulation rather than being automatically treated as Good. This specifies the documented policy family, not a verified reconstruction of all historical edge-case implementations.
 
 The failure indicator records unavailable crops, not confirmed artifacts; nonempty incorrect masks may escape it. Reference-mask Dice is unavailable as an acquisition-time trigger. The recorded validation search considered aggregation, probability thresholds and failure counts, producing Table~\ref{tab:method_dynamic_configs}. The original baseline was retained without attributing an unverified exact aggregation rule to it. Figure~\ref{fig:sequential_decision} summarizes the decision framework.
 
@@ -509,7 +518,7 @@ T_{d,s}^{\mathrm{artifact}}=1
 \ \lor\ (\eta=1\land f_{d,s}=1)
 \right],
 \end{equation}
-where $T_{d,s}^{\mathrm{artifact}}=\mathbf 1[p_{d,s}\geq\tau_s]$ for an available classifier score and zero otherwise. For ordered slices $s_1,\dots,s_K$, the first-trigger position, if a trigger occurred, was
+where $\mathbf 1[\cdot]$ is the indicator function and $T_{d,s}^{\mathrm{artifact}}=\mathbf 1[p_{d,s}\geq\tau_s]$ for an available classifier score and zero otherwise. The binary setting $\eta=1$ enables stopping on localization failure, while $\eta=0$ disables that additional trigger. A combined trigger $T_{d,s}=1$ terminates offline processing for the current dynamic; $T_{d,s}=0$ permits processing of the next selected slice if available. For ordered slices $s_1,\dots,s_K$, with $K$ selected slices, the first-trigger position, if a trigger occurred, was
 \begin{equation}
 J_d=\min\{j:T_{d,s_j}=1\}.
 \end{equation}

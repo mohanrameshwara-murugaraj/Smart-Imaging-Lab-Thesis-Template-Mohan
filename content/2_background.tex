@@ -96,7 +96,7 @@ A two-dimensional \ThesisAbbr{MRI} slice and its corresponding volumetric repres
 \begin{equation}
 I_s\in\mathbb{R}^{H\times W},\qquad V\in\mathbb{R}^{D\times H\times W},
 \end{equation}
-where $H$ and $W$ denote the spatial dimensions of an image, $D$ represents the number of slices, and $s$ identifies an individual slice.
+where $H$ and $W$ denote the image height and width, $D$ represents the number of slices, and $s$ identifies an individual slice. In this conceptual axis ordering, $I_s=V[s,:,:]$ with $0\leq s<D$, so the 2D model receives one plane of the corresponding 3D volume. The original NIfTI array axis must be identified before applying this representation.
 
 \ThesisAbbr{MRI} volumes can be viewed in different planes, but fetal orientation varies relative to the scanner coordinate system. In this thesis, slice extraction operates along the recorded through-plane array axis rather than assuming a fixed anatomical orientation. Consistent extraction from the image and its corresponding mask is necessary to preserve pixel-wise supervision and the intended slice order.
 
@@ -150,7 +150,7 @@ The apparent diffusion coefficient (\ThesisAbbr{ADC}) describes the apparent mob
 \begin{equation}
 S(b)=S_0\exp(-b\cdot ADC),
 \end{equation}
-where $S(b)$ is the diffusion-weighted signal and $S_0$ is the corresponding reference signal. Unintended signal loss can bias the estimated ADC, illustrating why reliable measurements are important.
+where $S(b)$ is the diffusion-weighted signal, $S_0$ is the reference signal at $b=0$, $b$ is the diffusion weighting in $\mathrm{s/mm^2}$, and $ADC$ is the apparent diffusion coefficient in $\mathrm{mm^2/s}$. For a positive b-value and positive signal measurements, rearranging the model gives $ADC=-\ln(S(b)/S_0)/b$. If unintended motion reduces $S(b)$ while $S_0$ remains unchanged, the estimated ADC increases even without a corresponding change in tissue diffusivity. This illustrates why identifying corrupted measurements is important before quantitative diffusion analysis.
 
 Reliable diffusion measurements also support directional microstructural analysis and white matter pathway estimation \autocite{christiaens2019inutero,jones2013diffusion}. The present thesis investigates detection of potentially corrupted input measurements rather than estimating ADC, fitting diffusion models or reconstructing white matter pathways. The signal model illustrates the scientific motivation for quality control; improvements in downstream quantitative diffusion analysis were not measured.
 
@@ -191,7 +191,7 @@ The preliminary Random Forest approach uses handcrafted intensity and volume des
 \begin{equation}
 p(c\mid x)=\frac{1}{T}\sum_{t=1}^{T}p_t(c\mid x),
 \end{equation}
-where $p_t(c\mid x)$ is the class probability estimated by tree $t$, for example from class proportions in its terminal node. The predicted class maximizes the ensemble score. Averaging reduces dependence on any single tree, but information not represented by the chosen features cannot be recovered by the classifier. In contrast, the neural networks investigated subsequently learn spatial image representations directly.
+where $x$ is the handcrafted input feature vector, $c$ is the candidate quality class (Good or Artifact), $T$ is the total number of trees, and $p_t(c\mid x)$ is the class probability estimated by tree $t$, for example from class proportions in its terminal node. The predicted class maximizes the ensemble score. Averaging reduces dependence on any single tree, but information not represented by the chosen features cannot be recovered by the classifier. In contrast, the neural networks investigated subsequently learn spatial image representations directly.
 
 \subsection{Neural Networks and Forward Propagation}
 \label{subsec:neural-network-fundamentals}
@@ -201,14 +201,14 @@ An artificial neuron transforms inputs through a weighted sum and a nonlinear ac
 z_j^{(\ell)}&=\sum_{i=1}^{n_{\ell-1}}w_{ji}^{(\ell)}a_i^{(\ell-1)}+b_j^{(\ell)},\\
 a_j^{(\ell)}&=\phi^{(\ell)}(z_j^{(\ell)}),
 \end{align}
-where $n_{\ell-1}$ is the number of preceding units, $w_{ji}^{(\ell)}$ and $b_j^{(\ell)}$ are learnable weights and biases, and $\phi^{(\ell)}$ is an activation function. With $a^{(0)}=x$, the vector form $a^{(\ell)}=\phi^{(\ell)}(W^{(\ell)}a^{(\ell-1)}+b^{(\ell)})$ defines the forward propagation through successive layers. Without nonlinear activations, a sequence of affine layers would reduce to a single affine transformation and could not represent nonlinear decision boundaries \autocite{lecun2015deeplearning,goodfellow2016deep}.
+where $\ell$ is the layer index, $i$ and $j$ index the preceding and current layer units, $n_{\ell-1}$ is the number of preceding units, and $a_i^{(\ell-1)}$ is the preceding activation. The learnable weight $w_{ji}^{(\ell)}$ connects these units and $b_j^{(\ell)}$ is the bias. The weighted pre-activation $z_j^{(\ell)}$ becomes the output $a_j^{(\ell)}$ after applying the nonlinear activation function $\phi^{(\ell)}$. With input $a^{(0)}=x$, weight matrix $W^{(\ell)}$ and bias vector $b^{(\ell)}$, the vector form $a^{(\ell)}=\phi^{(\ell)}(W^{(\ell)}a^{(\ell-1)}+b^{(\ell)})$ defines the forward propagation through successive layers. Without nonlinear activations, a sequence of affine layers would reduce to a single affine transformation and could not represent nonlinear decision boundaries \autocite{lecun2015deeplearning,goodfellow2016deep}.
 
 Figure~\ref{fig:artificial_neural_network} relates the weighted sum to the activation and the multilayer representation. The rectified linear unit (\ThesisAbbr{ReLU}) and its leaky variant are defined by
 \begin{equation}
 \operatorname{ReLU}(z)=\max(0,z),\qquad
 \operatorname{LeakyReLU}(z)=\max(z,\alpha z),\quad 0<\alpha<1.
 \end{equation}
-The latter retains a nonzero gradient for negative inputs. MobileNetV3 additionally uses hard-swish in selected blocks, $z\min(\max(z+3,0),6)/6$, as a computationally efficient nonlinear transformation \autocite{howard2019mobilenetv3}.
+Here $z$ is the pre-activation and $\alpha$ is the slope of LeakyReLU for negative inputs. ReLU sets negative inputs to zero, whereas LeakyReLU retains a nonzero gradient in that region, as relevant to the historically reported nnU-Net activation. MobileNetV3 additionally uses hard-swish in selected blocks, $z\min(\max(z+3,0),6)/6$, a piecewise nonlinear transformation that is zero for $z\leq-3$, varies quadratically between $-3$ and $3$, and equals $z$ for $z\geq3$ \autocite{howard2019mobilenetv3}.
 
 \begin{figure}[htbp]
 \centering
@@ -234,18 +234,18 @@ Z_{o,i,j}=b_o+\sum_{c=1}^{C_{\mathrm{in}}}
 W_{o,c,u,v}X_{c,i+u,j+v}.
 \label{eq:conv2d_theory}
 \end{equation}
-Here $C_{\mathrm{in}}$ is the number of input channels, $K_h$ and $K_w$ are the kernel dimensions, $W$ contains the shared filter weights, and $b_o$ is the output-channel bias. This is cross-correlation, conventionally called convolution in CNNs. Padding can extend $X$ at the boundaries; a larger stride evaluates the filter at more widely spaced positions and reduces spatial resolution. For 3D inputs, the sum extends over a third kernel index $w$ with kernel depth $K_d$:
+Here $c$ and $o$ index input and output channels, $C_{\mathrm{in}}$ is the number of input channels, $(i,j)$ is the spatial output coordinate, and $(u,v)$ indexes the kernel of height $K_h$ and width $K_w$. The tensor $W$ contains shared filter weights, $b_o$ is the output-channel bias, and $Z$ is the output pre-activation tensor. This is cross-correlation, conventionally called convolution in CNNs. Padding can extend $X$ at the boundaries; a larger stride evaluates the filter at more widely spaced positions and reduces spatial resolution. For 3D inputs, the sum extends over a third kernel index $w$ with kernel depth $K_d$:
 \begin{equation}
 Z_{o,i,j,k}=b_o+\sum_{c=1}^{C_{\mathrm{in}}}
 \sum_{u,v,w}W_{o,c,u,v,w}X_{c,i+u,j+v,k+w},
 \end{equation}
-where $u,v,w$ range over the $K_h\times K_w\times K_d$ kernel. This enables volumetric kernels to learn inter-slice features, whereas a 2D kernel only accesses locations within its input slice.
+where $k$ is the third spatial output coordinate and $u,v,w$ range over the $K_h\times K_w\times K_d$ kernel (from zero to one less than the corresponding kernel dimension). This enables volumetric kernels to learn inter-slice features, whereas a 2D kernel only accesses locations within its input slice.
 
-Pooling reduces resolution by summarizing local neighbourhoods (for example by their maximum value), while successive convolutions increase the receptive field. Normalization stabilizes feature distributions: batch normalization computes channel-wise statistics across training samples and spatial positions, whereas instance normalization computes them separately for each sample. Both apply a standardized transformation $(X-\mu)/\sqrt{\sigma^2+\varepsilon}$, typically followed by learnable scale and shift parameters \autocite{ioffe2015batchnorm,goodfellow2016deep}. Batch normalization uses stored running statistics during conventional inference. The classifier can aggregate spatial features using global average pooling:
+Pooling reduces resolution by summarizing local neighbourhoods (for example by their maximum value), while successive convolutions increase the receptive field. Normalization stabilizes feature distributions: batch normalization computes channel-wise statistics across training samples and spatial positions, whereas instance normalization computes them separately for each sample. Both apply a standardized transformation $(X-\mu)/\sqrt{\sigma^2+\varepsilon}$, where $\mu$ and $\sigma^2$ are the mean and variance over the respective normalization axes and $\varepsilon>0$ provides numerical stability. This is typically followed by learnable scale and shift parameters \autocite{ioffe2015batchnorm,goodfellow2016deep}. Batch normalization uses stored running statistics during conventional inference. The classifier can aggregate spatial features using global average pooling:
 \begin{equation}
 g_c=\frac{1}{|\Omega|}\sum_{r\in\Omega}A_{c,r},
 \end{equation}
-where $A$ is the final feature tensor, $\Omega$ its spatial index set and $g_c$ the summarized value for channel $c$. A fully connected output layer maps the resulting vector to class logits. Unlike classification, segmentation retains or reconstructs spatial resolution to predict an anatomical mask.
+where $A$ is the final feature tensor, $\Omega$ its spatial index set, $r$ a spatial index, $|\Omega|$ the number of spatial positions, and $g_c$ the summarized value for channel $c$. A fully connected output layer maps the resulting vector to class logits. Unlike classification, segmentation retains or reconstructs spatial resolution to predict an anatomical mask.
 
 Figure~\ref{fig:cnn_architecture} illustrates a conventional CNN classifier and the distinction between forward prediction and gradient-based training. The segmentation architectures described subsequently use an encoder--decoder rather than a fully connected classification head.
 
@@ -291,7 +291,7 @@ For binary segmentation, foreground scores $p_i$ can be converted into a mask us
 \begin{equation}
 M_i=\begin{cases}1,&p_i\geq\tau,\\0,&p_i<\tau.\end{cases}
 \end{equation}
-Two-logit softmax models can instead select the class with the highest score.
+Here $i$ denotes a pixel or voxel, $\tau$ is the threshold and $M_i=1$ denotes fetal-brain foreground, while $M_i=0$ denotes background. The foreground coordinates subsequently define the brain-region bounding box for classification. Two-logit softmax models can instead select the class with the highest score.
 
 MobileNetV3 reduces computational requirements through depthwise separable convolution, which filters each feature channel independently before combining channels using $1\times1$ kernels \autocite{howard2019mobilenetv3}. For a square $K\times K$ kernel, a standard convolution and a depthwise separable convolution with a depth multiplier of one require, respectively,
 \begin{equation}
@@ -300,7 +300,7 @@ P_{\mathrm{std}}=K^2 C_{\mathrm{in}}C_{\mathrm{out}},
 P_{\mathrm{sep}}=K^2 C_{\mathrm{in}}+C_{\mathrm{in}}C_{\mathrm{out}},
 \label{eq:depthwise_parameters}
 \end{equation}
-kernel parameters (excluding biases), where $C_{\mathrm{out}}$ is the number of output channels. This reduces both parameter count and multiply--accumulate operations for equal spatial output sizes when $K^2+C_{\mathrm{out}}<K^2C_{\mathrm{out}}$, without implying an equivalent reduction in measured inference time. Inverted residual blocks first expand channels using a pointwise convolution, apply depthwise spatial filtering and then project to a lower-dimensional channel representation. Squeeze-and-excitation in selected blocks uses pooled channel descriptors to produce channel-wise gates, reweighting the features before projection. Figure~\ref{fig:mobilenetv3_block} illustrates these operations.
+kernel parameters (excluding biases), where $P_{\mathrm{std}}$ and $P_{\mathrm{sep}}$ are the respective counts, $K$ is the kernel side length, and $C_{\mathrm{in}}$ and $C_{\mathrm{out}}$ are the input and output channel counts. This reduces both parameter count and multiply--accumulate operations for equal spatial output sizes when $K^2+C_{\mathrm{out}}<K^2C_{\mathrm{out}}$, without implying an equivalent reduction in measured inference time. For example, with $K=3$, $C_{\mathrm{in}}=64$ and $C_{\mathrm{out}}=128$, the respective counts are 73,728 and 8,768, a reduction of approximately 88.1\% for this illustrative layer, not a measured reduction for the entire network. Inverted residual blocks first expand channels using a pointwise convolution, apply depthwise spatial filtering and then project to a lower-dimensional channel representation. Squeeze-and-excitation in selected blocks uses pooled channel descriptors to produce channel-wise gates, reweighting the features before projection. Figure~\ref{fig:mobilenetv3_block} illustrates these operations.
 
 \begin{figure}[htbp]
 \centering
@@ -318,7 +318,7 @@ Residual networks (ResNets) use shortcut connections to support the training of 
 \begin{equation}
 y=\mathcal{F}(x)+x.
 \end{equation}
-A projection can align incompatible dimensions. For an identity shortcut, the Jacobian $\partial y/\partial x=I+\partial\mathcal{F}/\partial x$ contains a direct identity contribution, allowing gradients to propagate without passing only through the learned transformation (Figure~\ref{fig:resnet_residual_block}). Three-dimensional residual convolutions allow the volumetric classifier to learn features across neighbouring slices.
+Here $y$ denotes the output feature tensor. A projection can align incompatible dimensions. For an identity shortcut, the Jacobian $\partial y/\partial x=I+\partial\mathcal{F}/\partial x$, with $I$ the identity matrix, contains a direct identity contribution, allowing gradients to propagate without passing only through the learned transformation (Figure~\ref{fig:resnet_residual_block}). Three-dimensional residual convolutions allow the volumetric classifier to learn features across neighbouring slices.
 
 \begin{figure}[htbp]
 \centering
@@ -364,7 +364,7 @@ Neural network training adjusts model parameters to minimize a loss function mea
 \bigl(W^{(\ell+1)\mathsf T}\delta^{(\ell+1)}\bigr)
 \odot\phi^{(\ell)\prime}(z^{(\ell)}),
 \end{equation}
-where $\delta^{(\ell)}=\partial\mathcal L/\partial z^{(\ell)}$, $\odot$ is element-wise multiplication and the weights' gradient is $\delta^{(\ell)}(a^{(\ell-1)})^{\mathsf T}$. Convolutional layers follow the same chain rule, accumulating contributions from all spatial positions that share a filter weight. An optimizer then updates the parameters using these gradients. Training observations are processed in batches, and an epoch represents one complete pass through the training dataset \autocite{goodfellow2016deep}.
+where $\delta^{(\ell)}=\partial\mathcal L/\partial z^{(\ell)}$ is the loss gradient with respect to the current layer's pre-activation, $\delta^{(\ell+1)}$ is the gradient from the next layer, and $W^{(\ell+1)\mathsf T}$ is the transpose of the next layer's weight matrix. The activation derivative $\phi^{(\ell)\prime}$ determines how the gradient passes through the nonlinear transformation, and $\odot$ denotes element-wise multiplication. For a single observation the weight gradient is $\partial\mathcal L/\partial W^{(\ell)}=\delta^{(\ell)}(a^{(\ell-1)})^{\mathsf T}$; mini-batch gradients aggregate the individual contributions according to the loss reduction. Convolutional layers follow the same chain rule, accumulating contributions from all spatial positions that share a filter weight. An optimizer then updates the parameters using these gradients. Training observations are processed in batches, and an epoch represents one complete pass through the training dataset \autocite{goodfellow2016deep}.
 
 For binary segmentation, binary cross-entropy (\ThesisAbbr{BCE}) penalizes pixel-wise prediction errors, whereas soft Dice loss measures disagreement in foreground overlap \autocite{milletari2016vnet,sudre2017generalised}. The two individual loss functions are defined as
 \begin{align}
@@ -385,7 +385,7 @@ For classification, the following loss functions represent alternative training 
 \mathcal{L}_{\mathrm{WCE}}&=-\frac{\sum_{i=1}^{N}w_{t_i}\log p_{i,t_i}}{\sum_{i=1}^{N}w_{t_i}},\\
 \mathcal{L}_{\mathrm{focal}}&=-\alpha_t(1-p_t)^\gamma\log p_t.
 \end{align}
-Here $t_i$ is the reference class, $N$ is the number of observations in the loss reduction, and $w_{t_i}>0$ is the corresponding class weight. The weighted mean shown above gives greater influence to errors in classes assigned larger weights. The focal-loss expression is per observation, with reference-class probability $p_t$, class weight $\alpha_t$ and focusing parameter $\gamma\geq0$. The factor $(1-p_t)^\gamma$ downweights easy examples for $\gamma>0$. Weighted cross-entropy was used in the recorded early EfficientNet-B0 baseline. Focal loss is included because it is reported for the historical volumetric ResNet configuration, but its exact coefficients and execution history remain unverified. Chapter 4 documents the recovered experimental configurations.
+Here $t_i$ is the reference class of observation $i$, $p_{i,t_i}$ is the predicted probability assigned to that class, $N$ is the number of observations in the loss reduction, and $w_{t_i}>0$ is the corresponding class weight. The weighted mean divides the weighted loss sum by the total weight of the included observations, giving greater influence to errors in classes assigned larger weights. The focal-loss expression is per observation, with reference-class probability $p_t$, class weight $\alpha_t$ and focusing parameter $\gamma\geq0$. The factor $(1-p_t)^\gamma$ downweights easy examples for $\gamma>0$. Weighted cross-entropy was used in the recorded early EfficientNet-B0 baseline. Focal loss is included because it is reported for the historical volumetric ResNet configuration, but its exact coefficients and execution history remain unverified. Chapter 4 documents the recovered experimental configurations.
 
 Let $g_t=\nabla_\theta\mathcal{L}_t(\theta_{t-1})$ be the gradient of the current mini-batch loss at update $t$. Adam estimates its first and second moments using exponential moving averages \autocite{kingma2015adam}:
 \begin{align}
@@ -394,12 +394,12 @@ v_t&=\beta_2v_{t-1}+(1-\beta_2)g_t^{\,2},\\
 \hat m_t&=\frac{m_t}{1-\beta_1^t},\qquad
 \hat v_t=\frac{v_t}{1-\beta_2^t}.
 \end{align}
-Here $m_0=v_0=0$ and $0\leq\beta_1,\beta_2<1$ control the decay of the moment estimates. With learning rate $\eta_t$ and numerical stabilizer $\epsilon>0$, Adam updates $\theta_t=\theta_{t-1}-\eta_t\hat m_t/(\sqrt{\hat v_t}+\epsilon)$. All operations on gradient and parameter vectors are element-wise. AdamW applies decoupled weight decay \autocite{loshchilov2019adamw}:
+Here $t$ indexes optimization updates, $m_t$ is the exponential moving average of the gradients, and $v_t$ is the exponential moving average of their squares (the uncentered second moment). The decay rates $0\leq\beta_1,\beta_2<1$ control the contribution of earlier gradients. Because $m_0=v_0=0$, the estimates initially tend towards zero; $\hat m_t$ and $\hat v_t$ correct this initialization bias. With learning rate $\eta_t$ and numerical stabilizer $\epsilon>0$, Adam updates the previous parameter vector $\theta_{t-1}$ to $\theta_t=\theta_{t-1}-\eta_t\hat m_t/(\sqrt{\hat v_t}+\epsilon)$. The corrected first moment provides a smoothed update direction, while the corrected second moment scales the update according to each parameter's recent gradient magnitudes. The moment and parameter update operations are element-wise. AdamW applies decoupled weight decay \autocite{loshchilov2019adamw}:
 \begin{equation}
 \theta_t=(1-\eta_t\lambda)\theta_{t-1}
 -\eta_t\frac{\hat m_t}{\sqrt{\hat v_t}+\epsilon},
 \end{equation}
-where $\lambda$ is the weight-decay coefficient for the parameters subject to decay. This separates parameter shrinkage from the adaptive gradient update. Learning-rate scheduling can modify the magnitude of parameter updates during training, and gradient clipping can limit unusually large gradients to improve numerical stability.
+where $\lambda$ is the weight-decay coefficient for the parameters subject to decay. The factor $(1-\eta_t\lambda)$ directly shrinks the previous parameters independently of the adaptive gradient term, rather than adding the decay term to the gradients used to estimate the moments. AdamW was used in the slice-wise segmentation and classification developments described in Chapter 4. Learning-rate scheduling can modify the magnitude of parameter updates during training, and gradient clipping can limit unusually large gradients to improve numerical stability.
 
 The objective of training is not merely to minimize training loss but to achieve generalization, defined as the ability to produce useful predictions for unseen observations. Underfitting occurs when a model fails to capture relevant relationships, whereas overfitting occurs when learned training-specific characteristics do not generalize reliably. Regularization techniques such as weight decay, dropout, and data augmentation can help reduce overfitting. In medical imaging, augmentation must preserve the anatomical and quality-related meaning of the associated reference annotations.
 
@@ -418,7 +418,7 @@ A model checkpoint stores learned parameters at a particular stage of training. 
 \subsection{Segmentation Evaluation Metrics}
 \label{subsec:segmentation-metrics-theory}
 
-Segmentation is evaluated by comparing the predicted brain mask $A$ with the reference mask $B$. Dice and intersection over union (\ThesisAbbr{IoU}) measure spatial overlap, while sensitivity and specificity measure foreground and background recognition \autocite{maierhein2024metrics} (Table~\ref{tab:segmentation_metrics_theory}).
+Segmentation is evaluated by comparing the sets of foreground pixels or voxels in the predicted brain mask $A$ and reference mask $B$. Here $A\cap B$ is their shared foreground, $A\cup B$ is their combined foreground, and $|\cdot|$ denotes set cardinality (the number of elements). Dice and intersection over union (\ThesisAbbr{IoU}) measure spatial overlap, while sensitivity and specificity measure foreground and background recognition \autocite{maierhein2024metrics} (Table~\ref{tab:segmentation_metrics_theory}).
 
 \begin{table}[htbp]
 \centering
@@ -493,7 +493,21 @@ F1-score & $\displaystyle\frac{2TP}{2TP+FP+FN}$ & Harmonic mean of precision and
 \end{tabular}
 \end{table}
 
-Changing the decision threshold changes the balance between missed artifacts and false alerts. The receiver operating characteristic (\ThesisAbbr{ROC}) curve plots sensitivity against the false-positive rate; \ThesisAbbr{ROC-AUC} summarizes score discrimination. Precision--recall curves are particularly informative when artifacts are uncommon \autocite{saito2015precisionrecall}. Average precision (\ThesisAbbr{AP}) and trapezoidal \ThesisAbbr{PR-AUC} are distinct summaries of these curves.
+Changing the decision threshold changes the balance between missed artifacts and false alerts. The receiver operating characteristic (\ThesisAbbr{ROC}) curve plots the true-positive rate (TPR, sensitivity) against the false-positive rate (FPR):
+\begin{equation}
+\mathrm{TPR}=\frac{TP}{TP+FN},\qquad
+\mathrm{FPR}=\frac{FP}{FP+TN}.
+\end{equation}
+The area under this curve (\ThesisAbbr{ROC-AUC}) summarizes discrimination over thresholds:
+\begin{equation}
+\mathrm{ROC\mbox{-}AUC}=\int_0^1\mathrm{TPR}(u)\,du,
+\end{equation}
+where $u$ denotes FPR and the empirical curve can be integrated using linear interpolation between its points. Precision--recall curves are particularly informative when artifacts are uncommon \autocite{saito2015precisionrecall}. Let $(R_n,P_n)$ denote successive recall and precision pairs at distinct score thresholds, ordered by nondecreasing recall with the conventional curve endpoints. Average precision (\ThesisAbbr{AP}) and trapezoidal precision--recall area (\ThesisAbbr{PR-AUC}) can be expressed as
+\begin{align}
+\mathrm{AP}&=\sum_{n=1}^{M}(R_n-R_{n-1})P_n,\\
+\mathrm{PR\mbox{-}AUC}&=\sum_{n=1}^{M}(R_n-R_{n-1})\frac{P_n+P_{n-1}}{2},
+\end{align}
+where $M$ is the number of consecutive curve intervals. AP weights the precision at each recall increment, whereas trapezoidal PR-AUC averages precision across interval endpoints; they need not have identical values. AP was used for checkpoint selection in the later EfficientNet-B0 experiments (Chapter 4). These ranking metrics complement threshold-specific metrics but do not by themselves establish probability calibration.
 
 Good-labelled observations outnumber Artifact-labelled observations, so accuracy alone can conceal poor artifact recognition. Class weighting can counter this imbalance during training. Inexact supervision arises because the available quality labels describe complete dynamics rather than independently assessed slices \autocite{zhou2018weak}. A slice inherited from an Artifact-labelled dynamic may not itself show visible corruption; slice-level metrics therefore measure agreement with inherited labels.
 
@@ -503,7 +517,11 @@ Standard deviation (\ThesisAbbr{SD}) and interquartile range (\ThesisAbbr{IQR}, 
 \label{subsec:pipeline-evaluation-theory}
 \label{subsec:computational-performance-theory}
 
-Classification depends on the availability and anatomical accuracy of the brain crop. Crop coverage is the number of successfully processed observations divided by the number eligible for processing. Reference-mask and predicted-mask crop experiments assess this dependency. Unavailable crops may contribute to dynamic-level decisions, but do not independently confirm artifacts.
+Classification depends on the availability and anatomical accuracy of the brain crop. Crop coverage quantifies whether segmentation-guided localization supplies a usable input to the classifier:
+\begin{equation}
+\mathrm{Crop\ coverage}=\frac{N_{\mathrm{usable\ crops}}}{N_{\mathrm{eligible\ observations}}},
+\end{equation}
+where the numerator counts eligible observations producing usable crops and the denominator includes all eligible observations, including failures. Coverage can therefore be compared between reference-mask and predicted-mask conditions without treating failed crops as ordinary classifier negatives. Reference-mask and predicted-mask crop experiments assess this dependency. Unavailable crops may contribute to dynamic-level decisions, but do not independently confirm artifacts.
 
 Inference latency measures the time taken by a trained model to produce a prediction. Pipeline latency includes the additional processing stages, such as preprocessing, segmentation, crop extraction and classification. Batch throughput (observations processed per unit time) is distinct from individual-input latency. Timing comparisons require consistent hardware, batch sizes and measurement boundaries.
 

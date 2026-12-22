@@ -288,9 +288,11 @@ EfficientNet-B0 & Classification & 2D crop & Mobile inverted bottleneck blocks &
 
 \section{Model Training and Selection}
 \label{sec:model-training-theory}
-\subsection{Training and Loss Functions}
+\subsection{Training, Optimization and Generalization}
 \label{subsec:neural-network-training}
 \label{subsec:loss-functions-theory}
+\label{subsec:optimization-theory}
+\label{subsec:generalization-theory}
 
 Neural network training adjusts model parameters to minimize a loss function measuring disagreement between predictions and reference targets. Forward propagation generates predictions, backpropagation calculates the loss gradients, and an optimizer updates the parameters. The learning rate controls the magnitude of the updates. Training observations are processed in batches, and an epoch represents one complete pass through the training dataset \autocite{goodfellow2016deep}.
 
@@ -308,10 +310,6 @@ For classification, cross-entropy penalizes low probabilities assigned to the re
 \mathcal{L}_{\mathrm{focal}}&=-\alpha_t(1-p_t)^\gamma\log p_t,
 \end{align}
 Here $t_i$ is the reference class; the focal-loss expression is per observation, with reference-class probability $p_t$, class weight $\alpha_t$ and focusing parameter $\gamma$. The loss functions and their specific configurations are described in the experimental methodology.
-
-\subsection{Optimization and Generalization}
-\label{subsec:optimization-theory}
-\label{subsec:generalization-theory}
 
 Optimization algorithms determine how model parameters are updated using calculated gradients. Adam adapts parameter updates using estimates of the first and second moments of the gradients \autocite{kingma2015adam}, while AdamW incorporates decoupled weight decay \autocite{loshchilov2019adamw}. Learning-rate scheduling can modify the magnitude of parameter updates during training, and gradient clipping can limit unusually large gradients to improve numerical stability.
 

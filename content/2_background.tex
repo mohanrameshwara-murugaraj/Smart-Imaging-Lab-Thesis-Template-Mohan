@@ -60,14 +60,7 @@ S(k_x,k_y)\exp\left[i2\pi(k_xx+k_yy)\right]\,dk_x\,dk_y.
 \end{equation}
 In practice, k-space is sampled at discrete locations. For fully sampled Cartesian data satisfying the sampling requirements, the inverse discrete Fourier transform can be computed efficiently using the inverse fast Fourier transform (IFFT). The magnitude of the resulting complex image is commonly used for visualization. Multichannel acquisition, non-Cartesian sampling and undersampling may require additional reconstruction operations \autocite{tamir2025cookbook}.
 
-The central part of k-space contains low spatial frequencies that describe slowly varying image intensities and broad structures. Peripheral frequencies contribute to finer details and sharper boundaries. Figure~\ref{fig:kspace_fourier_illustration} demonstrates this relationship using a synthetic phantom: keeping only central frequencies produces a blurred reconstruction, whereas keeping only peripheral frequencies emphasizes edges and introduces oscillations around boundaries.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\textwidth]{images/kspace_fourier_illustration.pdf}
-\caption[Relationship between k-space and reconstructed images]{Illustration of the Fourier relationship using a synthetic two-dimensional phantom. The top row shows the logarithmic k-space magnitude for full sampling, central-frequency retention, and peripheral-frequency retention; the bottom row shows the corresponding image magnitudes after inverse FFT. The high-pass image is independently scaled for visibility. Original conceptual illustration based on the Fourier principles described in \autocite{tamir2025cookbook}; no fetal MRI measurements are used.}
-\label{fig:kspace_fourier_illustration}
-\end{figure}
+The central part of k-space contains low spatial frequencies that describe slowly varying image intensities and broad structures. Peripheral frequencies contribute to finer details and sharper boundaries. Removing peripheral frequencies reduces spatial detail and produces a blurred reconstruction.
 
 Motion or other acquisition-related effects can disrupt the consistency of k-space measurements, potentially creating blurring, ghosting or other image degradations after reconstruction. Motion during diffusion encoding can additionally cause signal attenuation, as discussed in Section~\ref{sec:diffusion-mri-theory}. These physical relationships provide context for the image artifacts considered in this thesis. The supplied data were reconstructed NIfTI images; raw k-space measurements were not available, and Fourier reconstruction was not part of the experimental pipeline.
 

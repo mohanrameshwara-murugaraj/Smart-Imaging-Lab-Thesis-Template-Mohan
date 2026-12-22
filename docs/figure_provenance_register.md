@@ -76,3 +76,5 @@ The new illustration precedes the existing Ridgway (2010) RF pulse figure in the
 | Asset | Category | Evidence / scope | Verification and open requirements |
 |---|---|---|---|
 | `images/kspace_fourier_illustration.pdf` | Original conceptual numerical illustration | Analytic 256 x 256 synthetic ellipse phantom; centred 2D FFT; full, central circular (radius 12 grid samples), and complementary peripheral masks; magnitude of inverse FFT. Source: `scripts/create_kspace_illustration.py`; NumPy 2.3.5 and Matplotlib 3.10.8. Theoretical basis: Tamir et al. (2025), DOI https://doi.org/10.1007/s10334-025-01236-4, MRI reconstruction section, Eq. 2. | Full inverse transform checked numerically against the phantom; preview visually inspected; high-pass image independently scaled and explicitly labelled. No MRI measurements, scanner data, or model results were used. Final thesis compilation and page placement pending. |
+
+Update: The Fourier reconstruction illustration was removed from the active Chapter 3 text at the author's request. The explanatory text and equations remain; the illustration and its generation script are retained as unused repository assets.

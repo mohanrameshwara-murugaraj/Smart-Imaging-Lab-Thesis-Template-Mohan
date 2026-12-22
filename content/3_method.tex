@@ -518,24 +518,20 @@ A third Streamlit prototype executed both pipelines on the same reconstructed dy
 
 \section{Experimental Design and Evaluation}
 \label{sec:experimental-evaluation}
-
-\subsection{Experimental Configurations}
 \label{subsec:experimental-configurations}
 
 The experimental design addressed the research questions through volumetric and slice-wise assessment (RQ1--RQ3), aggregation and failure-aware decisions (RQ4), and computational benchmarks and offline simulations (RQ5). 
 
 The independence of the archived volumetric classifier predictions from its training population could not be fully established. The corresponding evaluation was therefore exploratory, and the Random Forest experiment was not used as a valid independent classifier benchmark. The subject-separated 2D segmentation and classification populations retained distinct denominators.
 
-\subsection{Segmentation and Classification Evaluation}
+\subsection{Segmentation, Classification and Crop Evaluation}
 \label{subsec:segmentation-evaluation}
 \label{subsec:artifact-classification-evaluation}
+\label{subsec:cropping-comparison}
 
 Segmentation was evaluated against the reference binary masks using Dice, \ThesisAbbr{IoU}, sensitivity and specificity (Section~\ref{subsec:segmentation-metrics-theory}). The evaluator calculated per-slice measurements before averaging. A smoothing constant of $10^{-7}$ was added to both the numerator and denominator of Dice and \ThesisAbbr{IoU}, assigning a score of one when both masks were empty. Brain-present results are therefore reported separately from the full test population (Table~\ref{tab:method_2d_segmentation_inventory}). Subgroup comparisons use inherited quality annotations. A complete independently verified held-out nnU-Net segmentation evaluation was not recovered.
 
 Classification treated Artifact as positive and Good as negative, using the confusion matrix and metrics defined in Section~\ref{subsec:classification-metrics-theory}. Accuracy, precision, recall, specificity and F1-score were calculated at selected thresholds; \ThesisAbbr{ROC-AUC} and precision--recall summaries were considered when continuous scores were available. Average precision and trapezoidal \ThesisAbbr{PR-AUC} are distinct estimators. Classifier-only metrics used observations with available predictions, preserving the relevant unit, reference class, threshold and denominator.
-
-\subsection{Reference-Mask and Predicted-Mask Crop Evaluation}
-\label{subsec:cropping-comparison}
 
 The matched slice-level comparison retained eligible observations for which usable crops and classifier predictions existed in both conditions, preserving common subject, dynamic, slice and label identities. Crop availability was separately evaluated on the complete eligible test inventory (Table~\ref{tab:method_2d_classification_inventory}); missing predictions were not assigned an artificial Good score. Anatomical overlap and crop availability were considered separately. Since the classifiers were trained separately, this compared complete training-and-inference configurations rather than holding classifier weights fixed to isolate the effect of mask source. Observed availability and classification outcomes are reported in Chapter 5.
 

@@ -107,7 +107,7 @@ Here $I$ denotes the original intensity and $I_{\mathrm{norm}}$ its normalized v
 \subsection{Experimental Data Splits and Label Supervision}
 \label{subsubsec:artifact-labeling}
 
-The volumetric experiments used dynamic-entry partitions, whereas the later 2D framework grouped observations by subject. The preliminary custom 3D U-Net used a randomized 80:20 split of 770 image--mask entries (seed 42). nnU-Net preparation allocated 600 of 770 entries to training and 170 to nominal testing, from 35 subject identifiers; its fold-0 training allocation was further divided into training and validation. The volumetric classification inventory comprised 600 eligible dynamics (508 Good, 92 Artifact); its recorded stratified 80:20 configuration used seed 42. The reconstructed partitions are summarized in Table~\ref{tab:method_3d_partitions}. Subject overlap across historical volume-entry partitions prevents their interpretation as independent-subject testing.
+The original volumetric experiments used dynamic-entry partitions, whereas the later 2D framework grouped observations by subject. The historical custom 3D U-Net used a randomized 80:20 split of 770 image--mask entries (seed 42). In the additional custom 3D U-Net validation experiment, case identifiers were grouped before a seeded (42) 80:20 subject-level split: 28 subjects (616 dynamics) for training and seven subjects (154 dynamics) for validation, with no subject overlap. No separate test partition was reserved for this experiment. nnU-Net preparation allocated 600 of 770 entries to training and 170 to nominal testing, from 35 subject identifiers; its fold-0 training allocation was further divided into training and validation. The volumetric classification inventory comprised 600 eligible dynamics (508 Good, 92 Artifact); its recorded stratified 80:20 configuration used seed 42. The historical and additional partitions are summarized in Table~\ref{tab:method_3d_partitions}. Subject overlap across historical volume-entry partitions prevents their interpretation as independent-subject testing.
 
 Reconstruction of the 3D classifier's stratified split from the recovered ordered inventory and available crops yielded 480 training and 120 validation dynamics, with all 35 subjects represented in both allocations. Exact historical checkpoint-specific membership remains unverified.
 
@@ -122,7 +122,8 @@ Reconstruction of the 3D classifier's stratified split from the recovered ordere
 \toprule
 \textbf{Experiment} & \textbf{Train} & \textbf{Validation} & \textbf{Test} \\
 \midrule
-Custom 3D U-Net & 616 & -- & 154 \\
+Custom 3D U-Net (historical) & 616 & -- & 154 \\
+Custom 3D U-Net (subject-disjoint) & 616 & 154 & -- \\
 nnU-Net prepared allocation & 600 & -- & 170 \\
 nnU-Net fold 0 & 480 & 120 & -- \\
 3D ResNet reconstructed split & 480 & 120 & -- \\
@@ -130,7 +131,7 @@ nnU-Net fold 0 & 480 & 120 & -- \\
 \end{tabular}
 \par\smallskip
 \begin{minipage}{0.96\linewidth}
-\footnotesize\raggedright Fold 0 subdivides the nnU-Net training allocation; the classifier split is a separate reconstructed partition.
+\footnotesize\raggedright The historical custom U-Net test allocation was nominal; the additional run used held-out subjects for validation only. Fold 0 subdivides the nnU-Net training allocation; the classifier split is a separate reconstructed partition.
 \end{minipage}
 \end{table}
 
@@ -192,6 +193,8 @@ For selected slice $s$ of dynamic $d$, the quality target was inherited as $y_{d
 To establish a segmentation-guided classification workflow, a custom volumetric U-Net was implemented following the principles in Section~\ref{subsec:unet-theory}. Its encoder--decoder structure provides anatomically localized predictions while retaining inter-slice context, and the custom implementation served as an exploratory reference before adopting a self-configuring segmentation framework. As illustrated in the supplementary architecture (Figure~\ref{fig:preliminary_unet}), it employed encoder channels of 16, 32 and 64 followed by a 128-channel bottleneck. Each block used two $3\times3\times3$ convolutions (padding one), batch normalization and ReLU. Factor-two max pooling reduced spatial resolution; transposed convolutions and skip concatenations restored it. The final $1\times1\times1$ convolution and sigmoid produced foreground probabilities, thresholded strictly above 0.5. The added padding was removed before crop extraction.
 
 The custom 3D U-Net used Adam (learning rate $10^{-4}$), batch size one and 25 epochs, with binary cross-entropy plus a hard-threshold Dice term. The segmentation objective combined binary cross-entropy with a Dice term calculated from thresholded predictions. The hard-threshold Dice term did not supply useful gradients; optimization therefore relied on the differentiable \ThesisAbbr{BCE} component. This differs from the later 2D soft Dice objective.
+
+To obtain epoch-wise validation histories unavailable from the historical run, the same architecture (1,401,969 trainable model parameters as configured), loss definition, preprocessing and training hyperparameters were retained in an additional run using the subject-disjoint partition described above. Matched MRI and mask dimensions and affines were checked before training. Training loss and thresholded Dice were averaged across the 616 training volumes during optimization; after every epoch the model was put into evaluation mode and both metrics were averaged across 154 validation volumes without updating weights. Checkpoints were saved at each epoch, with the minimum validation loss used to select the best checkpoint. The run used PyTorch 2.11.0 with CUDA 13.0 on an NVIDIA RTX PRO 6000 Blackwell Server Edition \ThesisAbbr{GPU} (MIG 1g.24gb). This repeat experiment assessed segmentation only; it did not rerun the historical crop or Random Forest classification experiments.
 
 \subsection{Handcrafted Features and Random Forest}
 \label{subsec:preliminary_3d_cropping}

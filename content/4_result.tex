@@ -12,11 +12,20 @@ The results follow the experimental progression described in Chapter 4: prelimin
 \subsection{Custom 3D U-Net Segmentation}
 \label{subsec:historical_3d_segmentation}
 
-Over 25 recorded epochs, training Dice increased from 0.7825 to 0.9656 and training loss decreased from 0.6177 to 0.0361. The largest improvement occurred during the initial epochs, followed by smaller gains in overlap as training progressed. This indicates diminishing improvement on the training objective, rather than verified convergence on unseen data; an independent test evaluation was unavailable.
+The original custom 3D U-Net experiment recorded training metrics only. The additional subject-disjoint validation run described in Section~\ref{subsec:initial_3d_unet} used 616 training volumes from 28 subjects and 154 validation volumes from seven different subjects. Figure~\ref{fig:results_custom_unet_learning} presents its 25-epoch learning curves. Training Dice increased from 0.5695 to 0.9624, while validation Dice increased from 0.7176 to 0.8621. Training loss decreased from 0.9344 to 0.0395 and validation loss from 0.6875 to 0.1506. Both the highest validation Dice and lowest validation loss occurred at epoch 25.
 
-In a five-volume inference inspection, three volumes yielded brain masks and crops, whereas two produced empty predicted masks. The observed three-of-five success rate describes this limited inspection only. Historical overlap calculations reported mean Dice of 0.6449 and mean \ThesisAbbr{IoU} of 0.4986, but incompletely verified subject-to-mask correspondence prevents interpreting these values as valid test metrics.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{images/3d_unet_validation_history.pdf}
+\caption[Custom 3D U-Net learning curves]{Training and validation histories of the custom 3D U-Net over 25 epochs in the additional subject-disjoint experiment. The left panel shows Dice, with the marker identifying the best validation Dice (0.8621, epoch 25); the right panel shows training and validation loss.}
+\label{fig:results_custom_unet_learning}
+\end{figure}
 
-Recovery of original images, reference masks, predictions and saved crops subsequently established correspondence for three selected cases. Figure~\ref{fig:results_preliminary_3d_verified} illustrates the highest- and lowest-Dice examples among these cases, with volume Dice values of 0.9909 and 0.9760 and corresponding \ThesisAbbr{IoU} values of 0.9820 and 0.9531. Both examples show substantial overlap and do not represent segmentation failures. The selected examples do not establish population-wide performance.
+Validation performance fluctuated despite improving training performance. At epoch 13, validation Dice fell to 0.3508 and validation loss rose to 0.7056, before recovering to 0.8458 and 0.1697, respectively, at epoch 14. The final training--validation Dice gap of 0.1003 indicates that overlap remained higher on the training data. The cause of the temporary validation deterioration was not established. These results characterize the held-out validation subjects in the additional run; they are not independent test estimates, and no new crop or classifier evaluation was performed.
+
+In the separate historical five-volume inference inspection, three volumes yielded brain masks and crops, whereas two produced empty predicted masks. The observed three-of-five success rate describes this limited inspection only. Historical overlap calculations reported mean Dice of 0.6449 and mean \ThesisAbbr{IoU} of 0.4986, but incompletely verified subject-to-mask correspondence prevents interpreting these values as valid test metrics.
+
+Recovery of original images, reference masks, predictions and saved crops from the historical workflow subsequently established correspondence for three selected cases. Figure~\ref{fig:results_preliminary_3d_verified} illustrates the highest- and lowest-Dice examples among these cases, with volume Dice values of 0.9909 and 0.9760 and corresponding \ThesisAbbr{IoU} values of 0.9820 and 0.9531. Both examples show substantial overlap and do not represent segmentation failures. The selected examples do not establish population-wide performance.
 
 \subsection{Handcrafted Feature Classification}
 \label{subsec:historical_rf_results}

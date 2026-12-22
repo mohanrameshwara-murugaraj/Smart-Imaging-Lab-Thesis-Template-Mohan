@@ -79,13 +79,11 @@ Segmentation required paired images and anatomical masks; artifact classificatio
 \section{Data Preparation and Experimental Partitioning}
 \label{sec:data-preparation}
 
-\subsection{Image Verification and Preprocessing}
-
-The exploratory notebook identified images within {\normalfont\large nnUNet\_images} and matched reference masks within {\normalfont\large brain\_PP} after removing the image-channel suffix. Only available pairs were retained, yielding 770 entries. Arrays were loaded using NiBabel, checked for compatible shapes and visually inspected for selected image--mask overlays. An example pair had dimensions $134\times134\times36$. Matching shapes alone do not establish physical alignment; a comprehensive audit of source affine transformations, orientation and spatial correspondence was not recovered.
-
-\subsection{Volume and Slice Preparation}
+\subsection{Image Verification, Preprocessing and Data Preparation}
 \label{subsec:2d_slice_preprocessing}
 \label{subsubsec:2d-normalization}
+
+The exploratory notebook identified images within {\normalfont\large nnUNet\_images} and matched reference masks within {\normalfont\large brain\_PP} after removing the image-channel suffix. Only available pairs were retained, yielding 770 entries. Arrays were loaded using NiBabel, checked for compatible shapes and visually inspected for selected image--mask overlays. An example pair had dimensions $134\times134\times36$. Matching shapes alone do not establish physical alignment; a comprehensive audit of source affine transformations, orientation and spatial correspondence was not recovered.
 
 The preliminary custom U-Net applied NumPy's default {\normalfont\large nan\_to\_num} operation, divided arrays by their maximum when positive, and converted them to float32. Volumes and masks were padded with zeros at the upper end of each axis to dimensions divisible by eight, accommodating three downsampling stages (e.g.\ $134\times134\times36$ to $136\times136\times40$). The channel axis was added without resampling the original voxels. nnU-Net v2 instead used dataset-specific planning and preprocessing, with a unique case identifier, one image channel and binary anatomical target.
 
@@ -98,7 +96,8 @@ I_{\mathrm{norm}}=
 \end{equation}
 Slices with no finite intensities were represented by zeros; the degenerate-bound fallback was not verified. Images were resized to $160\times160$ with bilinear interpolation and masks with nearest-neighbour interpolation. The classification representation was generated separately using brain-centred crops (Section~\ref{subsec:2d_roi_crop}).
 
-\subsection{Experimental Data Splits}
+\subsection{Experimental Data Splits and Label Supervision}
+\label{subsubsec:artifact-labeling}
 
 The volumetric experiments used dynamic-entry partitions, whereas the later 2D framework grouped observations by subject. The preliminary custom 3D U-Net used a randomized 80:20 split of 770 image--mask entries (seed 42). nnU-Net preparation allocated 600 of 770 entries to training and 170 to nominal testing, from 35 subject identifiers; its fold-0 training allocation was further divided into training and validation. The volumetric classification inventory comprised 600 eligible dynamics (508 Good, 92 Artifact); its recorded stratified 80:20 configuration used seed 42. The reconstructed partitions are summarized in Table~\ref{tab:method_3d_partitions}. Subject overlap across historical volume-entry partitions prevents their interpretation as independent-subject testing.
 
@@ -174,9 +173,6 @@ Total & 7,659 & 1,454 & 9,113 \\
 \end{table}
 
 
-\subsection{Class Imbalance and Weak Supervision}
-\label{subsubsec:artifact-labeling}
-
 For selected slice $s$ of dynamic $d$, the quality target was inherited as $y_{d,s}=Y_d$, where $Y_d\in\{0,1\}$ denotes the known dynamic label. This constitutes inexact supervision \autocite{zhou2018weak}, since a slice from an Artifact-labelled dynamic may not itself contain visible corruption. Artifact-labelled slices accounted for 17.8\%, 6.7\% and 17.7\% of the training, validation and test classification inventories, respectively. Class weighting was used in the recorded early classification baseline (Section~\ref{subsec:2d_classifier_training}); it adjusts optimization contributions but does not resolve inherited-label uncertainty.
 
 \section{Preliminary Experimental Approach}
@@ -187,22 +183,20 @@ For selected slice $s$ of dynamic $d$, the quality target was inherited as $y_{d
 
 To establish a segmentation-guided classification workflow, a custom volumetric U-Net was implemented following the principles in Section~\ref{subsec:unet-theory}. As illustrated in the supplementary architecture (Figure~\ref{fig:preliminary_unet}), it employed encoder channels of 16, 32 and 64 followed by a 128-channel bottleneck. Each block used two $3\times3\times3$ convolutions (padding one), batch normalization and ReLU. Factor-two max pooling reduced spatial resolution; transposed convolutions and skip concatenations restored it. The final $1\times1\times1$ convolution and sigmoid produced foreground probabilities, thresholded strictly above 0.5. The added padding was removed before crop extraction.
 
-The segmentation objective combined binary cross-entropy with a Dice term calculated from thresholded predictions. The hard-threshold Dice term did not supply useful gradients; optimization therefore relied on the differentiable \ThesisAbbr{BCE} component. This differs from the later 2D soft Dice objective.
+The custom 3D U-Net used Adam (learning rate $10^{-4}$), batch size one and 25 epochs, with binary cross-entropy plus a hard-threshold Dice term. The segmentation objective combined binary cross-entropy with a Dice term calculated from thresholded predictions. The hard-threshold Dice term did not supply useful gradients; optimization therefore relied on the differentiable \ThesisAbbr{BCE} component. This differs from the later 2D soft Dice objective.
 
 \subsection{Handcrafted Features and Random Forest}
 \label{subsec:preliminary_3d_cropping}
 \label{subsec:preliminary_3d_features}
 \label{subsec:preliminary_random_forest}
+\label{subsec:preliminary_3d_limitations}
 
-The custom 3D U-Net used Adam (learning rate $10^{-4}$), batch size one and 25 epochs, with binary cross-entropy plus a hard-threshold Dice term. The predicted mask defined a rectangular 3D bounding box expanded by eight voxels along each dimension, clipped to image boundaries. This retained normalized intensities inside the entire crop rather than masking individual foreground voxels. Empty masks were skipped. Saved predicted masks retained the source affine, while exploratory crops used an identity affine and were treated as intensity arrays, not spatially registered images.
+The predicted mask defined a rectangular 3D bounding box expanded by eight voxels along each dimension, clipped to image boundaries. This retained normalized intensities inside the entire crop rather than masking individual foreground voxels. Empty masks were skipped. Saved predicted masks retained the source affine, while exploratory crops used an identity affine and were treated as intensity arrays, not spatially registered images.
 
 
 Let $C$ denote the crop, $C_i>0$ its positive-intensity voxels, $N_+$ their count and $D_k$ the crop dimensions. The five Random Forest descriptors \autocite{breiman2001random} were the mean and population standard deviation of positive intensities ($\mu,\sigma$), crop voxel count ($\prod_k D_k$), positive voxel count ($N_+$), and the ratio $\mu/(\sigma+10^{-5})$. The implementation returned five zeros when no positive-intensity voxels were present. The descriptor labelled uniformity was a stabilized mean-to-standard-deviation ratio, not a standardized texture measure; crop voxel count was not physical brain volume.
 
 The exploratory classifier used 200 trees, maximum depth 10, balanced class weights and seed 42. The output filenames preserved dynamic basenames but not subject directories, introducing potential filename collisions and ambiguous annotation association. The recovered linkage produced four feature records, with three assigned to training and one to testing; this population was insufficient for a valid performance estimate.
-
-\subsection{Limitations and Methodological Transition}
-\label{subsec:preliminary_3d_limitations}
 
 The exploratory workflow established the processing sequence but not reliable classification performance. Limited annotation association, the non-subject-disjoint segmentation split and the restricted statistical representation motivated investigation of automated volumetric segmentation and learned spatial features. This transition was a methodological development decision rather than a validated superiority claim.
 

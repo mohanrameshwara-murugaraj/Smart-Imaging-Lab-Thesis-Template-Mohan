@@ -70,3 +70,9 @@ Source: MRI_Thesis_Final_Results_Package, 2026-12-11, particularly segmentation_
 | `images/MRI illustration.png` | Reproduced literature schematic | Moser et al. (2009), *Magnetic resonance imaging methodology*, Figure 1; DOI: https://doi.org/10.1007/s00259-008-0938-3 | Uploaded image visually inspected; identifies main magnet, gradient coils, RF transmit coil, isocenter and surface RF receive coils. Publisher states CC BY-NC 2.0 (https://creativecommons.org/licenses/by-nc/2.0/). General MRI schematic, not a depiction of the thesis-specific 0.55 T scanner. No image modification made in this integration; final compiled-page review pending. |
 
 The new illustration precedes the existing Ridgway (2010) RF pulse figure in the MRI fundamentals subsection; both are retained.
+
+## Chapter 3 Fourier reconstruction illustration, 2026-12-22
+
+| Asset | Category | Evidence / scope | Verification and open requirements |
+|---|---|---|---|
+| `images/kspace_fourier_illustration.pdf` | Original conceptual numerical illustration | Analytic 256 x 256 synthetic ellipse phantom; centred 2D FFT; full, central circular (radius 12 grid samples), and complementary peripheral masks; magnitude of inverse FFT. Source: `scripts/create_kspace_illustration.py`; NumPy 2.3.5 and Matplotlib 3.10.8. Theoretical basis: Tamir et al. (2025), DOI https://doi.org/10.1007/s10334-025-01236-4, MRI reconstruction section, Eq. 2. | Full inverse transform checked numerically against the phantom; preview visually inspected; high-pass image independently scaled and explicitly labelled. No MRI measurements, scanner data, or model results were used. Final thesis compilation and page placement pending. |

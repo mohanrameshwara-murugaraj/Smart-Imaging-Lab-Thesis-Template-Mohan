@@ -31,7 +31,7 @@ Audit date: 2026-12-11. Scope: active manuscript and bibliography on main. This 
 | plewes2012physics | https://doi.org/10.1002/jmri.23642 | Publication identity located in prior audit; not a certification of all fields or claims. |
 | bloch1946nuclear | https://doi.org/10.1103/PhysRev.70.460 | Publication identity located in prior audit; not a certification of all fields or claims. |
 | lauterbur1973image | https://doi.org/10.1038/242190a0 | Publication identity located in prior audit; not a certification of all fields or claims. |
-| tamir2025cookbook | https://doi.org/10.1007/s10334-025-01236-4 | Publication identity located in prior audit; not a certification of all fields or claims. |
+| tamir2025cookbook | https://doi.org/10.1007/s10334-025-01236-4 | Publisher and PubMed author/DOI metadata checked; MRI reconstruction section and Eq. 2 verified for gradient trajectory, Fourier signal model, coil sensitivities, and inverse discrete Fourier reconstruction of fully sampled Cartesian data. Chapter 3 uses a simplified single-slice model, with assumptions stated. |
 | lowfieldbody2023 | https://doi.org/10.1148/rg.230073 | Publication identity located in prior audit; not a certification of all fields or claims. |
 | avilesverdera2023lowfield | https://doi.org/10.1148/radiol.223050 | Publication identity located in prior audit; not a certification of all fields or claims. |
 | isuog2023fetalmri | https://doi.org/10.1002/uog.26129 | Publication identity located in prior audit; not a certification of all fields or claims. |

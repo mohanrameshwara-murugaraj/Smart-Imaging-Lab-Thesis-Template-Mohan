@@ -36,7 +36,40 @@ Longitudinal relaxation ($T_1$) describes the recovery of magnetization along th
 % The uploaded MRI signal formation.jpeg is a cropped fragment;
 % original source and completeness not established. Do not reproduce without verification.
 
-Spatial information is encoded using magnetic field gradients, which introduce controlled variations in the magnetic field along different spatial directions. The acquired signals are represented in a spatial-frequency domain known as k-space. Mathematical reconstruction, typically involving Fourier transformation, converts these measurements into spatial images \autocite{lauterbur1973image,tamir2025cookbook}.
+\subsection{Spatial Encoding and Image Reconstruction}
+\label{subsec:mri-spatial-encoding}
+
+The signal detected by the RF receive coils represents a superposition of contributions from the excited tissue. Spatial localization is achieved by applying magnetic field gradients, which introduce position-dependent changes in the frequency and phase of the signal. The measurements are recorded in k-space, a domain in which the coordinates represent spatial frequencies rather than anatomical positions. For a time-dependent gradient vector $\mathbf{G}(t)$, the trajectory through k-space can be expressed as
+\begin{equation}
+\mathbf{k}(t)=\frac{\gamma}{2\pi}\int_0^t\mathbf{G}(\tau)\,d\tau,
+\label{eq:mri_kspace_trajectory}
+\end{equation}
+where $\gamma$ is the angular gyromagnetic ratio, $\tau$ is the integration variable, and $\mathbf{k}(t)$ is measured in cycles per unit length. The gradient waveform therefore determines the spatial frequencies sampled during the acquisition \autocite{lauterbur1973image,tamir2025cookbook}. In sequences involving refocusing pulses, the effective gradient history must account for the corresponding reversals of accumulated phase.
+
+For a two-dimensional slice, assuming uniform receive-coil sensitivity and neglecting noise, off-resonance and relaxation during readout, the relationship between the complex transverse magnetization distribution $m(x,y)$ and the acquired k-space signal $S(k_x,k_y)$ is described by the Fourier transform:
+\begin{equation}
+S(k_x,k_y)=\iint_{\mathbb{R}^2}
+m(x,y)\exp\left[-i2\pi(k_xx+k_yy)\right]\,dx\,dy.
+\label{eq:mri_forward_fourier}
+\end{equation}
+Here, $x$ and $y$ denote positions within the imaging plane, $k_x$ and $k_y$ are the corresponding spatial-frequency coordinates, and $i$ is the imaginary unit. Under the ideal conditions defined above, the spatial magnetization distribution is recovered using the inverse Fourier transform:
+\begin{equation}
+m(x,y)=\iint_{\mathbb{R}^2}
+S(k_x,k_y)\exp\left[i2\pi(k_xx+k_yy)\right]\,dk_x\,dk_y.
+\label{eq:mri_inverse_fourier}
+\end{equation}
+In practice, k-space is sampled at discrete locations. For fully sampled Cartesian data satisfying the sampling requirements, the inverse discrete Fourier transform can be computed efficiently using the inverse fast Fourier transform (IFFT). The magnitude of the resulting complex image is commonly used for visualization. Multichannel acquisition, non-Cartesian sampling and undersampling may require additional reconstruction operations \autocite{tamir2025cookbook}.
+
+The central part of k-space contains low spatial frequencies that describe slowly varying image intensities and broad structures. Peripheral frequencies contribute to finer details and sharper boundaries. Figure~\ref{fig:kspace_fourier_illustration} demonstrates this relationship using a synthetic phantom: keeping only central frequencies produces a blurred reconstruction, whereas keeping only peripheral frequencies emphasizes edges and introduces oscillations around boundaries.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{images/kspace_fourier_illustration.pdf}
+\caption[Relationship between k-space and reconstructed images]{Illustration of the Fourier relationship using a synthetic two-dimensional phantom. The top row shows the logarithmic k-space magnitude for full sampling, central-frequency retention, and peripheral-frequency retention; the bottom row shows the corresponding image magnitudes after inverse FFT. The high-pass image is independently scaled for visibility. Original conceptual illustration based on the Fourier principles described in \autocite{tamir2025cookbook}; no fetal MRI measurements are used.}
+\label{fig:kspace_fourier_illustration}
+\end{figure}
+
+Motion or other acquisition-related effects can disrupt the consistency of k-space measurements, potentially creating blurring, ghosting or other image degradations after reconstruction. Motion during diffusion encoding can additionally cause signal attenuation, as discussed in Section~\ref{sec:diffusion-mri-theory}. These physical relationships provide context for the image artifacts considered in this thesis. The supplied data were reconstructed NIfTI images; raw k-space measurements were not available, and Fourier reconstruction was not part of the experimental pipeline.
 
 The quality of a reconstructed \ThesisAbbr{MRI} image depends on factors including spatial resolution, acquisition parameters, motion, and the signal-to-noise ratio (\ThesisAbbr{SNR}). \ThesisAbbr{SNR} describes the magnitude of the useful signal relative to unwanted noise and can be approximated under suitable measurement conditions as
 \begin{equation}

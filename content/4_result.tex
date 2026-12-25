@@ -279,6 +279,8 @@ The oracle variant achieved maximum validation F1 of 0.2611 at epoch 10 and maxi
 \label{fig:results_efficientnet_learning}
 \end{figure}
 
+\FloatBarrier
+
 \subsection{Slice Classification and Matched Crop Comparison}
 \label{subsec:results_oracle_classification}
 \label{subsec:results_predicted_crop_classification}
@@ -286,7 +288,7 @@ The oracle variant achieved maximum validation F1 of 0.2611 at epoch 10 and maxi
 
 Table~\ref{tab:results_matched_oracle_predicted} consolidates the full oracle evaluation and the matched 1,499-slice comparison. The full oracle classifier identified 71 of 271 Artifact-labelled slices. On the common population of 1,256 Good and 243 Artifact slices, predicted-crop classification identified ten more Artifact-labelled slices than the oracle variant, but produced 20 additional false positives. The oracle variant had higher specificity, accuracy and ranking metrics; the predicted variant had higher sensitivity and F1.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
 \centering
 \small
 \setlength{\tabcolsep}{4pt}
@@ -314,14 +316,17 @@ Average precision & 0.3632 & 0.2656 & 0.2593 \\
 \bottomrule
 \end{tabular}
 \end{table}
+\FloatBarrier
 
 Both variants performed below the always-Good accuracy baseline of 83.8\% on the matched population (82.3\% for the full oracle population). Nevertheless, their ranking metrics exceeded the random-ranking references of 0.5 for \ThesisAbbr{ROC-AUC} and the respective positive prevalences for average precision (17.7\% full; 16.2\% matched). The observed discrimination remained limited.
 
 The matched analysis is conditional on successful cropping (Section~\ref{subsec:cropping-comparison}); the class-specific exclusions are reported in the preceding crop-reliability analysis. No paired uncertainty estimate was established.
 
-Figures~\ref{fig:evidence_slice_curves} and~\ref{fig:evidence_dice_classification} visualize the matched classification errors, ranking performance and dependence on segmentation overlap. In the highest Dice group ($\mathrm{Dice}\geq0.95$), 147 of 1,185 slices had inherited Artifact labels; the predicted-crop classifier flagged only 22 (15.0\%). Group composition and uncertain slice labels limit causal interpretation.
-
-\begin{figure}[htbp]
+\par\medskip
+\noindent\begin{minipage}{\linewidth}
+Figure~\ref{fig:evidence_slice_curves} visualizes the matched classification errors and ranking performance.
+\par\medskip
+\captionsetup{type=figure}
 \centering
 \begin{subfigure}[t]{0.94\textwidth}
 \centering
@@ -336,23 +341,28 @@ Figures~\ref{fig:evidence_slice_curves} and~\ref{fig:evidence_dice_classificatio
 \end{subfigure}
 \caption[Matched slice classification curves]{Matched oracle- and predicted-crop classification on 1,499 successful crops. The classifiers were trained separately; reference classes are inherited dynamic labels. AP denotes average precision.}
 \label{fig:evidence_slice_curves}
-\end{figure}
-
-\begin{figure}[htbp]
+\end{minipage}
+\par\medskip
+\noindent\begin{minipage}{\linewidth}
+Figure~\ref{fig:evidence_dice_classification} shows classification performance by segmentation overlap. In the highest Dice group ($\mathrm{Dice}\geq0.95$), 147 of 1,185 slices had inherited Artifact labels; the predicted-crop classifier flagged only 22 (15.0\%). Group composition and uncertain slice labels limit causal interpretation.
+\par\medskip
+\captionsetup{type=figure}
 \centering
 \includegraphics[width=0.88\textwidth,height=0.42\textheight,keepaspectratio]{images/F08_classification_by_dice_group.pdf}
 \caption[Classification by segmentation Dice]{Classification performance by predicted segmentation Dice among matched successful crops. Associations are descriptive, not causal.}
 \label{fig:evidence_dice_classification}
-\end{figure}
-
+\end{minipage}
+\par\medskip
+\noindent\begin{minipage}{\linewidth}
 Figure~\ref{fig:results_predicted_classification_examples} illustrates four predicted-crop classification outcomes. The false-positive and false-negative examples had high segmentation Dice scores of 0.9747 and 0.9669, despite artifact scores of 0.9478 and 0.1045 on opposite sides of the 0.92 decision threshold. Thus, high segmentation overlap does not guarantee agreement with the inherited quality label. Without independent slice annotation, a missed Artifact target need not correspond to visible corruption.
-
-\begin{figure}[htbp]
+\par\medskip
+\captionsetup{type=figure}
 \centering
 \includegraphics[width=0.96\textwidth,height=0.60\textheight,keepaspectratio]{images/predicted_classification_examples.pdf}
 \caption[Slice classification examples]{Illustrative test-slice classification outcomes using pretrained EfficientNet-B0 and predicted brain crops: true negative (TN), false positive (FP), false negative (FN), and true positive (TP). Each panel shows the original MRI, predicted brain crop, inherited reference label, prediction, artifact score and segmentation Dice. Examples were manually selected for illustration; outcomes are relative to parent-dynamic labels, not independently verified slice annotations. The threshold was 0.92, and only successful crops are represented.}
 \label{fig:results_predicted_classification_examples}
-\end{figure}
+\end{minipage}
+\par\medskip
 \FloatBarrier
 
 \section{Dynamic-Level Quality Assessment}

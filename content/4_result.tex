@@ -249,7 +249,7 @@ Figure~\ref{fig:results_qualitative_crops} illustrates this distinction using ac
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.96\textwidth]{images/qualitative_segmentation_crops_shared_contrast.pdf}
-\caption[Qualitative brain localization examples]{Four test-slice examples showing the original \ThesisAbbr{MRI}, reference (green) and predicted (orange) contours, and corresponding oracle and predicted crop regions. Rows show high overlap, successful localization, incorrect localization and crop failure. Crop regions are displayed from the original MRI, using shared 1st--99th percentile intensity limits within each row. Dice values are rounded to four decimal places; quality labels are inherited from parent dynamics.}
+\caption[Qualitative brain localization examples]{Four test-slice examples showing the original \ThesisAbbr{MRI}, reference (green) and predicted (orange) contours, and corresponding oracle and predicted crop regions. Rows show high overlap, successful localization, incorrect localization and crop failure. Crops are extracted from the original MRI for display; all MRI panels within each row share intensity limits defined by the original slice's 1st and 99th percentiles. Dice values are rounded to four decimal places; quality labels are inherited from parent dynamics.}
 \label{fig:results_qualitative_crops}
 \end{figure}
 

@@ -248,8 +248,8 @@ Figure~\ref{fig:results_qualitative_crops} illustrates this distinction using ac
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.96\textwidth]{images/qualitative_segmentation_crops.pdf}
-\caption[Qualitative brain localization examples]{Four selected test-slice examples showing original \ThesisAbbr{MRI}, reference contour (green), predicted contour (orange), oracle crop and predicted crop. Rows illustrate high overlap, successful localization with lower overlap, incorrect localization despite crop generation, and unavailable predicted crop. Dice values near zero are rounded to four decimal places. Each displayed image is independently normalized using its 1st and 99th intensity percentiles; absolute signal intensities cannot be compared across panels. Parent-dynamic annotations are inherited labels, not verified slice-level artifact annotations.}
+\includegraphics[width=0.96\textwidth]{images/qualitative_segmentation_crops_shared_contrast.pdf}
+\caption[Qualitative brain localization examples]{Four selected test-slice examples showing original \ThesisAbbr{MRI}, reference contour (green), predicted contour (orange), oracle crop and predicted crop. Rows illustrate high overlap, successful localization with lower overlap, incorrect localization despite crop generation, and unavailable predicted crop. Dice values near zero are rounded to four decimal places. For visualization, both crop regions were extracted from the original MRI using the recorded bounding boxes, rather than displaying the separately preprocessed classifier inputs. All available MRI panels within each row use common display limits given by the 1st and 99th intensity percentiles of the original slice, permitting consistent within-row contrast comparison. Display limits are determined separately for each row. Parent-dynamic annotations are inherited labels, not verified slice-level artifact annotations.}
 \label{fig:results_qualitative_crops}
 \end{figure}
 

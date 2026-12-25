@@ -263,13 +263,6 @@ Several properties of the experimental data may contribute to this divergence. S
 
 The oracle variant achieved maximum validation F1 of 0.2611 at epoch 10 and maximum \ThesisAbbr{ROC-AUC} of 0.7197 at epoch 1. The predicted variant achieved 0.2540 at epoch 15 and 0.7289 at epoch 12, respectively. The test-metric records identify \ThesisAbbr{AP}-selected epochs 4 and 9 for the oracle and predicted variants, respectively, with corresponding validation AP of 0.2664 and 0.1916. The AP-selected epochs differ from the maxima of ROC-AUC and F1. Average precision was used for checkpoint selection because it evaluates the ranking of the minority Artifact class without fixing a decision threshold. A model can retain useful score ordering even when its probability estimates become increasingly overconfident; AP and loss therefore capture different properties. Selecting epochs 4 and 9 rather than automatically retaining the final epochs limits further exposure to the observed divergence but does not eliminate overfitting or demonstrate calibrated probabilities. The subsequent held-out test results must therefore be interpreted as limited evidence of artifact discrimination, not as confirmation of robust generalization or readiness for clinical use.
 
-\FloatBarrier
-
-\subsection{Slice Classification and Matched Crop Comparison}
-\label{subsec:results_oracle_classification}
-\label{subsec:results_predicted_crop_classification}
-\label{subsec:results_matched_crops}
-
 \noindent\begin{minipage}{\linewidth}
 \captionsetup{type=figure}
 \centering
@@ -287,6 +280,13 @@ The oracle variant achieved maximum validation F1 of 0.2611 at epoch 10 and maxi
 \label{fig:results_efficientnet_learning}
 \end{minipage}
 \par\medskip
+
+\FloatBarrier
+
+\subsection{Slice Classification and Matched Crop Comparison}
+\label{subsec:results_oracle_classification}
+\label{subsec:results_predicted_crop_classification}
+\label{subsec:results_matched_crops}
 
 Table~\ref{tab:results_matched_oracle_predicted} consolidates the full oracle evaluation and the matched 1,499-slice comparison. The full oracle classifier identified 71 of 271 Artifact-labelled slices. On the common population of 1,256 Good and 243 Artifact slices, predicted-crop classification identified ten more Artifact-labelled slices than the oracle variant, but produced 20 additional false positives. The oracle variant had higher specificity, accuracy and ranking metrics; the predicted variant had higher sensitivity and F1.
 

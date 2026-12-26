@@ -539,6 +539,10 @@ This counts examined slices rather than absolute slice indices. If no trigger oc
 
 A third Streamlit prototype executed both pipelines on the same reconstructed dynamic. Its 2D model warm-up preceded timing, and the timed sequential loop included visualization updates; the volumetric timer covered the imported pipeline call without an explicit equivalent wrapper warm-up. All applications used previously reconstructed data and did not demonstrate prospective scanner communication, clinically validated early detection or scanner-controlled reacquisition.
 
+% Keep the final evaluation subsection from spilling onto an isolated page.
+\begingroup
+\setstretch{1.15}
+\setlength{\parskip}{4pt plus 1pt}
 \section{Experimental Design and Evaluation}
 \label{sec:experimental-evaluation}
 \label{subsec:experimental-configurations}
@@ -598,3 +602,4 @@ A supplementary cold-start investigation reused the standalone 2D application's 
 
 The experiments used Python, PyTorch, torchvision, nnU-Net v2 and scikit-learn, with supporting libraries for image processing and evaluation. Streamlit supported offline demonstrations. CUDA and mixed precision were used where compatible. The 2D segmentation benchmark ran on an NVIDIA RTX PRO 6000 Blackwell Server Edition \ThesisAbbr{GPU}, configured as a Multi-Instance GPU (\ThesisAbbr{MIG}) partition with profile {\normalfont\large 1g.24gb}. Exact software versions and hardware or checkpoint details were unavailable for some earlier runs.
 
+\par\endgroup

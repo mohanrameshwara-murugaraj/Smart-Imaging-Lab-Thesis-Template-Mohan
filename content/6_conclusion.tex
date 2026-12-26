@@ -2,6 +2,10 @@
 \label{sec:conclusion_final}
 \label{subsec:conclusion_objective_achievement}
 
+% Keep the conclusion and outlook together without a nearly empty last page.
+\begingroup
+\setstretch{1.15}
+\setlength{\parskip}{4pt plus 1pt}
 This thesis developed and evaluated complementary volumetric and slice-wise frameworks for automated artifact assessment in low-field fetal diffusion magnetic resonance imaging (\ThesisAbbr{dMRI}).
 
 For RQ1, the nnU-Net v2 and 3D ResNet framework achieved recorded accuracy of 93.5\% and artifact sensitivity of 100\% across 600 dynamics. Unresolved historical training exposure prevents interpreting these values as independent generalization performance (Section~\ref{sec:results_3d_classification}).
@@ -44,3 +48,5 @@ Subsequent integration with an \ThesisAbbr{MRI} scanner would require an appropr
 Initial prospective investigations should operate in an observation-only mode, allowing automated assessments to be compared with expert evaluations without interrupting ongoing acquisitions. Following sufficient technical and clinical validation, the feasibility of acquisition interruption or targeted reacquisition could be investigated.
 
 Ultimately, these developments could support the integration of learned artifact assessment into acquisition-oriented frameworks such as \ThesisAbbr{HERON}, enabling reliable and timely quality feedback with the potential to improve the availability of usable fetal diffusion \ThesisAbbr{MRI} data.
+
+\par\endgroup

@@ -45,6 +45,8 @@ The implemented offline applications provide a technical foundation for investig
 
 Subsequent integration with an \ThesisAbbr{MRI} scanner would require an appropriate interface for receiving reconstructed images during acquisition and measuring complete acquisition-to-decision latency, including reconstruction, data transfer, preprocessing, model inference and communication overhead.
 
+An additional consideration for prospective integration is the initialization of both trained models before MRI acquisition begins. Based on the supplementary cold-start experiments, model loading and warm-up should be completed before the arrival of the first acquired image, with both models remaining resident in GPU memory throughout the acquisition session. Future scanner-based experiments should evaluate the reliability of this preparation strategy alongside complete acquisition-to-decision latency under representative operating conditions.
+
 Initial prospective investigations should operate in an observation-only mode, allowing automated assessments to be compared with expert evaluations without interrupting ongoing acquisitions. Following sufficient technical and clinical validation, the feasibility of acquisition interruption or targeted reacquisition could be investigated.
 
 Ultimately, these developments could support the integration of learned artifact assessment into acquisition-oriented frameworks such as \ThesisAbbr{HERON}, enabling reliable and timely quality feedback with the potential to improve the availability of usable fetal diffusion \ThesisAbbr{MRI} data.

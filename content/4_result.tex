@@ -570,7 +570,39 @@ The integrated application returned matching 2D and 3D decisions for both exampl
 \caption[]{Sequential and comparative offline application outputs (continued). Integrated decisions and runtimes for the same two examples. The Good-labelled dynamic completes all 18 selected slices; the Artifact-labelled dynamic triggers at the first selected slice.}
 \end{figure}
 
-In a separate standalone 2D demonstration, the first measured slice required 10.435\,s, whereas subsequent visible measurements were approximately 7--11\,ms. To investigate this discrepancy, the additional cold-start profiling experiment described in Section~\ref{subsec:computational-evaluation} reused the original inference functions. The first un-warmed inference took 5.540\,s, of which segmentation accounted for 4.913\,s (88.7\%). A separate detailed run took 1.507\,s, including 1.195\,s for segmentation. These measurements identify the first segmentation forward pass as the dominant measured bottleneck, rather than brain cropping or sustained inference latency. The original 10.435\,s observation was not reproduced exactly; the specific internal \ThesisAbbr{GPU} initialization operation responsible for it was not isolated.
+In a separate standalone 2D demonstration, the first measured slice required 10.435\,s, whereas subsequent measurements were approximately 7--11\,ms. Initial cold-start profiling, as described in Section~\ref{subsec:computational-evaluation}, identified segmentation as the dominant contributor, accounting for 4.913\,s of a 5.540\,s first-inference execution (88.7\%). A separate detailed run took 1.507\,s, including 1.195\,s for segmentation.
+
+Additional operation-level profiling using NVIDIA Nsight Systems recorded a first-slice processing latency of 6,568.40\,ms, of which segmentation accounted for 5,713.01\,ms (87.0\%). Analysis of the CUDA execution timeline identified library loading as a major contributor to the initialization overhead. The \texttt{cuLibraryLoadData} operation accumulated 3,286.23\,ms across 42 calls, representing 94.9\% of the summed CUDA API durations, not 94.9\% of pipeline wall-clock time. Stage-level analysis attributed 2,865.68\,ms of summed CUDA library and module loading time to the first segmentation forward pass. Expensive cuBLAS algorithm-selection operations were also observed, although their execution durations may overlap with library-loading operations. The instrumented timing includes profiler overhead and is not directly comparable to uninstrumented latency measurements.
+
+The controlled comparison of CUDA module loading strategies revealed a median first-slice processing latency of 1,513.44\,ms under LAZY loading and 6,184.47\,ms under EAGER loading (Table~\ref{tab:results_cuda_loading}). Two LAZY-loading executions exhibited substantially higher first-slice latencies of 11.287\,s and 13.882\,s (Figure~\ref{fig:results_cuda_cold_start}), demonstrating that delays comparable to or exceeding the original observation could occur independently of the Streamlit interface. Although the exact internal operation responsible for the original 10.435\,s observation and the two uninstrumented outliers was not captured, the supplementary experiments identified CUDA library loading as a major contributor to cold-start processing overhead.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption[CUDA module loading comparison]{Controlled comparison of LAZY and EAGER CUDA module loading strategies across ten independent fresh-process executions per configuration. Measurements were obtained without profiler instrumentation. All values are in milliseconds.}
+\label{tab:results_cuda_loading}
+\begin{tabular}{lrr}
+\toprule
+Metric & LAZY & EAGER \\
+\midrule
+Model loading (median) & 350.54 & 1,176.51 \\
+First segmentation (median) & 1,201.18 & 5,421.65 \\
+First classification (median) & 216.44 & 761.03 \\
+First-slice processing (median) & 1,513.44 & 6,184.47 \\
+First-slice processing (SD) & 4,708.73 & 784.57 \\
+First-slice processing (minimum) & 1,504.32 & 5,687.92 \\
+First-slice processing (maximum) & 13,881.94 & 8,350.04 \\
+Complete process execution (median) & 6,331.85 & 31,857.20 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.90\linewidth]{images/cuda_cold_start_comparison.pdf}
+\caption[Cold-start latency under LAZY and EAGER loading]{First-slice processing latency under LAZY and EAGER CUDA module loading across ten independent executions per configuration. The two elevated latency measurements under LAZY loading illustrate the intermittent nature of cold-start overhead.}
+\label{fig:results_cuda_cold_start}
+\end{figure}
 
 In a further comparison on the same test slice, five preliminary inference passes reduced the first measured processing latency from 1,550.85\,ms without warm-up to 6.54\,ms after warm-up (Table~\ref{tab:results_cold_start}). The five warm-up passes themselves required 1.527\,s; subsequent measured inference times after warm-up were approximately 6.48--6.58\,ms. This approximately 237-fold difference in first measured latency demonstrates the benefit of moving initialization before the time-critical processing interval, not a reduction in total startup cost.
 

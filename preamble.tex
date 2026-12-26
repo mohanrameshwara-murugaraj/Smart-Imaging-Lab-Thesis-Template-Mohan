@@ -88,6 +88,7 @@
 % \renewcommand{\familydefault}{\sfdefault}   % default font
 \usepackage[onehalfspacing]{setspace}       % default 1.5 spacing
 \raggedbottom   % don't stretch spacing to fit page length
+\setlength{\emergencystretch}{2em} % allow an extra line-breaking pass to keep text within the margins
 
 % font sizes and styles
 \addtokomafont{chapter}{\normalfont\bfseries} %\sffamily\large\bfseries
@@ -203,7 +204,7 @@
 \unsettoc{toc}{totoc}                      % omit Contents self-entry
 
 % spacing
-\DeclareTOCStyleEntry[beforeskip=1em plus 1pt,indent=0pt,numwidth=1.5em]{chapter}{chapter}
+\DeclareTOCStyleEntry[beforeskip=1em plus 1pt,indent=0pt,numwidth=1.5em,pagenumberwidth=2em]{chapter}{chapter}
 \DeclareTOCStyleEntry[beforeskip=0pt,indent=1.5em,numwidth=2.3em]{section}{section}
 \DeclareTOCStyleEntry[beforeskip=0pt,indent=3.8em,numwidth=3.2em]{default}{subsection}
 \DeclareTOCStyleEntry[beforeskip=0pt,indent=7em,numwidth=4.2em]{default}{subsubsection}

@@ -500,66 +500,156 @@ EfficientNet-B0 & Classification & 2D crop & Mobile inverted bottleneck blocks &
 
 \section{Model Training and Selection}
 \label{sec:model-training-theory}
+
 \subsection{Training, Optimization and Generalization}
 \label{subsec:neural-network-training}
 \label{subsec:loss-functions-theory}
 \label{subsec:optimization-theory}
 \label{subsec:generalization-theory}
 
-Neural network training adjusts model parameters to minimize a loss function measuring disagreement between predictions and reference targets. Forward propagation generates predictions and backpropagation differentiates the loss with respect to the parameters using the chain rule. If $z^{(\ell)}$ and $a^{(\ell)}$ are the pre-activation and activation of an intermediate fully connected layer as defined above, the backward error signal is
-\begin{equation}
-\delta^{(\ell)}=
-\bigl(W^{(\ell+1)\mathsf T}\delta^{(\ell+1)}\bigr)
-\odot\phi^{(\ell)\prime}(z^{(\ell)}),
-\end{equation}
-where $\delta^{(\ell)}=\partial\mathcal L/\partial z^{(\ell)}$ is the loss gradient with respect to the current layer's pre-activation, $\delta^{(\ell+1)}$ is the gradient from the next layer, and $W^{(\ell+1)\mathsf T}$ is the transpose of the next layer's weight matrix. The activation derivative $\phi^{(\ell)\prime}$ determines how the gradient passes through the nonlinear transformation, and $\odot$ denotes element-wise multiplication. For a single observation the weight gradient is $\partial\mathcal L/\partial W^{(\ell)}=\delta^{(\ell)}(a^{(\ell-1)})^{\mathsf T}$; mini-batch gradients aggregate the individual contributions according to the loss reduction. Convolutional layers follow the same chain rule, accumulating contributions from all spatial positions that share a filter weight. An optimizer then updates the parameters using these gradients. Training observations are processed in batches, and an epoch represents one complete pass through the training dataset \autocite{goodfellow2016deep}.
+Neural network training entails adjusting the model parameters to minimize a loss function, which measures the degree of disagreement between the model's predictions and the reference targets. During training, a forward pass generates the predictions, backpropagation computes the gradients of the loss with respect to the model parameters, and an optimizer changes these parameters based on the calculated gradients. The learning rate controls the magnitude of the updates to the parameters. Training data is processed in batches, and an epoch represents one complete pass through the training dataset \autocite{goodfellow2016deep}.
 
-For binary segmentation, binary cross-entropy (\ThesisAbbr{BCE}) penalizes pixel-wise prediction errors, whereas soft Dice loss measures disagreement in foreground overlap \autocite{milletari2016vnet,sudre2017generalised}. The two individual loss functions are defined as
-\begin{align}
-\mathcal{L}_{\mathrm{BCE}}&=-\frac{1}{N}\sum_i[y_i\log p_i+(1-y_i)\log(1-p_i)],\\
-\mathcal{L}_{\mathrm{Dice}}&=1-\frac{2\sum_i p_iy_i+\epsilon}{\sum_i p_i+\sum_i y_i+\epsilon}.
-\end{align}
-Here $y_i$ is the binary reference target, $p_i$ is the predicted foreground probability, $N$ is the number of elements, and $\epsilon>0$ is a smoothing constant. Soft probabilities must enter the differentiable Dice objective: thresholding first produces a step function with zero derivative almost everywhere, preventing useful overlap gradients.
+Backpropagation uses the chain rule to calculate how changes in the model parameters affect the loss. For an intermediate fully connected layer, with pre-activation $z^{(\ell)}$ and activation $a^{(\ell)}$, the backward error signal can be expressed as:
+
+\begin{equation}
+\delta^{(\ell)}= \left(W^{(\ell+1)\mathsf T}\delta^{(\ell+1)}\right) \odot\phi^{(\ell)\prime}(z^{(\ell)})
+\end{equation}
+
+where $\delta^{(\ell)}=\partial\mathcal L/\partial z^{(\ell)}$ represents the gradient of the loss with respect to the pre-activation of the current layer, $\delta^{(\ell+1)}$ is the gradient propagated from the following layer, and $W^{(\ell+1)\mathsf T}$ is the transpose of the weight matrix of the following layer. The activation derivative $\phi^{(\ell)\prime}$ determines how the gradient passes through the nonlinear activation function, while $\odot$ represents element-wise multiplication.
+
+For an individual training observation, the gradient of the loss with respect to the weight matrix can be expressed as:
+
+\[
+\frac{\partial\mathcal L}{\partial W^{(\ell)}} = \delta^{(\ell)} (a^{(\ell-1)})^{\mathsf T}
+\]
+
+where $a^{(\ell-1)}$ are the activations from the previous layer. When training with mini-batches, the gradient contributions from the individual examples are summed according to the loss reduction. Convolutional layers are no different in this respect; the gradients are simply accumulated over the spatial locations that share the same set of filter weights. The optimizer then uses these gradients to update the network parameters.
+
+For binary segmentation, binary cross-entropy (\ThesisAbbr{BCE}) penalizes pixel-wise errors in prediction, whereas soft Dice loss measures the disagreement in foreground overlap between the predicted and reference masks \autocite{milletari2016vnet,sudre2017generalised}.
+
+The binary cross-entropy loss is defined as:
+
+\begin{equation}
+\mathcal L_{\mathrm{BCE}}= -\frac{1}{N}\sum_i \left[ y_i\log p_i+ (1-y_i)\log(1-p_i) \right]
+\end{equation}
+
+The soft Dice loss is expressed as:
+
+\begin{equation}
+\mathcal L_{\mathrm{Dice}}= 1- \frac{2\sum_i p_iy_i+\epsilon} {\sum_i p_i+\sum_i y_i+\epsilon}
+\end{equation}
+
+where $y_i$ is the binary reference target, $p_i$ is the predicted foreground probability, $N$ is the number of elements, and $\epsilon>0$ is a smoothing constant introduced to improve the stability of the numerical calculations.
+
+The Dice loss uses the continuous foreground probabilities rather than the thresholded binary predictions. If you applied a threshold prior to computing the loss, you'd end up with a step function which would have a derivative of zero almost everywhere and so would prevent any useful gradients from getting propagated through the overlap calculation.
 
 To account for both pixel-wise prediction accuracy and anatomical foreground overlap, the two loss functions can be combined into a weighted segmentation objective:
+
 \begin{equation}
-\mathcal{L}_{\mathrm{seg}}=\lambda_1\mathcal{L}_{\mathrm{Dice}}+\lambda_2\mathcal{L}_{\mathrm{BCE}}.
+\mathcal L_{\mathrm{seg}}= \lambda_1\mathcal L_{\mathrm{Dice}} +\lambda_2\mathcal L_{\mathrm{BCE}}
 \end{equation}
-The non-negative loss weights $\lambda_1$ and $\lambda_2$ control the relative contributions of the Dice and BCE components, respectively. The Dice component emphasizes foreground overlap, which is particularly relevant when the brain occupies only a small fraction of an image, while the BCE component penalizes errors at individual locations. This combined objective was employed in the MobileNetV3-U-Net segmentation framework, with the specific loss weights documented in Chapter 4.
 
-For classification, the following loss functions represent alternative training objectives rather than components of a single combined loss. Cross-entropy penalizes low probabilities assigned to the reference class. Class weights can increase the contribution of underrepresented classes, while focal loss reduces the contribution of confidently classified observations \autocite{lin2017focal}:
-\begin{align}
-\mathcal{L}_{\mathrm{CE}}&=-\frac{1}{N}\sum_{i=1}^{N}\log p_{i,t_i},\\
-\mathcal{L}_{\mathrm{WCE}}&=-\frac{\sum_{i=1}^{N}w_{t_i}\log p_{i,t_i}}{\sum_{i=1}^{N}w_{t_i}},\\
-\mathcal{L}_{\mathrm{focal}}&=-\alpha_t(1-p_t)^\gamma\log p_t.
-\end{align}
-Here $t_i$ is the reference class of observation $i$, $p_{i,t_i}$ is the predicted probability assigned to that class, $N$ is the number of observations in the loss reduction, and $w_{t_i}>0$ is the corresponding class weight. The weighted mean divides the weighted loss sum by the total weight of the included observations, giving greater influence to errors in classes assigned larger weights. The focal-loss expression is per observation, with reference-class probability $p_t$, class weight $\alpha_t$ and focusing parameter $\gamma\geq0$. The factor $(1-p_t)^\gamma$ downweights easy examples for $\gamma>0$. Weighted cross-entropy was used in the recorded early EfficientNet-B0 baseline. Focal loss is included because it is reported for the historical volumetric ResNet configuration, but its exact coefficients and execution history remain unverified. Chapter 4 documents the recovered experimental configurations.
+where $\lambda_1$ and $\lambda_2$ are non-negative loss weights that control the relative contributions of the Dice and BCE components, respectively.
 
-Let $g_t=\nabla_\theta\mathcal{L}_t(\theta_{t-1})$ be the gradient of the current mini-batch loss at update $t$. Adam estimates its first and second moments using exponential moving averages \autocite{kingma2015adam}:
-\begin{align}
-m_t&=\beta_1m_{t-1}+(1-\beta_1)g_t,\\
-v_t&=\beta_2v_{t-1}+(1-\beta_2)g_t^{\,2},\\
-\hat m_t&=\frac{m_t}{1-\beta_1^t},\qquad
-\hat v_t=\frac{v_t}{1-\beta_2^t}.
-\end{align}
-Here $t$ indexes optimization updates, $m_t$ is the exponential moving average of the gradients, and $v_t$ is the exponential moving average of their squares (the uncentered second moment). The decay rates $0\leq\beta_1,\beta_2<1$ control the contribution of earlier gradients. Because $m_0=v_0=0$, the estimates initially tend towards zero; $\hat m_t$ and $\hat v_t$ correct this initialization bias. With learning rate $\eta_t$ and numerical stabilizer $\epsilon>0$, Adam updates the previous parameter vector $\theta_{t-1}$ to $\theta_t=\theta_{t-1}-\eta_t\hat m_t/(\sqrt{\hat v_t}+\epsilon)$. The corrected first moment provides a smoothed update direction, while the corrected second moment scales the update according to each parameter's recent gradient magnitudes. The moment and parameter update operations are element-wise. AdamW applies decoupled weight decay \autocite{loshchilov2019adamw}:
+The Dice component penalizes insufficient overlap between the predicted and reference foreground regions (this is particularly important when the fetal brain occupies only a small fraction of the image). The BCE component penalizes errors at the pixel level. By combining the two objectives, we can effectively address both aspects of segmentation performance.
+
+The combined loss function was used in the MobileNetV3-U-Net segmentation framework as described in this thesis. The exact loss weights and training details are all given in Chapter 4.
+
+For classification, cross-entropy penalizes low probabilities assigned to the reference class. When you have an imbalanced distribution of your training observations, you can introduce class weights to increase the contribution of the under-represented classes. Focal loss is another option which works by reducing the contribution of the confidently classified examples so that more emphasis can be placed on the more difficult ones \autocite{lin2017focal}.
+
+The standard cross-entropy loss can be expressed as:
+
 \begin{equation}
-\theta_t=(1-\eta_t\lambda)\theta_{t-1}
--\eta_t\frac{\hat m_t}{\sqrt{\hat v_t}+\epsilon},
+\mathcal L_{\mathrm{CE}}= -\frac{1}{N} \sum_{i=1}^{N}\log p_{i,t_i}
 \end{equation}
-where $\lambda$ is the weight-decay coefficient for the parameters subject to decay. The factor $(1-\eta_t\lambda)$ directly shrinks the previous parameters independently of the adaptive gradient term, rather than adding the decay term to the gradients used to estimate the moments. AdamW was used in the slice-wise segmentation and classification developments described in Chapter 4. Learning-rate scheduling can modify the magnitude of parameter updates during training, and gradient clipping can limit unusually large gradients to improve numerical stability.
 
-The objective of training is not merely to minimize training loss but to achieve generalization, defined as the ability to produce useful predictions for unseen observations. Underfitting occurs when a model fails to capture relevant relationships, whereas overfitting occurs when learned training-specific characteristics do not generalize reliably. Regularization techniques such as weight decay, dropout, and data augmentation can help reduce overfitting. In medical imaging, augmentation must preserve the anatomical and quality-related meaning of the associated reference annotations.
+Weighted cross-entropy incorporates class-specific weights:
+
+\begin{equation}
+\mathcal L_{\mathrm{WCE}}= -\frac{ \sum_{i=1}^{N}w_{t_i}\log p_{i,t_i} }{ \sum_{i=1}^{N}w_{t_i} }
+\end{equation}
+
+Here, $t_i$ represents the reference class of observation $i$, $p_{i,t_i}$ is the predicted probability assigned to that class, $N$ is the number of observations included in the loss calculation, and $w_{t_i}>0$ represents the corresponding class weight.
+
+The weighted loss is normalized by the total weight of the observations included in the calculation. This gives greater influence to errors in prediction associated with classes that have been assigned larger weights.
+
+Focal loss, expressed for an individual observation, is defined as:
+
+\begin{equation}
+\mathcal L_{\mathrm{focal}}= -\alpha_t(1-p_t)^\gamma\log p_t
+\end{equation}
+
+where $p_t$ represents the predicted probability assigned to the reference class, $\alpha_t$ is the corresponding class weight, and $\gamma\geq0$ is the focusing parameter.
+
+For positive values of $\gamma$, the factor $(1-p_t)^\gamma$ reduces the contribution of observations for which the model already assigns a high probability to the correct class. This allows difficult observations to contribute more strongly relative to confidently classified examples.
+
+These classification loss functions are alternative training objectives rather than parts of a single combined loss. Weighted cross-entropy was the loss function used in the recorded early EfficientNet-B0 baseline. Focal loss is included as it was reported to have been used in the historical volumetric ResNet case (though the exact coefficients and the history of how it was used in that case are not known). The experimental set-ups that were recovered are all in Chapter 4.
+
+Optimization algorithms determine how model parameters are updated based on the calculated gradients. Adam uses estimates of the first and second moments of the gradients to adapt updates to parameters \autocite{kingma2015adam}.
+
+Let the gradient of the current mini-batch loss at optimization update $t$ be defined as:
+
+\[
+g_t=\nabla_\theta \mathcal L_t(\theta_{t-1})
+\]
+
+Adam calculates exponential moving averages of the gradients and their squared values:
+
+\begin{equation}
+m_t=\beta_1m_{t-1}+(1-\beta_1)g_t
+\end{equation}
+
+\begin{equation}
+v_t=\beta_2v_{t-1}+(1-\beta_2)g_t^2
+\end{equation}
+
+where $t$ represents the optimization update, $m_t$ is the exponential moving average of the gradients, and $v_t$ is the exponential moving average of their squared values, also referred to as the uncentered second moment. The decay coefficients $\beta_1$ and $\beta_2$, with $0\leq\beta_1,\beta_2<1$, determine the contribution of earlier gradients to the current moment estimates.
+
+Since the moment estimates are initialized as $m_0=v_0=0$, their initial values tend to be biased towards zero. Adam therefore introduces bias-corrected moment estimates:
+
+\begin{equation}
+\hat m_t=\frac{m_t}{1-\beta_1^t}, \qquad \hat v_t=\frac{v_t}{1-\beta_2^t}
+\end{equation}
+
+Using these corrected estimates, the Adam parameter update can be expressed as:
+
+\[
+\theta_t= \theta_{t-1} -\eta_t \frac{\hat m_t} {\sqrt{\hat v_t}+\epsilon}
+\]
+
+where $\theta_{t-1}$ and $\theta_t$ represent the previous and updated model parameters, respectively, $\eta_t$ is the learning rate at update $t$, and $\epsilon>0$ is a numerical stabilizer.
+
+The corrected first moment provides a smoothed direction for the parameter update, while the corrected second moment adjusts its magnitude according to the recent gradient values associated with each parameter. The moment calculations and parameter update operations are performed element-wise.
+
+AdamW extends this approach by applying weight decay separately from the adaptive gradient update \autocite{loshchilov2019adamw}. Its parameter update can be expressed as:
+
+\begin{equation}
+\theta_t= (1-\eta_t\lambda)\theta_{t-1} -\eta_t \frac{\hat m_t} {\sqrt{\hat v_t}+\epsilon}
+\end{equation}
+
+where $\lambda$ represents the weight-decay coefficient for the parameters subject to decay.
+
+The $(1-\eta_t\lambda)$ factor directly reduces the magnitude of the previous parameters irrespective of the adaptive gradient term. This is in contrast to simply adding weight decay to the gradients used to compute the moment estimates, where the regularization and the adaptive optimization are coupled.
+
+AdamW was used in the slice-wise segmentation and classification developments described in Chapter 4. Learning-rate scheduling can be used to adjust the magnitude of updates to parameters during training, while gradient clipping limits unusually large gradients to improve arithmetic stability.
+
+The aim of training is not simply to minimize the training loss but to achieve generalization, which refers to the ability of a model to make useful predictions on unseen data. Underfitting occurs when a model fails to learn the relevant relationships in the data, whereas overfitting occurs when the model acquires training-specific characteristics that do not generalize reliably to unseen observations.
+
+Regularisation techniques such as weight decay, dropout and data augmentation can all be used to help reduce overfitting. In the case of medical imaging, though, data augmentation has to be such that it preserves the anatomical and quality-related meaning of the associated reference annotations. This is particularly important in the case of artifact detection where any data augmentation technique that changes the image quality would also be likely to change the validity of the original quality labels.
 
 \subsection{Dataset Partitioning and Model Selection}
 \label{subsec:dataset-partition-theory}
 \label{subsec:model-selection-theory}
 
-Reliable evaluation requires separation between data used for model development and data used for final assessment. The training dataset is used to learn model parameters, the validation dataset supports configuration and checkpoint selection, and the test dataset is reserved for final evaluation of the selected model and decision procedure.
+Reliable evaluation requires a clean separation between the data used to train the model and the data used to actually evaluate it. The training data is used to learn the model parameters. The validation data is used for configuration and for checkpoint selection. The test data is used for the final evaluation of the model and the decision procedure.
 
-Medical imaging datasets frequently contain multiple observations from the same participant. Randomly separating individual slices or images may therefore introduce data leakage by placing highly related observations in different experimental partitions. Subject-level partitioning addresses this risk by assigning observations from the same participant to a single partition \autocite{yagis2021leakage}.
+Medical imaging datasets will often have multiple observations from the same subject. If you randomly split individual slices or images, then you can end up with data leakage by putting observations that are very similar (i.e., from the same subject) into different experimental partitions. The model could therefore see very similar anatomy during both training and evaluation, and this would lead to an unrealistically optimistic estimate of performance on a completely new subject.
 
-A model checkpoint stores learned parameters at a particular stage of training. Validation-based checkpoint selection identifies a model according to a predefined validation criterion, while early stopping terminates training when the monitored criterion no longer improves over a specified number of epochs.
+Subject-level partitioning tackles this risk by making sure that all observations associated with a given subject are assigned to a single experimental partition \autocite{yagis2021leakage}. This is particularly relevant to the fetal diffusion MRI dataset investigated in this thesis, where multiple dynamics and individual slices can originate from the same fetal subject.
+
+A model checkpoint is the network's parameters at a particular point in training. Validation-based checkpoint selection is the use of a validation metric to select the model rather than simply selecting the model at the end of the final training epoch.
+
+Early stopping can also be used to stop training when the criterion being monitored on the validation set has stopped improving for a given number of epochs. Again, both of these approaches are ways of using the validation set to guide model selection, with the test set remaining completely separate until the final performance assessment.
 
 \section{Model Evaluation Principles}
 \label{sec:evaluation-theory}

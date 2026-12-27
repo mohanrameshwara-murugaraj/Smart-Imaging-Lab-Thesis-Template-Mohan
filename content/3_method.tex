@@ -100,25 +100,47 @@ The 770 known-label annotation entries and the 770 preliminary image--mask pairs
 \label{subsec:2d_slice_preprocessing}
 \label{subsubsec:2d-normalization}
 
-The exploratory notebook identified images within {\normalfont\large nnUNet\_images} and matched reference masks within {\normalfont\large brain\_PP} after removing the image-channel suffix. Only available pairs were retained, yielding 770 entries. Arrays were loaded using NiBabel, checked for compatible shapes and visually inspected for selected image--mask overlays. An example pair had dimensions $134\times134\times36$. Matching shapes alone do not establish physical alignment; a comprehensive audit of source affine transformations, orientation and spatial correspondence was not recovered.
+The exploratory notebook found the images in the {\normalfont\large nnUNet\_images} directory and matched them up to their corresponding reference masks in the {\normalfont\large brain\_PP} directories (after stripping off the image channel suffix). Only image--mask pairs that were actually available were kept, resulting in 770 entries.
 
-The preliminary custom U-Net applied NumPy's default {\normalfont\large nan\_to\_num} operation, divided arrays by their maximum when positive, and converted them to float32. Volumes and masks were padded with zeros at the upper end of each axis to dimensions divisible by eight, accommodating three downsampling stages (e.g.\ $134\times134\times36$ to $136\times136\times40$). The channel axis was added without resampling the original voxels. nnU-Net v2 instead used dataset-specific planning and preprocessing, with a unique case identifier, one image channel and binary anatomical target.
+The arrays were loaded via NiBabel and checked for compatible shapes. A selection of the image--mask overlays was also visually inspected. One image--mask pair in the set had dimensions of $134\times134\times36$. However, compatible array shapes do not necessarily imply physical space alignment. A full audit of the source affine transforms, orientation, and spatial correspondence was not available in the records.
 
-For 2D processing, corresponding images and masks were sliced along the same axis. The expected length of 36 identified the through-plane axis where applicable; otherwise, the smallest spatial dimension could be used if unambiguous. Images were retained as float32 arrays and masks binarized. For segmentation, the 1st and 99th percentiles ($P_1,P_{99}$) were calculated from finite nonzero pixels when at least 32 were available, otherwise from all finite pixels. For valid bounds, intensities were normalized as
+The preliminary custom U-Net applied NumPy's default {\normalfont\large nan\_to\_num} operation, divided the arrays by their maximum value when positive, and converted them to float32. Volumes and masks were zero-padded at the upper end of each axis to make their dimensions divisible by eight, to accommodate the three downsampling stages of the network. For example, a volume with dimensions of $134\times134\times36$ was padded to $136\times136\times40$. The channel axis was added without resampling the existing voxels.
+
+The nnU-Net v2 framework instead used dataset-specific planning and preprocessing, with a unique case identifier, one image channel, and a binary anatomical segmentation target.
+
+For 2D processing, the corresponding images and masks were sliced along the same spatial axis. The expected length of 36 identified the through-plane axis where applicable; otherwise, the smallest spatial dimension was used when it could be identified unambiguously. Images were retained as float32 arrays, and the corresponding masks were binarized.
+
+For segmentation, the first and 99th percentiles ($P_1$ and $P_{99}$) were calculated from finite nonzero pixels when at least 32 such pixels were available. Otherwise, all finite pixels were used. For valid percentile bounds, image intensities were normalized as:
+
 \begin{equation}
-I_{\mathrm{norm}}=
-\frac{\operatorname{clip}(I,P_1,P_{99})-P_1}{P_{99}-P_1},
-\qquad P_{99}>P_1 .
+I_{\mathrm{norm}}= \frac{ \operatorname{clip}(I,P_1,P_{99})-P_1 }{ P_{99}-P_1 }, \qquad P_{99}>P_1.
 \label{eq:method_percentile_norm}
 \end{equation}
-Here $I$ denotes the original intensity and $I_{\mathrm{norm}}$ its normalized value. The clipping operation limits $I$ to the interval $[P_1,P_{99}]$ before rescaling to $[0,1]$, reducing the influence of extreme intensities on the segmentation input. Slices with no finite intensities were represented by zeros; the degenerate-bound fallback was not verified. Images were resized to $160\times160$ with bilinear interpolation and masks with nearest-neighbour interpolation. Percentile clipping offers greater robustness to isolated extreme intensities than scaling by the maximum alone; it reduces variations in signal scale between inputs, but may also attenuate global signal-loss cues. The fixed segmentation input size balances spatial detail against repeated convolutional computation. Nearest-neighbour mask interpolation preserves discrete foreground labels rather than introducing intermediate values. The classification representation was generated separately using brain-centred crops (Section~\ref{subsec:2d_roi_crop}).
+
+where $I$ represents its original pixel intensity, and $I_{\mathrm{norm}}$ represents its normalized value. The clipping operation limits the intensity values to the interval $[P_1,P_{99}]$ before rescaling them to the range $[0,1]$.
+
+This technique reduces the influence of extreme intensity values compared with normalization based solely on the maximum intensity. It also reduces variations in signal scale between different input images, although it may attenuate global signal-loss cues that could be relevant to artifact detection.
+
+Slices with no finite intensity values were represented by zeros. The fallback behavior for degenerate percentile bounds was not independently verified.
+
+Images were resized to $160\times160$ pixels via bilinear interpolation and the corresponding masks were resized using nearest neighbor interpolation. The fixed input resolution is a compromise between preserving spatial detail and the computational cost of applying the convolutional operations many times over. Nearest neighbor interpolation is used on the masks as it preserves the discrete foreground and background labels of the reference masks (no intermediate label values are introduced).
+
+The classification representation was generated separately using brain-centered crops as per Section~\ref{subsec:2d_roi_crop}.
 
 \subsection{Experimental Data Splits and Label Supervision}
 \label{subsubsec:artifact-labeling}
 
-The original volumetric experiments used dynamic-entry partitions, whereas the later 2D framework grouped observations by subject. The historical custom 3D U-Net used a randomized 80:20 split of 770 image--mask entries (seed 42). In the additional custom 3D U-Net validation experiment, case identifiers were grouped before a seeded (42) 80:20 subject-level split: 28 subjects (616 dynamics) for training and seven subjects (154 dynamics) for validation, with no subject overlap. No separate test partition was reserved for this experiment. nnU-Net preparation allocated 600 of 770 entries to training and 170 to nominal testing, from 35 subject identifiers; its fold-0 training allocation was further divided into training and validation. The volumetric classification inventory comprised 600 eligible dynamics (508 Good, 92 Artifact); its recorded stratified 80:20 configuration used seed 42. The historical and additional partitions are summarized in Table~\ref{tab:method_3d_partitions}. Subject overlap across historical volume-entry partitions prevents their interpretation as independent-subject testing.
+The earlier volumetric experiments used dynamic-entry partitions, whereas the later 2D framework grouped observations by subject. The historical custom 3D U-Net used a randomized 80:20 split of the 770 image--mask entries with a random seed of 42.
 
-Reconstruction of the 3D classifier's stratified split from the recovered ordered inventory and available crops yielded 480 training and 120 validation dynamics, with all 35 subjects represented in both allocations. Exact historical checkpoint-specific membership remains unverified.
+In an additional custom 3D U-Net validation experiment, case identifiers were grouped before applying a subject-level 80:20 split using the same random seed. This resulted in 28 subjects containing 616 dynamics for training and seven subjects containing 154 dynamics for validation, with no subject overlap between the two partitions. No separate test partition was reserved for this experiment.
+
+The nnU-Net preparation used 600 of the 770 entries for training and 170 for nominal testing (35 subject IDs in total). The fold-0 training allocation was then split into a training and a validation set.
+
+The volumetric classification inventory consisted of 600 eligible dynamics (508 Good and 92 Artifact). The recorded classifier config was a stratified 80:20 split with a random seed of 42.
+
+The historical and additional volumetric experimental partitions are summarized in Table~\ref{tab:method_3d_partitions}. Subject overlap between the historical volume-entry partitions prevents these results from being interpreted as independent-subject testing.
+
+Reconstructing the 3D classifier's stratified split from the recovered ordered inventory and the available brain crops gave us 480 training and 120 validation dynamics (all 35 subjects present in both splits). The exact historical checkpoint-specific membership is not confirmed.
 
 \begin{table}[htbp]
 \centering
@@ -144,8 +166,17 @@ nnU-Net fold 0 & 480 & 120 & -- \\
 \end{minipage}
 \end{table}
 
+Subject-level partitioning was used in the later 2D framework as slices and dynamics from the same fetus are going to have very similar anatomical and acquisition characteristics. If you randomly partitioned the individual slices, then you could end up with subject overlap between the experimental partitions, and that could lead to an overly optimistic estimate of the model's performance.
 
-Subject-level partitioning was used in the later framework because slices and dynamics from the same fetus share anatomical and acquisition characteristics; random slice-level separation could give an optimistic assessment through subject overlap. Stratification by the presence of Artifact-labelled dynamics reduces the risk of partitions lacking the minority class, rather than guaranteeing equal slice-level prevalence. The recorded 2D split procedure targeted 70:15:15 proportions using seed 42, stratified by whether a subject contained Artifact-labelled observations. The realized allocation comprised 16 training, four validation and four test subject groups, reserving separate subjects for configuration selection and evaluation while retaining the largest group for fitting. Available classification metadata confirmed disjoint identifiers; the complete original split-generation mapping was not independently recovered. The segmentation inventories included brain-present and background-only slices (Table~\ref{tab:method_2d_segmentation_inventory}); training retained all brain-present slices and a sampled 25\% of the available background-only slices. Subsampling reduces the training emphasis on background-only examples, while retaining some such slices allows the model to learn that fetal-brain foreground may legitimately be absent. The sampling fraction is a recorded setting, not an experimentally optimized proportion.
+Stratification based on whether a subject contained Artifact-labeled dynamics was used to reduce the risk of creating partitions without minority-class observations. However, this approach does not guarantee an equal proportion of Artifact-labeled slices across the resulting datasets.
+
+The recorded 2D split procedure targeted proportions of 70:15:15 using a random seed of 42, stratified by whether or not a subject contained any Artifact-labeled observations. The actual allocation was 16 training, 4 validation, and 4 test subject groups. This meant that we had separate subjects reserved for configuration selection and final evaluation, with the largest group (the training set) being the one to train the model on.
+
+The classification metadata that was available did confirm that the subject identifiers were disjoint. The entire original split generation mapping wasn't independently recovered, though.
+
+The segmentation inventories comprised both brain-present and background-only slices as summarised in Table~\ref{tab:method_2d_segmentation_inventory}. During training, all brain-present slices and a sampled 25\% of the background-only slices were kept.
+
+Subsampling reduces the weight given to the background-only examples during training, whilst retaining some of the slices allows the segmentation model to learn that fetal brain foreground can legitimately be absent from an input image. The 25\% sampling fraction is the value that was actually used in the experiment rather than some experimentally optimized fraction.
 
 \begin{table}[htbp]
 \centering
@@ -167,8 +198,15 @@ Total & 24 & 12,029 & 3,571 & 15,600 \\
 
 \end{table}
 
+For artifact classification, eligibility required known binary quality labels, sufficient reference-mask foreground relative to the maximum foreground area within the corresponding dynamic, and slice indices from 8 to 25 inclusive.
 
-For artifact classification, eligibility required known binary quality labels, sufficient reference-mask foreground relative to the maximum foreground area within the dynamic, and slice indices 8--25 inclusive. Uncertain annotations were excluded rather than forced into either binary class, trading a clearer training target for a reduced population that may underrepresent ambiguous image quality. These restrictions focus classification on slices with appreciable fetal-brain content rather than peripheral or background-only planes, for which a dynamic-level quality label is especially difficult to interpret. They also reduce the number of inputs requiring classification, at the cost of excluding potential evidence outside the selected range. The numerical foreground-area cutoff was unavailable, and alternative slice ranges were not systematically compared. Table~\ref{tab:method_2d_classification_inventory} summarizes the resulting reference-assisted classification population.
+The uncertain annotations were simply excluded rather than being assigned to either of the binary classes. That gives a cleaner training target, but of course reduces the population and may lead to under-representation of cases with somewhat ambiguous image quality.
+
+The foreground content and slice position constraints are designed to focus the classification on slices which contain a significant amount of fetal brain. They are intended to exclude slices which are purely peripheral or background only (for which a dynamic level quality label may be very difficult to interpret). They do reduce the number of inputs that need classification, though they may also exclude some potentially relevant artifact evidence that lies outside the slice range selected.
+
+The numerical foreground area cutoff wasn't available in the recovered records, and alternative slice ranges weren't systematically evaluated. The slice range selected therefore should be regarded as the slice range of the recorded experiment rather than as an established optimal range.
+
+Table~\ref{tab:method_2d_classification_inventory} summarizes the resulting reference-assisted artifact classification population.
 
 \begin{table}[htbp]
 \centering
@@ -190,8 +228,19 @@ Total & 7,659 & 1,454 & 9,113 \\
 
 \end{table}
 
+For a selected slice $s$ belonging to dynamic $d$, the classification target was inherited from the corresponding dynamic-level annotation:
 
-For selected slice $s$ of dynamic $d$, the quality target was inherited as $y_{d,s}=Y_d$, where $Y_d\in\{0,1\}$ denotes the known dynamic label. Inheritance permits supervised slice-wise training using the available annotations rather than requiring new expert-reviewed slice labels, which were unavailable. This constitutes inexact supervision \autocite{zhou2018weak}, since a slice from an Artifact-labelled dynamic may not itself contain visible corruption. Artifact-labelled slices accounted for 17.8\%, 6.7\% and 17.7\% of the training, validation and test classification inventories, respectively. Class weighting was used in the recorded early classification baseline (Section~\ref{subsec:2d_classifier_training}); it adjusts optimization contributions without discarding majority-class observations or duplicating minority inputs, but does not resolve inherited-label uncertainty.
+\[
+y_{d,s}=Y_d,\qquad Y_d\in\{0,1\}
+\]
+
+where $y_{d,s}$ is the inherited quality label assigned to slice $s$ and $Y_d$ is the known binary quality label of dynamic $d$.
+
+This allows for supervised slice-wise classification using the available annotations without the need for any additional expert-reviewed slice-level labels (which we didn't have). It's inexact supervision \autocite{zhou2018weak} in that a given slice that inherits the label of an Artifact-labeled dynamic may in fact not contain any visible corruption.
+
+Artifact-labeled slices made up 17.8\%, 6.7\% and 17.7\% of the training, validation and test classification inventories, respectively. The difference in class prevalence across the three partitions also demonstrates that subject-level stratification doesn't necessarily result in the same slice-level label distribution.
+
+Class weighting was employed in the early classification baseline as per the classifier training section (Section~\ref{subsec:2d_classifier_training}). It adjusts the contribution of the various classes in the course of the optimization process without removing the majority class examples or duplicating the underrepresented class examples. It's worth noting that class weighting deals with the issue of class imbalance rather than the uncertainty inherent in the inherited dynamic level labels.
 
 \section{Preliminary Experimental Approach}
 \label{sec:preliminary_3d}

@@ -139,7 +139,7 @@ The main acquisition parameters relevant to this thesis are:
     \item Echo time (\ThesisAbbr{TE}): the time between \ThesisAbbr{RF} excitation and echo measurement. Multiple echo times are used in order to obtain complementary diffusion and relaxation information \autocite{avilesverdera2025heron}.
 \end{itemize}
 
-Normal DW and relaxation lead to signal loss even if the anatomy is unaltered. Fetal motion will also lead to signal loss. A dark area on a diffusion image is therefore not necessarily an artifact.
+Normal diffusion weighting and relaxation can reduce signal intensity. Fetal motion can also cause unintended signal loss. A dark area on a diffusion image is therefore not necessarily an artifact.
 
 This distinction leads us to learn spatial representations of brain appearance rather than simply assuming that low intensity indicates corruption. The reconstructed images provided did not contain independently verified measurement-specific acquisition parameters (for b-value, direction and echo time) which would have enabled a systematic analysis of the images by those parameters; those parameters were not used as inputs to the classifier.
 
@@ -155,7 +155,7 @@ S(b)=S_0\exp(-b\cdot ADC)
 
 where $S(b)$ is the diffusion-weighted signal, $S_0$ is the reference signal at $b=0$, $b$ is the diffusion weighting in $\mathrm{s/mm^2}$, and $ADC$ is the apparent diffusion coefficient in $\mathrm{mm^2/s}$. For a positive b-value and positive signal measurements, rearranging the model gives $ADC=-\ln(S(b)/S_0)/b$. If unintended motion reduces $S(b)$ while $S_0$ remains unchanged, the estimated ADC increases even without a corresponding change in tissue diffusivity. This illustrates why identifying corrupted measurements is important before quantitative diffusion analysis.
 
-Reliable diffusion measurements can also be used for directional analysis of microstructure and for white matter pathway estimation \autocite{christiaens2019inutero,jones2013diffusion}. This thesis is concerned with the detection of potentially corrupted input measurements rather than with ADC estimation, fitting diffusion models or white matter pathway reconstruction. The signal model forms the basis of the scientific rationale for quality control; no improvement in downstream quantitative diffusion analysis was observed.
+Reliable diffusion measurements can also be used for directional analysis of microstructure and for white matter pathway estimation \autocite{christiaens2019inutero,jones2013diffusion}. This thesis is concerned with the detection of potentially corrupted input measurements rather than with ADC estimation, fitting diffusion models or white matter pathway reconstruction. The signal model forms the basis of the scientific rationale for quality control; improvements in downstream quantitative diffusion analysis were not measured.
 
 \section{Image Artifacts in Fetal MRI}
 \label{sec:artifact-theory}
@@ -168,7 +168,7 @@ Fetal \ThesisAbbr{MRI} is very prone to motion artifacts as the fetus cannot be 
 
 Movement during diffusion encoding may result in incomplete refocusing and hence unwanted signal attenuation or localized signal dropout. In severe instances, this can lead to substantial signal loss such that anatomical structures are no longer visible, and in the most extreme cases, a blackout-slice appearance may occur \autocite{snoussi2025haitch}. Movement between individual slice acquisitions can also cause spatial inconsistencies within the assembled image volume, and movement between dynamics can change anatomical position and orientation across the diffusion measurements.
 
-Other acquisition related degradations include geometric distortion due to magnetic field inhomogeneities, ghosting (which results in the appearance of multiple image structures) and blurring (which reduces anatomical sharpness) \autocite{buonocore1997ghost,zaitsev2015motion}. Geometric distortion is of particular relevance to echo-planar imaging (\ThesisAbbr{EPI}), an acquisition mode that is very commonly used in diffusion \ThesisAbbr{MRI}.
+Other acquisition related degradations include geometric distortion due to magnetic field inhomogeneities, ghosting (which results in the appearance of repeated image structures) and blurring (which reduces anatomical sharpness) \autocite{buonocore1997ghost,zaitsev2015motion}. Geometric distortion is of particular relevance to echo-planar imaging (\ThesisAbbr{EPI}), an acquisition mode that is very commonly used in diffusion \ThesisAbbr{MRI}.
 
 The consequences of artifacts depend on severity, extent, and location. Local signal dropout may occur in one slice and preclude brain localization, whilst inter-slice motion may require adjacent slices for recognition. Inter-dynamic motion may necessitate comparison across volumes. Distortion can affect anatomical localization and, as a result, the classification crop.
 
@@ -183,7 +183,7 @@ Retrospective assessment is useful for ruling out or correcting inappropriate me
 \label{subsec:machine-learning-fundamentals}
 \label{subsec:random-forest-theory}
 
-Machine learning allows models to learn patterns from data rather rather than depending solely on a set of predefined rules \autocite{james2021statistical}. Supervised learning uses observations that are paired with reference annotations. Classification involves assigning a class to an input image, whereas segmentation assigns a class to each pixel or voxel to identify anatomical regions of interest.
+Machine learning allows models to learn patterns from data rather than depending solely on a set of predefined rules \autocite{james2021statistical}. Supervised learning uses observations that are paired with reference annotations. Classification involves assigning a class to an input image, whereas segmentation assigns a class to each pixel or voxel to identify anatomical regions of interest.
 
 Given a training dataset $\mathcal{D}=\{(x_i,y_i)\}_{i=1}^{N}$, a model $f_\theta$ with learnable parameters $\theta$ produces predictions $\hat{y}_i=f_\theta(x_i)$. A common objective during supervised learning is empirical risk minimization, which can be expressed as:
 
@@ -202,7 +202,7 @@ y_{d,s}=Y_d
 
 However, such a label does not necessarily establish whether an artifact is visible in that particular slice.
 
-Feature-based classification makes use of predefined image descriptors, such as intensity or texture. In the preliminary Random Forest experiment conducted in this thesis, handcrafted intensity and volume descriptors were used as features used as input. Random Forest combines several decision trees trained on randomized samples, with random subsets of features considered when splitting the nodes of each tree \autocite{breiman2001random}.
+Feature-based classification makes use of predefined image descriptors, such as intensity or texture. In the preliminary Random Forest experiment conducted in this thesis, handcrafted intensity and volume descriptors were used as input features. Random Forest combines several decision trees trained on randomized samples, with random subsets of features considered when splitting the nodes of each tree \autocite{breiman2001random}.
 
 For a Random Forest consisting of $T$ decision trees, the class probability estimate can be expressed as:
 
@@ -408,7 +408,7 @@ P_{\mathrm{sep}}= K^2C_{\mathrm{in}}+ C_{\mathrm{in}}C_{\mathrm{out}}
 \label{eq:depthwise_parameters}
 \end{equation}
 
-where $P_{\mathrm{std}}$ and $P_{\mathrm{sep}}$ represent the respective kernel numbers of parameters, excluding biases, $K$ is the kernel side length, and $C_{\mathrm{in}}$ and $C_{\mathrm{out}}$ are the numbers of input and output channels, respectively.
+where $P_{\mathrm{std}}$ and $P_{\mathrm{sep}}$ represent the respective kernel parameter counts, excluding biases, $K$ is the kernel side length, and $C_{\mathrm{in}}$ and $C_{\mathrm{out}}$ are the numbers of input and output channels, respectively.
 
 When the spatial output dimensions remain the same, depthwise separable convolution reduces both the number of parameters and the number of multiply--accumulate operations under the following condition:
 
@@ -473,7 +473,7 @@ EfficientNet achieves a balance between network depth, width, and image resoluti
 
 The mobile inverted bottleneck (\ThesisAbbr{MBConv}) blocks used in EfficientNet combine efficient convolutional operations, channel attention, and residual connections when the corresponding feature dimensions permit.
 
-Both ResNet and EfficientNet use spatial aggregation of features operations, such as global average pooling, to summarize the final feature maps before producing the class logits. The combination of depthwise filtering and channel reweighting motivates the use of compact classification architectures. However, the actual inference latency and classification reliability must be established experimentally rather than inferred solely from the theoretical characteristics of the architecture.
+Both ResNet and EfficientNet use spatial feature aggregation operations, such as global average pooling, to summarize the final feature maps before producing the class logits. The combination of depthwise filtering and channel reweighting motivates the use of compact classification architectures. However, the actual inference latency and classification reliability must be established experimentally rather than inferred solely from the theoretical characteristics of the architecture.
 
 EfficientNet-B0 is used to classify individual brain crops in the slice-wise pipeline. Since an individual slice prediction does not directly provide an assessment of the complete dynamic, slice-wise scores require aggregation to obtain a dynamic-level quality assessment.
 

@@ -1,13 +1,13 @@
 \chapter{Theoretical Background}
 \label{chap:theoretical-background}
 
-This chapter establishes the scientific and technical foundations required for automated artifact detection in fetal diffusion \ThesisAbbr{MRI}. It begins with the principles of magnetic resonance imaging, diffusion imaging, and acquisition-related artifacts. The subsequent sections introduce machine learning and deep learning, followed by the segmentation and classification architectures investigated in this thesis. Finally, the principles of model training, performance evaluation, and computational efficiency are presented.
+This chapter lays out the scientific and technical underpinnings of automated artifact detection in fetal diffusion \ThesisAbbr{MRI}. It starts with the fundamentals of MRI, diffusion imaging, and acquisition-related artifacts. Then it covers machine learning and deep learning before moving on to the segmentation and classification architectures that are the subject of this thesis. Finally, it covers model training, performance evaluation, and computational efficiency.
 
 \section{Magnetic Resonance Imaging}
 \subsection{Fundamentals of MRI}
 \label{subsec:mri-fundamentals}
 
-Magnetic resonance imaging (\ThesisAbbr{MRI}) is a non-invasive medical imaging technique that uses magnetic fields and radiofrequency (\ThesisAbbr{RF}) pulses to generate images of internal anatomical structures. Unlike imaging techniques based on ionizing radiation, \ThesisAbbr{MRI} exploits the magnetic properties of atomic nuclei and provides particularly useful contrast between soft tissues, making it suitable for examining structures such as the brain \autocite{plewes2012physics,mcrobbie2017mri}.
+Magnetic Resonance Imaging (\ThesisAbbr{MRI}) is a non-invasive imaging modality that utilizes magnetic fields and radiofrequency (\ThesisAbbr{RF}) pulses to generate images of internal anatomical structures. It does not rely on ionizing radiation; instead, it uses the magnetic properties of atomic nuclei. It is particularly useful for providing contrast between soft tissues and is therefore a useful modality for imaging the brain \autocite{plewes2012physics,mcrobbie2017mri}.
 
 The principal hardware components of an MRI scanner are shown in Figure~\ref{fig:mri_scanner_hardware}. The main magnet produces the static magnetic field ($B_0$), which establishes an equilibrium net magnetization in the tissue. The three gradient coils ($G_x$, $G_y$, and $G_z$) introduce controlled spatial variations in the magnetic field for spatial encoding and can also be used to sensitize the signal to diffusion. The radiofrequency transmit coil generates an oscillating magnetic field ($B_1$) transverse to the main field to excite the magnetization, while the RF receive coils detect the signal induced by precessing transverse magnetization \autocite{moser2009magnetic}.
 
@@ -18,11 +18,11 @@ The principal hardware components of an MRI scanner are shown in Figure~\ref{fig
 \label{fig:mri_scanner_hardware}
 \end{figure}
 
-\ThesisAbbr{MRI} primarily relies on hydrogen nuclei, which are abundant in the water and fat molecules of biological tissues. Under normal conditions, their magnetic moments are oriented in different directions. When placed within a strong external magnetic field, denoted by $B_0$, a small excess of magnetic moments aligns with the field, producing a measurable net magnetization. The magnetic moments precess around the direction of the external field at a frequency described by the Larmor equation:
+\ThesisAbbr{MRI} is fundamentally based on hydrogen nuclei (protons), which are abundant in the water and fat of biological tissue. In the absence of an external magnetic field, the magnetic moments of the protons are randomly oriented. When the tissue is placed in a strong external magnetic field ($B_0$), a small measurable net magnetization results from a slight excess of magnetic moments aligned with the field. The magnetic moments precess around the direction of the external field at a frequency described by the Larmor equation:
 \begin{equation}
 f_0=\frac{\gamma}{2\pi}B_0,
 \end{equation}
-where $f_0$ is the precession frequency and $\gamma$ is the angular gyromagnetic ratio (rad/s/T). During acquisition, a radiofrequency (\ThesisAbbr{RF}) pulse changes the orientation of the net magnetization relative to the main magnetic field. The angular displacement produced by this excitation is known as the flip angle. As illustrated in Figure~\ref{fig:mri_rf_pulses}, a $90^\circ$ pulse rotates equilibrium magnetization into the transverse plane, where its precession induces a measurable signal in receiver coils. A $180^\circ$ pulse can refocus dephasing spins to generate a spin echo or invert longitudinal magnetization, depending on the acquisition sequence \autocite{bloch1946nuclear,plewes2012physics,ridgway2010cmr}.
+where $f_0$ is the precession frequency and $\gamma$ is the angular gyromagnetic ratio (rad/s/T). During acquisition, an \ThesisAbbr{RF} pulse tips the net magnetization away from the main magnetic field. The angular rotation resulting from the pulse is the flip angle. As illustrated in Figure~\ref{fig:mri_rf_pulses}, a 90-degree pulse tips the equilibrium magnetization into the transverse plane where it precesses and generates a detectable signal in the receiver coils. A 180-degree pulse can refocus dephasing spins to generate a spin echo or invert the longitudinal magnetization, depending on the sequence in which it is used \autocite{bloch1946nuclear,plewes2012physics,ridgway2010cmr}.
 
 \begin{figure}[htbp]
 \centering
@@ -31,7 +31,7 @@ where $f_0$ is the precession frequency and $\gamma$ is the angular gyromagnetic
 \label{fig:mri_rf_pulses}
 \end{figure}
 
-Longitudinal relaxation ($T_1$) describes the recovery of magnetization along the main magnetic field, whereas transverse relaxation ($T_2$) describes the decay of transverse magnetization due to the loss of phase coherence between spins. The parameter $T_2^*$ additionally incorporates signal decay associated with magnetic field inhomogeneities. Differences in these relaxation properties produce different signal intensities between tissues, enabling \ThesisAbbr{MRI} sequences to generate contrasts such as $T_1$-weighted and $T_2$-weighted images.
+Longitudinal relaxation ($T_1$) is the recovery of magnetization along the main magnetic field; transverse relaxation ($T_2$) is the decay of transverse magnetization due to loss of coherence of phase between spins. $T_2^*$ also includes the signal decay due to magnetic field inhomogeneities. The different rates of these relaxation processes lead to different signal intensities across tissues and form the basis for generating $T_1$- and $T_2$-weighted images.
 
 % The uploaded MRI signal formation.jpeg is a cropped fragment;
 % original source and completeness not established. Do not reproduce without verification.
@@ -64,11 +64,11 @@ The central part of k-space contains low spatial frequencies that describe slowl
 
 Motion or other acquisition-related effects can disrupt the consistency of k-space measurements, potentially creating blurring, ghosting or other image degradations after reconstruction. Motion during diffusion encoding can additionally cause signal attenuation, as discussed in Section~\ref{sec:diffusion-mri-theory}. These physical relationships provide context for the image artifacts considered in this thesis. The supplied data were reconstructed NIfTI images; raw k-space measurements were not available, and Fourier reconstruction was not part of the experimental pipeline.
 
-The quality of a reconstructed \ThesisAbbr{MRI} image depends on factors including spatial resolution, acquisition parameters, motion, and the signal-to-noise ratio (\ThesisAbbr{SNR}). \ThesisAbbr{SNR} describes the magnitude of the useful signal relative to unwanted noise and can be approximated under suitable measurement conditions as
+The quality of the reconstructed \ThesisAbbr{MRI} image depends on several factors, including spatial resolution, acquisition parameters, motion, and the signal-to-noise ratio (\ThesisAbbr{SNR}). \ThesisAbbr{SNR} describes the magnitude of the useful signal relative to unwanted noise and can be approximated under appropriate measurement conditions as
 \begin{equation}
 \mathrm{SNR}\approx\frac{\mu_{\mathrm{signal}}}{\sigma_{\mathrm{noise}}},
 \end{equation}
-where $\mu_{\mathrm{signal}}$ represents the mean signal intensity and $\sigma_{\mathrm{noise}}$ represents the standard deviation of noise. Reduced \ThesisAbbr{SNR} can make anatomical boundaries difficult to distinguish, affecting both visual interpretation and automated image analysis.
+where $\mu_{\mathrm{signal}}$ is the mean signal intensity and $\sigma_{\mathrm{noise}}$ is the standard deviation of the noise. Low \ThesisAbbr{SNR} can make it difficult to distinguish anatomical boundaries, which in turn affects both visual interpretation and automated analysis.
 
 \subsection{Low-Field and Fetal MRI}
 \label{subsec:low-field-mri}
@@ -79,24 +79,24 @@ where $\mu_{\mathrm{signal}}$ represents the mean signal intensity and $\sigma_{
 \label{subsec:clinical-role-fetal-mri}
 \label{subsec:fetal-mri-acquisition}
 
-\ThesisAbbr{MRI} systems are commonly characterized by their main magnetic field strength, expressed in tesla (T). Conventional clinical systems typically operate at 1.5\,T or 3\,T, while recent developments have renewed interest in lower-field systems, including clinical 0.55\,T scanners \autocite{lowfieldbody2023,avilesverdera2023lowfield}.
+\ThesisAbbr{MRI} systems are normally specified by their main magnetic field strength in tesla (T). Standard clinical systems typically operate at 1.5\,T or 3\,T. There has been a recent resurgence of interest in lower-field systems, including clinical 0.55\,T systems \autocite{lowfieldbody2023,avilesverdera2023lowfield}.
 
-Lower magnetic field strengths can reduce susceptibility-related geometric distortions for comparable acquisition conditions, but the reduced magnetic resonance signal can limit \ThesisAbbr{SNR} and anatomical visibility. In the 0.55\,T setting studied here, these properties are relevant because the segmentation model must distinguish the fetal brain from surrounding anatomy, while the classifier must differentiate intended image contrast and noise-related variability from potentially corrupted measurements. The thesis does not compare field strengths experimentally.
+Lower magnetic field strengths can reduce susceptibility-related geometric distortions for comparable acquisition conditions, but the reduced magnetic resonance signal can limit \ThesisAbbr{SNR} and anatomical visibility. In the 0.55\,T setting studied here, these properties matter because the segmentation model must distinguish the fetal brain from surrounding anatomy. At the same time, the classifier must separate intended image contrast and noise-related variability from potentially corrupted measurements. The thesis does not experimentally compare field strengths.
 
-Changing anatomy throughout pregnancy, spontaneous fetal movement and maternal respiration pose further challenges to fetal brain localization \autocite{malamateniou2013motion}. These effects can influence the appearance and spatial consistency of the image inputs independently of the model architecture.
+Changing anatomy throughout pregnancy, spontaneous fetal movement, and maternal respiration further challenge fetal brain localization \autocite{malamateniou2013motion}. These effects can influence the appearance and spatial stability of the image inputs independently of the model architecture.
 
-These conditions motivate examining localization reliability and artifact-classification errors together, particularly where degraded brain visibility prevents the generation of a usable brain crop.
+These conditions motivate examining localization reliability and artifact-classification errors together, particularly when degraded brain visibility prevents generating a usable brain crop.
 
 \subsection{MRI Data Representation}
 \label{subsec:mri-data-hierarchy}
 
-Following image reconstruction, \ThesisAbbr{MRI} measurements are represented as numerical arrays containing spatially organized signal intensities. A two-dimensional image consists of pixels, each associated with a numerical intensity value. In three-dimensional imaging, the corresponding spatial element is called a voxel, which represents a finite physical region of tissue. Multiple spatially arranged slices form a three-dimensional image volume.
+Following image reconstruction, \ThesisAbbr{MRI} measurements are represented as arrays of numbers, with signal intensities organized in space. A 2D image consists of pixels, each with a numerical intensity value. In 3D imaging, the equivalent spatial element is the voxel (a volume element), which represents a finite physical region of tissue. Several spatially arranged slices form a 3D image volume.
 
 A two-dimensional \ThesisAbbr{MRI} slice and its corresponding volumetric representation can be expressed as
 \begin{equation}
 I_s\in\mathbb{R}^{H\times W},\qquad V\in\mathbb{R}^{D\times H\times W},
 \end{equation}
-where $H$ and $W$ denote the image height and width, $D$ represents the number of slices, and $s$ identifies an individual slice. In this conceptual axis ordering, $I_s=V[s,:,:]$ with $0\leq s<D$, so the 2D model receives one plane of the corresponding 3D volume. The original NIfTI array axis must be identified before applying this representation.
+where $H$ and $W$ denote the image height and width, $D$ represents the number of slices, and $s$ identifies an individual slice. In this conceptual axis ordering, $I_s=V[s,:,:]$ with $0\leq s<D$, so the 2D model receives one plane of the corresponding 3D volume. The unmodified NIfTI array axis must be identified before applying this representation.
 
 \ThesisAbbr{MRI} volumes can be viewed in different planes, but fetal orientation varies relative to the scanner coordinate system. In this thesis, slice extraction operates along the recorded through-plane array axis rather than assuming a fixed anatomical orientation. Consistent extraction from the image and its corresponding mask is necessary to preserve pixel-wise supervision and the intended slice order.
 
@@ -109,15 +109,15 @@ Figure~\ref{fig:mri_anatomical_planes} illustrates why the anatomical plane must
 \label{fig:mri_anatomical_planes}
 \end{figure}
 
-Within the terminology of this thesis, a diffusion dynamic refers to a three-dimensional image volume associated with an individual diffusion measurement. An acquisition may contain multiple dynamics corresponding to different diffusion weightings, encoding directions, echo times, or repetitions. Such measurements can be represented conceptually as a four-dimensional array:
+In this thesis, a diffusion dynamic is a 3D image volume associated with a single diffusion measurement. An acquisition may contain multiple dynamics corresponding to different diffusion weightings, encoding directions, echo times and/or repetitions. Such measurements can be represented conceptually as a four-dimensional array:
 \begin{equation}
 X\in\mathbb{R}^{N\times D\times H\times W},
 \end{equation}
-where $N$ represents the number of acquired dynamics.
+where $N$ is the number of acquired dynamics.
 
-Medical images are commonly stored in the Neuroimaging Informatics Technology Initiative (\ThesisAbbr{NIfTI}) format, which preserves image intensities together with spatial metadata such as voxel spacing and orientation \autocite{nifti1documentation}. These metadata are relevant when associating \ThesisAbbr{MRI} images with anatomical reference masks: matching array dimensions alone does not establish physical-space alignment. Chapter 4 specifies the checks and slice-axis selection used in the experiments and the limits of the recovered alignment evidence.
+Medical images are routinely stored in the Neuroimaging Informatics Technology Initiative (\ThesisAbbr{NIfTI}) format, which stores image intensities along with spatial metadata such as voxel spacing and orientation \autocite{nifti1documentation}. This metadata matters when associating \ThesisAbbr{MRI} images with anatomical reference masks: matching array dimensions alone does not establish physical-space alignment. Chapter 4 specifies the checks and slice-axis selection used in the experiments, as well as the limits of the recovered alignment evidence.
 
-The distinction between two-dimensional and three-dimensional representations determines the spatial information available to image-analysis models. Volumetric processing incorporates relationships between neighbouring slices, whereas slice-wise processing operates on individual image planes.
+The difference between 2D and 3D representations is the amount of spatial information available to the image analysis model. Volumetric processing accounts for relationships between adjacent slices; slice-wise processing focuses only on individual slices.
 
 \section{Diffusion MRI (dMRI)}
 \label{sec:diffusion-mri-theory}
@@ -125,90 +125,136 @@ The distinction between two-dimensional and three-dimensional representations de
 \label{subsec:diffusion-fundamentals}
 \label{subsec:diffusion-acquisition}
 
-Diffusion magnetic resonance imaging (\ThesisAbbr{dMRI}) provides information about tissue microstructure by making the measured signal sensitive to the movement of water molecules. These molecules move randomly because of thermal energy, a process known as Brownian motion. Water moves relatively freely in unrestricted environments, whereas cellular membranes and other tissue structures hinder its movement. Differences in water mobility therefore reveal information about tissue organization \autocite{lebihan1986ivim,jones2013diffusion}.
+Diffusion MRI provides information on tissue microstructure by making the measured signal sensitive to water-molecule movement. The water molecules move randomly due to thermal energy (Brownian motion). In an unrestricted environment, they move quite freely, but cellular membranes and other tissue structures impede their movement. Differences in water movement therefore provide information on tissue organization \autocite{lebihan1986ivim,jones2013diffusion}.
 
-Diffusion is isotropic when molecular displacement has similar properties in all directions and anisotropic when it depends on direction. The latter is relevant to organized white matter, where neuronal fibres influence the direction of water displacement \autocite{basser1994tensor,lebihan2001dti}.
+Diffusion is isotropic if molecular displacement is the same in all directions and anisotropic if it depends on direction. The anisotropic case is relevant to organized white matter, where the direction of neuronal fibers affects water displacement \autocite{basser1994tensor,lebihan2001dti}.
 
-Diffusion weighting is introduced by applying magnetic field gradients during acquisition. In a simplified description, the first gradient changes the phase of the signal according to molecular position. A subsequent gradient is intended to reverse this change. If molecules move between the two applications, their phases may not fully realign, reducing the combined signal measured by the scanner \autocite{stejskal1965diffusion}. This signal attenuation provides information about diffusion.
+Diffusion weighting is achieved by applying magnetic gradients during the acquisition. The first gradient alters the signal phase according to the molecules' position. A second gradient is then applied to reverse that phase change. If the molecules have moved between the two gradient applications, their phases won't fully re-align, and the scanner will therefore see a reduced signal \autocite{stejskal1965diffusion}. This signal attenuation provides information about diffusion.
 
 The main acquisition parameters relevant to this thesis are:
 
 \begin{itemize}
-    \item \textbf{b-value:} the strength of diffusion weighting, expressed in $\mathrm{s/mm^2}$. Higher b-values generally produce greater signal attenuation in tissue with greater apparent diffusivity. A measurement at $b=0$ provides a reference without intentional diffusion weighting.
-    \item \textbf{b-vector:} the direction along which diffusion sensitivity is applied.
-    \item \textbf{Echo time (\ThesisAbbr{TE}):} the interval between \ThesisAbbr{RF} excitation and the measured echo. Acquisitions at multiple echo times provide complementary diffusion and relaxation information \autocite{avilesverdera2025heron}.
+    \item \textbf{b-value:} the strength of the diffusion weighting (in $\mathrm{s/mm^2}$). Higher b-values will generally lead to greater signal attenuation in tissue with higher apparent diffusivity. A measurement at $b=0$ is of course a reference measurement with no intentional diffusion weighting.
+    \item b-vector: the direction of the diffusion sensitivity applied.
+    \item Echo time (\ThesisAbbr{TE}): the time between \ThesisAbbr{RF} excitation and echo measurement. Multiple echo times are used in order to obtain complementary diffusion and relaxation information \autocite{avilesverdera2025heron}.
 \end{itemize}
 
-Normal diffusion weighting and relaxation can reduce signal intensity even when anatomy remains unchanged. Fetal motion can also cause unintended signal loss. Therefore, a dark region in a diffusion image is not necessarily an artifact. This distinction motivates learned spatial representations of brain appearance rather than assuming that low intensity alone indicates corruption. The supplied reconstructed images did not provide independently verified measurement-specific acquisition parameters for systematic analysis by b-value, direction or echo time; these quantities were not used as classifier inputs.
+Normal diffusion weighting and relaxation can reduce signal intensity. Fetal motion can also cause unintended signal loss. A dark area on a diffusion image is therefore not necessarily an artifact.
+
+This distinction leads us to learn spatial representations of brain appearance rather than simply assuming that low intensity indicates corruption. The reconstructed images provided did not contain independently verified measurement-specific acquisition parameters (for b-value, direction and echo time) which would have enabled a systematic analysis of the images by those parameters; those parameters were not used as inputs to the classifier.
 
 \subsection{Impact of Image Degradation on Quantitative Diffusion Analysis}
 \label{subsec:diffusion-analysis}
 \label{subsec:diffusion-tractography}
 \label{subsec:diffusion-fetal-brain}
 
-The apparent diffusion coefficient (\ThesisAbbr{ADC}) describes the apparent mobility of water within tissue. Under comparable echo times and acquisition conditions, a simplified mono-exponential model relates diffusion weighting to signal intensity:
+The apparent diffusion coefficient (\ThesisAbbr{ADC}) measures water mobility within tissue. Under comparable echo times and acquisition conditions, a simplified model relates diffusion weighting to signal intensity:
 \begin{equation}
-S(b)=S_0\exp(-b\cdot ADC),
+S(b)=S_0\exp(-b\cdot ADC)
 \end{equation}
+
 where $S(b)$ is the diffusion-weighted signal, $S_0$ is the reference signal at $b=0$, $b$ is the diffusion weighting in $\mathrm{s/mm^2}$, and $ADC$ is the apparent diffusion coefficient in $\mathrm{mm^2/s}$. For a positive b-value and positive signal measurements, rearranging the model gives $ADC=-\ln(S(b)/S_0)/b$. If unintended motion reduces $S(b)$ while $S_0$ remains unchanged, the estimated ADC increases even without a corresponding change in tissue diffusivity. This illustrates why identifying corrupted measurements is important before quantitative diffusion analysis.
 
-Reliable diffusion measurements also support directional microstructural analysis and white matter pathway estimation \autocite{christiaens2019inutero,jones2013diffusion}. The present thesis investigates detection of potentially corrupted input measurements rather than estimating ADC, fitting diffusion models or reconstructing white matter pathways. The signal model illustrates the scientific motivation for quality control; improvements in downstream quantitative diffusion analysis were not measured.
+Reliable diffusion measurements can also be used for directional analysis of microstructure and for white matter pathway estimation \autocite{christiaens2019inutero,jones2013diffusion}. This thesis is concerned with the detection of potentially corrupted input measurements rather than with ADC estimation, fitting diffusion models or white matter pathway reconstruction. The signal model forms the basis of the scientific rationale for quality control; improvements in downstream quantitative diffusion analysis were not measured.
 
 \section{Image Artifacts in Fetal MRI}
 \label{sec:artifact-theory}
 \label{subsec:motion-artifact-theory}
 \label{subsec:artifact-effects}
 
-An \ThesisAbbr{MRI} artifact is an unintended alteration of the reconstructed image that does not faithfully represent the underlying anatomy or intended tissue contrast. Artifacts may affect anatomical visibility, signal intensity, spatial position, or geometric appearance, thereby reducing the reliability of clinical interpretation and computational analysis.
+An \ThesisAbbr{MRI} artifact is an unwanted change to the reconstructed image which does not accurately reflect the underlying anatomy or the intended tissue contrast. Artifacts can affect anatomical visibility, signal intensity, spatial position, and geometric appearance and, as such, can reduce the reliability of both clinical interpretation and computational analysis.
 
-Fetal \ThesisAbbr{MRI} is particularly susceptible to motion-related degradation because the fetus cannot be instructed to remain stationary during acquisition. Spontaneous fetal movement and maternal respiration can alter the position of anatomical structures while signals are being collected \autocite{malamateniou2013motion}. In diffusion imaging, macroscopic anatomical motion must be distinguished from the microscopic molecular displacement responsible for the intended diffusion contrast.
+Fetal \ThesisAbbr{MRI} is very prone to motion artifacts as the fetus cannot be instructed to remain still during the scan. Both spontaneous fetal movement and maternal respiration can move anatomical structures while signals are being acquired \autocite{malamateniou2013motion}. In diffusion imaging, it is essential to distinguish macroscopic anatomical motion from microscopic molecular motion, which is responsible for the intended diffusion contrast.
 
-Movement during diffusion encoding may cause incomplete signal refocusing, resulting in unintended signal attenuation or localized signal dropout. Severe signal loss can obscure anatomical structures and, in extreme cases, produce a blackout-slice appearance \autocite{snoussi2025haitch}. Movement between individual slice acquisitions can additionally introduce spatial inconsistencies within an assembled image volume, whereas movement between dynamics changes anatomical position and orientation across diffusion measurements.
+Movement during diffusion encoding may result in incomplete refocusing and hence unwanted signal attenuation or localized signal dropout. In severe instances, this can lead to substantial signal loss such that anatomical structures are no longer visible, and in the most extreme cases, a blackout-slice appearance may occur \autocite{snoussi2025haitch}. Movement between individual slice acquisitions can also cause spatial inconsistencies within the assembled image volume, and movement between dynamics can change anatomical position and orientation across the diffusion measurements.
 
-Other acquisition-related degradations include geometric distortion caused by magnetic field inhomogeneities, ghosting that produces repeated image structures, and blurring that reduces anatomical sharpness \autocite{buonocore1997ghost,zaitsev2015motion}. Geometric distortion is particularly relevant to echo-planar imaging (\ThesisAbbr{EPI}), a commonly employed diffusion \ThesisAbbr{MRI} acquisition technique.
+Other acquisition related degradations include geometric distortion due to magnetic field inhomogeneities, ghosting (which results in the appearance of repeated image structures) and blurring (which reduces anatomical sharpness) \autocite{buonocore1997ghost,zaitsev2015motion}. Geometric distortion is of particular relevance to echo-planar imaging (\ThesisAbbr{EPI}), an acquisition mode that is very commonly used in diffusion \ThesisAbbr{MRI}.
 
-Artifact consequences depend on severity, extent and location. Local signal dropout may be visible within one slice and prevent brain localization, whereas inter-slice motion may require neighbouring slices for recognition. Inter-dynamic motion may require comparison across volumes. Distortion can compromise anatomical localization and the resulting classification crop.
+The consequences of artifacts depend on severity, extent, and location. Local signal dropout may occur in one slice and preclude brain localization, whilst inter-slice motion may require adjacent slices for recognition. Inter-dynamic motion may necessitate comparison across volumes. Distortion can affect anatomical localization and, as a result, the classification crop.
 
-As the diffusion signal model above illustrates, degradation can bias quantitative tissue measurements \autocite{jones2013diffusion}. Image quality must therefore be considered in relation to the intended analysis, not solely visual appearance.
+As the diffusion signal model above makes perfectly clear, degradation can bias your quantitative tissue measurements \autocite{jones2013diffusion}. Image quality therefore has to be considered in terms of the analysis you're going to do, not just in terms of how it looks.
 
-Retrospective assessment supports exclusion or correction of unsuitable measurements; acquisition-oriented assessment instead supports decisions about potential repetition.
+Retrospective assessment is useful for ruling out or correcting inappropriate measurements; acquisition-oriented assessment is useful in deciding whether to repeat a measurement.
 
 \section{Machine Learning and Deep Learning}
 \label{sec:machine-learning-theory}
+
 \subsection{Supervised Learning and Random Forest}
 \label{subsec:machine-learning-fundamentals}
 \label{subsec:random-forest-theory}
 
-Supervised learning estimates a mapping from inputs to reference targets using labelled training observations \autocite{james2021statistical,goodfellow2016deep}. Given a training dataset $\mathcal{D}=\{(x_i,y_i)\}_{i=1}^{N}$, a parametric model $f_\theta$ with parameters $\theta$ produces predictions $\hat{y}_i=f_\theta(x_i)$. A common learning objective is empirical risk minimization:
+Machine learning allows models to learn patterns from data rather than depending solely on a set of predefined rules \autocite{james2021statistical}. Supervised learning uses observations that are paired with reference annotations. Classification involves assigning a class to an input image, whereas segmentation assigns a class to each pixel or voxel to identify anatomical regions of interest.
+
+Given a training dataset $\mathcal{D}=\{(x_i,y_i)\}_{i=1}^{N}$, a model $f_\theta$ with learnable parameters $\theta$ produces predictions $\hat{y}_i=f_\theta(x_i)$. A common objective during supervised learning is empirical risk minimization, which can be expressed as:
+
 \begin{equation}
-\theta^*=\operatorname*{arg\,min}_{\theta}\frac{1}{N}
-\sum_{i=1}^{N}\mathcal{L}\bigl(f_\theta(x_i),y_i\bigr),
+\theta^*=\operatorname*{arg\,min}_{\theta}\frac{1}{N} \sum_{i=1}^{N}\mathcal{L}(f_\theta(x_i),y_i)
 \label{eq:empirical_risk}
 \end{equation}
-where $\mathcal{L}$ measures prediction error and $N$ is the number of training observations. The choice of target determines the task. For fetal brain segmentation, $x_i$ represents an image or volume and $y_i$ is a binary mask of corresponding pixels or voxels. For artifact classification, $x_i$ represents an image crop and $y_i$ is a binary quality label. When a dynamic-level label $Y_d$ is inherited by slice $s$ of dynamic $d$, the training target is $y_{d,s}=Y_d$. Such a target does not establish whether an artifact is visible in that particular slice.
 
-The preliminary Random Forest approach uses handcrafted intensity and volume descriptors as its input feature vector. A Random Forest combines decision trees trained on randomized samples and considering randomized feature subsets at their splits \autocite{breiman2001random}. For a forest of $T$ trees, a class-score estimate can be expressed as
+where $\mathcal{L}$ measures the prediction error, $N$ is the number of training observations, and $\theta^*$ represents the model parameters that minimize the average training loss \autocite{goodfellow2016deep}.
+
+In fetal brain segmentation, $x_i$ represents an image or volume, and $y_i$ is the corresponding binary brain mask. For artifact classification, $x_i$ represents an image crop, and $y_i$ is its binary quality label. When a dynamic-level label $Y_d$ is inherited by slice $s$ of dynamic $d$, the corresponding training target is:
+
+\[
+y_{d,s}=Y_d
+\]
+
+However, such a label does not necessarily establish whether an artifact is visible in that particular slice.
+
+Feature-based classification makes use of predefined image descriptors, such as intensity or texture. In the preliminary Random Forest experiment conducted in this thesis, handcrafted intensity and volume descriptors were used as input features. Random Forest combines several decision trees trained on randomized samples, with random subsets of features considered when splitting the nodes of each tree \autocite{breiman2001random}.
+
+For a Random Forest consisting of $T$ decision trees, the class probability estimate can be expressed as:
+
 \begin{equation}
-p(c\mid x)=\frac{1}{T}\sum_{t=1}^{T}p_t(c\mid x),
+p(c\mid x)=\frac{1}{T}\sum_{t=1}^{T}p_t(c\mid x)
 \end{equation}
-where $x$ is the handcrafted input feature vector, $c$ is the candidate quality class (Good or Artifact), $T$ is the total number of trees, and $p_t(c\mid x)$ is the class probability estimated by tree $t$, for example from class proportions in its terminal node. The predicted class maximizes the ensemble score. Averaging reduces dependence on any single tree, but information not represented by the chosen features cannot be recovered by the classifier. In contrast, the neural networks investigated subsequently learn spatial image representations directly.
+
+where $x$ is the handcrafted input feature vector, $c$ represents the candidate quality class (Good or Artifact), $T$ is the total number of trees, and $p_t(c\mid x)$ is the class probability estimated by the $t$-th tree, for example, from class proportions in its terminal node. The class with the highest estimated probability is selected as the prediction.
+
+Combining predictions from multiple trees reduces dependence on any individual decision tree. However, the performance of this approach depends on the descriptors selected, as information that is not represented by these features cannot be recovered by the classifier. This motivated the investigation of deep learning approaches following the initial feature-based experiment, allowing spatial image features to be learned directly from the data.
 
 \subsection{Neural Networks and Forward Propagation}
 \label{subsec:neural-network-fundamentals}
 
-An artificial neuron transforms inputs through a weighted sum and a nonlinear activation. In a layer $\ell$, neuron $j$ computes
-\begin{align}
-z_j^{(\ell)}&=\sum_{i=1}^{n_{\ell-1}}w_{ji}^{(\ell)}a_i^{(\ell-1)}+b_j^{(\ell)},\\
-a_j^{(\ell)}&=\phi^{(\ell)}(z_j^{(\ell)}),
-\end{align}
-where $\ell$ is the layer index, $i$ and $j$ index the preceding and current layer units, $n_{\ell-1}$ is the number of preceding units, and $a_i^{(\ell-1)}$ is the preceding activation. The learnable weight $w_{ji}^{(\ell)}$ connects these units and $b_j^{(\ell)}$ is the bias. The weighted pre-activation $z_j^{(\ell)}$ becomes the output $a_j^{(\ell)}$ after applying the nonlinear activation function $\phi^{(\ell)}$. With input $a^{(0)}=x$, weight matrix $W^{(\ell)}$ and bias vector $b^{(\ell)}$, the vector form $a^{(\ell)}=\phi^{(\ell)}(W^{(\ell)}a^{(\ell-1)}+b^{(\ell)})$ defines the forward propagation through successive layers. Without nonlinear activations, a sequence of affine layers would reduce to a single affine transformation and could not represent nonlinear decision boundaries \autocite{lecun2015deeplearning,goodfellow2016deep}.
+A neural network learns by tuning the weights of the connections between the successive processing layers. The earlier layers can learn to recognize simple image patterns (edges etc.), and the later layers can then combine these to form more complex features which are relevant to the prediction \autocite{lecun2015deeplearning,goodfellow2016deep}. The network parameters are adjusted as a result of the prediction errors.
 
-Figure~\ref{fig:artificial_neural_network} relates the weighted sum to the activation and the multilayer representation. The rectified linear unit (\ThesisAbbr{ReLU}) and its leaky variant are defined by
+An artificial neuron processes its inputs by calculating a weighted sum, adding a bias and applying an activation function. For neuron $j$ in layer $\ell$, these operations can be expressed as:
+
+\begin{align}
+z_j^{(\ell)}&= \sum_{i=1}^{n_{\ell-1}} w_{ji}^{(\ell)}a_i^{(\ell-1)} +b_j^{(\ell)},\\
+a_j^{(\ell)}&=\phi^{(\ell)}(z_j^{(\ell)})
+\end{align}
+
+Here, $\ell$ represents the layer index, $i$ and $j$ identify the neurons in the preceding and current layers, respectively, and $n_{\ell-1}$ is the number of neurons in the preceding layer. The term $a_i^{(\ell-1)}$ represents an activation from the preceding layer, $w_{ji}^{(\ell)}$ is the learnable connection weight, and $b_j^{(\ell)}$ is the bias. The weighted input $z_j^{(\ell)}$ is transformed into the output activation $a_j^{(\ell)}$ through the activation function $\phi^{(\ell)}$.
+
+For an input $a^{(0)}=x$, the same operation can be expressed in vector form as:
+
+\[
+a^{(\ell)}= \phi^{(\ell)} \left(W^{(\ell)}a^{(\ell-1)}+b^{(\ell)}\right)
+\]
+
+where $W^{(\ell)}$ and $b^{(\ell)}$ represent the weight matrix and bias vector of the corresponding layer. Repeating this operation through successive layers defines the forward propagation process.
+
+Non-linear activation functions are required, as otherwise a sequence of affine transformations would just be equivalent to a single affine transformation and the network would be unable to represent complex non-linear relationships.
+
+The artificial neural network diagram (Figure~\ref{fig:artificial_neural_network}) shows how the weighted inputs, the biases and the activation functions are combined across the various layers.
+
+Two commonly used activation functions are the rectified linear unit (\ThesisAbbr{ReLU}) and its leaky variant, LeakyReLU:
+
 \begin{equation}
-\operatorname{ReLU}(z)=\max(0,z),\qquad
-\operatorname{LeakyReLU}(z)=\max(z,\alpha z),\quad 0<\alpha<1.
+\operatorname{ReLU}(z)=\max(0,z),\qquad \operatorname{LeakyReLU}(z)=\max(z,\alpha z), \qquad 0<\alpha<1
 \end{equation}
-Here $z$ is the pre-activation and $\alpha$ is the slope of LeakyReLU for negative inputs. ReLU sets negative inputs to zero, whereas LeakyReLU retains a nonzero gradient in that region, as relevant to the historically reported nnU-Net activation. MobileNetV3 additionally uses hard-swish in selected blocks, $z\min(\max(z+3,0),6)/6$, a piecewise nonlinear transformation that is zero for $z\leq-3$, varies quadratically between $-3$ and $3$, and equals $z$ for $z\geq3$ \autocite{howard2019mobilenetv3}.
+
+where $z$ represents the input before activation and $\alpha$ controls the slope for negative inputs. ReLU sets negative inputs to zero, whereas LeakyReLU allows a small negative output and retains a nonzero gradient in this region. The latter is relevant to the activation function used in the earlier nnU-Net approach.
+
+MobileNetV3 additionally uses the hard-swish activation function in selected network blocks \autocite{howard2019mobilenetv3}. It can be expressed as:
+
+\[
+\operatorname{hardswish}(z)= z\frac{\min(\max(z+3,0),6)}{6}
+\]
+
+The function produces zero for $z\leq-3$, varies quadratically between $-3$ and $3$, and becomes equal to $z$ for $z\geq3$.
 
 \begin{figure}[htbp]
 \centering
@@ -217,37 +263,73 @@ Here $z$ is the pre-activation and $\alpha$ is the slope of LeakyReLU for negati
 \label{fig:artificial_neural_network}
 \end{figure}
 
-The final numerical outputs before the output activation are called logits. The sigmoid converts a single logit $z$ into a foreground score for binary segmentation, while softmax converts $C$ class logits into normalized scores for classification:
+The final numerical outputs of a network before the output activation are called logits. In this thesis, sigmoid converts a single logit $z$ into a score between zero and one for binary brain segmentation, while softmax converts $C$ class logits into scores that sum to one for classification:
+
 \begin{align}
 \sigma(z)&=\frac{1}{1+\exp(-z)},\\
-p_c&=\frac{\exp(z_c)}{\sum_{j=1}^{C}\exp(z_j)}.
+p_c&=\frac{\exp(z_c)} {\sum_{j=1}^{C}\exp(z_j)}
 \end{align}
-Here $z_c$ is the logit for class $c$ and $\sum_c p_c=1$. In segmentation, a score is produced at each spatial location; in classification, a score is produced for each class of the complete input. These scores need not be calibrated probabilities.
+
+where $z_c$ is the logit associated with class $c$, $C$ is the total number of classes, and $p_c$ is the corresponding normalized class score, such that:
+
+\[
+\sum_{c=1}^{C}p_c=1
+\]
+
+During segmentation, a foreground score is generated at each spatial location, whereas classification produces a score for each class associated with the complete input. Although these scores fall within a probability-like range, they are not necessarily calibrated probabilities.
 
 \subsection{Convolutional Neural Networks}
 \label{subsec:cnn-theory}
 
-Convolutional neural networks (CNNs) exploit local connectivity and parameter sharing to learn spatial features \autocite{lecun2015deeplearning,litjens2017survey}. For a two-dimensional input feature tensor $X$, the pre-activation of output channel $o$ at position $(i,j)$, with stride one and unit dilation, is
+A CNN learns a set of small filters which are applied to an image in order to detect spatial patterns (edges, shapes, textures, etc.) \autocite{lecun2015deeplearning,litjens2017survey}. The next layer will combine these features to produce more complex features. The key difference from a fully connected network is that the convolutional layers have local connectivity and share the filter weights across the spatial locations.
+
+For a two-dimensional input feature tensor $X$, the output before activation at spatial position $(i,j)$ in output channel $o$, assuming a stride and dilation of one, can be expressed as:
+
 \begin{equation}
-Z_{o,i,j}=b_o+\sum_{c=1}^{C_{\mathrm{in}}}
-\sum_{u=0}^{K_h-1}\sum_{v=0}^{K_w-1}
-W_{o,c,u,v}X_{c,i+u,j+v}.
+Z_{o,i,j}=b_o+ \sum_{c=1}^{C_{\mathrm{in}}} \sum_{u=0}^{K_h-1} \sum_{v=0}^{K_w-1} W_{o,c,u,v}X_{c,i+u,j+v}
 \label{eq:conv2d_theory}
 \end{equation}
-Here $c$ and $o$ index input and output channels, $C_{\mathrm{in}}$ is the number of input channels, $(i,j)$ is the spatial output coordinate, and $(u,v)$ indexes the kernel of height $K_h$ and width $K_w$. The tensor $W$ contains shared filter weights, $b_o$ is the output-channel bias, and $Z$ is the output pre-activation tensor. This is cross-correlation, conventionally called convolution in CNNs. Padding can extend $X$ at the boundaries; a larger stride evaluates the filter at more widely spaced positions and reduces spatial resolution. For 3D inputs, the sum extends over a third kernel index $w$ with kernel depth $K_d$:
-\begin{equation}
-Z_{o,i,j,k}=b_o+\sum_{c=1}^{C_{\mathrm{in}}}
-\sum_{u,v,w}W_{o,c,u,v,w}X_{c,i+u,j+v,k+w},
-\end{equation}
-where $k$ is the third spatial output coordinate and $u,v,w$ range over the $K_h\times K_w\times K_d$ kernel (from zero to one less than the corresponding kernel dimension). This enables volumetric kernels to learn inter-slice features, whereas a 2D kernel only accesses locations within its input slice.
 
-Pooling reduces resolution by summarizing local neighbourhoods (for example by their maximum value), while successive convolutions increase the receptive field. Normalization stabilizes feature distributions: batch normalization computes channel-wise statistics across training samples and spatial positions, whereas instance normalization computes them separately for each sample. Both apply a standardized transformation $(X-\mu)/\sqrt{\sigma^2+\varepsilon}$, where $\mu$ and $\sigma^2$ are the mean and variance over the respective normalization axes and $\varepsilon>0$ provides numerical stability. This is typically followed by learnable scale and shift parameters \autocite{ioffe2015batchnorm,goodfellow2016deep}. Batch normalization uses stored running statistics during conventional inference. The classifier can aggregate spatial features using global average pooling:
-\begin{equation}
-g_c=\frac{1}{|\Omega|}\sum_{r\in\Omega}A_{c,r},
-\end{equation}
-where $A$ is the final feature tensor, $\Omega$ its spatial index set, $r$ a spatial index, $|\Omega|$ the number of spatial positions, and $g_c$ the summarized value for channel $c$. A fully connected output layer maps the resulting vector to class logits. Unlike classification, segmentation retains or reconstructs spatial resolution to predict an anatomical mask.
+Here, $c$ and $o$ represent the input and output channel indices, respectively, and $C_{\mathrm{in}}$ is the number of input channels. The indices $(i,j)$ represent the spatial output location, while $(u,v)$ identify positions within the convolutional kernel of height $K_h$ and width $K_w$.
 
-Figure~\ref{fig:cnn_architecture} illustrates a conventional CNN classifier and the distinction between forward prediction and gradient-based training. The segmentation architectures described subsequently use an encoder--decoder rather than a fully connected classification head.
+The tensor $W$ contains the shared filter weights, $b_o$ is the bias associated with output channel $o$, and $Z$ represents the resulting output before activation.
+
+Although this operation is mathematically a cross-correlation, it is conventionally referred to as convolution in CNNs. Padding can be used to extend the input at its boundaries, while increasing the stride allows the filter to move across the input at larger intervals, reducing the spatial resolution.
+
+For three-dimensional inputs, the convolutional operation extends across an additional spatial dimension with kernel depth $K_d$:
+
+\begin{equation}
+\begin{aligned}
+Z_{o,i,j,k}={}&b_o+
+\sum_{c=1}^{C_{\mathrm{in}}}
+\sum_{u=0}^{K_h-1}\sum_{v=0}^{K_w-1}\sum_{w=0}^{K_d-1}\\
+&\qquad W_{o,c,u,v,w}X_{c,i+u,j+v,k+w}
+\end{aligned}
+\end{equation}
+
+where $k$ represents the third spatial output coordinate, and $u$, $v$, and $w$ identify positions within the three-dimensional kernel of size $K_h\times K_w\times K_d$.
+
+This additional dimension enables 3D CNNs to learn spatial relationships between neighboring slices, whereas a 2D convolutional kernel operating on an individual slice learns spatial relationships only within that slice.
+
+Activation functions such as ReLU allow for nonlinear learning. Pooling and strided convolution reduce the spatial resolution. Pooling works by summarising the information in a local neighborhood (e.g. taking the maximum value in a region). Successive convolutional layers also increase the receptive field so that the deeper layers can take in information from a larger area of the input.
+
+Normalization can improve stability in training by standardizing distributions of features. Batch normalization calculates channel-wise statistics across training samples and spatial positions, whereas instance normalization calculates these statistics separately for each sample. Both approaches use a standardized transformation of the form:
+
+\[
+\hat{X}=\frac{X-\mu}{\sqrt{\sigma^2+\varepsilon}}
+\]
+
+where $\mu$ and $\sigma^2$ represent the mean and variance calculated over the corresponding normalization dimensions, and $\varepsilon$ is a small positive constant introduced for stability of the numerical calculations. This transformation is typically followed by learnable scaling and shifting parameters \autocite{ioffe2015batchnorm,goodfellow2016deep}. During conventional inference, batch normalization uses the running statistics accumulated during training.
+
+In classification networks, spatial attributes can be summarized using global average pooling:
+
+\begin{equation}
+g_c=\frac{1}{|\Omega|} \sum_{r\in\Omega}A_{c,r}
+\end{equation}
+
+where $A$ represents the final feature tensor, $c$ is the feature channel, $\Omega$ is the set of spatial positions, $r$ identifies a spatial location, and $|\Omega|$ is the total number of spatial positions. The resulting value $g_c$ represents the average activation of the corresponding feature channel.
+
+A fully connected output layer can then map the summarised features to class logits (Figure~\ref{fig:cnn_architecture}). An alternative approach in segmentation networks is to retain or reconstruct spatial resolution to produce an anatomical mask.
 
 \begin{figure}[htbp]
 \centering
@@ -255,26 +337,40 @@ Figure~\ref{fig:cnn_architecture} illustrates a conventional CNN classifier and 
 \caption[Convolutional neural network and training]{Conventional CNN classifier showing feature extraction, pooling, fully connected (FC) layers, forward propagation and loss-based parameter updates through backpropagation. Reproduced from \autocite{yamashita2018cnn} under the \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0} licence.}
 \label{fig:cnn_architecture}
 \end{figure}
+
+During segmentation, the CNNs are used to locate the fetal brain, and during classification they are used to assign a quality label to the input. The segmentation architectures that are investigated in this thesis all use an encoder--decoder architecture rather than a fully connected classification head.
+
+A 2D CNN processes individual slices, whereas a 3D CNN can additionally learn relationships between neighboring slices. This distinction provides the basis for the volumetric and slice-wise processing pipelines investigated in this thesis.
 \FloatBarrier
 
 \section{Deep Learning Architectures}
 \label{subsec:transfer-learning-theory}
 
-Transfer learning was employed in the slice-wise framework to initialize the MobileNetV3 segmentation encoder and the later pretrained EfficientNet-B0 classification variants from ImageNet weights (Chapter 4). This provides an alternative to learning all feature representations from random initialization when the available fetal diffusion \ThesisAbbr{MRI} data contain relatively few independent subjects. Early pretrained convolutional features, such as edge and intensity-transition detectors, may be transferable to the target imaging domain \autocite{yosinski2014transfer}, while later representations must be adapted to brain localization or artifact classification. Since the input is single-channel MRI rather than three-channel \ThesisAbbr{RGB}, the input convolution requires adaptation and the output layers must match the target task. The difference between natural images and fetal diffusion MRI means improved generalization cannot be assumed; the experiments do not isolate the effect of pretraining against an equivalent randomly initialized model.
+Transfer learning entails initializing a model with parameters learned from a different task rather than training the entire network from random initialization \autocite{yosinski2014transfer}. In this thesis, transfer learning was employed in the slice-wise framework to initialize the MobileNetV3 segmentation encoder and the later pretrained EfficientNet-B0 classification variants using ImageNet weights, as described in Chapter 4.
+
+This is particularly relevant when the available fetal diffusion MRI dataset consists of a relatively small number of independent subjects. The features learned during the pretraining stage (e.g. edges, intensity transitions) may be useful for the task at hand; the later network layers will need to learn to localize the brain and/or classify artifacts.
+
+Since the MRI images are single-channel rather than three-channel \ThesisAbbr{RGB} images, the input convolution requires adaptation, and the output layers must be configured according to the target task. However, the effectiveness of transfer learning depends on the relationship between the source and target domains. Given the differences between natural images and fetal diffusion MRI, greater generalization cannot be assumed. The experiments conducted in this thesis do not independently isolate the effect of pretraining against an equivalent randomly initialized model.
 
 \subsection{Segmentation Architectures: U-Net, nnU-Net and MobileNetV3}
 \label{subsec:unet-theory}
 \label{subsec:lightweight-theory}
 
-U-Net is an encoder--decoder architecture for biomedical image segmentation \autocite{ronneberger2015unet}. Its encoder extracts features while reducing spatial resolution; the decoder restores resolution to produce a mask. Skip connections transfer fine anatomical details from corresponding encoder stages to decoder stages. For encoder features $E_\ell$ and decoder features $D_{\ell+1}$ from a coarser scale, a typical decoder stage is
+U-Net is an encoder--decoder architecture designed for biomedical image segmentation \autocite{ronneberger2015unet}. The encoder extracts features at the expense of spatial resolution, and the decoder upsamples to restore the spatial resolution in order to produce a segmentation mask. There are skip connections which pass the fine anatomical details from the corresponding encoder stage to the decoder stage.
+
+For encoder features $E_\ell$ and decoder features $D_{\ell+1}$ obtained at a coarser spatial resolution, a typical decoder stage can be expressed as:
+
 \begin{equation}
-D_\ell=f_\ell\bigl(\operatorname{Concat}[E_\ell,\operatorname{Up}(D_{\ell+1})]\bigr),
+D_\ell=f_\ell\left( \operatorname{Concat}\left[ E_\ell,\operatorname{Up}(D_{\ell+1}) \right]\right)
 \end{equation}
-where $\operatorname{Up}$ increases spatial resolution (with alignment where required), $\operatorname{Concat}$ joins channels and $f_\ell$ denotes the subsequent convolutional processing. The spatial information recovered through these connections supports accurate brain boundaries rather than only coarse localization.
+
+where $\operatorname{Up}$ increases the spatial resolution of the decoder features, with alignment where required, $\operatorname{Concat}$ combines the feature channels, and $f_\ell$ represents the subsequent convolutional processing.
+
+The spatial information transferred through these connections helps to recover anatomical boundaries that may have been lost during the downsampling process. This is particularly relevant to fetal brain segmentation, in which accurate brain boundaries are required rather than only coarse anatomical localization.
 
 \FloatBarrier
 \noindent\begin{minipage}{\linewidth}
-Figure~\ref{fig:unet_architecture} shows these skip connections at corresponding spatial resolutions.
+The U-Net model figure (Figure~\ref{fig:unet_architecture}) shows the shortcut connections between corresponding encoder and decoder stages at different spatial resolutions.
 
 \par\medskip
 {\centering
@@ -285,22 +381,50 @@ Figure~\ref{fig:unet_architecture} shows these skip connections at corresponding
 \end{minipage}
 \par
 
-Three-dimensional U-Net extends this principle to volumetric inputs \autocite{cicek2016unet}. The nnU-Net framework configures preprocessing, architecture and training according to dataset characteristics and computational resources \autocite{isensee2021nnunet}. Volumetric inference can combine predictions from individual patches. This framework provides the basis for the volumetric brain-localization pipeline.
+A 3D U-Net extends this principle to volumetric inputs \autocite{cicek2016unet}. The nnU-Net framework configures preprocessing, network architecture, and training according to the characteristics of the dataset and available computing resources \autocite{isensee2021nnunet}. Volumetric inference can be performed by combining predictions obtained from individual patches. This system forms the basis of the volumetric brain localization pipeline investigated in this thesis.
 
-For binary segmentation, foreground scores $p_i$ can be converted into a mask using threshold $\tau$:
+For binary segmentation, foreground scores $p_i$ can be converted into a binary mask using a threshold $\tau$:
+
 \begin{equation}
-M_i=\begin{cases}1,&p_i\geq\tau,\\0,&p_i<\tau.\end{cases}
+M_i= \begin{cases} 1, & p_i\geq\tau,\\ 0, & p_i<\tau. \end{cases}
 \end{equation}
-Here $i$ denotes a pixel or voxel, $\tau$ is the threshold and $M_i=1$ denotes fetal-brain foreground, while $M_i=0$ denotes background. The foreground coordinates subsequently define the brain-region bounding box for classification. Two-logit softmax models can instead select the class with the highest score.
 
-MobileNetV3 reduces computational requirements through depthwise separable convolution, which filters each feature channel independently before combining channels using $1\times1$ kernels \autocite{howard2019mobilenetv3}. For a square $K\times K$ kernel, a standard convolution and a depthwise separable convolution with a depth multiplier of one require, respectively,
+Here, $i$ denotes a pixel or voxel, $\tau$ is the selected threshold, and $M_i$ represents the resulting binary mask value. A value of $M_i=1$ indicates the fetal brain foreground, whereas $M_i=0$ indicates the background.
+
+The coordinates of the foreground pixels or voxels are subsequently used to determine the brain-region bounding box, which allows the region of interest to be extracted for classification. Segmentation models using two-logit softmax outputs can instead select the class with the highest score.
+
+MobileNetV3 reduces the computational load via depthwise separable convolution \autocite{howard2019mobilenetv3}. Rather than applying the spatial convolution across all input channels at the same time, each feature channel is convolved individually, and then the channels are combined using $1\times1$ kernels.
+
+For a square convolutional kernel of size $K\times K$, the number of kernel parameters required by a standard convolution can be expressed as:
+
+\[
+P_{\mathrm{std}}= K^2C_{\mathrm{in}}C_{\mathrm{out}}
+\]
+
+For depthwise separable convolution with a depth multiplier of one, the corresponding number of parameters is:
+
 \begin{equation}
-P_{\mathrm{std}}=K^2 C_{\mathrm{in}}C_{\mathrm{out}},
-\qquad
-P_{\mathrm{sep}}=K^2 C_{\mathrm{in}}+C_{\mathrm{in}}C_{\mathrm{out}},
+P_{\mathrm{sep}}= K^2C_{\mathrm{in}}+ C_{\mathrm{in}}C_{\mathrm{out}}
 \label{eq:depthwise_parameters}
 \end{equation}
-kernel parameters (excluding biases), where $P_{\mathrm{std}}$ and $P_{\mathrm{sep}}$ are the respective counts, $K$ is the kernel side length, and $C_{\mathrm{in}}$ and $C_{\mathrm{out}}$ are the input and output channel counts. This reduces both parameter count and multiply--accumulate operations for equal spatial output sizes when $K^2+C_{\mathrm{out}}<K^2C_{\mathrm{out}}$, without implying an equivalent reduction in measured inference time. For example, with $K=3$, $C_{\mathrm{in}}=64$ and $C_{\mathrm{out}}=128$, the respective counts are 73,728 and 8,768, a reduction of approximately 88.1\% for this illustrative layer, not a measured reduction for the entire network. Inverted residual blocks first expand channels using a pointwise convolution, apply depthwise spatial filtering and then project to a lower-dimensional channel representation. Squeeze-and-excitation in selected blocks uses pooled channel descriptors to produce channel-wise gates, reweighting the features before projection. Figure~\ref{fig:mobilenetv3_block} illustrates these operations.
+
+where $P_{\mathrm{std}}$ and $P_{\mathrm{sep}}$ represent the respective kernel parameter counts, excluding biases, $K$ is the kernel side length, and $C_{\mathrm{in}}$ and $C_{\mathrm{out}}$ are the numbers of input and output channels, respectively.
+
+When the spatial output dimensions remain the same, depthwise separable convolution reduces both the number of parameters and the number of multiply--accumulate operations under the following condition:
+
+\[
+K^2+C_{\mathrm{out}}< K^2C_{\mathrm{out}}
+\]
+
+For example, consider a convolutional layer with $K=3$, $C_{\mathrm{in}}=64$, and $C_{\mathrm{out}}=128$. The standard convolution requires 73,728 kernel parameters, whereas depthwise separable convolution requires 8,768. This corresponds to a reduction in parameters of approximately 88.1\% for the illustrative layer.
+
+However, that theoretical reduction does not necessarily translate into an equivalent reduction in measured inference time. The example illustrates the computational motivation for using depthwise separable convolution rather than representing a measured reduction for the entire network.
+
+MobileNetV3 also employs inverted residual blocks that expand, filter, and project features. The input channels are first expanded using pointwise convolution, followed by depthwise spatial filtering and projection to a reduced-dimensional channel representation.
+
+Some blocks also incorporate Squeeze-and-Excitation (a channel attention mechanism which uses pooled channel descriptors to generate channel-wise weights), which then scale the contribution of individual feature channels prior to projection.
+
+The MobileNetV3 building block figure (Figure~\ref{fig:mobilenetv3_block}) illustrates the relationship between channel expansion, depthwise convolution, channel attention, and linear projection.
 
 \begin{figure}[htbp]
 \centering
@@ -309,16 +433,32 @@ kernel parameters (excluding biases), where $P_{\mathrm{std}}$ and $P_{\mathrm{s
 \label{fig:mobilenetv3_block}
 \end{figure}
 
-Combining a MobileNetV3 encoder with a U-Net decoder enables lightweight slice-wise brain segmentation.
+Combine a MobileNetV3 encoder with a U-Net decoder to achieve lightweight slice-wise brain segmentation. The encoder performs the feature extraction in a computationally efficient manner and the decoder then upsamples to produce the fetal brain mask.
 
 \subsection{Classification Architectures: ResNet and EfficientNet}
 \label{subsec:resnet-theory}
 
-Residual networks (ResNets) use shortcut connections to support the training of deeper networks \autocite{he2016resnet}. A residual block adds a learned transformation $\mathcal{F}(x)$ to its input $x$:
+Residual networks (ResNets) use shortcut connections to support the training of deeper neural networks \autocite{he2016resnet}. Instead of learning a complete transformation directly, a residual block adds a learned transformation $\mathcal{F}(x)$ to its input $x$:
+
 \begin{equation}
-y=\mathcal{F}(x)+x.
+y=\mathcal{F}(x)+x
 \end{equation}
-Here $y$ denotes the output feature tensor. A projection can align incompatible dimensions. For an identity shortcut, the Jacobian $\partial y/\partial x=I+\partial\mathcal{F}/\partial x$, with $I$ the identity matrix, contains a direct identity contribution, allowing gradients to propagate without passing only through the learned transformation (Figure~\ref{fig:resnet_residual_block}). Three-dimensional residual convolutions allow the volumetric classifier to learn features across neighbouring slices.
+
+where $x$ represents the input feature tensor, $\mathcal{F}(x)$ is the transformation learned through the convolutional layers, and $y$ represents the output feature tensor.
+
+If the input and output dimensions don't match, then a projection can be used to bring them into line prior to addition.
+
+For an identity shortcut connection, the derivative of the output with respect to the input can be expressed as:
+
+\[
+\frac{\partial y}{\partial x} = I+\frac{\partial\mathcal{F}(x)}{\partial x}
+\]
+
+where $I$ represents the identity matrix and $\partial\mathcal{F}(x)/\partial x$ represents the derivative of the learned transformation.
+
+The identity contribution provides a direct path for gradient flow without requiring the gradients to go all the way through the learned transformation. That's one of the reasons why residual connections help with the training of deeper networks.
+
+The ResNet residual block figure (Figure~\ref{fig:resnet_residual_block}) illustrates the learned convolutional transformation and the corresponding identity shortcut connection.
 
 \begin{figure}[htbp]
 \centering
@@ -327,9 +467,17 @@ Here $y$ denotes the output feature tensor. A projection can align incompatible 
 \label{fig:resnet_residual_block}
 \end{figure}
 
-EfficientNet-B0 is the baseline of the EfficientNet family, whose design balances network depth, width and input resolution \autocite{tan2019efficientnet}. Only B0 was investigated here, to provide a compact classification architecture for individual brain crops where computational latency is relevant to incremental quality assessment. Its mobile inverted bottleneck (\ThesisAbbr{MBConv}) blocks combine efficient convolution, channel attention and residual connections where dimensions permit. Both classifier families use spatial feature aggregation, such as global average pooling, before producing class logits. The depthwise filtering and channel reweighting described above motivate the compact classifier design; the actual processing latency and classification reliability must be established experimentally.
+Three-dimensional residual convolutions enable the volumetric classifier to learn features that span across adjacent slices rather than simply learning the appearance of each slice in isolation. This is the architectural foundation of the volumetric artifact classifier that is the subject of this thesis.
 
-Slice-wise scores require aggregation for dynamic-level assessment. Table~\ref{tab:architecture_characteristics} summarizes the architectures; actual configurations and measured performance are reported in Chapters 4 and 5.
+EfficientNet achieves a balance between network depth, width, and image resolution through compound scaling \autocite{tan2019efficientnet}. EfficientNet-B0 is the baseline variant of the EfficientNet family and was the only EfficientNet variant investigated in this thesis. It was selected to provide a compact classification architecture for individual brain crops, where computational latency is relevant to incremental image quality assessment.
+
+The mobile inverted bottleneck (\ThesisAbbr{MBConv}) blocks used in EfficientNet combine efficient convolutional operations, channel attention, and residual connections when the corresponding feature dimensions permit.
+
+Both ResNet and EfficientNet use spatial feature aggregation operations, such as global average pooling, to summarize the final feature maps before producing the class logits. The combination of depthwise filtering and channel reweighting motivates the use of compact classification architectures. However, the actual inference latency and classification reliability must be established experimentally rather than inferred solely from the theoretical characteristics of the architecture.
+
+EfficientNet-B0 is used to classify individual brain crops in the slice-wise pipeline. Since an individual slice prediction does not directly provide an assessment of the complete dynamic, slice-wise scores require aggregation to obtain a dynamic-level quality assessment.
+
+The theoretical characteristics of the segmentation and classification architectures investigated in this thesis are summarized in the following table (Table~\ref{tab:architecture_characteristics}). Their actual configurations and measured performance are presented in Chapters 4 and 5, respectively.
 
 \begin{table}[htbp]
 \centering
@@ -352,73 +500,166 @@ EfficientNet-B0 & Classification & 2D crop & Mobile inverted bottleneck blocks &
 
 \section{Model Training and Selection}
 \label{sec:model-training-theory}
+
 \subsection{Training, Optimization and Generalization}
 \label{subsec:neural-network-training}
 \label{subsec:loss-functions-theory}
 \label{subsec:optimization-theory}
 \label{subsec:generalization-theory}
 
-Neural network training adjusts model parameters to minimize a loss function measuring disagreement between predictions and reference targets. Forward propagation generates predictions and backpropagation differentiates the loss with respect to the parameters using the chain rule. If $z^{(\ell)}$ and $a^{(\ell)}$ are the pre-activation and activation of an intermediate fully connected layer as defined above, the backward error signal is
-\begin{equation}
-\delta^{(\ell)}=
-\bigl(W^{(\ell+1)\mathsf T}\delta^{(\ell+1)}\bigr)
-\odot\phi^{(\ell)\prime}(z^{(\ell)}),
-\end{equation}
-where $\delta^{(\ell)}=\partial\mathcal L/\partial z^{(\ell)}$ is the loss gradient with respect to the current layer's pre-activation, $\delta^{(\ell+1)}$ is the gradient from the next layer, and $W^{(\ell+1)\mathsf T}$ is the transpose of the next layer's weight matrix. The activation derivative $\phi^{(\ell)\prime}$ determines how the gradient passes through the nonlinear transformation, and $\odot$ denotes element-wise multiplication. For a single observation the weight gradient is $\partial\mathcal L/\partial W^{(\ell)}=\delta^{(\ell)}(a^{(\ell-1)})^{\mathsf T}$; mini-batch gradients aggregate the individual contributions according to the loss reduction. Convolutional layers follow the same chain rule, accumulating contributions from all spatial positions that share a filter weight. An optimizer then updates the parameters using these gradients. Training observations are processed in batches, and an epoch represents one complete pass through the training dataset \autocite{goodfellow2016deep}.
+Neural network training entails adjusting the model parameters to minimize a loss function, which measures the degree of disagreement between the model's predictions and the reference targets. During training, a forward pass generates the predictions, backpropagation computes the gradients of the loss with respect to the model parameters, and an optimizer changes these parameters based on the calculated gradients. The learning rate controls the magnitude of the updates to the parameters. Training data is processed in batches, and an epoch represents one complete pass through the training dataset \autocite{goodfellow2016deep}.
 
-For binary segmentation, binary cross-entropy (\ThesisAbbr{BCE}) penalizes pixel-wise prediction errors, whereas soft Dice loss measures disagreement in foreground overlap \autocite{milletari2016vnet,sudre2017generalised}. The two individual loss functions are defined as
-\begin{align}
-\mathcal{L}_{\mathrm{BCE}}&=-\frac{1}{N}\sum_i[y_i\log p_i+(1-y_i)\log(1-p_i)],\\
-\mathcal{L}_{\mathrm{Dice}}&=1-\frac{2\sum_i p_iy_i+\epsilon}{\sum_i p_i+\sum_i y_i+\epsilon}.
-\end{align}
-Here $y_i$ is the binary reference target, $p_i$ is the predicted foreground probability, $N$ is the number of elements, and $\epsilon>0$ is a smoothing constant. Soft probabilities must enter the differentiable Dice objective: thresholding first produces a step function with zero derivative almost everywhere, preventing useful overlap gradients.
+Backpropagation uses the chain rule to calculate how changes in the model parameters affect the loss. For an intermediate fully connected layer, with pre-activation $z^{(\ell)}$ and activation $a^{(\ell)}$, the backward error signal can be expressed as:
+
+\begin{equation}
+\delta^{(\ell)}= \left(W^{(\ell+1)\mathsf T}\delta^{(\ell+1)}\right) \odot\phi^{(\ell)\prime}(z^{(\ell)})
+\end{equation}
+
+where $\delta^{(\ell)}=\partial\mathcal L/\partial z^{(\ell)}$ represents the gradient of the loss with respect to the pre-activation of the current layer, $\delta^{(\ell+1)}$ is the gradient propagated from the following layer, and $W^{(\ell+1)\mathsf T}$ is the transpose of the weight matrix of the following layer. The activation derivative $\phi^{(\ell)\prime}$ determines how the gradient passes through the nonlinear activation function, while $\odot$ represents element-wise multiplication.
+
+For an individual training observation, the gradient of the loss with respect to the weight matrix can be expressed as:
+
+\[
+\frac{\partial\mathcal L}{\partial W^{(\ell)}} = \delta^{(\ell)} (a^{(\ell-1)})^{\mathsf T}
+\]
+
+where $a^{(\ell-1)}$ are the activations from the previous layer. When training with mini-batches, the gradient contributions from the individual examples are summed according to the loss reduction. Convolutional layers are no different in this respect; the gradients are simply accumulated over the spatial locations that share the same set of filter weights. The optimizer then uses these gradients to update the network parameters.
+
+For binary segmentation, binary cross-entropy (\ThesisAbbr{BCE}) penalizes pixel-wise errors in prediction, whereas soft Dice loss measures the disagreement in foreground overlap between the predicted and reference masks \autocite{milletari2016vnet,sudre2017generalised}.
+
+The binary cross-entropy loss is defined as:
+
+\begin{equation}
+\mathcal L_{\mathrm{BCE}}= -\frac{1}{N}\sum_i \left[ y_i\log p_i+ (1-y_i)\log(1-p_i) \right]
+\end{equation}
+
+The soft Dice loss is expressed as:
+
+\begin{equation}
+\mathcal L_{\mathrm{Dice}}= 1- \frac{2\sum_i p_iy_i+\epsilon} {\sum_i p_i+\sum_i y_i+\epsilon}
+\end{equation}
+
+where $y_i$ is the binary reference target, $p_i$ is the predicted foreground probability, $N$ is the number of elements, and $\epsilon>0$ is a smoothing constant introduced to improve the stability of the numerical calculations.
+
+The Dice loss uses the continuous foreground probabilities rather than the thresholded binary predictions. If you applied a threshold prior to computing the loss, you'd end up with a step function which would have a derivative of zero almost everywhere and so would prevent any useful gradients from getting propagated through the overlap calculation.
 
 To account for both pixel-wise prediction accuracy and anatomical foreground overlap, the two loss functions can be combined into a weighted segmentation objective:
+
 \begin{equation}
-\mathcal{L}_{\mathrm{seg}}=\lambda_1\mathcal{L}_{\mathrm{Dice}}+\lambda_2\mathcal{L}_{\mathrm{BCE}}.
+\mathcal L_{\mathrm{seg}}= \lambda_1\mathcal L_{\mathrm{Dice}} +\lambda_2\mathcal L_{\mathrm{BCE}}
 \end{equation}
-The non-negative loss weights $\lambda_1$ and $\lambda_2$ control the relative contributions of the Dice and BCE components, respectively. The Dice component emphasizes foreground overlap, which is particularly relevant when the brain occupies only a small fraction of an image, while the BCE component penalizes errors at individual locations. This combined objective was employed in the MobileNetV3-U-Net segmentation framework, with the specific loss weights documented in Chapter 4.
 
-For classification, the following loss functions represent alternative training objectives rather than components of a single combined loss. Cross-entropy penalizes low probabilities assigned to the reference class. Class weights can increase the contribution of underrepresented classes, while focal loss reduces the contribution of confidently classified observations \autocite{lin2017focal}:
-\begin{align}
-\mathcal{L}_{\mathrm{CE}}&=-\frac{1}{N}\sum_{i=1}^{N}\log p_{i,t_i},\\
-\mathcal{L}_{\mathrm{WCE}}&=-\frac{\sum_{i=1}^{N}w_{t_i}\log p_{i,t_i}}{\sum_{i=1}^{N}w_{t_i}},\\
-\mathcal{L}_{\mathrm{focal}}&=-\alpha_t(1-p_t)^\gamma\log p_t.
-\end{align}
-Here $t_i$ is the reference class of observation $i$, $p_{i,t_i}$ is the predicted probability assigned to that class, $N$ is the number of observations in the loss reduction, and $w_{t_i}>0$ is the corresponding class weight. The weighted mean divides the weighted loss sum by the total weight of the included observations, giving greater influence to errors in classes assigned larger weights. The focal-loss expression is per observation, with reference-class probability $p_t$, class weight $\alpha_t$ and focusing parameter $\gamma\geq0$. The factor $(1-p_t)^\gamma$ downweights easy examples for $\gamma>0$. Weighted cross-entropy was used in the recorded early EfficientNet-B0 baseline. Focal loss is included because it is reported for the historical volumetric ResNet configuration, but its exact coefficients and execution history remain unverified. Chapter 4 documents the recovered experimental configurations.
+where $\lambda_1$ and $\lambda_2$ are non-negative loss weights that control the relative contributions of the Dice and BCE components, respectively.
 
-Let $g_t=\nabla_\theta\mathcal{L}_t(\theta_{t-1})$ be the gradient of the current mini-batch loss at update $t$. Adam estimates its first and second moments using exponential moving averages \autocite{kingma2015adam}:
-\begin{align}
-m_t&=\beta_1m_{t-1}+(1-\beta_1)g_t,\\
-v_t&=\beta_2v_{t-1}+(1-\beta_2)g_t^{\,2},\\
-\hat m_t&=\frac{m_t}{1-\beta_1^t},\qquad
-\hat v_t=\frac{v_t}{1-\beta_2^t}.
-\end{align}
-Here $t$ indexes optimization updates, $m_t$ is the exponential moving average of the gradients, and $v_t$ is the exponential moving average of their squares (the uncentered second moment). The decay rates $0\leq\beta_1,\beta_2<1$ control the contribution of earlier gradients. Because $m_0=v_0=0$, the estimates initially tend towards zero; $\hat m_t$ and $\hat v_t$ correct this initialization bias. With learning rate $\eta_t$ and numerical stabilizer $\epsilon>0$, Adam updates the previous parameter vector $\theta_{t-1}$ to $\theta_t=\theta_{t-1}-\eta_t\hat m_t/(\sqrt{\hat v_t}+\epsilon)$. The corrected first moment provides a smoothed update direction, while the corrected second moment scales the update according to each parameter's recent gradient magnitudes. The moment and parameter update operations are element-wise. AdamW applies decoupled weight decay \autocite{loshchilov2019adamw}:
+The Dice component penalizes insufficient overlap between the predicted and reference foreground regions (this is particularly important when the fetal brain occupies only a small fraction of the image). The BCE component penalizes errors at the pixel level. By combining the two objectives, we can effectively address both aspects of segmentation performance.
+
+The combined loss function was used in the MobileNetV3-U-Net segmentation framework as described in this thesis. The exact loss weights and training details are all given in Chapter 4.
+
+For classification, cross-entropy penalizes low probabilities assigned to the reference class. When you have an imbalanced distribution of your training observations, you can introduce class weights to increase the contribution of the under-represented classes. Focal loss is another option which works by reducing the contribution of the confidently classified examples so that more emphasis can be placed on the more difficult ones \autocite{lin2017focal}.
+
+The standard cross-entropy loss can be expressed as:
+
 \begin{equation}
-\theta_t=(1-\eta_t\lambda)\theta_{t-1}
--\eta_t\frac{\hat m_t}{\sqrt{\hat v_t}+\epsilon},
+\mathcal L_{\mathrm{CE}}= -\frac{1}{N} \sum_{i=1}^{N}\log p_{i,t_i}
 \end{equation}
-where $\lambda$ is the weight-decay coefficient for the parameters subject to decay. The factor $(1-\eta_t\lambda)$ directly shrinks the previous parameters independently of the adaptive gradient term, rather than adding the decay term to the gradients used to estimate the moments. AdamW was used in the slice-wise segmentation and classification developments described in Chapter 4. Learning-rate scheduling can modify the magnitude of parameter updates during training, and gradient clipping can limit unusually large gradients to improve numerical stability.
 
-The objective of training is not merely to minimize training loss but to achieve generalization, defined as the ability to produce useful predictions for unseen observations. Underfitting occurs when a model fails to capture relevant relationships, whereas overfitting occurs when learned training-specific characteristics do not generalize reliably. Regularization techniques such as weight decay, dropout, and data augmentation can help reduce overfitting. In medical imaging, augmentation must preserve the anatomical and quality-related meaning of the associated reference annotations.
+Weighted cross-entropy incorporates class-specific weights:
+
+\begin{equation}
+\mathcal L_{\mathrm{WCE}}= -\frac{ \sum_{i=1}^{N}w_{t_i}\log p_{i,t_i} }{ \sum_{i=1}^{N}w_{t_i} }
+\end{equation}
+
+Here, $t_i$ represents the reference class of observation $i$, $p_{i,t_i}$ is the predicted probability assigned to that class, $N$ is the number of observations included in the loss calculation, and $w_{t_i}>0$ represents the corresponding class weight.
+
+The weighted loss is normalized by the total weight of the observations included in the calculation. This gives greater influence to errors in prediction associated with classes that have been assigned larger weights.
+
+Focal loss, expressed for an individual observation, is defined as:
+
+\begin{equation}
+\mathcal L_{\mathrm{focal}}= -\alpha_t(1-p_t)^\gamma\log p_t
+\end{equation}
+
+where $p_t$ represents the predicted probability assigned to the reference class, $\alpha_t$ is the corresponding class weight, and $\gamma\geq0$ is the focusing parameter.
+
+For positive values of $\gamma$, the factor $(1-p_t)^\gamma$ reduces the contribution of observations for which the model already assigns a high probability to the correct class. This allows difficult observations to contribute more strongly relative to confidently classified examples.
+
+These classification loss functions are alternative training objectives rather than parts of a single combined loss. Weighted cross-entropy was the loss function used in the recorded early EfficientNet-B0 baseline. Focal loss is included as it was reported to have been used in the historical volumetric ResNet case (though the exact coefficients and the history of how it was used in that case are not known). The experimental set-ups that were recovered are all in Chapter 4.
+
+Optimization algorithms determine how model parameters are updated based on the calculated gradients. Adam uses estimates of the first and second moments of the gradients to adapt updates to parameters \autocite{kingma2015adam}.
+
+Let the gradient of the current mini-batch loss at optimization update $t$ be defined as:
+
+\[
+g_t=\nabla_\theta \mathcal L_t(\theta_{t-1})
+\]
+
+Adam calculates exponential moving averages of the gradients and their squared values:
+
+\begin{equation}
+m_t=\beta_1m_{t-1}+(1-\beta_1)g_t
+\end{equation}
+
+\begin{equation}
+v_t=\beta_2v_{t-1}+(1-\beta_2)g_t^2
+\end{equation}
+
+where $t$ represents the optimization update, $m_t$ is the exponential moving average of the gradients, and $v_t$ is the exponential moving average of their squared values, also referred to as the uncentered second moment. The decay coefficients $\beta_1$ and $\beta_2$, with $0\leq\beta_1,\beta_2<1$, determine the contribution of earlier gradients to the current moment estimates.
+
+Since the moment estimates are initialized as $m_0=v_0=0$, their initial values tend to be biased towards zero. Adam therefore introduces bias-corrected moment estimates:
+
+\begin{equation}
+\hat m_t=\frac{m_t}{1-\beta_1^t}, \qquad \hat v_t=\frac{v_t}{1-\beta_2^t}
+\end{equation}
+
+Using these corrected estimates, the Adam parameter update can be expressed as:
+
+\[
+\theta_t= \theta_{t-1} -\eta_t \frac{\hat m_t} {\sqrt{\hat v_t}+\epsilon}
+\]
+
+where $\theta_{t-1}$ and $\theta_t$ represent the previous and updated model parameters, respectively, $\eta_t$ is the learning rate at update $t$, and $\epsilon>0$ is a numerical stabilizer.
+
+The corrected first moment provides a smoothed direction for the parameter update, while the corrected second moment adjusts its magnitude according to the recent gradient values associated with each parameter. The moment calculations and parameter update operations are performed element-wise.
+
+AdamW extends this approach by applying weight decay separately from the adaptive gradient update \autocite{loshchilov2019adamw}. Its parameter update can be expressed as:
+
+\begin{equation}
+\theta_t= (1-\eta_t\lambda)\theta_{t-1} -\eta_t \frac{\hat m_t} {\sqrt{\hat v_t}+\epsilon}
+\end{equation}
+
+where $\lambda$ represents the weight-decay coefficient for the parameters subject to decay.
+
+The $(1-\eta_t\lambda)$ factor directly reduces the magnitude of the previous parameters irrespective of the adaptive gradient term. This is in contrast to simply adding weight decay to the gradients used to compute the moment estimates, where the regularization and the adaptive optimization are coupled.
+
+AdamW was used in the slice-wise segmentation and classification developments described in Chapter 4. Learning-rate scheduling can be used to adjust the magnitude of updates to parameters during training, while gradient clipping limits unusually large gradients to improve arithmetic stability.
+
+The aim of training is not simply to minimize the training loss but to achieve generalization, which refers to the ability of a model to make useful predictions on unseen data. Underfitting occurs when a model fails to learn the relevant relationships in the data, whereas overfitting occurs when the model acquires training-specific characteristics that do not generalize reliably to unseen observations.
+
+Regularisation techniques such as weight decay, dropout and data augmentation can all be used to help reduce overfitting. In the case of medical imaging, though, data augmentation has to be such that it preserves the anatomical and quality-related meaning of the associated reference annotations. This is particularly important in the case of artifact detection where any data augmentation technique that changes the image quality would also be likely to change the validity of the original quality labels.
 
 \subsection{Dataset Partitioning and Model Selection}
 \label{subsec:dataset-partition-theory}
 \label{subsec:model-selection-theory}
 
-Reliable evaluation requires separation between data used for model development and data used for final assessment. The training dataset is used to learn model parameters, the validation dataset supports configuration and checkpoint selection, and the test dataset is reserved for final evaluation of the selected model and decision procedure.
+Reliable evaluation requires a clean separation between the data used to train the model and the data used to actually evaluate it. The training data is used to learn the model parameters. The validation data is used for configuration and for checkpoint selection. The test data is used for the final evaluation of the model and the decision procedure.
 
-Medical imaging datasets frequently contain multiple observations from the same participant. Randomly separating individual slices or images may therefore introduce data leakage by placing highly related observations in different experimental partitions. Subject-level partitioning addresses this risk by assigning observations from the same participant to a single partition \autocite{yagis2021leakage}.
+Medical imaging datasets will often have multiple observations from the same subject. If you randomly split individual slices or images, then you can end up with data leakage by putting observations that are very similar (i.e., from the same subject) into different experimental partitions. The model could therefore see very similar anatomy during both training and evaluation, and this would lead to an unrealistically optimistic estimate of performance on a completely new subject.
 
-A model checkpoint stores learned parameters at a particular stage of training. Validation-based checkpoint selection identifies a model according to a predefined validation criterion, while early stopping terminates training when the monitored criterion no longer improves over a specified number of epochs.
+Subject-level partitioning tackles this risk by making sure that all observations associated with a given subject are assigned to a single experimental partition \autocite{yagis2021leakage}. This is particularly relevant to the fetal diffusion MRI dataset investigated in this thesis, where multiple dynamics and individual slices can originate from the same fetal subject.
+
+A model checkpoint is the network's parameters at a particular point in training. Validation-based checkpoint selection is the use of a validation metric to select the model rather than simply selecting the model at the end of the final training epoch.
+
+Early stopping can also be used to stop training when the criterion being monitored on the validation set has stopped improving for a given number of epochs. Again, both of these approaches are ways of using the validation set to guide model selection, with the test set remaining completely separate until the final performance assessment.
 
 \section{Model Evaluation Principles}
 \label{sec:evaluation-theory}
+
 \subsection{Segmentation Evaluation Metrics}
 \label{subsec:segmentation-metrics-theory}
 
-Segmentation is evaluated by comparing the sets of foreground pixels or voxels in the predicted brain mask $A$ and reference mask $B$. Here $A\cap B$ is their shared foreground, $A\cup B$ is their combined foreground, and $|\cdot|$ denotes set cardinality (the number of elements). Dice and intersection over union (\ThesisAbbr{IoU}) measure spatial overlap, while sensitivity and specificity measure foreground and background recognition \autocite{maierhein2024metrics} (Table~\ref{tab:segmentation_metrics_theory}).
+Segmentation is evaluated by comparing the set of foreground pixels/voxels in the predicted brain mask $A$ to the corresponding set in the reference mask $B$. $A\cap B$ is the set of foreground pixels/voxels common to both masks; $A\cup B$ is the combined set of foreground pixels/voxels, and $|\cdot|$ is the number of elements in the set.
+
+The Dice and intersection over union (\ThesisAbbr{IoU}) scores assess the degree of spatial overlap between the predicted and reference masks, while sensitivity and specificity assess how accurately the foreground and background elements are identified, respectively \autocite{maierhein2024metrics}. The principal segmentation evaluation measures are summarized in Table~\ref{tab:segmentation_metrics_theory}.
 
 \begin{table}[htbp]
 \centering
@@ -442,13 +683,19 @@ Specificity & $\displaystyle\frac{TN}{TN+FP}$ & Proportion of reference backgrou
 \end{tabular}
 \end{table}
 
-True positives (\ThesisAbbr{TP}) and true negatives (\ThesisAbbr{TN}) are correctly identified foreground and background elements; false positives (\ThesisAbbr{FP}) and false negatives (\ThesisAbbr{FN}) are incorrectly included and missed foreground elements. High specificity alone can be misleading because most pixels may belong to the background. Chapter 4 specifies how empty masks and per-slice averages are handled.
+True positives (\ThesisAbbr{TP}) and true negatives (\ThesisAbbr{TN}) represent correctly identified foreground and background elements, respectively. False positives (\ThesisAbbr{FP}) represent background elements incorrectly included in the predicted foreground, while false negatives (\ThesisAbbr{FN}) represent reference foreground elements that the model fails to identify.
+
+High specificity on its own can be misleading, particularly if most pixels are background. A model can be highly specific in that it will correctly identify most of the background pixels, yet still be completely wrong in terms of the segmentation of the fetal brain. Spatial overlap and foreground sensitivity are therefore both important metrics when evaluating segmentation quality.
+
+Chapter 4 describes how empty masks are handled and how per-slice averages are calculated.
 
 \subsection{Classification Metrics, Class Imbalance and Weak Supervision}
 \label{subsec:classification-metrics-theory}
 \label{subsec:label-uncertainty-theory}
 
-Artifact is the positive class and Good is the negative class. A false negative is a missed Artifact-labelled observation; a false positive is an incorrectly flagged Good-labelled observation. The confusion matrix (Table~\ref{tab:artifact-confusion-matrix-theory}) records these outcomes, and Table~\ref{tab:classification-metrics-theory} defines the metrics used in this thesis.
+In this thesis, Artifact is defined as the positive class and Good as the negative class. A false negative represents an Artifact-labeled observation that is missed by the classifier, whereas a false positive represents a Good-labeled observation that is incorrectly flagged as an artifact.
+
+The confusion matrix summarizes the possible classification outcomes by comparing the predicted classes with the corresponding reference labels, as shown in Table~\ref{tab:artifact-confusion-matrix-theory}.
 
 \begin{table}[htbp]
 \centering
@@ -468,6 +715,8 @@ Artifact is the positive class and Good is the negative class. A false negative 
 \bottomrule
 \end{tabular}
 \end{table}
+
+The classification metrics used in this thesis are defined in Table~\ref{tab:classification-metrics-theory}.
 
 \begin{table}[htbp]
 \centering
@@ -493,36 +742,80 @@ F1-score & $\displaystyle\frac{2TP}{2TP+FP+FN}$ & Harmonic mean of precision and
 \end{tabular}
 \end{table}
 
-Changing the decision threshold changes the balance between missed artifacts and false alerts. The receiver operating characteristic (\ThesisAbbr{ROC}) curve plots the true-positive rate (TPR, sensitivity) against the false-positive rate (FPR):
-\begin{equation}
-\mathrm{TPR}=\frac{TP}{TP+FN},\qquad
-\mathrm{FPR}=\frac{FP}{FP+TN}.
-\end{equation}
-The area under this curve (\ThesisAbbr{ROC-AUC}) summarizes discrimination over thresholds:
-\begin{equation}
-\mathrm{ROC\mbox{-}AUC}=\int_0^1\mathrm{TPR}(u)\,du,
-\end{equation}
-where $u$ denotes FPR and the empirical curve can be integrated using linear interpolation between its points. Precision--recall curves are particularly informative when artifacts are uncommon \autocite{saito2015precisionrecall}. Let $(R_n,P_n)$ denote successive recall and precision pairs at distinct score thresholds, ordered by nondecreasing recall with the conventional curve endpoints. Average precision (\ThesisAbbr{AP}) and trapezoidal precision--recall area (\ThesisAbbr{PR-AUC}) can be expressed as
-\begin{align}
-\mathrm{AP}&=\sum_{n=1}^{M}(R_n-R_{n-1})P_n,\\
-\mathrm{PR\mbox{-}AUC}&=\sum_{n=1}^{M}(R_n-R_{n-1})\frac{P_n+P_{n-1}}{2},
-\end{align}
-where $M$ is the number of consecutive curve intervals. AP weights the precision at each recall increment, whereas trapezoidal PR-AUC averages precision across interval endpoints; they need not have identical values. AP was used for checkpoint selection in the later EfficientNet-B0 experiments (Chapter 4). These ranking metrics complement threshold-specific metrics but do not by themselves establish probability calibration.
+Changing the classification decision threshold shifts the balance between missed artifacts and false alerts. The receiver operating characteristic (\ThesisAbbr{ROC}) curve illustrates this relationship by plotting the true-positive rate (TPR), also referred to as sensitivity, against the false-positive rate (FPR) over different decision thresholds.
 
-Good-labelled observations outnumber Artifact-labelled observations, so accuracy alone can conceal poor artifact recognition. Class weighting can counter this imbalance during training. Inexact supervision arises because the available quality labels describe complete dynamics rather than independently assessed slices \autocite{zhou2018weak}. A slice inherited from an Artifact-labelled dynamic may not itself show visible corruption; slice-level metrics therefore measure agreement with inherited labels.
+The true-positive and false-positive rates are defined as:
 
-Standard deviation (\ThesisAbbr{SD}) and interquartile range (\ThesisAbbr{IQR}, the spread of the central half of observations) describe variability in the reported metrics. Matched comparisons use the same observations; subject-exclusion analysis assesses dependence on individual subjects without retraining.
+\begin{equation}
+\mathrm{TPR}=\frac{TP}{TP+FN}, \qquad \mathrm{FPR}=\frac{FP}{FP+TN}
+\end{equation}
+
+The area under the ROC curve (\ThesisAbbr{ROC-AUC}) provides a summary of the model's ability to discriminate between the two reference classes over different decision thresholds:
+
+\begin{equation}
+\mathrm{ROC\!-\!AUC} = \int_0^1\mathrm{TPR}(u)\,du
+\end{equation}
+
+where $u$ represents the false-positive rate. For an empirical ROC curve consisting of discrete points, the area can be calculated using linear interpolation between consecutive points.
+
+Precision–recall curves are particularly informative when the number of positive observations is relatively small compared with the number of negative observations \autocite{saito2015precisionrecall}. This is relevant to artifact detection, where Artifact-labeled observations are less frequent than Good-labeled observations.
+
+Average precision (\ThesisAbbr{AP}) and the trapezoidal precision--recall area (\ThesisAbbr{PR-AUC}) are two different ways of summarising the precision--recall curve.
+
+Let $(R_n,P_n)$ be the successive recall and precision pairs obtained at different classification score thresholds, in order of non-decreasing recall and including the standard curve endpoints. Average precision can be expressed as:
+
+\begin{equation}
+\mathrm{AP}= \sum_{n=1}^{M} (R_n-R_{n-1})P_n
+\end{equation}
+
+The trapezoidal area under the precision--recall curve can be expressed as:
+
+\begin{equation}
+\mathrm{PR\!-\!AUC}= \sum_{n=1}^{M} (R_n-R_{n-1}) \frac{P_n+P_{n-1}}{2}
+\end{equation}
+
+where $R_n$ and $P_n$ represent the recall and its precision values at the corresponding curve point, and $M$ is the number of consecutive intervals.
+
+Average precision weights the precision values according to the corresponding increases in recall, whereas trapezoidal PR-AUC calculates the area by averaging the precision values at the endpoints of each interval. As a result, the two metrics do not necessarily produce identical values.
+
+The average precision score was the metric used to select the checkpoint in the later EfficientNet-B0 experiments described in Chapter 4. The ranking metrics are complementary to the threshold-specific evaluation metrics and do not in themselves prove that the predicted probabilities are well calibrated.
+
+Good labeled observations vastly outnumber Artifact-labeled observations in the dataset. Therefore, accuracy on its own can be a very misleading metric, as it could be high simply because the model is classifying the Good observations correctly (they're the majority class) and missing the Artifacts. Class weighting can be applied during training to mitigate the effect of this class imbalance.
+
+A further problem in this thesis is the issue of inexact supervision, as the available quality labels are assigned to the full dynamics rather than to individual slices \autocite{zhou2018weak}. A slice from an Artifact-labeled dynamic may not in fact contain any visible corruption, even though it has inherited the quality label of its dynamic.
+
+The slice-level classification metrics therefore measure agreement with the inherited reference labels rather than agreement with the independently annotated slice-level artifact ground truth. That's a very important distinction when you're looking at the classification results.
+
+Standard deviation (\ThesisAbbr{SD}) and interquartile range (\ThesisAbbr{IQR}) are used to describe the variability in the reported measures. The IQR is the difference between the third and first quartiles and so describes the spread of the middle half of the observations.
+
+Matched comparisons use the same observations across experimental conditions to make for more consistent comparisons. Subject exclusion analysis examines how reported results are affected by individual subjects by removing their observations from the analysis without retraining the model.
 
 \subsection{End-to-End Evaluation and Computational Performance}
 \label{subsec:pipeline-evaluation-theory}
 \label{subsec:computational-performance-theory}
 
-Classification depends on the availability and anatomical accuracy of the brain crop. Crop coverage quantifies whether segmentation-guided localization supplies a usable input to the classifier:
+Classification depends on both the availability and anatomical correctness of the brain crop produced by the segmentation stage. Even when a classifier performs well on correctly extracted brain regions, the performance of the complete processing pipeline may be affected by failures during brain localization or crop extraction.
+
+Crop coverage quantifies whether segmentation-guided localization provides a usable input to the classifier. It is defined as the proportion of eligible observations that successfully produce a usable crop:
+
 \begin{equation}
-\mathrm{Crop\ coverage}=\frac{N_{\mathrm{usable\ crops}}}{N_{\mathrm{eligible\ observations}}},
+\mathrm{Crop\ coverage} = \frac{N_{\mathrm{usable\ crops}}} {N_{\mathrm{eligible\ observations}}}
 \end{equation}
-where the numerator counts eligible observations producing usable crops and the denominator includes all eligible observations, including failures. Coverage can therefore be compared between reference-mask and predicted-mask conditions without treating failed crops as ordinary classifier negatives. Reference-mask and predicted-mask crop experiments assess this dependency. Unavailable crops may contribute to dynamic-level decisions, but do not independently confirm artifacts.
 
-Inference latency measures the time taken by a trained model to produce a prediction. Pipeline latency includes the additional processing stages, such as preprocessing, segmentation, crop extraction and classification. Batch throughput (observations processed per unit time) is distinct from individual-input latency. Timing comparisons require consistent hardware, batch sizes and measurement boundaries.
+where $N_{\mathrm{usable\ crops}}$ represents the number of eligible observations for which a usable brain crop is successfully extracted, and $N_{\mathrm{eligible\ observations}}$ represents the total number of observations eligible for processing, including those for which crop extraction fails.
 
-Slice-wise processing can potentially provide earlier quality evidence than complete-volume processing. However, scanner integration also requires reconstruction, data transfer and acquisition-system communication. Offline latency measurements therefore establish computational feasibility, not prospective real-time operation.
+This definition enables crop coverage to be compared between the reference mask and predicted mask scenarios without treating the crop extractions which have failed as simply another case of a negative classification prediction.
+
+The reference mask and predicted mask crop experiments carried out in this thesis are used to assess the dependence of classification performance on the brain localization and crop extraction stages. Missing crops may be a factor in dynamic level quality decisions, but their occurrence does not in itself prove the presence of artifacts.
+
+Computational performance is another important consideration when evaluating the feasibility of automated artifact detection during MRI acquisition.
+
+Inference latency represents the time taken by a trained model to produce a prediction. Pipeline latency, on the other hand, includes the time required to complete the processing stages within the specified measurement boundaries, including preprocessing, segmentation, crop extraction, and classification.
+
+Batch throughput represents the number of observations processed per unit of time and should be distinguished from the latency associated with processing an individual observation. A system may achieve high throughput through batch processing without necessarily providing sufficiently low latency for individual inputs.
+
+Timing comparisons should be done under the same hardware conditions, same batch sizes and same measurement boundaries so that the differences reported can be interpreted correctly.
+
+Slice-by-slice processing could in principle give us quality information earlier than with an approach that requires the full volume to be acquired. There are of course issues to be considered in terms of integration with the scanner itself (image reconstruction, data transfer, communication to the acquisition system, etc.).
+
+Offline latency measurements therefore establish computational viability under the conditions that we've evaluated rather than demonstrating prospective real-time operation within the MRI scanner.

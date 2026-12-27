@@ -178,40 +178,83 @@ Retrospective assessment is useful for ruling out or correcting inappropriate me
 
 \section{Machine Learning and Deep Learning}
 \label{sec:machine-learning-theory}
+
 \subsection{Supervised Learning and Random Forest}
 \label{subsec:machine-learning-fundamentals}
 \label{subsec:random-forest-theory}
 
-Supervised learning estimates a mapping from inputs to reference targets using labelled training observations \autocite{james2021statistical,goodfellow2016deep}. Given a training dataset $\mathcal{D}=\{(x_i,y_i)\}_{i=1}^{N}$, a parametric model $f_\theta$ with parameters $\theta$ produces predictions $\hat{y}_i=f_\theta(x_i)$. A common learning objective is empirical risk minimization:
+Machine learning allows models to learn patterns from data rather rather than depending solely on a set of predefined rules \autocite{james2021statistical}. Supervised learning uses observations that are paired with reference annotations. Classification involves assigning a class to an input image, whereas segmentation assigns a class to each pixel or voxel to identify anatomical regions of interest.
+
+Given a training dataset $\mathcal{D}=\{(x_i,y_i)\}_{i=1}^{N}$, a model $f_\theta$ with learnable parameters $\theta$ produces predictions $\hat{y}_i=f_\theta(x_i)$. A common objective during supervised learning is empirical risk minimization, which can be expressed as:
+
 \begin{equation}
-\theta^*=\operatorname*{arg\,min}_{\theta}\frac{1}{N}
-\sum_{i=1}^{N}\mathcal{L}\bigl(f_\theta(x_i),y_i\bigr),
+\theta^*=\operatorname*{arg\,min}_{\theta}\frac{1}{N} \sum_{i=1}^{N}\mathcal{L}(f_\theta(x_i),y_i)
 \label{eq:empirical_risk}
 \end{equation}
-where $\mathcal{L}$ measures prediction error and $N$ is the number of training observations. The choice of target determines the task. For fetal brain segmentation, $x_i$ represents an image or volume and $y_i$ is a binary mask of corresponding pixels or voxels. For artifact classification, $x_i$ represents an image crop and $y_i$ is a binary quality label. When a dynamic-level label $Y_d$ is inherited by slice $s$ of dynamic $d$, the training target is $y_{d,s}=Y_d$. Such a target does not establish whether an artifact is visible in that particular slice.
 
-The preliminary Random Forest approach uses handcrafted intensity and volume descriptors as its input feature vector. A Random Forest combines decision trees trained on randomized samples and considering randomized feature subsets at their splits \autocite{breiman2001random}. For a forest of $T$ trees, a class-score estimate can be expressed as
+where $\mathcal{L}$ measures the prediction error, $N$ is the number of training observations, and $\theta^*$ represents the model parameters that minimize the average training loss \autocite{goodfellow2016deep}.
+
+In fetal brain segmentation, $x_i$ represents an image or volume, and $y_i$ is the corresponding binary brain mask. For artifact classification, $x_i$ represents an image crop, and $y_i$ is its binary quality label. When a dynamic-level label $Y_d$ is inherited by slice $s$ of dynamic $d$, the corresponding training target is:
+
+\[
+y_{d,s}=Y_d
+\]
+
+However, such a label does not necessarily establish whether an artifact is visible in that particular slice.
+
+Feature-based classification makes use of predefined image descriptors, such as intensity or texture. In the preliminary Random Forest experiment conducted in this thesis, handcrafted intensity and volume descriptors were used as features used as input. Random Forest combines several decision trees trained on randomized samples, with random subsets of features considered when splitting the nodes of each tree \autocite{breiman2001random}.
+
+For a Random Forest consisting of $T$ decision trees, the class probability estimate can be expressed as:
+
 \begin{equation}
-p(c\mid x)=\frac{1}{T}\sum_{t=1}^{T}p_t(c\mid x),
+p(c\mid x)=\frac{1}{T}\sum_{t=1}^{T}p_t(c\mid x)
 \end{equation}
-where $x$ is the handcrafted input feature vector, $c$ is the candidate quality class (Good or Artifact), $T$ is the total number of trees, and $p_t(c\mid x)$ is the class probability estimated by tree $t$, for example from class proportions in its terminal node. The predicted class maximizes the ensemble score. Averaging reduces dependence on any single tree, but information not represented by the chosen features cannot be recovered by the classifier. In contrast, the neural networks investigated subsequently learn spatial image representations directly.
+
+where $x$ is the handcrafted input feature vector, $c$ represents the candidate quality class (Good or Artifact), $T$ is the total number of trees, and $p_t(c\mid x)$ is the class probability estimated by the $t$-th tree, for example, from class proportions in its terminal node. The class with the highest estimated probability is selected as the prediction.
+
+Combining predictions from multiple trees reduces dependence on any individual decision tree. However, the performance of this approach depends on the descriptors selected, as information that is not represented by these features cannot be recovered by the classifier. This motivated the investigation of deep learning approaches following the initial feature-based experiment, allowing spatial image features to be learned directly from the data.
 
 \subsection{Neural Networks and Forward Propagation}
 \label{subsec:neural-network-fundamentals}
 
-An artificial neuron transforms inputs through a weighted sum and a nonlinear activation. In a layer $\ell$, neuron $j$ computes
-\begin{align}
-z_j^{(\ell)}&=\sum_{i=1}^{n_{\ell-1}}w_{ji}^{(\ell)}a_i^{(\ell-1)}+b_j^{(\ell)},\\
-a_j^{(\ell)}&=\phi^{(\ell)}(z_j^{(\ell)}),
-\end{align}
-where $\ell$ is the layer index, $i$ and $j$ index the preceding and current layer units, $n_{\ell-1}$ is the number of preceding units, and $a_i^{(\ell-1)}$ is the preceding activation. The learnable weight $w_{ji}^{(\ell)}$ connects these units and $b_j^{(\ell)}$ is the bias. The weighted pre-activation $z_j^{(\ell)}$ becomes the output $a_j^{(\ell)}$ after applying the nonlinear activation function $\phi^{(\ell)}$. With input $a^{(0)}=x$, weight matrix $W^{(\ell)}$ and bias vector $b^{(\ell)}$, the vector form $a^{(\ell)}=\phi^{(\ell)}(W^{(\ell)}a^{(\ell-1)}+b^{(\ell)})$ defines the forward propagation through successive layers. Without nonlinear activations, a sequence of affine layers would reduce to a single affine transformation and could not represent nonlinear decision boundaries \autocite{lecun2015deeplearning,goodfellow2016deep}.
+A neural network learns by tuning the weights of the connections between the successive processing layers. The earlier layers can learn to recognize simple image patterns (edges etc.), and the later layers can then combine these to form more complex features which are relevant to the prediction \autocite{lecun2015deeplearning,goodfellow2016deep}. The network parameters are adjusted as a result of the prediction errors.
 
-Figure~\ref{fig:artificial_neural_network} relates the weighted sum to the activation and the multilayer representation. The rectified linear unit (\ThesisAbbr{ReLU}) and its leaky variant are defined by
+An artificial neuron processes its inputs by calculating a weighted sum, adding a bias and applying an activation function. For neuron $j$ in layer $\ell$, these operations can be expressed as:
+
+\begin{align}
+z_j^{(\ell)}&= \sum_{i=1}^{n_{\ell-1}} w_{ji}^{(\ell)}a_i^{(\ell-1)} +b_j^{(\ell)},\\
+a_j^{(\ell)}&=\phi^{(\ell)}(z_j^{(\ell)})
+\end{align}
+
+Here, $\ell$ represents the layer index, $i$ and $j$ identify the neurons in the preceding and current layers, respectively, and $n_{\ell-1}$ is the number of neurons in the preceding layer. The term $a_i^{(\ell-1)}$ represents an activation from the preceding layer, $w_{ji}^{(\ell)}$ is the learnable connection weight, and $b_j^{(\ell)}$ is the bias. The weighted input $z_j^{(\ell)}$ is transformed into the output activation $a_j^{(\ell)}$ through the activation function $\phi^{(\ell)}$.
+
+For an input $a^{(0)}=x$, the same operation can be expressed in vector form as:
+
+\[
+a^{(\ell)}= \phi^{(\ell)} \left(W^{(\ell)}a^{(\ell-1)}+b^{(\ell)}\right)
+\]
+
+where $W^{(\ell)}$ and $b^{(\ell)}$ represent the weight matrix and bias vector of the corresponding layer. Repeating this operation through successive layers defines the forward propagation process.
+
+Non-linear activation functions are required, as otherwise a sequence of affine transformations would just be equivalent to a single affine transformation and the network would be unable to represent complex non-linear relationships.
+
+The artificial neural network diagram (Figure~\ref{fig:artificial_neural_network}) shows how the weighted inputs, the biases and the activation functions are combined across the various layers.
+
+Two commonly used activation functions are the rectified linear unit (\ThesisAbbr{ReLU}) and its leaky variant, LeakyReLU:
+
 \begin{equation}
-\operatorname{ReLU}(z)=\max(0,z),\qquad
-\operatorname{LeakyReLU}(z)=\max(z,\alpha z),\quad 0<\alpha<1.
+\operatorname{ReLU}(z)=\max(0,z),\qquad \operatorname{LeakyReLU}(z)=\max(z,\alpha z), \qquad 0<\alpha<1
 \end{equation}
-Here $z$ is the pre-activation and $\alpha$ is the slope of LeakyReLU for negative inputs. ReLU sets negative inputs to zero, whereas LeakyReLU retains a nonzero gradient in that region, as relevant to the historically reported nnU-Net activation. MobileNetV3 additionally uses hard-swish in selected blocks, $z\min(\max(z+3,0),6)/6$, a piecewise nonlinear transformation that is zero for $z\leq-3$, varies quadratically between $-3$ and $3$, and equals $z$ for $z\geq3$ \autocite{howard2019mobilenetv3}.
+
+where $z$ represents the input before activation and $\alpha$ controls the slope for negative inputs. ReLU sets negative inputs to zero, whereas LeakyReLU allows a small negative output and retains a nonzero gradient in this region. The latter is relevant to the activation function used in the earlier nnU-Net approach.
+
+MobileNetV3 additionally uses the hard-swish activation function in selected network blocks \autocite{howard2019mobilenetv3}. It can be expressed as:
+
+\[
+\operatorname{hardswish}(z)= z\frac{\min(\max(z+3,0),6)}{6}
+\]
+
+The function produces zero for $z\leq-3$, varies quadratically between $-3$ and $3$, and becomes equal to $z$ for $z\geq3$.
 
 \begin{figure}[htbp]
 \centering
@@ -220,37 +263,73 @@ Here $z$ is the pre-activation and $\alpha$ is the slope of LeakyReLU for negati
 \label{fig:artificial_neural_network}
 \end{figure}
 
-The final numerical outputs before the output activation are called logits. The sigmoid converts a single logit $z$ into a foreground score for binary segmentation, while softmax converts $C$ class logits into normalized scores for classification:
+The final numerical outputs of a network before the output activation are called logits. In this thesis, sigmoid converts a single logit $z$ into a score between zero and one for binary brain segmentation, while softmax converts $C$ class logits into scores that sum to one for classification:
+
 \begin{align}
 \sigma(z)&=\frac{1}{1+\exp(-z)},\\
-p_c&=\frac{\exp(z_c)}{\sum_{j=1}^{C}\exp(z_j)}.
+p_c&=\frac{\exp(z_c)} {\sum_{j=1}^{C}\exp(z_j)}
 \end{align}
-Here $z_c$ is the logit for class $c$ and $\sum_c p_c=1$. In segmentation, a score is produced at each spatial location; in classification, a score is produced for each class of the complete input. These scores need not be calibrated probabilities.
+
+where $z_c$ is the logit associated with class $c$, $C$ is the total number of classes, and $p_c$ is the corresponding normalized class score, such that:
+
+\[
+\sum_{c=1}^{C}p_c=1
+\]
+
+During segmentation, a foreground score is generated at each spatial location, whereas classification produces a score for each class associated with the complete input. Although these scores fall within a probability-like range, they are not necessarily calibrated probabilities.
 
 \subsection{Convolutional Neural Networks}
 \label{subsec:cnn-theory}
 
-Convolutional neural networks (CNNs) exploit local connectivity and parameter sharing to learn spatial features \autocite{lecun2015deeplearning,litjens2017survey}. For a two-dimensional input feature tensor $X$, the pre-activation of output channel $o$ at position $(i,j)$, with stride one and unit dilation, is
+A CNN learns a set of small filters which are applied to an image in order to detect spatial patterns (edges, shapes, textures, etc.) \autocite{lecun2015deeplearning,litjens2017survey}. The next layer will combine these features to produce more complex features. The key difference from a fully connected network is that the convolutional layers have local connectivity and share the filter weights across the spatial locations.
+
+For a two-dimensional input feature tensor $X$, the output before activation at spatial position $(i,j)$ in output channel $o$, assuming a stride and dilation of one, can be expressed as:
+
 \begin{equation}
-Z_{o,i,j}=b_o+\sum_{c=1}^{C_{\mathrm{in}}}
-\sum_{u=0}^{K_h-1}\sum_{v=0}^{K_w-1}
-W_{o,c,u,v}X_{c,i+u,j+v}.
+Z_{o,i,j}=b_o+ \sum_{c=1}^{C_{\mathrm{in}}} \sum_{u=0}^{K_h-1} \sum_{v=0}^{K_w-1} W_{o,c,u,v}X_{c,i+u,j+v}
 \label{eq:conv2d_theory}
 \end{equation}
-Here $c$ and $o$ index input and output channels, $C_{\mathrm{in}}$ is the number of input channels, $(i,j)$ is the spatial output coordinate, and $(u,v)$ indexes the kernel of height $K_h$ and width $K_w$. The tensor $W$ contains shared filter weights, $b_o$ is the output-channel bias, and $Z$ is the output pre-activation tensor. This is cross-correlation, conventionally called convolution in CNNs. Padding can extend $X$ at the boundaries; a larger stride evaluates the filter at more widely spaced positions and reduces spatial resolution. For 3D inputs, the sum extends over a third kernel index $w$ with kernel depth $K_d$:
-\begin{equation}
-Z_{o,i,j,k}=b_o+\sum_{c=1}^{C_{\mathrm{in}}}
-\sum_{u,v,w}W_{o,c,u,v,w}X_{c,i+u,j+v,k+w},
-\end{equation}
-where $k$ is the third spatial output coordinate and $u,v,w$ range over the $K_h\times K_w\times K_d$ kernel (from zero to one less than the corresponding kernel dimension). This enables volumetric kernels to learn inter-slice features, whereas a 2D kernel only accesses locations within its input slice.
 
-Pooling reduces resolution by summarizing local neighbourhoods (for example by their maximum value), while successive convolutions increase the receptive field. Normalization stabilizes feature distributions: batch normalization computes channel-wise statistics across training samples and spatial positions, whereas instance normalization computes them separately for each sample. Both apply a standardized transformation $(X-\mu)/\sqrt{\sigma^2+\varepsilon}$, where $\mu$ and $\sigma^2$ are the mean and variance over the respective normalization axes and $\varepsilon>0$ provides numerical stability. This is typically followed by learnable scale and shift parameters \autocite{ioffe2015batchnorm,goodfellow2016deep}. Batch normalization uses stored running statistics during conventional inference. The classifier can aggregate spatial features using global average pooling:
-\begin{equation}
-g_c=\frac{1}{|\Omega|}\sum_{r\in\Omega}A_{c,r},
-\end{equation}
-where $A$ is the final feature tensor, $\Omega$ its spatial index set, $r$ a spatial index, $|\Omega|$ the number of spatial positions, and $g_c$ the summarized value for channel $c$. A fully connected output layer maps the resulting vector to class logits. Unlike classification, segmentation retains or reconstructs spatial resolution to predict an anatomical mask.
+Here, $c$ and $o$ represent the input and output channel indices, respectively, and $C_{\mathrm{in}}$ is the number of input channels. The indices $(i,j)$ represent the spatial output location, while $(u,v)$ identify positions within the convolutional kernel of height $K_h$ and width $K_w$.
 
-Figure~\ref{fig:cnn_architecture} illustrates a conventional CNN classifier and the distinction between forward prediction and gradient-based training. The segmentation architectures described subsequently use an encoder--decoder rather than a fully connected classification head.
+The tensor $W$ contains the shared filter weights, $b_o$ is the bias associated with output channel $o$, and $Z$ represents the resulting output before activation.
+
+Although this operation is mathematically a cross-correlation, it is conventionally referred to as convolution in CNNs. Padding can be used to extend the input at its boundaries, while increasing the stride allows the filter to move across the input at larger intervals, reducing the spatial resolution.
+
+For three-dimensional inputs, the convolutional operation extends across an additional spatial dimension with kernel depth $K_d$:
+
+\begin{equation}
+\begin{aligned}
+Z_{o,i,j,k}={}&b_o+
+\sum_{c=1}^{C_{\mathrm{in}}}
+\sum_{u=0}^{K_h-1}\sum_{v=0}^{K_w-1}\sum_{w=0}^{K_d-1}\\
+&\qquad W_{o,c,u,v,w}X_{c,i+u,j+v,k+w}
+\end{aligned}
+\end{equation}
+
+where $k$ represents the third spatial output coordinate, and $u$, $v$, and $w$ identify positions within the three-dimensional kernel of size $K_h\times K_w\times K_d$.
+
+This additional dimension enables 3D CNNs to learn spatial relationships between neighboring slices, whereas a 2D convolutional kernel operating on an individual slice learns spatial relationships only within that slice.
+
+Activation functions such as ReLU allow for nonlinear learning. Pooling and strided convolution reduce the spatial resolution. Pooling works by summarising the information in a local neighborhood (e.g. taking the maximum value in a region). Successive convolutional layers also increase the receptive field so that the deeper layers can take in information from a larger area of the input.
+
+Normalization can improve stability in training by standardizing distributions of features. Batch normalization calculates channel-wise statistics across training samples and spatial positions, whereas instance normalization calculates these statistics separately for each sample. Both approaches use a standardized transformation of the form:
+
+\[
+\hat{X}=\frac{X-\mu}{\sqrt{\sigma^2+\varepsilon}}
+\]
+
+where $\mu$ and $\sigma^2$ represent the mean and variance calculated over the corresponding normalization dimensions, and $\varepsilon$ is a small positive constant introduced for stability of the numerical calculations. This transformation is typically followed by learnable scaling and shifting parameters \autocite{ioffe2015batchnorm,goodfellow2016deep}. During conventional inference, batch normalization uses the running statistics accumulated during training.
+
+In classification networks, spatial attributes can be summarized using global average pooling:
+
+\begin{equation}
+g_c=\frac{1}{|\Omega|} \sum_{r\in\Omega}A_{c,r}
+\end{equation}
+
+where $A$ represents the final feature tensor, $c$ is the feature channel, $\Omega$ is the set of spatial positions, $r$ identifies a spatial location, and $|\Omega|$ is the total number of spatial positions. The resulting value $g_c$ represents the average activation of the corresponding feature channel.
+
+A fully connected output layer can then map the summarised features to class logits (Figure~\ref{fig:cnn_architecture}). An alternative approach in segmentation networks is to retain or reconstruct spatial resolution to produce an anatomical mask.
 
 \begin{figure}[htbp]
 \centering
@@ -258,6 +337,10 @@ Figure~\ref{fig:cnn_architecture} illustrates a conventional CNN classifier and 
 \caption[Convolutional neural network and training]{Conventional CNN classifier showing feature extraction, pooling, fully connected (FC) layers, forward propagation and loss-based parameter updates through backpropagation. Reproduced from \autocite{yamashita2018cnn} under the \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0} licence.}
 \label{fig:cnn_architecture}
 \end{figure}
+
+During segmentation, the CNNs are used to locate the fetal brain, and during classification they are used to assign a quality label to the input. The segmentation architectures that are investigated in this thesis all use an encoder--decoder architecture rather than a fully connected classification head.
+
+A 2D CNN processes individual slices, whereas a 3D CNN can additionally learn relationships between neighboring slices. This distinction provides the basis for the volumetric and slice-wise processing pipelines investigated in this thesis.
 \FloatBarrier
 
 \section{Deep Learning Architectures}

@@ -248,11 +248,23 @@ Class weighting was employed in the early classification baseline as per the cla
 \subsection{Custom 3D U-Net Segmentation}
 \label{subsec:initial_3d_unet}
 
-To establish a segmentation-guided classification workflow, a custom volumetric U-Net was implemented following the principles in Section~\ref{subsec:unet-theory}. Its encoder--decoder structure provides anatomically localized predictions while retaining inter-slice context, and the custom implementation served as an exploratory reference before adopting a self-configuring segmentation framework. As illustrated in the supplementary architecture (Figure~\ref{fig:preliminary_unet}), it employed encoder channels of 16, 32 and 64 followed by a 128-channel bottleneck. Each block used two $3\times3\times3$ convolutions (padding one), batch normalization and ReLU. Factor-two max pooling reduced spatial resolution; transposed convolutions and skip concatenations restored it. The final $1\times1\times1$ convolution and sigmoid produced foreground probabilities, thresholded strictly above 0.5. The added padding was removed before crop extraction.
+To build up a segmentation-guided classification workflow, we implemented a custom volumetric U-Net in accordance with the principles described in Section~\ref{subsec:unet-theory}. The encoder--decoder architecture permits anatomical localization whilst preserving the spatial relationships between adjacent slices. The custom implementation served purely as an exploratory reference prior to adopting a self-configuring segmentation framework.
 
-The custom 3D U-Net used Adam (learning rate $10^{-4}$), batch size one and 25 epochs, with binary cross-entropy plus a hard-threshold Dice term. The segmentation objective combined binary cross-entropy with a Dice term calculated from thresholded predictions. The hard-threshold Dice term did not supply useful gradients; optimization therefore relied on the differentiable \ThesisAbbr{BCE} component. This differs from the later 2D soft Dice objective.
+As shown in the supplementary architecture (Figure~\ref{fig:preliminary_unet}), the network employed encoder blocks of 16, 32, and 64 channels, respectively, followed by a 128-channel bottleneck. Each block consisted of two $3\times3\times3$ convolutions (with padding of one), batch norm, and ReLU. Factor-of-two max pooling was used to downsample the spatial resolution, and transposed convolutions and skip concatenations were used to restore the resolution during the decoding phase.
 
-To obtain epoch-wise validation histories unavailable from the historical run, the same architecture (1,401,969 trainable model parameters as configured), loss definition, preprocessing and training hyperparameters were retained in an additional run using the subject-disjoint partition described above. Matched MRI and mask dimensions and affines were checked before training. Training loss and thresholded Dice were averaged across the 616 training volumes during optimization; after every epoch the model was put into evaluation mode and both metrics were averaged across 154 validation volumes without updating weights. Checkpoints were saved at each epoch, with the minimum validation loss used to select the best checkpoint. The run used PyTorch 2.11.0 with CUDA 13.0 on an NVIDIA RTX PRO 6000 Blackwell Server Edition \ThesisAbbr{GPU} (MIG 1g.24gb). This repeat experiment assessed segmentation only; it did not rerun the historical crop or Random Forest classification experiments.
+The final $1\times1\times1$ convolution and sigmoid activation produced the foreground probabilities, which were thresholded strictly above 0.5 to generate the binary segmentation mask. The padding added during preprocessing was removed before crop extraction.
+
+The custom 3D U-Net was trained for 25 epochs using the Adam optimizer (learning rate $10^{-4}$, batch size 1). The segmentation loss was a combination of binary cross-entropy and a Dice term computed from the thresholded predictions.
+
+The Dice term was calculated after the hard threshold had been applied and so didn't provide any useful gradients during backprop. The optimization was therefore entirely reliant on the differentiable \ThesisAbbr{BCE} term. That's in contrast to the later 2D segmentation where the soft Dice loss is calculated directly from the predicted foreground probabilities.
+
+In order to get the epoch-wise validation histories that weren't available from the first historical experiment, we ran an additional training run using the subject-disjoint partition as described in Section~\ref{subsubsec:artifact-labeling}. The same network architecture (1,401,969 trainable parameters), loss function, pre-processing procedure, and training hyperparameters were used.
+
+The dimensions and affine transforms of the corresponding MRI volumes and masks were checked prior to training. During optimization, the training loss and thresholded Dice scores were averaged across the 616 training volumes. After each epoch, the model would be switched into evaluation mode, and both metrics would be calculated across the 154 validation volumes without updating the model parameters.
+
+Model checkpoints were saved after each epoch, with the checkpoint achieving the minimum validation loss selected as the best model. The experiment was carried out using PyTorch 2.11.0 with CUDA 13.0 on an NVIDIA RTX PRO 6000 Blackwell Server Edition \ThesisAbbr{GPU}, using a MIG 1g.24gb configuration.
+
+This additional experiment was restricted to segmentation and was intended to obtain training and validation learning histories. The historical crop extraction and Random Forest classification experiments were not repeated as part of this run.
 
 \subsection{Handcrafted Features and Random Forest}
 \label{subsec:preliminary_3d_cropping}
@@ -260,14 +272,38 @@ To obtain epoch-wise validation histories unavailable from the historical run, t
 \label{subsec:preliminary_random_forest}
 \label{subsec:preliminary_3d_limitations}
 
-The predicted mask defined a rectangular 3D bounding box expanded by eight voxels along each dimension, clipped to image boundaries. This retained normalized intensities inside the entire crop rather than masking individual foreground voxels. Empty masks were skipped. Saved predicted masks retained the source affine, while exploratory crops used an identity affine and were treated as intensity arrays, not spatially registered images.
+The predicted segmentation mask was used to define a rectangular 3D bounding box around the fetal brain. The bounding box was expanded by eight voxels along each spatial dimension and clipped to the original image boundaries. This approach retained normalized intensity values throughout the complete cropped region rather than retaining only individual foreground voxels.
 
+Empty predicted masks were skipped as no brain-centered bounding box could be established. The saved predicted segmentation masks did retain the source affine; the exploratory crops were saved with an identity affine and so were treated as intensity arrays rather than as spatially registered medical images.
 
-Let $C$ denote the crop, $C_i>0$ its positive-intensity voxels, $N_+$ their count and $D_k$ the crop dimensions. The five Random Forest descriptors \autocite{breiman2001random} were the mean and population standard deviation of positive intensities ($\mu,\sigma$), crop voxel count ($\prod_k D_k$), positive voxel count ($N_+$), and the ratio $\mu/(\sigma+10^{-5})$. The implementation returned five zeros when no positive-intensity voxels were present. The descriptor labelled uniformity was a stabilized mean-to-standard-deviation ratio, not a standardized texture measure; crop voxel count was not physical brain volume.
+Feature-based classification was looked at using statistical descriptors derived from the brain-centered volumetric crops. Let $C$ be the cropped volume, $C_i>0$ the positive intensity voxels in it, $N_+$ the number of such voxels and $D_k$ the dimensions of the crop.
 
-Random Forest provided an exploratory nonlinear classifier for the low-dimensional statistical descriptors, avoiding the need to train a separate image-feature extractor at this stage. Averaging multiple trees can reduce dependence on individual decision rules, although the descriptors do not explicitly encode localized or inter-slice degradation. The exploratory classifier used 200 trees, maximum depth 10, balanced class weights and seed 42. The output filenames preserved dynamic basenames but not subject directories, introducing potential filename collisions and ambiguous annotation association. The recovered linkage produced four feature records, with three assigned to training and one to testing; this population was insufficient for a valid performance estimate.
+The five handcrafted descriptors used as inputs to the Random Forest classifier \autocite{breiman2001random} were:
 
-The exploratory workflow established the processing sequence but not reliable classification performance. Limited annotation association, the non-subject-disjoint segmentation split and the restricted statistical representation motivated investigation of automated volumetric segmentation and learned spatial features. This transition was a methodological development decision rather than a validated superiority claim.
+\begin{itemize}
+    \item The mean intensity of positive-intensity voxels, $\mu$.
+    \item The population standard deviation of positive-intensity voxels, $\sigma$.
+    \item The total number of voxels within the crop, $\displaystyle\prod_k D_k$.
+    \item The number of positive-intensity voxels, $N_+$.
+    \item A stabilized mean-to-standard-deviation ratio, expressed as:
+    \[
+    \frac{\mu}{\sigma+10^{-5}}
+    \]
+\end{itemize}
+
+The implementation returned five zeroes when there were no positive intensity voxels. The final descriptor (called uniformity in the implementation) was a stabilized mean-to-standard deviation ratio rather than a standardized texture measure. The total crop voxel count was simply the size of the cropped array and should not be taken as the physical volume of the fetal brain.
+
+Random Forest was selected as an exploratory nonlinear classifier for these low-dimensional statistical descriptors, avoiding the need to train a separate image-feature extraction network at this stage. Combining predictions from multiple decision trees can reduce dependence on individual decision rules. However, the handcrafted descriptors do not explicitly represent localized image degradation or spatial relationships between neighboring slices.
+
+The exploratory Random Forest classifier used 200 decision trees, a maximum tree depth of 10, balanced class weights, and a random seed of 42.
+
+The output filenames retained their original dynamic basenames but did not preserve the corresponding subject directory identifiers. This introduced the possibility of filename collisions and ambiguous associations between extracted features and the corresponding quality annotations.
+
+The annotation linkage that we recovered only gave us four feature records, three of which went to training and one to testing. That population was simply too small to give us a valid estimate of classification performance.
+
+The exploratory workflow defined the sequence of segmentation, brain-centered crop extraction, feature calculation and artifact classification, but didn't establish any reliable classification performance. The limited annotation association, the non-subject-disjoint segmentation split in the first experiment and the limited statistical representativeness all motivated the next stage of work, which was to investigate fully automated volumetric segmentation and learned spatial attributes.
+
+The change towards nnU-Net and convolutional classification therefore represented a methodological development decision rather than a demonstrated superiority of these approaches over the preliminary feature-based classifier.
 
 \section{Volumetric Artifact-Detection Pipeline}
 \label{sec:developed_3d_pipeline}

@@ -653,10 +653,13 @@ Early stopping can also be used to stop training when the criterion being monito
 
 \section{Model Evaluation Principles}
 \label{sec:evaluation-theory}
+
 \subsection{Segmentation Evaluation Metrics}
 \label{subsec:segmentation-metrics-theory}
 
-Segmentation is evaluated by comparing the sets of foreground pixels or voxels in the predicted brain mask $A$ and reference mask $B$. Here $A\cap B$ is their shared foreground, $A\cup B$ is their combined foreground, and $|\cdot|$ denotes set cardinality (the number of elements). Dice and intersection over union (\ThesisAbbr{IoU}) measure spatial overlap, while sensitivity and specificity measure foreground and background recognition \autocite{maierhein2024metrics} (Table~\ref{tab:segmentation_metrics_theory}).
+Segmentation is evaluated by comparing the set of foreground pixels/voxels in the predicted brain mask $A$ to the corresponding set in the reference mask $B$. $A\cap B$ is the set of foreground pixels/voxels common to both masks; $A\cup B$ is the combined set of foreground pixels/voxels, and $|\cdot|$ is the number of elements in the set.
+
+The Dice and intersection over union (\ThesisAbbr{IoU}) scores assess the degree of spatial overlap between the predicted and reference masks, while sensitivity and specificity assess how accurately the foreground and background elements are identified, respectively \autocite{maierhein2024metrics}. The principal segmentation evaluation measures are summarized in Table~\ref{tab:segmentation_metrics_theory}.
 
 \begin{table}[htbp]
 \centering
@@ -680,13 +683,19 @@ Specificity & $\displaystyle\frac{TN}{TN+FP}$ & Proportion of reference backgrou
 \end{tabular}
 \end{table}
 
-True positives (\ThesisAbbr{TP}) and true negatives (\ThesisAbbr{TN}) are correctly identified foreground and background elements; false positives (\ThesisAbbr{FP}) and false negatives (\ThesisAbbr{FN}) are incorrectly included and missed foreground elements. High specificity alone can be misleading because most pixels may belong to the background. Chapter 4 specifies how empty masks and per-slice averages are handled.
+True positives (\ThesisAbbr{TP}) and true negatives (\ThesisAbbr{TN}) represent correctly identified foreground and background elements, respectively. False positives (\ThesisAbbr{FP}) represent background elements incorrectly included in the predicted foreground, while false negatives (\ThesisAbbr{FN}) represent reference foreground elements that the model fails to identify.
+
+High specificity on its own can be misleading, particularly if most pixels are background. A model can be highly specific in that it will correctly identify most of the background pixels, yet still be completely wrong in terms of the segmentation of the fetal brain. Spatial overlap and foreground sensitivity are therefore both important metrics when evaluating segmentation quality.
+
+Chapter 4 describes how empty masks are handled and how per-slice averages are calculated.
 
 \subsection{Classification Metrics, Class Imbalance and Weak Supervision}
 \label{subsec:classification-metrics-theory}
 \label{subsec:label-uncertainty-theory}
 
-Artifact is the positive class and Good is the negative class. A false negative is a missed Artifact-labelled observation; a false positive is an incorrectly flagged Good-labelled observation. The confusion matrix (Table~\ref{tab:artifact-confusion-matrix-theory}) records these outcomes, and Table~\ref{tab:classification-metrics-theory} defines the metrics used in this thesis.
+In this thesis, Artifact is defined as the positive class and Good as the negative class. A false negative represents an Artifact-labeled observation that is missed by the classifier, whereas a false positive represents a Good-labeled observation that is incorrectly flagged as an artifact.
+
+The confusion matrix summarizes the possible classification outcomes by comparing the predicted classes with the corresponding reference labels, as shown in Table~\ref{tab:artifact-confusion-matrix-theory}.
 
 \begin{table}[htbp]
 \centering
@@ -706,6 +715,8 @@ Artifact is the positive class and Good is the negative class. A false negative 
 \bottomrule
 \end{tabular}
 \end{table}
+
+The classification metrics used in this thesis are defined in Table~\ref{tab:classification-metrics-theory}.
 
 \begin{table}[htbp]
 \centering
@@ -731,36 +742,80 @@ F1-score & $\displaystyle\frac{2TP}{2TP+FP+FN}$ & Harmonic mean of precision and
 \end{tabular}
 \end{table}
 
-Changing the decision threshold changes the balance between missed artifacts and false alerts. The receiver operating characteristic (\ThesisAbbr{ROC}) curve plots the true-positive rate (TPR, sensitivity) against the false-positive rate (FPR):
-\begin{equation}
-\mathrm{TPR}=\frac{TP}{TP+FN},\qquad
-\mathrm{FPR}=\frac{FP}{FP+TN}.
-\end{equation}
-The area under this curve (\ThesisAbbr{ROC-AUC}) summarizes discrimination over thresholds:
-\begin{equation}
-\mathrm{ROC\mbox{-}AUC}=\int_0^1\mathrm{TPR}(u)\,du,
-\end{equation}
-where $u$ denotes FPR and the empirical curve can be integrated using linear interpolation between its points. Precision--recall curves are particularly informative when artifacts are uncommon \autocite{saito2015precisionrecall}. Let $(R_n,P_n)$ denote successive recall and precision pairs at distinct score thresholds, ordered by nondecreasing recall with the conventional curve endpoints. Average precision (\ThesisAbbr{AP}) and trapezoidal precision--recall area (\ThesisAbbr{PR-AUC}) can be expressed as
-\begin{align}
-\mathrm{AP}&=\sum_{n=1}^{M}(R_n-R_{n-1})P_n,\\
-\mathrm{PR\mbox{-}AUC}&=\sum_{n=1}^{M}(R_n-R_{n-1})\frac{P_n+P_{n-1}}{2},
-\end{align}
-where $M$ is the number of consecutive curve intervals. AP weights the precision at each recall increment, whereas trapezoidal PR-AUC averages precision across interval endpoints; they need not have identical values. AP was used for checkpoint selection in the later EfficientNet-B0 experiments (Chapter 4). These ranking metrics complement threshold-specific metrics but do not by themselves establish probability calibration.
+Changing the classification decision threshold shifts the balance between missed artifacts and false alerts. The receiver operating characteristic (\ThesisAbbr{ROC}) curve illustrates this relationship by plotting the true-positive rate (TPR), also referred to as sensitivity, against the false-positive rate (FPR) over different decision thresholds.
 
-Good-labelled observations outnumber Artifact-labelled observations, so accuracy alone can conceal poor artifact recognition. Class weighting can counter this imbalance during training. Inexact supervision arises because the available quality labels describe complete dynamics rather than independently assessed slices \autocite{zhou2018weak}. A slice inherited from an Artifact-labelled dynamic may not itself show visible corruption; slice-level metrics therefore measure agreement with inherited labels.
+The true-positive and false-positive rates are defined as:
 
-Standard deviation (\ThesisAbbr{SD}) and interquartile range (\ThesisAbbr{IQR}, the spread of the central half of observations) describe variability in the reported metrics. Matched comparisons use the same observations; subject-exclusion analysis assesses dependence on individual subjects without retraining.
+\begin{equation}
+\mathrm{TPR}=\frac{TP}{TP+FN}, \qquad \mathrm{FPR}=\frac{FP}{FP+TN}
+\end{equation}
+
+The area under the ROC curve (\ThesisAbbr{ROC-AUC}) provides a summary of the model's ability to discriminate between the two reference classes over different decision thresholds:
+
+\begin{equation}
+\mathrm{ROC\!-\!AUC} = \int_0^1\mathrm{TPR}(u)\,du
+\end{equation}
+
+where $u$ represents the false-positive rate. For an empirical ROC curve consisting of discrete points, the area can be calculated using linear interpolation between consecutive points.
+
+Precision–recall curves are particularly informative when the number of positive observations is relatively small compared with the number of negative observations \autocite{saito2015precisionrecall}. This is relevant to artifact detection, where Artifact-labeled observations are less frequent than Good-labeled observations.
+
+Average precision (\ThesisAbbr{AP}) and the trapezoidal precision--recall area (\ThesisAbbr{PR-AUC}) are two different ways of summarising the precision--recall curve.
+
+Let $(R_n,P_n)$ be the successive recall and precision pairs obtained at different classification score thresholds, in order of non-decreasing recall and including the standard curve endpoints. Average precision can be expressed as:
+
+\begin{equation}
+\mathrm{AP}= \sum_{n=1}^{M} (R_n-R_{n-1})P_n
+\end{equation}
+
+The trapezoidal area under the precision--recall curve can be expressed as:
+
+\begin{equation}
+\mathrm{PR\!-\!AUC}= \sum_{n=1}^{M} (R_n-R_{n-1}) \frac{P_n+P_{n-1}}{2}
+\end{equation}
+
+where $R_n$ and $P_n$ represent the recall and its precision values at the corresponding curve point, and $M$ is the number of consecutive intervals.
+
+Average precision weights the precision values according to the corresponding increases in recall, whereas trapezoidal PR-AUC calculates the area by averaging the precision values at the endpoints of each interval. As a result, the two metrics do not necessarily produce identical values.
+
+The average precision score was the metric used to select the checkpoint in the later EfficientNet-B0 experiments described in Chapter 4. The ranking metrics are complementary to the threshold-specific evaluation metrics and do not in themselves prove that the predicted probabilities are well calibrated.
+
+Good labeled observations vastly outnumber Artifact-labeled observations in the dataset. Therefore, accuracy on its own can be a very misleading metric, as it could be high simply because the model is classifying the Good observations correctly (they're the majority class) and missing the Artifacts. Class weighting can be applied during training to mitigate the effect of this class imbalance.
+
+A further problem in this thesis is the issue of inexact supervision, as the available quality labels are assigned to the full dynamics rather than to individual slices \autocite{zhou2018weak}. A slice from an Artifact-labeled dynamic may not in fact contain any visible corruption, even though it has inherited the quality label of its dynamic.
+
+The slice-level classification metrics therefore measure agreement with the inherited reference labels rather than agreement with the independently annotated slice-level artifact ground truth. That's a very important distinction when you're looking at the classification results.
+
+Standard deviation (\ThesisAbbr{SD}) and interquartile range (\ThesisAbbr{IQR}) are used to describe the variability in the reported measures. The IQR is the difference between the third and first quartiles and so describes the spread of the middle half of the observations.
+
+Matched comparisons use the same observations across experimental conditions to make for more consistent comparisons. Subject exclusion analysis examines how reported results are affected by individual subjects by removing their observations from the analysis without retraining the model.
 
 \subsection{End-to-End Evaluation and Computational Performance}
 \label{subsec:pipeline-evaluation-theory}
 \label{subsec:computational-performance-theory}
 
-Classification depends on the availability and anatomical accuracy of the brain crop. Crop coverage quantifies whether segmentation-guided localization supplies a usable input to the classifier:
+Classification depends on both the availability and anatomical correctness of the brain crop produced by the segmentation stage. Even when a classifier performs well on correctly extracted brain regions, the performance of the complete processing pipeline may be affected by failures during brain localization or crop extraction.
+
+Crop coverage quantifies whether segmentation-guided localization provides a usable input to the classifier. It is defined as the proportion of eligible observations that successfully produce a usable crop:
+
 \begin{equation}
-\mathrm{Crop\ coverage}=\frac{N_{\mathrm{usable\ crops}}}{N_{\mathrm{eligible\ observations}}},
+\mathrm{Crop\ coverage} = \frac{N_{\mathrm{usable\ crops}}} {N_{\mathrm{eligible\ observations}}}
 \end{equation}
-where the numerator counts eligible observations producing usable crops and the denominator includes all eligible observations, including failures. Coverage can therefore be compared between reference-mask and predicted-mask conditions without treating failed crops as ordinary classifier negatives. Reference-mask and predicted-mask crop experiments assess this dependency. Unavailable crops may contribute to dynamic-level decisions, but do not independently confirm artifacts.
 
-Inference latency measures the time taken by a trained model to produce a prediction. Pipeline latency includes the additional processing stages, such as preprocessing, segmentation, crop extraction and classification. Batch throughput (observations processed per unit time) is distinct from individual-input latency. Timing comparisons require consistent hardware, batch sizes and measurement boundaries.
+where $N_{\mathrm{usable\ crops}}$ represents the number of eligible observations for which a usable brain crop is successfully extracted, and $N_{\mathrm{eligible\ observations}}$ represents the total number of observations eligible for processing, including those for which crop extraction fails.
 
-Slice-wise processing can potentially provide earlier quality evidence than complete-volume processing. However, scanner integration also requires reconstruction, data transfer and acquisition-system communication. Offline latency measurements therefore establish computational feasibility, not prospective real-time operation.
+This definition enables crop coverage to be compared between the reference mask and predicted mask scenarios without treating the crop extractions which have failed as simply another case of a negative classification prediction.
+
+The reference mask and predicted mask crop experiments carried out in this thesis are used to assess the dependence of classification performance on the brain localization and crop extraction stages. Missing crops may be a factor in dynamic level quality decisions, but their occurrence does not in itself prove the presence of artifacts.
+
+Computational performance is another important consideration when evaluating the feasibility of automated artifact detection during MRI acquisition.
+
+Inference latency represents the time taken by a trained model to produce a prediction. Pipeline latency, on the other hand, includes the time required to complete the processing stages within the specified measurement boundaries, including preprocessing, segmentation, crop extraction, and classification.
+
+Batch throughput represents the number of observations processed per unit of time and should be distinguished from the latency associated with processing an individual observation. A system may achieve high throughput through batch processing without necessarily providing sufficiently low latency for individual inputs.
+
+Timing comparisons should be done under the same hardware conditions, same batch sizes and same measurement boundaries so that the differences reported can be interpreted correctly.
+
+Slice-by-slice processing could in principle give us quality information earlier than with an approach that requires the full volume to be acquired. There are of course issues to be considered in terms of integration with the scanner itself (image reconstruction, data transfer, communication to the acquisition system, etc.).
+
+Offline latency measurements therefore establish computational viability under the conditions that we've evaluated rather than demonstrating prospective real-time operation within the MRI scanner.

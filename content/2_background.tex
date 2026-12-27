@@ -125,34 +125,37 @@ The distinction between two-dimensional and three-dimensional representations de
 \label{subsec:diffusion-fundamentals}
 \label{subsec:diffusion-acquisition}
 
-Diffusion magnetic resonance imaging (\ThesisAbbr{dMRI}) provides information about tissue microstructure by making the measured signal sensitive to the movement of water molecules. These molecules move randomly because of thermal energy, a process known as Brownian motion. Water moves relatively freely in unrestricted environments, whereas cellular membranes and other tissue structures hinder its movement. Differences in water mobility therefore reveal information about tissue organization \autocite{lebihan1986ivim,jones2013diffusion}.
+Diffusion MRI provides information on tissue microstructure by making the measured signal sensitive to water-molecule movement. The water molecules move randomly due to thermal energy (Brownian motion). In an unrestricted environment, they move quite freely, but cellular membranes and other tissue structures impede their movement. Differences in water movement therefore provide information on tissue organization \autocite{lebihan1986ivim,jones2013diffusion}.
 
-Diffusion is isotropic when molecular displacement has similar properties in all directions and anisotropic when it depends on direction. The latter is relevant to organized white matter, where neuronal fibres influence the direction of water displacement \autocite{basser1994tensor,lebihan2001dti}.
+Diffusion is isotropic if molecular displacement is the same in all directions and anisotropic if it depends on direction. The anisotropic case is relevant to organized white matter, where the direction of neuronal fibers affects water displacement \autocite{basser1994tensor,lebihan2001dti}.
 
-Diffusion weighting is introduced by applying magnetic field gradients during acquisition. In a simplified description, the first gradient changes the phase of the signal according to molecular position. A subsequent gradient is intended to reverse this change. If molecules move between the two applications, their phases may not fully realign, reducing the combined signal measured by the scanner \autocite{stejskal1965diffusion}. This signal attenuation provides information about diffusion.
+Diffusion weighting is achieved by applying magnetic gradients during the acquisition. The first gradient alters the signal phase according to the molecules' position. A second gradient is then applied to reverse that phase change. If the molecules have moved between the two gradient applications, their phases won't fully re-align, and the scanner will therefore see a reduced signal \autocite{stejskal1965diffusion}. This signal attenuation provides information about diffusion.
 
 The main acquisition parameters relevant to this thesis are:
 
 \begin{itemize}
-    \item \textbf{b-value:} the strength of diffusion weighting, expressed in $\mathrm{s/mm^2}$. Higher b-values generally produce greater signal attenuation in tissue with greater apparent diffusivity. A measurement at $b=0$ provides a reference without intentional diffusion weighting.
-    \item \textbf{b-vector:} the direction along which diffusion sensitivity is applied.
-    \item \textbf{Echo time (\ThesisAbbr{TE}):} the interval between \ThesisAbbr{RF} excitation and the measured echo. Acquisitions at multiple echo times provide complementary diffusion and relaxation information \autocite{avilesverdera2025heron}.
+    \item \textbf{b-value:} the strength of the diffusion weighting (in $\mathrm{s/mm^2}$). Higher b-values will generally lead to greater signal attenuation in tissue with higher apparent diffusivity. A measurement at $b=0$ is of course a reference measurement with no intentional diffusion weighting.
+    \item b-vector: the direction of the diffusion sensitivity applied.
+    \item Echo time (\ThesisAbbr{TE}): the time between \ThesisAbbr{RF} excitation and echo measurement. Multiple echo times are used in order to obtain complementary diffusion and relaxation information \autocite{avilesverdera2025heron}.
 \end{itemize}
 
-Normal diffusion weighting and relaxation can reduce signal intensity even when anatomy remains unchanged. Fetal motion can also cause unintended signal loss. Therefore, a dark region in a diffusion image is not necessarily an artifact. This distinction motivates learned spatial representations of brain appearance rather than assuming that low intensity alone indicates corruption. The supplied reconstructed images did not provide independently verified measurement-specific acquisition parameters for systematic analysis by b-value, direction or echo time; these quantities were not used as classifier inputs.
+Normal DW and relaxation lead to signal loss even if the anatomy is unaltered. Fetal motion will also lead to signal loss. A dark area on a diffusion image is therefore not necessarily an artifact.
+
+This distinction leads us to learn spatial representations of brain appearance rather than simply assuming that low intensity indicates corruption. The reconstructed images provided did not contain independently verified measurement-specific acquisition parameters (for b-value, direction and echo time) which would have enabled a systematic analysis of the images by those parameters; those parameters were not used as inputs to the classifier.
 
 \subsection{Impact of Image Degradation on Quantitative Diffusion Analysis}
 \label{subsec:diffusion-analysis}
 \label{subsec:diffusion-tractography}
 \label{subsec:diffusion-fetal-brain}
 
-The apparent diffusion coefficient (\ThesisAbbr{ADC}) describes the apparent mobility of water within tissue. Under comparable echo times and acquisition conditions, a simplified mono-exponential model relates diffusion weighting to signal intensity:
+The apparent diffusion coefficient (\ThesisAbbr{ADC}) measures water mobility within tissue. Under comparable echo times and acquisition conditions, a simplified model relates diffusion weighting to signal intensity:
 \begin{equation}
-S(b)=S_0\exp(-b\cdot ADC),
+S(b)=S_0\exp(-b\cdot ADC)
 \end{equation}
+
 where $S(b)$ is the diffusion-weighted signal, $S_0$ is the reference signal at $b=0$, $b$ is the diffusion weighting in $\mathrm{s/mm^2}$, and $ADC$ is the apparent diffusion coefficient in $\mathrm{mm^2/s}$. For a positive b-value and positive signal measurements, rearranging the model gives $ADC=-\ln(S(b)/S_0)/b$. If unintended motion reduces $S(b)$ while $S_0$ remains unchanged, the estimated ADC increases even without a corresponding change in tissue diffusivity. This illustrates why identifying corrupted measurements is important before quantitative diffusion analysis.
 
-Reliable diffusion measurements also support directional microstructural analysis and white matter pathway estimation \autocite{christiaens2019inutero,jones2013diffusion}. The present thesis investigates detection of potentially corrupted input measurements rather than estimating ADC, fitting diffusion models or reconstructing white matter pathways. The signal model illustrates the scientific motivation for quality control; improvements in downstream quantitative diffusion analysis were not measured.
+Reliable diffusion measurements can also be used for directional analysis of microstructure and for white matter pathway estimation \autocite{christiaens2019inutero,jones2013diffusion}. This thesis is concerned with the detection of potentially corrupted input measurements rather than with ADC estimation, fitting diffusion models or white matter pathway reconstruction. The signal model forms the basis of the scientific rationale for quality control; no improvement in downstream quantitative diffusion analysis was observed.
 
 \section{Image Artifacts in Fetal MRI}
 \label{sec:artifact-theory}

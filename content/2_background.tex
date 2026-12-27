@@ -346,21 +346,31 @@ A 2D CNN processes individual slices, whereas a 3D CNN can additionally learn re
 \section{Deep Learning Architectures}
 \label{subsec:transfer-learning-theory}
 
-Transfer learning was employed in the slice-wise framework to initialize the MobileNetV3 segmentation encoder and the later pretrained EfficientNet-B0 classification variants from ImageNet weights (Chapter 4). This provides an alternative to learning all feature representations from random initialization when the available fetal diffusion \ThesisAbbr{MRI} data contain relatively few independent subjects. Early pretrained convolutional features, such as edge and intensity-transition detectors, may be transferable to the target imaging domain \autocite{yosinski2014transfer}, while later representations must be adapted to brain localization or artifact classification. Since the input is single-channel MRI rather than three-channel \ThesisAbbr{RGB}, the input convolution requires adaptation and the output layers must match the target task. The difference between natural images and fetal diffusion MRI means improved generalization cannot be assumed; the experiments do not isolate the effect of pretraining against an equivalent randomly initialized model.
+Transfer learning entails initializing a model with parameters learned from a different task rather than training the entire network from random initialization \autocite{yosinski2014transfer}. In this thesis, transfer learning was employed in the slice-wise framework to initialize the MobileNetV3 segmentation encoder and the later pretrained EfficientNet-B0 classification variants using ImageNet weights, as described in Chapter 4.
+
+This is particularly relevant when the available fetal diffusion MRI dataset consists of a relatively small number of independent subjects. The features learned during the pretraining stage (e.g. edges, intensity transitions) may be useful for the task at hand; the later network layers will need to learn to localize the brain and/or classify artifacts.
+
+Since the MRI images are single-channel rather than three-channel \ThesisAbbr{RGB} images, the input convolution requires adaptation, and the output layers must be configured according to the target task. However, the effectiveness of transfer learning depends on the relationship between the source and target domains. Given the differences between natural images and fetal diffusion MRI, greater generalization cannot be assumed. The experiments conducted in this thesis do not independently isolate the effect of pretraining against an equivalent randomly initialized model.
 
 \subsection{Segmentation Architectures: U-Net, nnU-Net and MobileNetV3}
 \label{subsec:unet-theory}
 \label{subsec:lightweight-theory}
 
-U-Net is an encoder--decoder architecture for biomedical image segmentation \autocite{ronneberger2015unet}. Its encoder extracts features while reducing spatial resolution; the decoder restores resolution to produce a mask. Skip connections transfer fine anatomical details from corresponding encoder stages to decoder stages. For encoder features $E_\ell$ and decoder features $D_{\ell+1}$ from a coarser scale, a typical decoder stage is
+U-Net is an encoder--decoder architecture designed for biomedical image segmentation \autocite{ronneberger2015unet}. The encoder extracts features at the expense of spatial resolution, and the decoder upsamples to restore the spatial resolution in order to produce a segmentation mask. There are skip connections which pass the fine anatomical details from the corresponding encoder stage to the decoder stage.
+
+For encoder features $E_\ell$ and decoder features $D_{\ell+1}$ obtained at a coarser spatial resolution, a typical decoder stage can be expressed as:
+
 \begin{equation}
-D_\ell=f_\ell\bigl(\operatorname{Concat}[E_\ell,\operatorname{Up}(D_{\ell+1})]\bigr),
+D_\ell=f_\ell\left( \operatorname{Concat}\left[ E_\ell,\operatorname{Up}(D_{\ell+1}) \right]\right)
 \end{equation}
-where $\operatorname{Up}$ increases spatial resolution (with alignment where required), $\operatorname{Concat}$ joins channels and $f_\ell$ denotes the subsequent convolutional processing. The spatial information recovered through these connections supports accurate brain boundaries rather than only coarse localization.
+
+where $\operatorname{Up}$ increases the spatial resolution of the decoder features, with alignment where required, $\operatorname{Concat}$ combines the feature channels, and $f_\ell$ represents the subsequent convolutional processing.
+
+The spatial information transferred through these connections helps to recover anatomical boundaries that may have been lost during the downsampling process. This is particularly relevant to fetal brain segmentation, in which accurate brain boundaries are required rather than only coarse anatomical localization.
 
 \FloatBarrier
 \noindent\begin{minipage}{\linewidth}
-Figure~\ref{fig:unet_architecture} shows these skip connections at corresponding spatial resolutions.
+The U-Net model figure (Figure~\ref{fig:unet_architecture}) shows the shortcut connections between corresponding encoder and decoder stages at different spatial resolutions.
 
 \par\medskip
 {\centering
@@ -371,22 +381,50 @@ Figure~\ref{fig:unet_architecture} shows these skip connections at corresponding
 \end{minipage}
 \par
 
-Three-dimensional U-Net extends this principle to volumetric inputs \autocite{cicek2016unet}. The nnU-Net framework configures preprocessing, architecture and training according to dataset characteristics and computational resources \autocite{isensee2021nnunet}. Volumetric inference can combine predictions from individual patches. This framework provides the basis for the volumetric brain-localization pipeline.
+A 3D U-Net extends this principle to volumetric inputs \autocite{cicek2016unet}. The nnU-Net framework configures preprocessing, network architecture, and training according to the characteristics of the dataset and available computing resources \autocite{isensee2021nnunet}. Volumetric inference can be performed by combining predictions obtained from individual patches. This system forms the basis of the volumetric brain localization pipeline investigated in this thesis.
 
-For binary segmentation, foreground scores $p_i$ can be converted into a mask using threshold $\tau$:
+For binary segmentation, foreground scores $p_i$ can be converted into a binary mask using a threshold $\tau$:
+
 \begin{equation}
-M_i=\begin{cases}1,&p_i\geq\tau,\\0,&p_i<\tau.\end{cases}
+M_i= \begin{cases} 1, & p_i\geq\tau,\\ 0, & p_i<\tau. \end{cases}
 \end{equation}
-Here $i$ denotes a pixel or voxel, $\tau$ is the threshold and $M_i=1$ denotes fetal-brain foreground, while $M_i=0$ denotes background. The foreground coordinates subsequently define the brain-region bounding box for classification. Two-logit softmax models can instead select the class with the highest score.
 
-MobileNetV3 reduces computational requirements through depthwise separable convolution, which filters each feature channel independently before combining channels using $1\times1$ kernels \autocite{howard2019mobilenetv3}. For a square $K\times K$ kernel, a standard convolution and a depthwise separable convolution with a depth multiplier of one require, respectively,
+Here, $i$ denotes a pixel or voxel, $\tau$ is the selected threshold, and $M_i$ represents the resulting binary mask value. A value of $M_i=1$ indicates the fetal brain foreground, whereas $M_i=0$ indicates the background.
+
+The coordinates of the foreground pixels or voxels are subsequently used to determine the brain-region bounding box, which allows the region of interest to be extracted for classification. Segmentation models using two-logit softmax outputs can instead select the class with the highest score.
+
+MobileNetV3 reduces the computational load via depthwise separable convolution \autocite{howard2019mobilenetv3}. Rather than applying the spatial convolution across all input channels at the same time, each feature channel is convolved individually, and then the channels are combined using $1\times1$ kernels.
+
+For a square convolutional kernel of size $K\times K$, the number of kernel parameters required by a standard convolution can be expressed as:
+
+\[
+P_{\mathrm{std}}= K^2C_{\mathrm{in}}C_{\mathrm{out}}
+\]
+
+For depthwise separable convolution with a depth multiplier of one, the corresponding number of parameters is:
+
 \begin{equation}
-P_{\mathrm{std}}=K^2 C_{\mathrm{in}}C_{\mathrm{out}},
-\qquad
-P_{\mathrm{sep}}=K^2 C_{\mathrm{in}}+C_{\mathrm{in}}C_{\mathrm{out}},
+P_{\mathrm{sep}}= K^2C_{\mathrm{in}}+ C_{\mathrm{in}}C_{\mathrm{out}}
 \label{eq:depthwise_parameters}
 \end{equation}
-kernel parameters (excluding biases), where $P_{\mathrm{std}}$ and $P_{\mathrm{sep}}$ are the respective counts, $K$ is the kernel side length, and $C_{\mathrm{in}}$ and $C_{\mathrm{out}}$ are the input and output channel counts. This reduces both parameter count and multiply--accumulate operations for equal spatial output sizes when $K^2+C_{\mathrm{out}}<K^2C_{\mathrm{out}}$, without implying an equivalent reduction in measured inference time. For example, with $K=3$, $C_{\mathrm{in}}=64$ and $C_{\mathrm{out}}=128$, the respective counts are 73,728 and 8,768, a reduction of approximately 88.1\% for this illustrative layer, not a measured reduction for the entire network. Inverted residual blocks first expand channels using a pointwise convolution, apply depthwise spatial filtering and then project to a lower-dimensional channel representation. Squeeze-and-excitation in selected blocks uses pooled channel descriptors to produce channel-wise gates, reweighting the features before projection. Figure~\ref{fig:mobilenetv3_block} illustrates these operations.
+
+where $P_{\mathrm{std}}$ and $P_{\mathrm{sep}}$ represent the respective kernel numbers of parameters, excluding biases, $K$ is the kernel side length, and $C_{\mathrm{in}}$ and $C_{\mathrm{out}}$ are the numbers of input and output channels, respectively.
+
+When the spatial output dimensions remain the same, depthwise separable convolution reduces both the number of parameters and the number of multiply--accumulate operations under the following condition:
+
+\[
+K^2+C_{\mathrm{out}}< K^2C_{\mathrm{out}}
+\]
+
+For example, consider a convolutional layer with $K=3$, $C_{\mathrm{in}}=64$, and $C_{\mathrm{out}}=128$. The standard convolution requires 73,728 kernel parameters, whereas depthwise separable convolution requires 8,768. This corresponds to a reduction in parameters of approximately 88.1\% for the illustrative layer.
+
+However, that theoretical reduction does not necessarily translate into an equivalent reduction in measured inference time. The example illustrates the computational motivation for using depthwise separable convolution rather than representing a measured reduction for the entire network.
+
+MobileNetV3 also employs inverted residual blocks that expand, filter, and project features. The input channels are first expanded using pointwise convolution, followed by depthwise spatial filtering and projection to a reduced-dimensional channel representation.
+
+Some blocks also incorporate Squeeze-and-Excitation (a channel attention mechanism which uses pooled channel descriptors to generate channel-wise weights), which then scale the contribution of individual feature channels prior to projection.
+
+The MobileNetV3 building block figure (Figure~\ref{fig:mobilenetv3_block}) illustrates the relationship between channel expansion, depthwise convolution, channel attention, and linear projection.
 
 \begin{figure}[htbp]
 \centering
@@ -395,16 +433,32 @@ kernel parameters (excluding biases), where $P_{\mathrm{std}}$ and $P_{\mathrm{s
 \label{fig:mobilenetv3_block}
 \end{figure}
 
-Combining a MobileNetV3 encoder with a U-Net decoder enables lightweight slice-wise brain segmentation.
+Combine a MobileNetV3 encoder with a U-Net decoder to achieve lightweight slice-wise brain segmentation. The encoder performs the feature extraction in a computationally efficient manner and the decoder then upsamples to produce the fetal brain mask.
 
 \subsection{Classification Architectures: ResNet and EfficientNet}
 \label{subsec:resnet-theory}
 
-Residual networks (ResNets) use shortcut connections to support the training of deeper networks \autocite{he2016resnet}. A residual block adds a learned transformation $\mathcal{F}(x)$ to its input $x$:
+Residual networks (ResNets) use shortcut connections to support the training of deeper neural networks \autocite{he2016resnet}. Instead of learning a complete transformation directly, a residual block adds a learned transformation $\mathcal{F}(x)$ to its input $x$:
+
 \begin{equation}
-y=\mathcal{F}(x)+x.
+y=\mathcal{F}(x)+x
 \end{equation}
-Here $y$ denotes the output feature tensor. A projection can align incompatible dimensions. For an identity shortcut, the Jacobian $\partial y/\partial x=I+\partial\mathcal{F}/\partial x$, with $I$ the identity matrix, contains a direct identity contribution, allowing gradients to propagate without passing only through the learned transformation (Figure~\ref{fig:resnet_residual_block}). Three-dimensional residual convolutions allow the volumetric classifier to learn features across neighbouring slices.
+
+where $x$ represents the input feature tensor, $\mathcal{F}(x)$ is the transformation learned through the convolutional layers, and $y$ represents the output feature tensor.
+
+If the input and output dimensions don't match, then a projection can be used to bring them into line prior to addition.
+
+For an identity shortcut connection, the derivative of the output with respect to the input can be expressed as:
+
+\[
+\frac{\partial y}{\partial x} = I+\frac{\partial\mathcal{F}(x)}{\partial x}
+\]
+
+where $I$ represents the identity matrix and $\partial\mathcal{F}(x)/\partial x$ represents the derivative of the learned transformation.
+
+The identity contribution provides a direct path for gradient flow without requiring the gradients to go all the way through the learned transformation. That's one of the reasons why residual connections help with the training of deeper networks.
+
+The ResNet residual block figure (Figure~\ref{fig:resnet_residual_block}) illustrates the learned convolutional transformation and the corresponding identity shortcut connection.
 
 \begin{figure}[htbp]
 \centering
@@ -413,9 +467,17 @@ Here $y$ denotes the output feature tensor. A projection can align incompatible 
 \label{fig:resnet_residual_block}
 \end{figure}
 
-EfficientNet-B0 is the baseline of the EfficientNet family, whose design balances network depth, width and input resolution \autocite{tan2019efficientnet}. Only B0 was investigated here, to provide a compact classification architecture for individual brain crops where computational latency is relevant to incremental quality assessment. Its mobile inverted bottleneck (\ThesisAbbr{MBConv}) blocks combine efficient convolution, channel attention and residual connections where dimensions permit. Both classifier families use spatial feature aggregation, such as global average pooling, before producing class logits. The depthwise filtering and channel reweighting described above motivate the compact classifier design; the actual processing latency and classification reliability must be established experimentally.
+Three-dimensional residual convolutions enable the volumetric classifier to learn features that span across adjacent slices rather than simply learning the appearance of each slice in isolation. This is the architectural foundation of the volumetric artifact classifier that is the subject of this thesis.
 
-Slice-wise scores require aggregation for dynamic-level assessment. Table~\ref{tab:architecture_characteristics} summarizes the architectures; actual configurations and measured performance are reported in Chapters 4 and 5.
+EfficientNet achieves a balance between network depth, width, and image resolution through compound scaling \autocite{tan2019efficientnet}. EfficientNet-B0 is the baseline variant of the EfficientNet family and was the only EfficientNet variant investigated in this thesis. It was selected to provide a compact classification architecture for individual brain crops, where computational latency is relevant to incremental image quality assessment.
+
+The mobile inverted bottleneck (\ThesisAbbr{MBConv}) blocks used in EfficientNet combine efficient convolutional operations, channel attention, and residual connections when the corresponding feature dimensions permit.
+
+Both ResNet and EfficientNet use spatial aggregation of features operations, such as global average pooling, to summarize the final feature maps before producing the class logits. The combination of depthwise filtering and channel reweighting motivates the use of compact classification architectures. However, the actual inference latency and classification reliability must be established experimentally rather than inferred solely from the theoretical characteristics of the architecture.
+
+EfficientNet-B0 is used to classify individual brain crops in the slice-wise pipeline. Since an individual slice prediction does not directly provide an assessment of the complete dynamic, slice-wise scores require aggregation to obtain a dynamic-level quality assessment.
+
+The theoretical characteristics of the segmentation and classification architectures investigated in this thesis are summarized in the following table (Table~\ref{tab:architecture_characteristics}). Their actual configurations and measured performance are presented in Chapters 4 and 5, respectively.
 
 \begin{table}[htbp]
 \centering

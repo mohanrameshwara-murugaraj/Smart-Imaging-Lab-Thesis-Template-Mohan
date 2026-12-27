@@ -1,16 +1,18 @@
 \chapter{Materials and Methods}
 \input{images/ch4_architectures.tex}
 
-This chapter describes the development and evaluation of automated artifact assessment in low-field fetal diffusion \ThesisAbbr{MRI}. The investigation progressed from exploratory feature-based classification to integrated three-dimensional (3D) and two-dimensional (2D) segmentation-guided artifact assessment. Figure~\ref{fig:research_workflow} summarizes the development, including the comparison of volumetric and slice-wise processing, anatomical localization and acquisition-oriented decision strategies.
+This chapter describes the development and evaluation of automated artifact assessment in low-field fetal diffusion \ThesisAbbr{MRI}. The work progressed from an initial exploratory phase of feature-based classification to integrated 3D and 2D segmentation-guided artifact assessment. Figure~\ref{fig:research_workflow} summarises the development, including the comparison of volumetric and slice-wise processing, anatomical localization and acquisition-oriented decision strategies.
 
 \ChFourWorkflow
 
 \section{Dataset and Reference Annotations}
 \label{sec:mri-dataset-ground-truth}
 
-\subsection{Dataset Source and MRI Acquisition}
+\subsection{Dataset Source, Acquisition and Reference Brain Masks}
 
-The Smart Imaging Lab supplied previously acquired fetal diffusion \ThesisAbbr{MRI}, anatomical masks and dynamic-level quality annotations for retrospective analysis. The associated \ThesisAbbr{HERON} study reports ethics approvals from Harrow (23/LO/0685) and Dulwich (21/LO/0742) \autocite{avilesverdera2025heron}. No new examinations were performed; dataset-specific consent and secondary-use authorization were not independently verified. The documented scanner was a clinical 0.55\,T MAGNETOM Free.Max (Siemens Healthineers, Forchheim, Germany). Table~\ref{tab:method_acquisition} summarizes the associated published \ThesisAbbr{HERON} protocol \autocite{avilesverdera2025heron} and recorded data characteristics. The subsequent targeted slice-reacquisition study reported a 36-slice configuration \autocite{avilesverdera2026slicereacquisition}, consistent with the expected through-plane dimension in the image-processing records. The original \ThesisAbbr{HERON} protocol reported 35 slices; protocol parameters have not been independently confirmed for every supplied volume.
+The Smart Imaging Lab provided the pre-existing fetal diffusion \ThesisAbbr{MRI}, the anatomical masks and the dynamic-level quality annotations for retrospective analysis. The associated \ThesisAbbr{HERON} study reports the relevant ethics approvals from Harrow (23/LO/0685) and Dulwich (21/LO/0742) \autocite{avilesverdera2025heron}. No new scans were performed, and dataset-specific consent and secondary use authorization were not independently verified.
+
+The documented scanner was a clinical 0.55\,T MAGNETOM Free.Max (Siemens Healthineers, Forchheim, Germany). Table~\ref{tab:method_acquisition} details the associated published \ThesisAbbr{HERON} protocol \autocite{avilesverdera2025heron} and the recorded data attributes. The subsequent targeted slice-reacquisition study reported a 36-slice configuration \autocite{avilesverdera2026slicereacquisition}, which is consistent with the expected through-plane dimension recorded in the image-processing records. The first \ThesisAbbr{HERON} protocol reported 35 slices, and the protocol parameters have not been independently confirmed for each of the supplied volumes.
 
 \begin{table}[htbp]
 \centering
@@ -41,10 +43,11 @@ Image format & \ThesisAbbr{NIfTI} \\
 \end{minipage}
 \end{table}
 
+The \ThesisAbbr{NIfTI} files were stored in subject-specific directories. A diffusion dynamic is a 3D volume acquired under a particular diffusion weighting configuration. Where available, the subject, sequence, dynamic, and slice identifiers were retained to link the annotations back to the data and enable evaluation.
 
-\subsection{Dataset Organization and Reference Brain Masks}
+The reference fetal brain masks, stored in the {\normalfont\large brain\_PP} directories, were generated automatically and subsequently manually corrected. Foreground (1) represents the fetal brain, while background (0) represents the remaining image region.
 
-The \ThesisAbbr{NIfTI} images were arranged in subject-specific directories. A diffusion dynamic denotes a 3D volume acquired under an individual diffusion-weighting configuration. Subject, sequence, dynamic and slice identifiers were retained where available to support annotation association and evaluation. The reference fetal-brain masks, stored in the {\normalfont\large brain\_PP} directories, were generated automatically and subsequently manually corrected. Foreground (1) identifies the fetal brain and background (0) the remaining image region. Figure~\ref{fig:reference_brain_masks} illustrates representative fetal diffusion MRI slices, their corresponding binary reference masks, and anatomical overlays. The masks supplied spatial targets for segmentation and defined brain regions for reference-assisted (oracle) classification. Oracle refers to use of the available reference mask, not perfect anatomical ground truth. The complete mask-correction protocol and inter-observer agreement were not documented in the available records.
+Figure~\ref{fig:reference_brain_masks} illustrates representative fetal diffusion MRI slices, their corresponding binary reference masks, and anatomical overlays. The reference masks were used as spatial targets for segmentation and to define the brain regions for reference-assisted (oracle) classification. Oracle in this context refers to the use of the available reference mask rather than perfect anatomical ground truth. The complete mask correction protocol and inter-observer agreement were not documented in the available records.
 
 \begin{figure}[htbp]
 \centering
@@ -54,9 +57,13 @@ The \ThesisAbbr{NIfTI} images were arranged in subject-specific directories. A d
 \end{figure}
 \FloatBarrier
 
-\subsection{Artifact Quality Annotations}
+\subsection{Artifact Annotations and Dataset Selection}
 
-The Smart Imaging Lab supplied the quality labels. The associated \ThesisAbbr{HERON} study describes expert visual assessment of corrupted volumes \autocite{avilesverdera2025heron}; the specific raters and grading criteria for the supplied annotations were not documented. The {\normalfont\large labels.csv} file contained 38 distinct case--sequence records with 22 annotated dynamic positions per record (836 entries); no duplicate case--sequence pairs or missing annotation values were identified. These identifiers do not independently establish the number of participants. The labels were Good (0), Artifact (1) and Uncertain ($-1$), as summarized in Table~\ref{tab:original_dynamic_annotation_counts}. Excluding uncertain labels left 770 known-label entries for potential binary classification. Figure~\ref{fig:mri_quality_comparison} in Chapter 1 illustrates the corresponding slices; the labels apply to the entire volume, not independently annotated slices.
+The Smart Imaging Lab provided the quality labels. The accompanying \ThesisAbbr{HERON} study details expert visual assessment of the corrupted volumes \autocite{avilesverdera2025heron}, but the exact raters and grading criteria used for the supplied annotations are not specified.
+
+The {\normalfont\large labels.csv} file contains 38 distinct case--sequence records, with 22 annotated dynamic positions per record, resulting in a total of 836 annotation entries. No duplicate case--sequence pairs or missing annotation values were identified. These identifiers do not independently establish the number of participants.
+
+The quality labels are Good (0), Artifact (1), and Uncertain ($-1$), as summarised in Table~\ref{tab:original_dynamic_annotation_counts}.
 
 \begin{table}[htbp]
 \centering
@@ -78,11 +85,13 @@ Total & 836 & 100.0\% \\
 
 \end{table}
 
-Quality annotation matching requires the case or subject identifier, sequence and dynamic index. Matching only by dynamic index is ambiguous across subjects, a limitation of the preliminary feature-based experiment.
+Excluding the Uncertain labels leaves 770 known-label entries for potential binary classification. Figure~\ref{fig:mri_quality_comparison} in Chapter 1 illustrates representative slices from Good- and Artifact-labeled dynamics. These quality labels apply to the entire volume rather than independently annotated slices.
 
-\subsection{Dataset Composition and Selection Criteria}
+Quality annotation matching requires the case or subject identifier, sequence, and dynamic index. Matching on dynamic index alone is ambiguous across subjects, which represents a limitation of the preliminary feature-based experiment.
 
-Segmentation required paired images and anatomical masks; artifact classification additionally required a known binary quality label and suitable classifier input. Slice-wise classification applied brain-content and slice-position restrictions. The 770 known-label annotation entries and 770 preliminary image--mask pairs are separate inventories, not evidence of a verified one-to-one mapping. Model-specific populations and partitions are specified below.
+Segmentation requires paired images and anatomical masks, while artifact classification additionally requires a known binary quality label and suitable classifier input. Slice-wise classification applies constraints based on brain content and slice position.
+
+The 770 known-label annotation entries and the 770 preliminary image--mask pairs are separate inventories and do not in any way constitute evidence of a verified 1:1 mapping. Model-specific populations and partitions are described in the sections that follow.
 
 \section{Data Preparation and Experimental Partitioning}
 \label{sec:data-preparation}

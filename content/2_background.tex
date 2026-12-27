@@ -1,13 +1,13 @@
 \chapter{Theoretical Background}
 \label{chap:theoretical-background}
 
-This chapter establishes the scientific and technical foundations required for automated artifact detection in fetal diffusion \ThesisAbbr{MRI}. It begins with the principles of magnetic resonance imaging, diffusion imaging, and acquisition-related artifacts. The subsequent sections introduce machine learning and deep learning, followed by the segmentation and classification architectures investigated in this thesis. Finally, the principles of model training, performance evaluation, and computational efficiency are presented.
+This chapter lays out the scientific and technical underpinnings of automated artifact detection in fetal diffusion \ThesisAbbr{MRI}. It starts with the fundamentals of MRI, diffusion imaging, and acquisition-related artifacts. Then it covers machine learning and deep learning before moving on to the segmentation and classification architectures that are the subject of this thesis. Finally, it covers model training, performance evaluation, and computational efficiency.
 
 \section{Magnetic Resonance Imaging}
 \subsection{Fundamentals of MRI}
 \label{subsec:mri-fundamentals}
 
-Magnetic resonance imaging (\ThesisAbbr{MRI}) is a non-invasive medical imaging technique that uses magnetic fields and radiofrequency (\ThesisAbbr{RF}) pulses to generate images of internal anatomical structures. Unlike imaging techniques based on ionizing radiation, \ThesisAbbr{MRI} exploits the magnetic properties of atomic nuclei and provides particularly useful contrast between soft tissues, making it suitable for examining structures such as the brain \autocite{plewes2012physics,mcrobbie2017mri}.
+Magnetic Resonance Imaging (\ThesisAbbr{MRI}) is a non-invasive imaging modality that utilizes magnetic fields and radiofrequency (\ThesisAbbr{RF}) pulses to generate images of internal anatomical structures. It does not rely on ionizing radiation; instead, it uses the magnetic properties of atomic nuclei. It is particularly useful for providing contrast between soft tissues and is therefore a useful modality for imaging the brain \autocite{plewes2012physics,mcrobbie2017mri}.
 
 The principal hardware components of an MRI scanner are shown in Figure~\ref{fig:mri_scanner_hardware}. The main magnet produces the static magnetic field ($B_0$), which establishes an equilibrium net magnetization in the tissue. The three gradient coils ($G_x$, $G_y$, and $G_z$) introduce controlled spatial variations in the magnetic field for spatial encoding and can also be used to sensitize the signal to diffusion. The radiofrequency transmit coil generates an oscillating magnetic field ($B_1$) transverse to the main field to excite the magnetization, while the RF receive coils detect the signal induced by precessing transverse magnetization \autocite{moser2009magnetic}.
 
@@ -18,11 +18,11 @@ The principal hardware components of an MRI scanner are shown in Figure~\ref{fig
 \label{fig:mri_scanner_hardware}
 \end{figure}
 
-\ThesisAbbr{MRI} primarily relies on hydrogen nuclei, which are abundant in the water and fat molecules of biological tissues. Under normal conditions, their magnetic moments are oriented in different directions. When placed within a strong external magnetic field, denoted by $B_0$, a small excess of magnetic moments aligns with the field, producing a measurable net magnetization. The magnetic moments precess around the direction of the external field at a frequency described by the Larmor equation:
+\ThesisAbbr{MRI} is fundamentally based on hydrogen nuclei (protons), which are abundant in the water and fat of biological tissue. In the absence of an external magnetic field, the magnetic moments of the protons are randomly oriented. When the tissue is placed in a strong external magnetic field ($B_0$), a small measurable net magnetization results from a slight excess of magnetic moments aligned with the field. The magnetic moments precess around the direction of the external field at a frequency described by the Larmor equation:
 \begin{equation}
 f_0=\frac{\gamma}{2\pi}B_0,
 \end{equation}
-where $f_0$ is the precession frequency and $\gamma$ is the angular gyromagnetic ratio (rad/s/T). During acquisition, a radiofrequency (\ThesisAbbr{RF}) pulse changes the orientation of the net magnetization relative to the main magnetic field. The angular displacement produced by this excitation is known as the flip angle. As illustrated in Figure~\ref{fig:mri_rf_pulses}, a $90^\circ$ pulse rotates equilibrium magnetization into the transverse plane, where its precession induces a measurable signal in receiver coils. A $180^\circ$ pulse can refocus dephasing spins to generate a spin echo or invert longitudinal magnetization, depending on the acquisition sequence \autocite{bloch1946nuclear,plewes2012physics,ridgway2010cmr}.
+where $f_0$ is the precession frequency and $\gamma$ is the angular gyromagnetic ratio (rad/s/T). During acquisition, an \ThesisAbbr{RF} pulse tips the net magnetization away from the main magnetic field. The angular rotation resulting from the pulse is the flip angle. As illustrated in Figure~\ref{fig:mri_rf_pulses}, a 90-degree pulse tips the equilibrium magnetization into the transverse plane where it precesses and generates a detectable signal in the receiver coils. A 180-degree pulse can refocus dephasing spins to generate a spin echo or invert the longitudinal magnetization, depending on the sequence in which it is used \autocite{bloch1946nuclear,plewes2012physics,ridgway2010cmr}.
 
 \begin{figure}[htbp]
 \centering
@@ -31,7 +31,7 @@ where $f_0$ is the precession frequency and $\gamma$ is the angular gyromagnetic
 \label{fig:mri_rf_pulses}
 \end{figure}
 
-Longitudinal relaxation ($T_1$) describes the recovery of magnetization along the main magnetic field, whereas transverse relaxation ($T_2$) describes the decay of transverse magnetization due to the loss of phase coherence between spins. The parameter $T_2^*$ additionally incorporates signal decay associated with magnetic field inhomogeneities. Differences in these relaxation properties produce different signal intensities between tissues, enabling \ThesisAbbr{MRI} sequences to generate contrasts such as $T_1$-weighted and $T_2$-weighted images.
+Longitudinal relaxation ($T_1$) is the recovery of magnetization along the main magnetic field; transverse relaxation ($T_2$) is the decay of transverse magnetization due to loss of coherence of phase between spins. $T_2^*$ also includes the signal decay due to magnetic field inhomogeneities. The different rates of these relaxation processes lead to different signal intensities across tissues and form the basis for generating $T_1$- and $T_2$-weighted images.
 
 % The uploaded MRI signal formation.jpeg is a cropped fragment;
 % original source and completeness not established. Do not reproduce without verification.
@@ -64,11 +64,11 @@ The central part of k-space contains low spatial frequencies that describe slowl
 
 Motion or other acquisition-related effects can disrupt the consistency of k-space measurements, potentially creating blurring, ghosting or other image degradations after reconstruction. Motion during diffusion encoding can additionally cause signal attenuation, as discussed in Section~\ref{sec:diffusion-mri-theory}. These physical relationships provide context for the image artifacts considered in this thesis. The supplied data were reconstructed NIfTI images; raw k-space measurements were not available, and Fourier reconstruction was not part of the experimental pipeline.
 
-The quality of a reconstructed \ThesisAbbr{MRI} image depends on factors including spatial resolution, acquisition parameters, motion, and the signal-to-noise ratio (\ThesisAbbr{SNR}). \ThesisAbbr{SNR} describes the magnitude of the useful signal relative to unwanted noise and can be approximated under suitable measurement conditions as
+The quality of the reconstructed \ThesisAbbr{MRI} image depends on several factors, including spatial resolution, acquisition parameters, motion, and the signal-to-noise ratio (\ThesisAbbr{SNR}). \ThesisAbbr{SNR} describes the magnitude of the useful signal relative to unwanted noise and can be approximated under appropriate measurement conditions as
 \begin{equation}
 \mathrm{SNR}\approx\frac{\mu_{\mathrm{signal}}}{\sigma_{\mathrm{noise}}},
 \end{equation}
-where $\mu_{\mathrm{signal}}$ represents the mean signal intensity and $\sigma_{\mathrm{noise}}$ represents the standard deviation of noise. Reduced \ThesisAbbr{SNR} can make anatomical boundaries difficult to distinguish, affecting both visual interpretation and automated image analysis.
+where $\mu_{\mathrm{signal}}$ is the mean signal intensity and $\sigma_{\mathrm{noise}}$ is the standard deviation of the noise. Low \ThesisAbbr{SNR} can make it difficult to distinguish anatomical boundaries, which in turn affects both visual interpretation and automated analysis.
 
 \subsection{Low-Field and Fetal MRI}
 \label{subsec:low-field-mri}
@@ -79,24 +79,24 @@ where $\mu_{\mathrm{signal}}$ represents the mean signal intensity and $\sigma_{
 \label{subsec:clinical-role-fetal-mri}
 \label{subsec:fetal-mri-acquisition}
 
-\ThesisAbbr{MRI} systems are commonly characterized by their main magnetic field strength, expressed in tesla (T). Conventional clinical systems typically operate at 1.5\,T or 3\,T, while recent developments have renewed interest in lower-field systems, including clinical 0.55\,T scanners \autocite{lowfieldbody2023,avilesverdera2023lowfield}.
+\ThesisAbbr{MRI} systems are normally specified by their main magnetic field strength in tesla (T). Standard clinical systems typically operate at 1.5\,T or 3\,T. There has been a recent resurgence of interest in lower-field systems, including clinical 0.55\,T systems \autocite{lowfieldbody2023,avilesverdera2023lowfield}.
 
-Lower magnetic field strengths can reduce susceptibility-related geometric distortions for comparable acquisition conditions, but the reduced magnetic resonance signal can limit \ThesisAbbr{SNR} and anatomical visibility. In the 0.55\,T setting studied here, these properties are relevant because the segmentation model must distinguish the fetal brain from surrounding anatomy, while the classifier must differentiate intended image contrast and noise-related variability from potentially corrupted measurements. The thesis does not compare field strengths experimentally.
+Lower magnetic field strengths can reduce susceptibility-related geometric distortions for comparable acquisition conditions, but the reduced magnetic resonance signal can limit \ThesisAbbr{SNR} and anatomical visibility. In the 0.55\,T setting studied here, these properties matter because the segmentation model must distinguish the fetal brain from surrounding anatomy. At the same time, the classifier must separate intended image contrast and noise-related variability from potentially corrupted measurements. The thesis does not experimentally compare field strengths.
 
-Changing anatomy throughout pregnancy, spontaneous fetal movement and maternal respiration pose further challenges to fetal brain localization \autocite{malamateniou2013motion}. These effects can influence the appearance and spatial consistency of the image inputs independently of the model architecture.
+Changing anatomy throughout pregnancy, spontaneous fetal movement, and maternal respiration further challenge fetal brain localization \autocite{malamateniou2013motion}. These effects can influence the appearance and spatial stability of the image inputs independently of the model architecture.
 
-These conditions motivate examining localization reliability and artifact-classification errors together, particularly where degraded brain visibility prevents the generation of a usable brain crop.
+These conditions motivate examining localization reliability and artifact-classification errors together, particularly when degraded brain visibility prevents generating a usable brain crop.
 
 \subsection{MRI Data Representation}
 \label{subsec:mri-data-hierarchy}
 
-Following image reconstruction, \ThesisAbbr{MRI} measurements are represented as numerical arrays containing spatially organized signal intensities. A two-dimensional image consists of pixels, each associated with a numerical intensity value. In three-dimensional imaging, the corresponding spatial element is called a voxel, which represents a finite physical region of tissue. Multiple spatially arranged slices form a three-dimensional image volume.
+Following image reconstruction, \ThesisAbbr{MRI} measurements are represented as arrays of numbers, with signal intensities organized in space. A 2D image consists of pixels, each with a numerical intensity value. In 3D imaging, the equivalent spatial element is the voxel (a volume element), which represents a finite physical region of tissue. Several spatially arranged slices form a 3D image volume.
 
 A two-dimensional \ThesisAbbr{MRI} slice and its corresponding volumetric representation can be expressed as
 \begin{equation}
 I_s\in\mathbb{R}^{H\times W},\qquad V\in\mathbb{R}^{D\times H\times W},
 \end{equation}
-where $H$ and $W$ denote the image height and width, $D$ represents the number of slices, and $s$ identifies an individual slice. In this conceptual axis ordering, $I_s=V[s,:,:]$ with $0\leq s<D$, so the 2D model receives one plane of the corresponding 3D volume. The original NIfTI array axis must be identified before applying this representation.
+where $H$ and $W$ denote the image height and width, $D$ represents the number of slices, and $s$ identifies an individual slice. In this conceptual axis ordering, $I_s=V[s,:,:]$ with $0\leq s<D$, so the 2D model receives one plane of the corresponding 3D volume. The unmodified NIfTI array axis must be identified before applying this representation.
 
 \ThesisAbbr{MRI} volumes can be viewed in different planes, but fetal orientation varies relative to the scanner coordinate system. In this thesis, slice extraction operates along the recorded through-plane array axis rather than assuming a fixed anatomical orientation. Consistent extraction from the image and its corresponding mask is necessary to preserve pixel-wise supervision and the intended slice order.
 
@@ -109,15 +109,15 @@ Figure~\ref{fig:mri_anatomical_planes} illustrates why the anatomical plane must
 \label{fig:mri_anatomical_planes}
 \end{figure}
 
-Within the terminology of this thesis, a diffusion dynamic refers to a three-dimensional image volume associated with an individual diffusion measurement. An acquisition may contain multiple dynamics corresponding to different diffusion weightings, encoding directions, echo times, or repetitions. Such measurements can be represented conceptually as a four-dimensional array:
+In this thesis, a diffusion dynamic is a 3D image volume associated with a single diffusion measurement. An acquisition may contain multiple dynamics corresponding to different diffusion weightings, encoding directions, echo times and/or repetitions. Such measurements can be represented conceptually as a four-dimensional array:
 \begin{equation}
 X\in\mathbb{R}^{N\times D\times H\times W},
 \end{equation}
-where $N$ represents the number of acquired dynamics.
+where $N$ is the number of acquired dynamics.
 
-Medical images are commonly stored in the Neuroimaging Informatics Technology Initiative (\ThesisAbbr{NIfTI}) format, which preserves image intensities together with spatial metadata such as voxel spacing and orientation \autocite{nifti1documentation}. These metadata are relevant when associating \ThesisAbbr{MRI} images with anatomical reference masks: matching array dimensions alone does not establish physical-space alignment. Chapter 4 specifies the checks and slice-axis selection used in the experiments and the limits of the recovered alignment evidence.
+Medical images are routinely stored in the Neuroimaging Informatics Technology Initiative (\ThesisAbbr{NIfTI}) format, which stores image intensities along with spatial metadata such as voxel spacing and orientation \autocite{nifti1documentation}. This metadata matters when associating \ThesisAbbr{MRI} images with anatomical reference masks: matching array dimensions alone does not establish physical-space alignment. Chapter 4 specifies the checks and slice-axis selection used in the experiments, as well as the limits of the recovered alignment evidence.
 
-The distinction between two-dimensional and three-dimensional representations determines the spatial information available to image-analysis models. Volumetric processing incorporates relationships between neighbouring slices, whereas slice-wise processing operates on individual image planes.
+The difference between 2D and 3D representations is the amount of spatial information available to the image analysis model. Volumetric processing accounts for relationships between adjacent slices; slice-wise processing focuses only on individual slices.
 
 \section{Diffusion MRI (dMRI)}
 \label{sec:diffusion-mri-theory}

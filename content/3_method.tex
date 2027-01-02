@@ -310,14 +310,22 @@ The change towards nnU-Net and convolutional classification therefore represente
 
 \label{subsec:overall_3d_pipeline}
 
-The volumetric framework integrated nnU-Net v2 segmentation, brain-centred volume extraction and residual-network classification (Figure~\ref{fig:pipeline_3d}). Anatomical localization restricted the classifier input to the fetal-brain region while retaining volumetric intensity information. In contrast to classifying an entire field of view, a brain-centred crop reduces unrelated maternal background and allocates more of the fixed-size input to the brain while retaining surrounding local context. This introduces a dependency on segmentation reliability; whole-image classification was not benchmarked. In contrast to the preliminary feature-based approach, the classifier learned directly from the cropped image and generated one quality prediction per usable dynamic.
+The volumetric framework comprised nnU-Net v2 segmentation, brain-centered volume extraction, and a residual network classifier. The classifier was only fed the data from the fetal brain (i.e. anatomical localization was used to restrict the input), and the volumetric intensity information was preserved.
+
+Compared with classification of the entire MRI field of view, a brain-centered crop reduces unrelated maternal background and allocates more of the fixed-size classifier input to the fetal brain whilst retaining the surrounding anatomical context. However, this creates a dependency on segmentation reliability. Classification using the entire image was not benchmarked.
+
+In contrast to the preliminary feature-based approach, the volumetric classifier learned spatial features from the images themselves from the cropped images and produced one quality prediction per usable dynamic.
 
 \ChFourPipelineThree
 
 \subsection{nnU-Net v2 Fetal-Brain Segmentation}
 \label{subsec:3d_nnunet_architecture}
 
-The volumetric segmentation stage used nnU-Net v2, based on the self-configuring framework of Isensee et al.\ \autocite{isensee2021nnunet}. Compared with manually specifying a custom U-Net, its dataset-adaptive planning provides a standardized approach to spacing, patch size, architecture and preprocessing. The full-resolution 3D configuration retains spatial detail and neighbourhood information while using patch-based processing, rather than performing independent 2D localization. This motivates standardized volumetric segmentation without establishing superiority over a comparably trained custom U-Net. The prepared dataset {\normalfont\large Dataset501\_FetalBrain055T} comprised single-channel images and binary reference masks. Figure~\ref{fig:nnunet_architecture} illustrates the full-resolution configuration; the reported architectural and training specifications are consolidated in Table~\ref{tab:method_nnunet_config}.
+The volumetric segmentation stage used nnU-Net v2, based on the self-configuring framework of \textcite{isensee2021nnunet}. Compared with the manual configuration of the custom U-Net, nnU-Net supplies a standardized approach to determining the architecture, voxel spacing, patch size, and preprocessing according to the characteristics of the dataset.
+
+The full resolution 3D config preserves the spatial details and spatial relationships between neighboring slices, with the use of patch based processing rather than slice-wise localization. That's what led us to the decision to use nnU-Net for the standard volumetric segmentation rather than any purported benefit over a similarly trained custom U-Net.
+
+The prepared dataset ({\normalfont\large Dataset501\_FetalBrain055T}) consisted of single-channel MRI images and binary reference brain masks. The full-resolution architecture is illustrated in the \hyperref[fig:nnunet_architecture]{corresponding figure}, and the historically reported architectural and training specifications are summarized in Table~\ref{tab:method_nnunet_config}.
 
 \ChFourNNUNet
 
@@ -344,30 +352,65 @@ Recorded training log & Five completed epochs (0--4) \\
 \end{tabular}
 \par\smallskip
 \begin{minipage}{0.96\linewidth}
-\footnotesize\raggedright Internal stage widths, spacing and exact training loss require confirmation against the original plans and trainer files. The available log does not establish the full training duration or selected checkpoint.
+\footnotesize\raggedright The internal stage widths, spacing, and exact training loss require confirmation by consulting the original plans and trainer files. The available training log does not establish the full training duration or the checkpoint that was ultimately selected.
 \end{minipage}
 \end{table}
 
-
-Training and nominal test allocations followed Table~\ref{tab:method_3d_partitions}. During inference, the documented fold-0 model generated a predicted 3D anatomical mask for brain-region extraction. The segmentation output was used for localization rather than as an artifact-classification decision.
+Training and nominal test allocations were in accordance with Table~\ref{tab:method_3d_partitions}. During inference, the documented fold-0 model produced a predicted 3D anatomical mask for brain-region extraction. The segmentation output was used for anatomical localization rather than as an artifact-classification decision.
 
 \subsection{Volumetric Brain-Region Extraction}
 \label{subsec:3d_roi_extraction}
 
-Foreground coordinates of each predicted mask defined a rectangular bounding box, expanded by two voxels along each axis and clipped to the source image boundaries. The documented conceptual bounds for axis $k$ were
-\begin{equation}
-a_k=\max(0,\min(\Omega_k)-m),\qquad
-b_k=\min(D_k,\max(\Omega_k)+m),\qquad m=2,
-\end{equation}
-Here $a_k$ and $b_k$ denote the recorded lower and upper crop bounds along axis $k$, $\Omega_k$ is the set of foreground voxel indices on that axis, $D_k$ is the number of voxels along the axis, and $m$ is the margin in voxels. These are the recovered conceptual bounds rather than a verified specification of the indexing convention. For zero-based, half-open array slicing, a symmetric margin of $m$ voxels beyond both the first and last foreground indices would require the exclusive upper endpoint $\min(D_k,\max(\Omega_k)+m+1)$, with the index range $[a_k,b_k)$ using that endpoint. The exact historical upper endpoint handling was not independently verified, so the recorded expression above is not asserted to implement that convention. The rectangular intensity crop was clipped at its 1st and 99th percentiles, normalized to $[0,1]$ as in Equation~\ref{eq:method_percentile_norm}, and converted to float32. The rectangular crop retains intensities within and close to the estimated brain boundary, rather than setting all non-mask intensities to zero, which would make image evidence depend more directly on the predicted mask shape. A margin reduces the risk of excluding nearby tissue after minor boundary errors. An empty mask prevented ordinary crop generation; historical versions differed in their failure handling.
+The foreground coordinates of each predicted mask defined a rectangular 3D bounding box, which was expanded by two voxels along each spatial axis and clipped to the input image boundaries.
 
-The recovered dataset builder iterated over available predicted masks, skipped missing or unmatched labels, missing source images and feature-computation errors, and retained empty masks with undefined intensity features and zero volume. Subsequent cropping rejected empty masks and centrally padded or cropped usable volumes to $40\times96\times96$, providing a consistent input shape for batched volumetric classification. This can exclude peripheral evidence in crops larger than the fixed shape. These are possible exclusion mechanisms, not verified historical causes for particular missing dynamics.
+The documented conceptual bounds for axis \(k\) were:
+
+\begin{equation}
+\begin{aligned}
+a_k&=\max(0,\min(\Omega_k)-m),\\
+b_k&=\min(D_k,\max(\Omega_k)+m),\qquad m=2,
+\end{aligned}
+\end{equation}
+
+where \(a_k\) and \(b_k\) denote the lower and upper crop bounds along axis \(k\), respectively, \(\Omega_k\) is the set of foreground voxel indices along that axis, \(D_k\) is the number of voxels along the corresponding axis, and \(m\) is the margin in voxels.
+
+These are recovered conceptual crop boundaries rather than a verified specification of the indexing convention. For zero-based, half-open array slicing, a symmetric margin of \(m\) voxels beyond both the first and last foreground indices would require the exclusive upper endpoint:
+
+\[
+b_k=\min(D_k,\max(\Omega_k)+m+1),
+\]
+
+with the corresponding index range \([a_k,b_k)\). The exact historical upper endpoint handling was not independently verified.
+
+The rectangular intensity crop was clipped at its 1st and 99th percentiles, normalized to the range \([0,1]\) according to the percentile normalization equation described in Section~\ref{subsec:2d_slice_preprocessing}, and converted to float32.
+
+The rectangular crop retained intensity information both inside the estimated fetal brain boundary and in the immediate vicinity of that boundary rather than simply setting all non-mask intensities to zero. This reduced the direct dependence of the classification image on the shape of the predicted segmentation mask. The extra margin was there to reduce the risk of excluding some adjacent brain tissue as a result of small errors in the segmentation boundary.
+
+An empty predicted mask prevented the normal crop from being generated. Various historical versions of the implementation handled that case in different ways.
+
+The dataset builder that was recovered simply went through the predicted masks, skipped any that had a missing or mismatched quality label, any that had a missing source image, and any that had an error in the feature computation, and kept the empty masks that had undefined intensity features and zero volume.
+
+The subsequent cropping procedure rejected empty masks and centrally padded or cropped the usable volumes to:
+
+\[
+40\times96\times96.
+\]
+
+This provided a consistent input shape for batched volumetric classification. However, centrally cropping volumes that exceeded these dimensions could exclude peripheral image information.
+
+These conditions represent possible exclusion mechanisms rather than independently verified historical reasons for the absence of particular dynamics from the classification inventory.
 
 \subsection{3D ResNet Artifact Classification}
 \label{subsec:3d_resnet_architecture}
 \label{subsec:3d_dynamic_prediction}
 
-ResNetSmall3D extended residual learning \autocite{he2016resnet} to the volumetric classification task. Unlike the exploratory global statistical descriptors, 3D convolutions can learn local patterns and relationships between neighbouring slices while matching the dynamic-level annotation unit. Residual shortcuts provide a direct gradient path and thus support deeper feature extraction relative to a plain stack of convolutions. A deeper ResNet and a plain 3D CNN were not compared under matched conditions. The reported network used a single-channel convolutional stem, successive residual stages, adaptive average pooling and a binary classification head. Figure~\ref{fig:resnet3d_architecture} illustrates the residual operation, while Table~\ref{tab:method_resnet_arch} records the historically reported implementation.
+ResNetSmall3D extended the principles of residual learning \autocite{he2016resnet} to volumetric artifact classification.
+
+Unlike the global statistical descriptors used in the preliminary Random Forest experiment, 3D convolutional networks can learn localized image patterns and spatial relationships between neighboring slices. Volumetric classification also corresponds directly to the dynamic-level reference quality annotations available for this thesis.
+
+Residual shortcut connections provide a direct path for information and gradients, which in turn enables deeper feature extraction than you would get from a simple stack of convolutions. That's why a residual architecture was selected for the volumetric classification pipeline. A deeper ResNet and a standard 3D CNN, however, were not directly compared under identical experimental conditions.
+
+The reported network used a single channel convolutional stem, a number of successive residual stages, adaptive average pooling, and a binary classification head. Figure~\ref{fig:resnet3d_architecture} shows the residual block and Table~\ref{tab:method_resnet_arch} details the historically reported implementation.
 
 \ChFourResNet
 
@@ -382,29 +425,50 @@ ResNetSmall3D extended residual learning \autocite{he2016resnet} to the volumetr
 \toprule
 \textbf{Parameter} & \textbf{Configuration} \\
 \midrule
-Stem & $3\times3\times3$ convolution; 32 channels; \ThesisAbbr{BN}; ReLU \\
+Stem & $3\times3\times3$ convolution; 32 channels; batch normalization; ReLU \\
 Residual stages & 64, 128, 256 channels; spatial downsampling \\
-Residual unit & Two $3^3$ convolutions with \ThesisAbbr{BN}; $1^3$ projection where required \\
+Residual unit & Two $3\times3\times3$ convolutions with batch normalization; $1\times1\times1$ projection where required \\
 Pooling / classification head & Adaptive average pooling; 256 to 128 hidden units; ReLU; dropout 0.5; two logits \\
 Training sampling / loss & Weighted random sampling; class-weighted focal loss \\
-Configured epochs / checkpoint & 40; Artifact-class F1-score \\
+Configured epochs / checkpoint selection & 40; Artifact-class F1-score \\
 \bottomrule
 \end{tabular}
 \par\smallskip
 \begin{minipage}{0.96\linewidth}
-\footnotesize\raggedright Exact stage configuration, head, focal-loss coefficients and completed epochs remain unverified.
+\footnotesize\raggedright The exact stage configuration, classification head, focal-loss coefficients, and number of completed training epochs remain unverified.
 \end{minipage}
 \end{table}
 
+For each usable brain crop, the output logits were converted into classification scores using the softmax function:
 
-For a usable crop, the output logits were converted to scores $p_{d,k}$ using softmax and the class selected by $\arg\max_{k\in\{0,1\}}p_{d,k}$. The class-1 score was retained for dynamic-level evaluation. The softmax score was not independently calibrated as a probability of physical image corruption.
+\[
+p_{d,k}=\frac{\exp(z_{d,k})}{\displaystyle\sum_{j=0}^{1}\exp(z_{d,j})},\qquad k\in\{0,1\},
+\]
+
+where \(z_{d,k}\) is the output logit for class \(k\) of dynamic \(d\), and \(p_{d,k}\) is the corresponding softmax score.
+
+The predicted quality class was selected as:
+
+\[
+\hat{y}_d=\arg\max_{k\in\{0,1\}}p_{d,k}.
+\]
+
+Class 0 represents Good, and class 1 represents Artifact. The class-1 score was retained for dynamic-level performance evaluation. However, the softmax score was not independently calibrated as a probability of physical image corruption.
 
 \subsection{Training and Inference Configuration}
 \label{subsec:3d_training_model_selection}
 
-The volumetric classifier was trained according to the recovered configuration in Table~\ref{tab:method_resnet_arch}, using the partition described in Section~\ref{sec:data-preparation}. Classification did not require slice-score aggregation; however, the availability of the prediction depended on successful localization and crop preparation. The archived export did not establish the complete end-to-end processing denominator. An offline file-triggered workflow was also investigated, as described in Section~\ref{subsec:3d_offline_workflow}.
+The volumetric classifier was trained on the recovered configuration as summarised in Table~\ref{tab:method_resnet_arch} and the experimental partition as described in Section~\ref{sec:data-preparation}.
 
-The recovered inference script applied a class-1 softmax threshold of 0.5 to all available cropped volumes, not a held-out validation subset. The threshold represents the equal-score boundary for two softmax outputs; it was not independently established as an optimal artifact-detection operating point. The 600 exported predictions therefore do not constitute an independent test set.
+The classifier took the entire cropped dynamic as a single input, so slice score aggregation wasn’t needed. The availability of a classification prediction was still contingent upon successful brain localization and crop prep. The archived prediction export didn't establish the full end-to-end processing denominator.
+
+An offline file-triggered workflow was also looked at, as outlined in the \hyperref[subsec:3d_offline_workflow]{section on computational and acquisition-oriented evaluation that follows}.
+
+The recovered inference script applied a class-1 softmax threshold of 0.5 to all available cropped volumes, not just a held-out validation subset.
+
+For binary softmax classification, a threshold of 0.5 is the cut-off point at which both classes get equal scores. That threshold was not in any way established as an optimal operating point for artifact detection.
+
+The 600 exported predictions therefore do not form an independent test set and must be viewed in the light of the limitations of the historical experimental partition.
 
 \section{Slice-Wise Artifact-Detection Pipeline}
 \label{sec:developed_2d_pipeline}

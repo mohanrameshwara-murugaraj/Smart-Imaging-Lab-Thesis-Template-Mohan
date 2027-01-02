@@ -706,38 +706,92 @@ The classification scores were not independently calibrated as probabilities of 
 \subsection{Aggregation of Slice Predictions}
 \label{subsec:2d_dynamic_aggregation}
 
-To relate slice-wise predictions to the original dynamic-level annotations, aggregation operators were investigated. Let $\mathcal S_d$ denote selected slice positions and $\mathcal S_d^{\mathrm{valid}}$ the subset with successful segmentation, cropping and classification. The available indexed scores are $\mathcal P_d=(p_{d,s})_{s\in\mathcal S_d^{\mathrm{valid}}}$, with $n_d=|\mathcal S_d^{\mathrm{valid}}|$. For $n_d>0$, the investigated arithmetic mean, median and maximum aggregation operators were
+The slice-wise classifier produces quality scores for individual brain crops, whereas the available reference quality annotations were assigned to complete diffusion dynamics. Aggregation methods were therefore investigated to relate the individual slice predictions to the original dynamic-level annotations.
+
+Let \(\mathcal S_d\) denote the selected slice positions within dynamic \(d\), and let \(\mathcal S_d^{\mathrm{valid}}\) denote the subset of slices for which segmentation, crop extraction, and classification were successfully completed.
+
+The available classifier scores are represented as:
+
+\[ \mathcal P_d=(p_{d,s})_{s\in\mathcal S_d^{\mathrm{valid}}}, \]
+
+where the number of valid classifier scores is:
+
+\[ n_d=|\mathcal S_d^{\mathrm{valid}}|. \]
+
+For \(n_d>0\), the arithmetic mean, median, and maximum aggregation methods were defined as:
+
 \begin{align}
 A_d^{\mathrm{mean}}&=\frac{1}{n_d}\sum_{s\in\mathcal S_d^{\mathrm{valid}}}p_{d,s},\\
 A_d^{\mathrm{median}}&=\operatorname{median}(\mathcal P_d),\\
 A_d^{\mathrm{max}}&=\max_{s\in\mathcal S_d^{\mathrm{valid}}}p_{d,s}.
 \end{align}
-Mean aggregation may dilute isolated high scores, median reduces the influence of extremes, and maximum preserves the strongest observed score. Archived {\normalfont\large top2}, {\normalfont\large top3} and {\normalfont\large top5} configurations focused on high-scoring slices. Conceptually, a top-$k$ mean is $k^{-1}\sum_{j=1}^k p_{d,(j)}$, with scores sorted in descending order and $n_d\geq k$. Exact execution semantics for all archived top-$k$ variants and fewer than $k$ valid scores were not established. Missing scores were not substituted with zero; aggregation is undefined when $n_d=0$.
+
+Mean aggregation looks at the overall distribution of the artifact scores across the available slices. A single high artifact score can be offset by a large number of low scoring slices. Median aggregation has the effect of minimizing the impact of extreme scores, whereas maximum aggregation will retain the highest observed artifact score and is therefore potentially the most sensitive to local degradation.
+
+Further archived configurations (top2, top3 and top5) were those relating to the top scoring slices within each dynamic.
+
+Conceptually, for scores sorted in descending order, the top-\(k\) mean can be expressed as:
+
+\[ A_d^{\mathrm{top}\text{-}k} =\frac{1}{k}\sum_{j=1}^{k}p_{d,(j)}, \qquad n_d\geq k, \]
+
+where \(p_{d,(j)}\) denotes the \(j\)-th highest available classifier score.
+
+This is all about looking at the slices that have the strongest artifact evidence in them rather than just going with the one that has the highest score. We simply couldn't independently verify the actual behavior of all of the archived top-k configurations, in particular the ones where fewer than k valid scores were available.
+
+Missing classifier scores were not replaced by zero (as would have been the case if we'd just gone in and filled them in) since an unavailable crop doesn't in any way suggest that the corresponding slice is of Good quality. Aggregation was undefined in the case where there were no valid classifier scores available (\(n_d=0\)).
 
 \subsection{Threshold and Failure-Aware Decisions}
 \label{subsec:2d_dynamic_thresholds}
 \label{subsec:2d_failure_aware_rules}
 \label{subsec:2d_final_dynamic_decisions}
 
-A failure-aware decision strategy was investigated to account for the dependence of classification on anatomical localization. A dynamic was flagged by the classifier criterion when the selected aggregation score $A_d\geq\tau$, with $\tau$ the dynamic-level score threshold, provided at least one valid classifier score was available ($n_d>0$). To incorporate unavailable crops, define $f_{d,s}=1$ if no usable crop is generated for slice $s$ of dynamic $d$ and zero otherwise. The count of failed crops is
-\begin{equation}
-N_d^{\mathrm{fail}}=\sum_{s\in\mathcal S_d} f_{d,s}.
-\end{equation}
-With failure-count threshold $\kappa$, the failure-aware policy can be expressed without evaluating an undefined aggregation score as
-\begin{equation}
-D_d=
-\begin{cases}
-1,&N_d^{\mathrm{fail}}\geq\kappa,\\
-1,&N_d^{\mathrm{fail}}<\kappa,\ n_d>0,\ A_d\geq\tau,\\
-0,&N_d^{\mathrm{fail}}<\kappa,\ n_d>0,\ A_d<\tau,\\
-\text{undefined},&N_d^{\mathrm{fail}}<\kappa,\ n_d=0.
-\end{cases}
-\end{equation}
-A decision $D_d=1$ flags a dynamic through either criterion, while $D_d=0$ denotes a Good decision. When no valid classifier scores are available, a flag can still arise from the failure-count criterion; otherwise the decision is undefined under this mathematical formulation rather than being automatically treated as Good. This specifies the documented policy family, not a verified reconstruction of all historical edge-case implementations.
+A failure-aware decision strategy was investigated to account for the dependency of artifact classification on successful anatomical localization.
 
-Ignoring all failed crops excludes observations that may have degraded signal; assigning zero artifact scores would equate missing evidence with Good quality. A separately observable failure indicator allows this information to contribute without modifying the available classifier scores. The failure indicator records unavailable crops, not confirmed artifacts; nonempty incorrect masks may escape it. Reference-mask Dice is unavailable as an acquisition-time trigger. The recorded validation search considered aggregation, probability thresholds and failure counts, producing Table~\ref{tab:method_dynamic_configs}. The original baseline was retained without attributing an unverified exact aggregation rule to it. Figure~\ref{fig:sequential_decision} summarizes the decision framework.
+Under the classifier-based criterion, a dynamic was flagged when the selected aggregation score satisfied:
 
-The balanced policy prioritizes F1 to consider both missed Artifact targets and false alerts in an imbalanced cohort. The recall-oriented alternative emphasizes detecting additional potentially corrupted dynamics but imposes a specificity constraint to limit unnecessary flags; the choice of constraint is exploratory, not a clinically justified cost threshold. The recovered validation search ranked the balanced candidates by F1, recall, specificity and precision, in descending order. The exploratory recall-oriented search required validation specificity of at least 0.85 and prioritized recall, F1, specificity and precision. Exact historical ordering of exploratory test inspections remains uncertain.
+\[ A_d\geq\tau, \]
+
+where \(A_d\) denotes the aggregated classifier score and \(\tau\) denotes the dynamic-level decision threshold. This criterion requires at least one valid classifier score to be available.
+
+To incorporate unavailable brain crops, a binary failure indicator was defined as:
+
+\[ f_{d,s}= \begin{cases} 1, & \text{if no usable crop is generated},\\ 0, & \text{otherwise}. \end{cases} \]
+
+The total number of failed crops within dynamic \(d\) was calculated as:
+
+\begin{equation}
+N_d^{\mathrm{fail}} =\sum_{s\in\mathcal S_d}f_{d,s}.
+\end{equation}
+
+With a configured failure-count threshold \(\kappa\), the combined failure-aware policy can be expressed as:
+
+\begin{equation}
+D_d= \begin{cases} 1, & N_d^{\mathrm{fail}}\geq\kappa,\\ 1, & N_d^{\mathrm{fail}}<\kappa,\; n_d>0,\; A_d\geq\tau,\\ 0, & N_d^{\mathrm{fail}}<\kappa,\; n_d>0,\; A_d<\tau,\\ \text{undefined}, & N_d^{\mathrm{fail}}<\kappa,\; n_d=0. \end{cases}
+\end{equation}
+
+A decision of \(D_d=1\) flags the dynamic via either the classifier-based criterion or the failure count criterion; \(D_d=0\) is a Good decision.
+
+If no valid classifier scores are available, then the dynamic can still be flagged via the failure count criterion. Otherwise, the decision remains undefined under this mathematical formulation rather than simply being classified as Good.
+
+This is the documented family of failure aware policies rather than an independently verified reconstruction of every one of the historical edge case implementations.
+
+If you just ignored the unavailable crops, then you’d be excluding the observations that were affected by the degraded image signal. Likewise, assigning zero artifact scores to those observations would be wrong in that you'd be treating the absence of classification evidence as evidence of good image quality.
+
+The separate failure indicator enables information on unavailable crops to feed into the dynamic level decision without in any way affecting the available classifier scores.
+
+Localization failure in no way confirms the presence of an image artifact. A wrong but non-empty predicted mask could still result in a valid crop and so would not be flagged by the failure indicator. Segmentation Dice calculated against a reference mask is also not available as a criterion for an acquisition time decision.
+
+The validation search that was recovered looked at various combinations of aggregation methods, classifier probability thresholds and failure count thresholds. The original classification baseline was kept in place with no unverified exact aggregation rule being assigned to it.
+
+The balanced decision policy was selected by maximizing the validation F1-score to take account of both the missed Artifact-labeled observations and the false alarms in the imbalanced population.
+
+The recall-oriented alternative placed a much greater emphasis on the identification of potentially corrupted dynamics and in that context imposed a minimum specificity constraint in order to limit the number of unnecessary flags. The specificity constraint selected was exploratory rather than being based upon a clinically established operating requirement.
+
+The balanced validation search ranked the candidate configurations in order of F1-score, recall, specificity and precision (all in descending order). The exploratory recall-oriented search required a validation specificity of at least 0.85, and the candidates were ranked by recall, F1-score, specificity and precision.
+
+The precise historical sequence of the exploratory test inspection was not independently established.
+
+The overall decision framework is shown in the \hyperref[fig:sequential_decision]{figure below}, and the recorded validation-selected operating configurations are shown in the \hyperref[tab:method_dynamic_configs]{table below}.
 
 \ChFourSequential
 
@@ -761,31 +815,67 @@ Constraint / tie-breakers & Recall, specificity, precision & Specificity at leas
 \end{tabular}
 \par\smallskip
 \begin{minipage}{0.96\linewidth}
-\footnotesize\raggedright The designation recall-oriented refers to the validation objective, not guaranteed higher test recall.
+\footnotesize\raggedright The designation recall-oriented refers to the validation selection objective rather than a guarantee of higher recall on the test population.
 \end{minipage}
 \end{table}
-
 
 \subsection{Sequential Processing and Offline Simulation}
 \label{subsec:3d_offline_workflow}
 \label{subsec:2d_sequential_stopping}
 
-To investigate acquisition-oriented operation beyond isolated model inference, an offline volumetric workflow was implemented to monitor reconstructed \ThesisAbbr{NIfTI} files and trigger segmentation, cropping, classification and logging. Recorded file arrival, processing start and completion, and quality predictions supported workflow assessment; a Streamlit interface enabled interactive demonstration.
+To look at acquisition-oriented operation beyond just model inference on individual cases, we implemented an offline volumetric workflow to monitor the arrival of the reconstructed NIfTI files and then automatically trigger the segmentation, brain-centered crop, classification, and logging.
 
-The slice-wise application accepted reconstructed 3D or 4D \ThesisAbbr{NIfTI} inputs, selected a dynamic when necessary, and processed an ordered slice range (default third image axis, indices 8--25, without additional in-plane transformation). Model checkpoints were cached, and the application reused the training model builders, dataset normalization and crop-generation functions. For each slice, it recorded crop availability, classifier scores where available and component timings using synchronized \ThesisAbbr{GPU} measurements. Unlike retrospective aggregation, the sequential demonstration compared the current slice score with an adjustable slice-level threshold $\tau_s$ (initial value 0.92; range 0.50--0.99). With optional stop-on-failure enabled by $\eta=1$, its combined trigger was
+File arrival times, processing start and finish times, and the resulting quality predictions were all recorded in order to enable assessment of the workflow. An interactive demo of the volumetric pipeline was provided via a Streamlit interface.
+
+The slice-wise application would accept reconstructed 3D or 4D NIfTI inputs, select an individual dynamic where appropriate, and then process an ordered set of slices. The default was to use the 3rd image axis and slice indices 8–25 with no in-plane transforms.
+
+The model checkpoints were cached, and the app simply re-used the model construction, dataset normalization, and crop generation functions from the training and experiment pipelines.
+
+For each processed slice, the application recorded crop availability, classifier scores where available, and individual processing-stage timings using synchronized GPU measurements.
+
+Unlike retrospective aggregation, in which the available slice scores are combined after processing, the sequential application assessed the current slice before proceeding to the next selected slice.
+
+The current classifier score was compared against an adjustable slice-level decision threshold \(\tau_s\), with an initial value of 0.92 and an adjustable range of 0.50–0.99.
+
+The artifact-based trigger was defined as:
+
+\[ T_{d,s}^{\mathrm{artifact}} = \begin{cases} \mathbf 1[p_{d,s}\geq\tau_s], & \text{if a classifier score is available},\\ 0, & \text{otherwise}, \end{cases} \]
+
+where \(\mathbf 1[\cdot]\) denotes the indicator function, which returns one when the specified condition is satisfied and zero otherwise.
+
+An optional 'stop on failure' setting was also provided to allow sequential processing to stop when no usable brain crop was generated.
+
+Let \(\eta\) denote the binary stop-on-failure configuration (\(\eta=1\) enables stop on localisation failure, \(\eta=0\) disables the stop trigger).
+
+The combined sequential stopping criterion was defined as:
+
 \begin{equation}
-T_{d,s}=\mathbf 1\!\left[
-T_{d,s}^{\mathrm{artifact}}=1
-\ \lor\ (\eta=1\land f_{d,s}=1)
-\right],
+T_{d,s} = \mathbf 1\left[ T_{d,s}^{\mathrm{artifact}}=1 \;\lor\; (\eta=1\land f_{d,s}=1) \right].
 \end{equation}
-where $\mathbf 1[\cdot]$ is the indicator function and $T_{d,s}^{\mathrm{artifact}}=\mathbf 1[p_{d,s}\geq\tau_s]$ for an available classifier score and zero otherwise. The binary setting $\eta=1$ enables stopping on localization failure, while $\eta=0$ disables that additional trigger. A combined trigger $T_{d,s}=1$ terminates offline processing for the current dynamic; $T_{d,s}=0$ permits processing of the next selected slice if available. For ordered slices $s_1,\dots,s_K$, with $K$ selected slices, the first-trigger position, if a trigger occurred, was
+
+A combined trigger of \(T_{d,s}=1\) would have terminated the offline sequential processing for the current dynamic. Otherwise \(T_{d,s}=0\) would have allowed processing to proceed to the next selected slice (if one was available).
+
+For an ordered sequence of selected slices,
+
+\[ s_1,s_2,\ldots,s_K, \]
+
+where \(K\) denotes the total number of selected slices, the first-trigger position, when a trigger occurred, was defined as:
+
 \begin{equation}
 J_d=\min\{j:T_{d,s_j}=1\}.
 \end{equation}
-This counts examined slices rather than absolute slice indices. If no trigger occurred, processing reached the end of the selected range.
 
-A third Streamlit prototype executed both pipelines on the same reconstructed dynamic. Its 2D model warm-up preceded timing, and the timed sequential loop included visualization updates; the volumetric timer covered the imported pipeline call without an explicit equivalent wrapper warm-up. All applications used previously reconstructed data and did not demonstrate prospective scanner communication, clinically validated early detection or scanner-controlled reacquisition.
+The first-trigger position represents the number of examined slices before and including the first triggered decision rather than the absolute slice index within the original MRI volume.
+
+If no trigger occurred, processing continued until the end of the selected slice range.
+
+A third Streamlit prototype executed both the volumetric and slice-wise pipelines on the same reconstructed dynamic to investigate their processing behavior.
+
+The 2D model warm-up was performed before timing, and the timed sequential processing loop included visualization updates. In contrast, the volumetric timer measured the imported pipeline call without a corresponding explicit wrapper-level warm-up.
+
+These differences in initialization and measurement boundaries have to be taken into account when looking at the timing comparisons between the two pipelines.
+
+All three applications were run on previously reconstructed MRI data. The experiments therefore demonstrated the feasibility of an offline computational and acquisition workflow rather than prospective operation during an actual MRI scan. Nothing was shown in terms of live scanner communication, clinically validated early artifact detection, or scanner-controlled reacquisition.
 
 % Keep the final evaluation subsection from spilling onto an isolated page.
 \begingroup

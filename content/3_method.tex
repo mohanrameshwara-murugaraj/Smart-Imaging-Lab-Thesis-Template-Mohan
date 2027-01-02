@@ -480,9 +480,21 @@ The 600 exported predictions therefore do not form an independent test set and m
 \label{subsec:2d_design_requirements}
 \label{subsec:2d_overall_architecture}
 
-The volumetric pipeline processes a complete reconstructed dynamic and can exploit spatial relationships across slices, but its decision requires the complete volume to be available for localization and classification. This motivates investigating a complementary approach that can obtain quality evidence as individual reconstructed slices become available. Lightweight 2D segmentation and classification were selected to reduce the computational work per input and permit incremental processing; this design motivation does not establish a measured scanner-to-decision speedup.
+The volumetric pipeline processes a complete reconstructed dynamic and can learn spatial relationships between neighboring slices. However, the entire volume must be available before anatomical localization and artifact classification can be performed. This motivated the investigation of a complementary slice-wise approach that could provide quality information as individual reconstructed slices become available.
 
-An alternative would be to use a stack of neighbouring slices as input, which could retain partial volumetric context, but would require additional reconstructed slices before producing some decisions and a different model configuration. The independent-slice design directly tests incremental processing. The slice-wise pipeline integrated MobileNetV3-U-Net for automated brain localization and EfficientNet-B0 for classifying individual brain crops. Processing each slice separately sacrifices explicit inter-slice context and changes the prediction unit relative to the available dynamic-level labels. Therefore, the experiments separately assess reference-mask and predicted-mask crops, classification agreement with inherited slice labels, and the aggregation of classifier scores and localization failures for dynamic-level decisions. Slice preparation followed Section~\ref{sec:data-preparation}; unavailable crops were recorded for the decision layer. Figure~\ref{fig:pipeline_2d} defines the overall workflow and its two crop configurations. Acquisition-oriented operation was investigated using reconstructed data in offline simulations, not a live scanner.
+Lightweight 2D segmentation and classification architectures were chosen in order to reduce the computational load per input and to allow for incremental processing. This was in keeping with the notion of acquisition oriented assessment rather than any demonstrable reduction in scanner to decision latency.
+
+An alternative approach would be to process a stack of neighboring slices, which would retain some volumetric context. However, this would require additional reconstructed slices before certain decisions could be made and would require a different model configuration. Independent slice-wise processing was therefore selected to investigate the potential for sequential quality assessment.
+
+The slice-wise pipeline integrated MobileNetV3-U-Net for automated fetal brain localization and EfficientNet-B0 for the classification of individual brain crops.
+
+Processing slices independently sacrifices explicit information about the spatial relationships between adjacent slices. It also introduces a difference between the classifier input and the available reference annotations, which were assigned at the dynamic level rather than independently to each slice.
+
+The experiments therefore separately investigated classification using reference-mask and predicted-mask crops, classification agreement with inherited slice labels, and the aggregation of classification scores and localization failures for dynamic-level decisions.
+
+Slice preparation was performed according to Section~\ref{sec:data-preparation}, and unavailable crops were recorded for the decision layer. The overall workflow and the two crop configurations are illustrated in the \hyperref[fig:pipeline_2d]{corresponding pipeline figure}.
+
+Acquisition-oriented operation was investigated using previously reconstructed data in offline simulations rather than through integration with a live MRI scanner.
 
 \ChFourPipelineTwo
 
@@ -490,7 +502,15 @@ An alternative would be to use a stack of neighbouring slices as input, which co
 \label{subsec:2d_mobilenet_architecture}
 \label{subsec:2d_segmentation_training}
 
-For computationally efficient slice-wise brain localization, a segmentation network was constructed from an ImageNet-pretrained MobileNetV3-Large encoder \autocite{howard2019mobilenetv3} and a custom U-Net decoder. MobileNetV3's efficient convolutions address encoder computation, while the U-Net skip connections retain fine spatial features needed for brain localization. The Large variant supplies multiple feature scales; the Small variant and conventional 2D U-Net were not evaluated as matched alternatives. The classification head was removed and the first convolution adapted to greyscale input by averaging pretrained \ThesisAbbr{RGB} weights. With few independent subjects, pretrained initialization provides an alternative to learning all features from scratch (Section~\ref{subsec:transfer-learning-theory}); averaging the input weights adapts the pretrained filters to single-channel input without replicating that channel. Five encoder feature scales supported multiscale anatomical reconstruction through four skip connections; the custom decoder and single-channel output are specified in Figure~\ref{fig:mobilenetv3_unet_architecture} and Table~\ref{tab:method_mobile_config}. Each decoder block used two $3\times3$ convolutions.
+For computationally efficient slice-wise brain localization, a segmentation network was constructed using an ImageNet-pretrained MobileNetV3-Large encoder \autocite{howard2019mobilenetv3} and a custom U-Net decoder.
+
+MobileNetV3 employs computationally efficient convolutional operations, whilst the U-Net skip connections retain fine spatial information that is important for anatomical localization. The Large variant provides features at multiple spatial resolutions. However, MobileNetV3-Small and conventional 2D U-Net architectures were not evaluated as matched alternatives.
+
+The original classification head was removed, and the first convolutional layer was adapted to greyscale MRI input by averaging the pretrained RGB weights.
+
+Given the limited number of independent subjects available for training, pretrained initialization provided an alternative to learning all image features from scratch. Averaging the pretrained input weights allowed the network to process single-channel MRI images without replicating the greyscale channel to produce an artificial RGB input.
+
+Five encoder feature scales were employed to enable multiscale anatomical reconstruction via four skip connections. Each decoder block comprised two \(3\times3\) convolutions. The custom decoder and single channel output are shown in the \hyperref[fig:mobilenetv3_unet_architecture]{corresponding architecture figure} and the reported configuration is given in Table~\ref{tab:method_mobile_config}.
 
 \ChFourMobileNet
 
@@ -507,7 +527,7 @@ For computationally efficient slice-wise brain localization, a segmentation netw
 \midrule
 Input / initialization & $1\times160\times160$; ImageNet-pretrained greyscale-adapted encoder \\
 Encoder / decoder & Five scales; four decoder stages (256, 128, 64, 32 channels) \\
-Decoder blocks & Bilinear upsampling, concatenation, double convolution, \ThesisAbbr{BN}, Hardswish \\
+Decoder blocks & Bilinear upsampling, concatenation, double convolution, batch normalization, Hardswish \\
 Final feature block / output & 24 channels; $1\times1$ convolution; single logit per pixel \\
 Trainable parameters & 6,690,633 \\
 Optimizer / learning rate & AdamW; $10^{-3}$ \\
@@ -521,18 +541,25 @@ Checkpoint / precision & Maximum validation Dice; mixed precision on compatible 
 \end{tabular}
 \par\smallskip
 \begin{minipage}{0.96\linewidth}
-\footnotesize\raggedright Encoder feature-map widths and checkpoint correspondence remain unverified.
+\footnotesize\raggedright The exact encoder feature-map widths and checkpoint correspondence remain unverified.
 \end{minipage}
 \end{table}
 
+The model was trained on the training population as described in Section~\ref{sec:data-preparation}. The segmentation objective combined soft Dice loss, calculated from sigmoid-transformed predictions, with binary cross-entropy calculated directly from the logits:
 
-The model was optimized using the training population in Section~\ref{sec:data-preparation}. The soft Dice component was calculated from sigmoid-transformed predictions and binary cross-entropy directly from the logits:
 \begin{equation}
-\mathcal L_{\mathrm{seg}}=0.7\mathcal L_{\mathrm{Dice}}+0.3\mathcal L_{\mathrm{BCE}} .
+\mathcal{L}_{\mathrm{seg}} = 0.7\mathcal{L}_{\mathrm{Dice}} + 0.3\mathcal{L}_{\mathrm{BCE}}.
 \end{equation}
-The combined loss emphasizes foreground overlap while retaining an individual-pixel error term, addressing the imbalance between brain and background without thresholding predictions during optimization. The larger Dice weight reflects this emphasis; no recovered ablation establishes 0.7 and 0.3 as optimal. AdamW offers adaptive gradient updates with decoupled weight decay, while scheduling, gradient clipping and early stopping address stabilization and overfitting. The numerical settings in Table~\ref{tab:method_mobile_config} document the chosen configuration rather than an exhaustive search.
 
-Training augmentation was applied jointly to images and masks for geometric transformations and to images alone for intensity transformations, to expose the segmentation model to modest anatomical orientation and intensity variation without corrupting image--mask correspondence. The configuration is given in Table~\ref{tab:method_mobile_augment}; image intensities were constrained to $[0,1]$, and validation and test inputs received no random augmentation.
+The combined objective stresses foreground overlap whilst still applying a penalty for individual pixel level prediction errors. This is pertinent to fetal brain segmentation as the background will obviously be by far the dominant region of the image.
+
+The higher weight given to the Dice term is clearly due to the emphasis on anatomical overlap. Rather than using the hard-thresholded Dice term as in the initial custom 3D U-Net, the soft Dice term is applied directly to the predicted foreground probabilities and is differentiable throughout the optimization process. That said, no ablation study was carried out to determine whether the loss weights of 0.7 and 0.3 are in fact optimal.
+
+AdamW was used to provide the adaptive parameter updates with decoupled weight decay. Learning rate scheduling, gradient clipping, and early stopping were all employed to improve training stability and reduce the chance of overfitting. The numerical settings given in Table~\ref{tab:method_mobile_config} are the ones that were selected for the training, not the result of a full hyperparameter search.
+
+Training augmentation was applied jointly to the images and the masks for the geometric transformations and to the images alone for the intensity transformations. The geometric augmentations exposed the segmentation model to some variation in anatomical orientation, and the intensity augmentations to some variation in image intensity. In both cases, the correspondence between the image and the reference mask was preserved.
+
+The augmentation configuration is summarized in Table~\ref{tab:method_mobile_augment}. Image intensities were constrained to the range \([0,1]\), and validation and test inputs were not subjected to random augmentation.
 
 \begin{table}[htbp]
 \centering
@@ -550,30 +577,70 @@ Rotation / translation & $-8^\circ$ to $+8^\circ$; $-0.04$ to $+0.04$ in normali
 Scale & 0.95--1.05 \\
 Intensity gain / offset & 0.90--1.10 / $-0.05$ to $+0.05$; probability 0.7 \\
 Gaussian noise & Standard deviation 0--0.025; probability 0.3 \\
-Interpolation & Bilinear for images; nearest neighbour for masks \\
+Interpolation & Bilinear for images; nearest-neighbor for masks \\
 \bottomrule
 \end{tabular}
 
 \end{table}
 
+Validation Dice was used for checkpoint selection because foreground overlap is central to anatomical localization, whereas pixel-level accuracy could be dominated by correctly classified background pixels.
 
-Validation Dice was used for checkpoint selection because foreground overlap is central to localization, whereas pixel accuracy could be dominated by background. The checkpoint maximizing validation Dice was selected for inference and crop generation. In evaluation mode without gradient computation, sigmoid probabilities were thresholded at 0.5. The binary mask was restored to the original slice dimensions using nearest-neighbour interpolation before localization. Empty foreground prevented ordinary cropping.
+The checkpoint that achieved the highest validation Dice was selected for inference and crop generation. In evaluation mode, without gradient computation, the sigmoid-transformed foreground probabilities were thresholded at 0.5.
+
+The resulting binary mask was resized to the original slice dimensions using nearest-neighbor interpolation before anatomical localization. An empty predicted foreground prevented the standard brain-centered crop from being generated.
 
 \subsection{Brain-Region Extraction and Crop Configurations}
 \label{subsec:2d_roi_crop}
 \label{subsubsec:roi-cropping}
 \label{subsec:2d_oracle_predicted_crops}
 
-To investigate classification under reference-assisted localization and automated segmentation, two crop configurations were constructed using reference masks (oracle) and predicted masks, respectively. Reference-assisted cropping assesses classification when localization is supplied by the available reference annotation; predicted-mask cropping represents the automated pipeline where segmentation errors and unavailable crops can affect the inputs. For a nonempty foreground bounding box with height $h$ and width $w$, margins were defined as
+To investigate classification under reference-assisted localization and automated segmentation, two brain-region crop configurations were constructed:
+
+\begin{itemize}
+\item Oracle-mask crops: Brain regions extracted using the supplied reference anatomical masks.
+\item Predicted mask crops: brain regions extracted using the masks generated by the MobileNetV3-U-Net.
+\end{itemize}
+
+The oracle-mask configuration evaluates classification in the scenario where anatomical localization is provided by the available reference annotations. The predicted-mask configuration is the automated pipeline, where classification can be affected by segmentation errors and unavailable crops.
+
+The comparison allows the dependency of artifact classification on anatomical localization to be investigated.
+
+For a nonempty foreground bounding box with height \(h\) and width \(w\), the margins were defined as:
+
 \begin{equation}
-m_y=\lceil0.15h\rceil,\qquad m_x=\lceil0.15w\rceil .
+m_y=\lceil0.15h\rceil,\qquad m_x=\lceil0.15w\rceil,
 \end{equation}
-The margins $m_y$ and $m_x$ are the vertical and horizontal extensions in pixels, respectively; $\lceil\cdot\rceil$ rounds upward to the nearest integer. These proportional margins retain spatial context around the brain and accommodate different brain sizes rather than introducing a constant pixel margin. The expanded box is converted to a square centred on the region with side length equal to its larger dimension, avoiding unequal horizontal and vertical rescaling to the fixed classifier input size. The margin and resolution were not systematically optimized. Coordinates outside the image were zero-padded. Crop-specific normalization and bilinear resizing ({\normalfont\large align\_corners=False}) produced a float32 $224\times224$ single-channel input in $[0,1]$; the exact normalization formula was unavailable. Both conditions used the same geometric transformation. A predicted mask without foreground did not yield an arbitrary substitute crop.
+
+where \(m_y\) and \(m_x\) are the vertical and horizontal extensions in pixels, respectively, and the ceiling operation \(\lceil\cdot\rceil\) rounds the resulting value upward to the nearest integer.
+
+The proportional margins take into account the surrounding anatomical context and the actual size of the fetal brain rather than applying a fixed number of pixels to each brain region.
+
+The expanded bounding box was turned into a square centered on the region with a side length equal to its largest dimension. This prevented unequal horizontal and vertical rescaling when cropping to the fixed classifier input resolution. Any coordinates that extended beyond the original image boundaries were zero padded.
+
+Crop-specific intensity normalization and bilinear resizing ({\normalfont\large align\_corners=False}) produced a single-channel float32 image with dimensions:
+
+\[ 224\times224, \]
+
+and intensities within the range \([0,1]\).
+
+The exact crop-specific normalization formula was not available in the recovered implementation records. The same geometric transformation was used for both oracle-mask and predicted-mask crops to maintain consistency between the two experimental configurations.
+
+The selected margin and input resolution were not systematically optimized. A predicted mask containing no foreground did not result in the generation of an arbitrary substitute crop.
 
 \subsection{EfficientNet-B0 Artifact Classification}
 \label{subsec:2d_efficientnet_architecture}
 
-EfficientNet-B0 \autocite{tan2019efficientnet}, implemented through torchvision, was adapted to single-channel input and binary quality prediction. Its baseline architecture uses efficient bottleneck blocks without the additional depth, width and spatial resolution of larger EfficientNet variants. This choice prioritizes computational efficiency for repeated slice-level inference rather than maximizing model capacity. Heavier classifiers were not investigated in a controlled architecture comparison, so the selection represents a design trade-off rather than a demonstrated accuracy or latency optimum. Where pretrained initialization was requested, the first convolution was initialized by averaging \ThesisAbbr{RGB} weights. The feature-extraction backbone was retained and the final linear layer replaced with two output units (Figure~\ref{fig:efficientnet_architecture}). The fixed $224\times224$ crop format is consistent with the baseline EfficientNet-B0 image-classification input size; it is not evidence that this resolution is optimal for fetal MRI. The crop configurations are defined in the preceding subsection.
+EfficientNet-B0 \autocite{tan2019efficientnet}, implemented through torchvision, was adapted to single-channel MRI input and binary quality classification.
+
+The EfficientNet-B0 baseline architecture uses computationally efficient mobile inverted bottleneck blocks without the additional network depth, width, and input resolution of larger EfficientNet variants.
+
+The architecture chosen was one of computational efficiency for the purpose of repeated slice level inference rather than one of maximum model capacity. We didn't go through a proper comparative exercise to assess the performance of heavier classification architectures. The choice of EfficientNet-B0 is therefore a case of making a trade-off rather than a case of having demonstrated that it was in fact the optimal architecture in terms of classification accuracy or inference latency.
+
+Where a pretrained initialization was requested, the first conv layer was adapted to single channel input by averaging the pretrained RGB weights. The feature extraction backbone was kept as is, and the final linear classifier was replaced with two output units for the Good and Artifact classes.
+
+The fixed crop dimensions of \(224\times224\) are consistent with the standard image-classification input resolution of EfficientNet-B0. However, this does not establish that the selected resolution is optimal for fetal diffusion MRI artifact detection.
+
+The architecture is illustrated in the \hyperref[fig:efficientnet_architecture]{corresponding figure}, and the two crop configurations are defined in the preceding subsection.
 
 \ChFourEfficientNet
 
@@ -581,7 +648,11 @@ EfficientNet-B0 \autocite{tan2019efficientnet}, implemented through torchvision,
 \label{subsec:2d_classifier_training}
 \label{subsec:2d_slice_probability}
 
-The early oracle-crop baseline used the training configuration in Table~\ref{tab:method_eff_config}. The class-weight ratio reflects the training-set class imbalance; weighted cross-entropy increases the penalty for errors on the less frequent Artifact-labelled examples while preserving the original training inventory. Unlike unweighted cross-entropy, this does not give each observation equal influence on the loss; alternative imbalance strategies were not systematically compared. The later pretrained oracle and predicted-crop variants were trained separately. Their recovered implementation selected checkpoints using maximum validation average precision (\ThesisAbbr{AP}), then maximized validation F1 over thresholds from 0.05 to 0.95 in steps of 0.01. Validation AP was appropriate for ranking the minority positive class without committing to a single threshold; validation F1 then balances precision and recall at a selected operating point. Unlike the default threshold of 0.5, this procedure adapts the decision to the observed score distribution. The selected thresholds were 0.94 and 0.92, respectively. All 6,032 saved validation and test predictions agreed with the respective score-threshold decisions; this verifies output consistency, not the complete historical execution history.
+The early oracle-crop classification baseline used the training configuration summarized in Table~\ref{tab:method_eff_config}.
+
+The class-weight ratio reflects the imbalance between Good- and Artifact-labeled observations in the training population. Class-weighted cross-entropy increases the contribution of errors associated with the less frequent Artifact class whilst retaining the original training inventory.
+
+Not the same as unweighted cross-entropy in that it doesn't give equal weighting to all the training observations. Other approaches to dealing with class imbalance were not in any way systematically evaluated.
 
 \begin{table}[htbp]
 \centering
@@ -607,8 +678,27 @@ Numerical precision & Automatic mixed precision \\
 
 \end{table}
 
+The later pretrained oracle-mask and predicted-mask crop variants were trained separately. The recovered implementation selected model checkpoints according to the highest validation average precision (AP).
 
-At inference, crops were checked for expected dimensions, nonfinite values sanitized and intensities clipped to $[0,1]$. The single-channel input was neither replicated into \ThesisAbbr{RGB} nor subjected to three-channel ImageNet normalization. Softmax converted logits to class scores; the class-1 score $p_{d,s}$ was retained with the original subject, dynamic and slice identifiers. Scores were not calibrated as probabilities of visible slice artifacts.
+Average precision was selected because it assesses the ability of the classifier to rank observations belonging to the minority positive class without requiring a predefined classification threshold. This is particularly relevant to the imbalanced artifact-classification population.
+
+After checkpoint selection, the decision threshold was determined by maximizing the validation F1-score over candidate thresholds from 0.05 to 0.95 in 0.01 increments.
+
+Validation F1 was used to find the operating point that balanced precision and recall. Rather than using the default threshold of 0.5, the threshold was chosen to be the one that would give the optimal balance for the validation set.
+
+The selected thresholds were 0.94 for the pretrained oracle-mask crop classifier and 0.92 for the pretrained predicted-mask crop classifier.
+
+All 6,032 saved validation and test predictions agreed with the respective score-threshold decisions. This confirms the internal consistency of the recovered predictions and thresholds rather than independently verifying the complete historical training and execution history.
+
+During inference, brain crops were checked for the expected input dimensions, non-finite intensity values were sanitized, and intensities were clipped to the range \([0,1]\).
+
+The single-channel MRI input was neither replicated to produce a three-channel RGB image nor subjected to the standard three-channel ImageNet normalization procedure.
+
+The output logits were converted into classification scores using the softmax function. The class-1 score, denoted by \(p_{d,s}\), was retained together with the original subject, dynamic, and slice identifiers, where \(d\) denotes the dynamic and \(s\) denotes the slice index.
+
+These identifiers then enabled the subsequent aggregation of slice-level quality evidence for dynamic-level and sequential decision assessment.
+
+The classification scores were not independently calibrated as probabilities of visible slice-level artifacts.
 
 \section{Dynamic-Level and Sequential Assessment}
 \label{sec:dynamic_sequential_assessment}
